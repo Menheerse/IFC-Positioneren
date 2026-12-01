@@ -367,7 +367,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.21, 30 november 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.21</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.22, 1 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.22</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -620,7 +620,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.21 · 30-11-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.22 · 01-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -739,7 +739,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       </ol>
       <p>Je ziet de afstand, het verschil in X, Y en Z en in het bovenaanzicht de richting. Ligt een meetpunt niet op een snappunt, dan geldt de maat alleen in dat aanzicht.</p>
       <p><b>Model verplaatsen met de meting</b>: onder de meting kies je welk los model je wilt verplaatsen. X, Y en Z staan al ingevuld en kun je aanpassen; <b>Terug naar meting</b> zet ze weer op de gemeten maat. Tik op <b>Verplaats model met deze waarden</b>. Wil je juist losse elementen met de gemeten maat verplaatsen, gebruik dan <b>Maat van meting</b> bij Element verplaatsen.</p>
-      <p><b>Coördinaat aflezen</b>: kies <b>Coördinaat</b> in de werkbalk en tik een punt (de app snapt zoals bij Meten). X, Y en Z staan bij het punt in de tekening en onder de tekening in een tabel: in het <b>klantmodel</b> (de coördinaten zoals in de IFC), <b>in export</b> (t.o.v. het nieuwe nulpunt, als je dat bij Exporteren hebt ingesteld) en in <b>RD</b> (in meters, als het klantmodel een georeferentie heeft). Tik tot 9 punten; met <b>Kopieer</b> gaan ze als tabel naar het klembord (te plakken in Excel), met <b>Wis punten</b> begin je opnieuw. Werkt in Boven, Voor en Zij; een vrij punt naast het model heeft in dat aanzicht geen derde coördinaat.</p>
+      <p><b>Coördinaat aflezen</b>: kies <b>Coördinaat</b> in de werkbalk en tik een punt (de app snapt zoals bij Meten). X, Y en Z staan bij het punt in de tekening en onder de tekening in een tabel: in het <b>klantmodel</b> (de coördinaten zoals in de IFC), <b>in export</b> (t.o.v. het nieuwe nulpunt, als je dat bij Exporteren hebt ingesteld) en in <b>RD</b> (in meters, als het klantmodel een georeferentie heeft). Tik tot 9 punten; met <b>Kopieer</b> gaan ze als tabel naar het klembord (te plakken in Excel), met <b>Wis punten</b> begin je opnieuw. Werkt in Boven, Voor en Zij (een vrij punt naast het model heeft daar geen derde coördinaat) én in <b>3D</b>: tik op een gevuld element en je krijgt het punt op het vlak dat je ziet; tik je dicht bij een hoek, rand of eindpunt dat zichtbaar is, dan snapt de app daarop. In de tabel staat bij elk punt waarop gesnapt is (bijv. <i>op vlak</i>, <i>eindpunt</i>).</p>
 
       <h3 id="h-box">9. Uitsnede met 3D-box</h3>
       <p>Hiermee maak je van een zwaar model een lichter deel.</p>
@@ -1222,9 +1222,18 @@ header h1 { font-size: 20px; white-space: nowrap; }
   }
   /* Coördinaat aflezen: punt tikken (met snap), X/Y/Z tonen in klantmodel, export en RD. */
   function tapCoord(sx, sy) {
-    const best = pickAll(sx, sy, 30), a = AX[S.view];
     let pt;
-    if (best) pt = { w: best.w.slice(), kind: best.kind, third: -1 };
+    if (S.view === '3d') {
+      // in 3D: een hoek- of eindpunt als dat zichtbaar is (niet achter een vlak), anders het punt op het vlak
+      let surf = null; try { surf = pickSurf(sx, sy); } catch (e) { surf = null; }
+      const snap = pickAll(sx, sy, 14);
+      if (snap && (!surf || dot(snap.w, surf.N) >= surf.nw - 50)) pt = { w: snap.w.slice(), kind: snap.kind, third: -1 };
+      else if (surf) pt = { w: surf.w, kind: 'surf', third: -1 };
+      else { setMsg(S.shadeAll || boxClipOn() ? 'Geen element geraakt. Tik op een gevuld element.' : 'In 3D lees je een coördinaat af op een gevuld element: zet Gevuld aan of tik op een hoekpunt.', 'bad'); return; }
+    }
+    const best = pt ? null : pickAll(sx, sy, 30), a = AX[S.view];
+    if (pt) { /* al bepaald (3D) */ }
+    else if (best) pt = { w: best.w.slice(), kind: best.kind, third: -1 };
     else { const w = [0, 0, 0]; w[a[0]] = S.cx + (sx - W / 2) / S.scale; w[a[1]] = S.cy - (sy - H / 2) / S.scale; pt = { w, kind: 'free', third: [0, 1, 2].find(k => k !== a[0] && k !== a[1]) }; }
     if (!S.coords) S.coords = [];
     S.coords.push(pt); if (S.coords.length > 9) S.coords.shift();
@@ -1384,6 +1393,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
     if (S.zw) t = 'Zoom venster: sleep een kader om het deel dat je groot in beeld wilt.';
     else if (S.mode === 'box' && S.view !== '3d') t = '3D-box: sleep het oranje knopje in het midden (of ergens binnen de box) om hem te verplaatsen, sleep een rand of hoek om de grootte aan te passen. Wissel naar Voor of Zij voor de hoogte.';
     else if (S.mode === 'box' && S.view === '3d') t = '3D-box: sleep een oranje pijl op een vlak om die kant te verschuiven; het ronde knopje in het midden verplaatst de box over de vloer, het knopje erboven in hoogte. Slepen ernaast draait het beeld; knijp of scrol om te zoomen.';
+    else if (S.view === '3d' && S.mode === 'coord') t = 'Coördinaat in 3D: tik op een element om X, Y en Z van dat punt af te lezen (op het vlak, of op een hoekpunt als je daar dichtbij tikt). Sleep om te draaien.';
     else if (S.view === '3d') t = 'Sleep om het model te draaien, knijp of scrol om te zoomen, schuif met de middelste muisknop, twee vingers of Shift + slepen. ' + (S.mode === 'select' ? 'Tik een model aan om het te selecteren. ' : '') + 'Verplaatsen en meten doe je in Boven, Voor of Zij.';
     else if (S.mode === 'pan') t = 'Pan: sleep om het beeld te schuiven (of gebruik altijd de middelste muisknop). Knijp of scrol om te zoomen.';
     else if (S.mode === 'select') t = 'Selecteren: tik een element aan om het te kiezen en de gegevens te zien. Met Shift of Ctrl tik je er meer bij. Slepen schuift het beeld, Escape deselecteert.';
@@ -1404,7 +1414,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
   }
 
   /* --- punt op punt --- */
-  const KIND = { end: 'eindpunt', mid: 'midden', int: 'kruising', ins: 'invoegpunt', near: 'op lijn', perp: 'loodrecht', free: 'vrij punt' };
+  const KIND = { end: 'eindpunt', mid: 'midden', int: 'kruising', ins: 'invoegpunt', near: 'op lijn', perp: 'loodrecht', free: 'vrij punt', surf: 'op vlak' };
   const ALLK = { end: true, mid: true, int: true, ins: true, near: true, perp: false };
   /* Zoekt het beste snappunt van één model bij een schermpositie. Punten (eindpunt, midden, kruising) gaan voor lijnen. */
   function pick(md, sx, sy, radius, opt) {
@@ -1479,9 +1489,9 @@ header h1 { font-size: 20px; white-space: nowrap; }
       }
       requestDraw(); return;
     }
+    if (S.mode === 'coord') { tapCoord(sx, sy); return; }
     if (S.view === '3d') return;
     if (S.mode === 'measure') { tapMeasure(sx, sy); return; }
-    if (S.mode === 'coord') { tapCoord(sx, sy); return; }
     if (S.mode === 'zero') {
       const best = pickAll(sx, sy, 30);
       const a = AX[S.view];
@@ -2576,6 +2586,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
           if (cutOn > 0.5 && cv > 0.0) discard;
           if (bOn > 0.5 && (any(lessThan(vw, bMin)) || any(greaterThan(vw, bMax)))) discard;
           if (mode == 3) { o = vec4(0.0); return; }   // alleen tellen voor de arcering (stencil)
+          if (mode == 4) { uint u = uint(clamp(gl_FragCoord.z, 0.0, 1.0) * 16777215.0); o = vec4(float(u & 255u), float((u >> 8u) & 255u), float((u >> 16u) & 255u), 255.0) / 255.0; return; }   // diepte, voor een punt in 3D
           if (mode == 2) { uint q = vp + 1u; o = vec4(float(q & 255u), float((q >> 8u) & 255u), float((q >> 16u) & 255u), float(mid)) / 255.0; return; }
           if (mode == 0) { o = vec4(C * A, A); return; }
           vec3 base = C; float a = 1.0;
@@ -3033,6 +3044,25 @@ header h1 { font-size: 20px; white-space: nowrap; }
     if (!id || !k || !list[k - 1]) return null;
     const md = list[k - 1], i = id - 1;
     return i < md.m.prodIds.length ? { md, i } : null;
+  }
+  /* Punt op het oppervlak onder de cursor (3D): element via pickGL, daarna de diepte van dat pixel en terugrekenen naar X, Y, Z. */
+  function pickSurf(sx, sy) {
+    const hit = pickGL(sx, sy); if (!hit) return null;
+    const list = S.models.filter(md => md.visible && md.m.gl && md.m.prodIds.length && md.fl && md.fl.shaded);
+    const w = Math.round(W * dpr), h = Math.round(H * dpr), px = Math.round(sx * dpr), py = h - 1 - Math.round(sy * dpr);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, pickFB.fb); gl.viewport(0, 0, w, h);
+    gl.enable(gl.SCISSOR_TEST); gl.scissor(px, py, 1, 1);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.useProgram(P1.pr);
+    const fr = glFrame();
+    gl.uniform1i(P1.mode, 4); gl.uniform1i(P1.pass, 2); gl.uniform1ui(P1.skip, 1); gl.uniform1f(P1.minExt, 1.2 / S.scale);
+    for (const md of list) glTris(glModel(fr, md));
+    const q = new Uint8Array(4); gl.readPixels(px, py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, q);
+    gl.disable(gl.SCISSOR_TEST); gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (!q[3]) return null;
+    const depth = (q[0] | q[1] << 8 | q[2] << 16) / 16777215, nw = fr.Nc + (2 * depth - 1) / fr.kz;
+    const bx = BCX + (sx - W / 2) / S.scale, by = BCY - (sy - H / 2) / S.scale, N = fr.N;
+    return { ...hit, w: [0, 1, 2].map(k => BR[k] * bx + BU[k] * by + N[k] * nw), nw, N };
   }
   $('shadeBtn').addEventListener('click', () => {
     S.shadeAll = !S.shadeAll;
