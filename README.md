@@ -22,7 +22,15 @@ De volledige handleiding zit in de app zelf (knop **Help**).
 
 Open `index.html` in een recente browser (Chrome, Edge, Firefox of Safari met WebGL2). Er is geen installatie of server nodig.
 
-Via GitHub Pages: na een push naar `main` bouwt en publiceert de workflow in `.github/workflows/pages.yml` de app automatisch. Zet daarvoor eenmalig in de repository **Settings › Pages › Source** op **GitHub Actions**.
+Via GitHub Pages (de versie voor belanghebbenden). Zet daarvoor eenmalig in de repository **Settings › Pages › Source** op **GitHub Actions**.
+
+### Ontwikkelen en publiceren
+
+- **Elke push** naar `main` (of een pull request) wordt alleen getest en gebouwd; de gepubliceerde versie verandert niet.
+- **Publiceren** doe je zelf, op een van twee manieren:
+  - **Actions › Testen en publiceren › Run workflow** (vinkje *publiceren* aan), of
+  - een versie-tag pushen: `git tag v4.22 && git push origin v4.22`. De tag geeft meteen vast welke versie de belanghebbenden hebben.
+- Mislukken de tests, dan wordt er niets gepubliceerd.
 
 ## Ontwikkelen
 
