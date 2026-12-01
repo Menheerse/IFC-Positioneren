@@ -1,0 +1,13 @@
+{
+  "name": "ifc-positioneren",
+  "version": "4.21.0",
+  "description": "IFC-modellen laden, positioneren, meten, filteren en samengevoegd exporteren, volledig in de browser.",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node scripts/test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

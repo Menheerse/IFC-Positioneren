@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.ifc
+*.ifczip
+*.ifcpos
+*.zip
+.DS_Store
+Thumbs.db
