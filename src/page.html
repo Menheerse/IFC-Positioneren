@@ -367,7 +367,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.23, 1 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.23</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.24, 1 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.24</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -620,7 +620,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.23 · 01-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.24 · 01-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -751,7 +751,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
         <li>Tik op <b>Exporteer uitsnede als IFC</b>.</li>
       </ol>
       <p>Alle objecten die in de box vallen of hem snijden gaan mee, als hele objecten, met wat erbij hoort (bouwlagen, types, eigenschappen, aansluitpunten). Wat alleen bij weggelaten objecten hoort, valt weg; zo blijft de uitsnede klein. Laad de uitsnede daarna als nieuw project om er vlot mee te werken.</p>
-      <p><b>Doorsnedebox</b> (zoals in Revit): met de knop <b>Doorsnedebox</b> in de werkbalk zie je alleen wat binnen de 3D-box valt; de rest van het model wordt weggeknipt, ook bij selecteren. Staat de box nog niet aan, dan zet de app hem om de zichtbare modellen en schakelt naar 3D en de functie 3D-box. Aanpassen gaat zoals in Revit: sleep de oranje <b>pijl op een vlak</b> om die kant te verschuiven, het <b>ronde knopje</b> in het midden om de box over de vloer te verplaatsen en het knopje erboven om hem in hoogte te verplaatsen. In Boven, Voor en Zij sleep je de randen en hoeken. Met <b>Zet 3D-box over dit element</b> (tabblad Element) zet je de box rond je selectie, net als 'Selectiebox' in Revit. Nogmaals op Doorsnedebox tikken toont weer alles; de box blijft dan staan. In het tabblad Box kies je los of het beeld geknipt wordt en of de export alleen de inhoud van de box bevat.</p>
+      <p><b>Doorsnedebox</b> (zoals in Revit): met de knop <b>Doorsnedebox</b> in de werkbalk zie je alleen wat binnen de 3D-box valt; de rest van het model wordt weggeknipt, ook bij selecteren. Staat de box nog niet aan, dan zet de app hem om de zichtbare modellen en schakelt naar 3D en de functie 3D-box. Aanpassen gaat zoals in Revit: sleep de oranje <b>pijl op een vlak</b> om die kant te verschuiven, het <b>ronde knopje</b> in het midden om de box over de vloer te verplaatsen en het knopje erboven om hem in hoogte te verplaatsen. In Boven, Voor en Zij sleep je de randen en hoeken. Met <b>Zet 3D-box over dit element</b> (tabblad Element) zet je de box rond je selectie, net als 'Selectiebox' in Revit. Nogmaals op Doorsnedebox (of op 3D-box) tikken zet de box uit en toont weer alles; tik je hem later weer aan, dan komt de box op dezelfde plek en in dezelfde maat terug. In het tabblad Box kies je los of het beeld geknipt wordt en of de export alleen de inhoud van de box bevat.</p>
       <p><b>Alleen de box</b>: met de Doorsnedebox aan is alles buiten de box verborgen (ook het draadmodel, de plaatsingspunten en de stramienen) en wordt alleen wat in de box valt gevuld opgebouwd. Verschuif of vergroot je de box, dan stopt het opbouwen van wat erbuiten valt en komt het nieuwe deel aan de beurt; zit het geheugen vol met vormen van buiten de box, dan worden die eerst opgeruimd.</p>
       <p><b>Zware modellen</b>: zijn de geladen IFC's samen groter dan 500 MB, dan bouwt de app de gevulde weergave alleen binnen de Doorsnedebox op; daarbuiten zie je het draadmodel. Zo loopt het geheugen van de browser niet vol. Zet je dan de Doorsnedebox aan, dan komt die niet om alles heen maar als werkbaar blok rond het midden van het beeld (ongeveer 30 × 20 × 8 m), en zoomt het beeld erop in.</p>
       <p>Met <b>Objecten in de box gevuld tonen</b> zie je alles in de box gevuld en alles erbuiten als draadmodel. Dit is alleen weergave.</p>
@@ -1702,7 +1702,10 @@ header h1 { font-size: 20px; white-space: nowrap; }
 
   /* --- bediening --- */
   document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { S.view = b.dataset.view; S.snap = null; S.align = null; S.mark = null; if (S.view === '3d') { if (S.meas && !(S.meas.b && S.meas.a.snapped && S.meas.b.snapped)) S.meas = null; if (S.mode === 'zero') S.mode = 'pan'; } renderHint(); renderMeas(); fit(); }));
-  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { if (b.dataset.mode === 'box' && !S.box.on) boxOn(true); S.mode = b.dataset.mode; S.snap = null; S.align = null; S.hover = null; S.zw = false; if (S.mode === 'align' && S.view !== 'top') { S.view = 'top'; fit(); } if (S.mode === 'box' && !S.box.on) boxOn(true); renderHint(); requestDraw(); }));
+  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
+    // 3D-box nog een keer aantikken = box uit (de maat blijft bewaard voor de volgende keer)
+    if (b.dataset.mode === 'box' && S.mode === 'box' && S.box.on) { boxOn(false); S.mode = S.view === '3d' ? 'pan' : 'select'; renderHint(); setMsg('3D-box uit. Tik 3D-box opnieuw om hem op dezelfde plek terug te zetten.'); return; }
+    if (b.dataset.mode === 'box' && !S.box.on) boxOn(true); S.mode = b.dataset.mode; S.snap = null; S.align = null; S.hover = null; S.zw = false; if (S.mode === 'align' && S.view !== 'top') { S.view = 'top'; fit(); } if (S.mode === 'box' && !S.box.on) boxOn(true); renderHint(); requestDraw(); }));
   $('fit').addEventListener('click', fit);
   $('zoomwin').addEventListener('click', () => { S.zw = !S.zw; renderHint(); });
   document.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => {
@@ -3218,7 +3221,8 @@ header h1 { font-size: 20px; white-space: nowrap; }
       S.box.clip = true; boxOn(true); if (wb) setTimeout(() => fitCorners([S.box.min, S.box.max]), 50); if (S.view !== '3d') { S.view = '3d'; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === '3d')); fit(); }
       S.mode = 'box'; document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === 'box')); renderHint();
       setMsg('Doorsnedebox aan: alleen wat in de box valt is te zien. Sleep de pijlen op de vlakken om een kant te verschuiven, het oranje knopje om de box te verplaatsen.'); }
-    else { S.box.clip = !boxClipOn(); setMsg(S.box.clip ? 'Doorsnedebox aan.' : 'Doorsnedebox uit: het hele model is weer te zien; de box blijft staan.'); }
+    else if (boxClipOn()) { S.box.clip = false; boxOn(false); if (S.mode === 'box') S.mode = S.view === '3d' ? 'pan' : 'select'; renderHint(); setMsg('Doorsnedebox uit: het hele model is weer te zien. Tik Doorsnedebox opnieuw om dezelfde box terug te zetten.'); }
+    else { S.box.clip = true; setMsg('Doorsnedebox aan.'); }
     syncBox(); requestDraw();
   });
   ['x', 'y', 'z'].forEach((n, k) => { for (const pre of ['b-c', 'b-l']) $(pre + n).addEventListener('input', () => {
