@@ -335,7 +335,13 @@ header h1 { font-size: 20px; white-space: nowrap; }
 
 .qbar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; } .qbar label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); } .qbar select { width: 100%; font-size: 12.5px; min-height: 32px; }
 .tby label { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); flex: 1; } .tby select { flex: 1; min-height: 30px; font-size: 12.5px; }
-.qwrap { overflow: auto; max-height: 52vh; border: 1px solid var(--line); border-radius: 6px; }
+.qwrap { overflow: auto; max-height: 52vh; border: 1px solid var(--line); border-radius: 6px; scrollbar-width: auto; }
+.qwrap::-webkit-scrollbar { height: 12px; width: 12px; } .qwrap::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--navy, #0E2F45) 45%, transparent); border-radius: 6px; } .qwrap::-webkit-scrollbar-track { background: var(--faint); }
+.qtools { display: flex; gap: 8px; align-items: center; margin: 4px 0 6px; } .qtools input[type=range] { flex: 1; accent-color: var(--accent); }
+.qwrap.big { position: fixed; z-index: 60; left: 16px; right: 16px; top: 70px; bottom: 16px; max-height: none; background: var(--panel); box-shadow: 0 10px 40px rgba(0,0,0,.35); padding-top: 4px; }
+.qwrap.big .qt { font-size: 13px; } .qwrap.big .qt td.tx { max-width: 480px; }
+.qclose { position: sticky; left: calc(100% - 100px); top: 4px; z-index: 3; float: right; margin: 0 6px 4px 0; }
+.qt td.tx, .qt th.tx { min-width: 120px; }
 .qt { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .qt th { position: sticky; top: 0; background: var(--panel); text-align: right; font-weight: 600; color: var(--muted); padding: 5px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; font-size: 11.5px; }
 .qt th:first-child, .qt td:first-child { text-align: left; }
@@ -415,7 +421,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.50, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.50</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.51, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.51</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -663,7 +669,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
           <div class="rptpl"><select id="rpTpl" title="Laad een bewaard sjabloon met kolommen"><option value="">Sjabloon laden…</option></select><button type="button" class="small" id="rpDel" title="Verwijder het gekozen sjabloon">Verwijder</button><input type="text" id="rpName" placeholder="Naam sjabloon" aria-label="Naam sjabloon"><button type="button" class="small" id="rpSave" title="Bewaar deze kolommen als sjabloon (in deze browser), om ze bij een ander project te gebruiken">Bewaar</button></div>
         </div>
         <p class="sub" id="qInfo" aria-live="polite"></p>
-        <div class="qwrap"><table class="qt" id="qTable"></table></div>
+        <div class="qtools"><button type="button" class="small" id="qBig" title="Toon de tabel groot over de tekening, zodat alle kolommen leesbaar zijn">⤢ Tabel vergroten</button><input type="range" id="qSwipe" min="0" max="1000" value="0" aria-label="Schuif de tabel van links naar rechts" title="Schuif de tabel van links naar rechts" hidden></div>
+        <div class="qwrap" id="qWrap"><button type="button" class="small qclose" id="qBigX" hidden>✕ Sluiten</button><table class="qt" id="qTable"></table></div>
         <div class="row"><button type="button" class="small" id="qCsv" title="Sla de staat op als CSV-bestand voor Excel (puntkomma, komma als decimaalteken)">Exporteer naar Excel (CSV)</button></div>
         <p class="sub">Waarden uit de IFC (BaseQuantities / Qto) staan gewoon; <i>≈ cursief</i> is berekend uit de vorm (alleen lengte). Bij Revit komen de hoeveelheden alleen mee als bij het exporteren 'Export base quantities' aan stond. Tik een regel om die elementen te kiezen.</p>
       </section>
@@ -682,7 +689,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.50 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.51 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -827,7 +834,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>Tik op een regel om die elementen te kiezen; daarna kun je ze bijvoorbeeld verbergen, verplaatsen of de box eromheen zetten.</li>
         <li><b>Exporteer naar Excel (CSV)</b> slaat de staat op met datum, bereik (en boxmaten) en modellen erbij.</li>
       </ul>
-      <p><b>Eigen kolommen</b> (bovenin het tabblad Staat): stel zelf een staat samen uit de gegevens in de IFC, zoals een staat in Revit.</p>
+      <p><b>Eigen kolommen</b> (bovenin het tabblad Staat; met <b>⤢ Tabel vergroten</b> zie je de tabel groot over de tekening, en met de schuifbalk boven de tabel schuif je van links naar rechts): stel zelf een staat samen uit de gegevens in de IFC, zoals een staat in Revit.</p>
       <ul>
         <li><b>+ Kolommen kiezen…</b> toont alle eigenschappen die in de zichtbare modellen voorkomen, per eigenschappenset, met het aantal elementen. Zoek op naam (bijv. <i>FireRating</i>) of set en vink aan wat je wilt. Onder <i>Algemeen</i> staan onder meer model, IFC-type, elementtype, naam, GlobalId, bouwlaag, NL-SfB, systeem en systeemafkorting; onder <i>Hoeveelheden</i> lengte, oppervlak, inhoud en gewicht. 'type' betekent dat de eigenschap alleen op het elementtype staat; 'getal' dat je ermee kunt rekenen. Heeft een element de eigenschap zelf én via zijn type, dan telt die van het element.</li>
         <li>Per kolom: <b>Groeperen</b> deelt de staat in op die kolom (meer kolommen = groepen in groepen, in de volgorde van de kolommen). <b>Totaal</b> berekent per groep een subtotaal en onderaan het totaal; kies de soort: som, gemiddelde, minimum, maximum, aantal ingevuld of aantal verschillende waarden. Met ↑ ↓ zet je de kolommen in volgorde, met × haal je er een weg.</li>
@@ -4275,7 +4282,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     rows.slice(0, MAX).forEach((r, x) => {
       const tt = ` data-r="${x}" title="Tik om ${r.items.length === 1 ? 'dit element' : 'deze ' + r.items.length + ' elementen'} te kiezen"`;
       if (r.cls === 'h') h.push(`<tr class="g"${tt}><td class="tx" colspan="${NC}"${ind(r)}>${esc(r.label)}</td></tr>`);
-      else h.push(`<tr class="${r.cls === 'st' ? 'st' : r.cls === 'a' ? 's' : 'e'}"${tt}>${r.cells.map((c, j) => `<td class="${isTx[j] ? 'tx' : ''}"${j === 0 ? ind(r) : ''}${isTx[j] && c[0] ? ` title="${esc(c[0])}"` : ''}>${(r.cls === 'st' && blank(r, j)) || (r.cls !== 'e' && cols[j].grp && G.indexOf(j) < r.lvl) ? '' : esc(c[0])}</td>`).join('')}${grouped ? `<td>${r.cls === 'e' ? '' : r.items.length.toLocaleString('nl-NL')}</td>` : ''}</tr>`);
+      else h.push(`<tr class="${r.cls === 'st' ? 'st' : r.cls === 'a' ? 's' : 'e'}"${tt}>${r.cells.map((c, j) => `<td class="${isTx[j] ? 'tx' : ''}"${j === 0 ? ind(r) : ''}${isTx[j] && c[0] ? ` title="${esc(c[0])}"` : ''}>${(r.cls === 'st' && blank(r, j)) ? '' : esc(c[0])}</td>`).join('')}${grouped ? `<td>${r.cls === 'e' ? '' : r.items.length.toLocaleString('nl-NL')}</td>` : ''}</tr>`);
     });
     if (rows.length && (anyTot || grouped)) h.push(`<tr class="tot"><td class="tx">${totC[0][0] ? esc(totC[0][0]) : 'Totaal'}</td>${totC.slice(1).map((c, j) => `<td class="${isTx[j + 1] ? 'tx' : ''}">${esc(c[0])}</td>`).join('')}${grouped ? `<td>${all.length.toLocaleString('nl-NL')}</td>` : ''}</tr>`);
     h.push('</tbody>');
@@ -4284,6 +4291,17 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     QT.meta = scp === 'box' && S.box.on ? `3D-box: midden ${[0, 1, 2].map(k => Math.round((B.min[k] + B.max[k]) / 2)).join(' / ')} mm, maat ${[0, 1, 2].map(k => Math.round(B.max[k] - B.min[k])).join(' × ')} mm` : $('qScope').selectedOptions[0].text;
     $('qInfo').textContent = total ? `${total.toLocaleString('nl-NL')} elementen · ${rows.length.toLocaleString('nl-NL')} regels · ${QT.meta}.${rows.length > MAX ? ` Hier de eerste ${MAX}; de CSV bevat alles.` : ''}` : 'Geen elementen in dit bereik.';
   }
+
+  /* tabel van de staat: groot tonen en een schuifbalk om van links naar rechts te schuiven */
+  const qSwipeSync = () => { const w = $('qWrap'), r = $('qSwipe'), over = w.scrollWidth - w.clientWidth; r.hidden = over < 8; if (over >= 8) r.value = Math.round(w.scrollLeft / over * 1000); };
+  $('qSwipe').addEventListener('input', () => { const w = $('qWrap'); w.scrollLeft = (w.scrollWidth - w.clientWidth) * $('qSwipe').value / 1000; });
+  $('qWrap').addEventListener('scroll', qSwipeSync);
+  new MutationObserver(() => requestAnimationFrame(qSwipeSync)).observe($('qTable'), { childList: true, subtree: true });
+  window.addEventListener('resize', qSwipeSync);
+  const qBig = on => { $('qWrap').classList.toggle('big', on); $('qWrap').scrollLeft = 0; $('qBigX').hidden = !on; $('qBig').textContent = on ? '⤡ Tabel verkleinen' : '⤢ Tabel vergroten'; requestAnimationFrame(qSwipeSync); };
+  $('qBig').addEventListener('click', () => qBig(!$('qWrap').classList.contains('big')));
+  $('qBigX').addEventListener('click', () => qBig(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('qWrap').classList.contains('big')) qBig(false); });
   $('qTable').addEventListener('click', e => { const th = e.target.closest('th[data-sc]'); if (!th || !RP.on) return; const c = +th.dataset.sc; RP.sort = RP.sort && RP.sort.c === c ? { c, d: -RP.sort.d } : { c, d: 1 }; qtoSoon(); });
   async function rpCsv() {
     const R = QT.rp; if (!R || !R.rows.length) { setMsg('Er is nog geen rapport om op te slaan.', 'bad'); return; }
