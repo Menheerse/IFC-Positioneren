@@ -1667,32 +1667,41 @@ const IFC = (() => {
     const app = apps.join(' · '), revit = /revit/i.test(app) || /FILE_NAME\s*\([\s\S]*?revit/i.test(head.slice(0, head.indexOf('ENDSEC') > 0 ? head.indexOf('ENDSEC') : head.length));
     return { flags, F: ILS_F, st: TR.st, names: TR.names, tags, app, revit, storeys, schema: m.schema || '', project: pr ? unq(pr.args[2]) || unq(pr.args[5]) : '', spaces: sp, zones: zones.length, counts };
   }
-  /* Kleuren voor een toets-export: de vorm van elk object krijgt een eigen kleur (rood = voldoet niet, oranje = aandacht).
-     Bestaande IfcStyledItems op die vormen worden omgezet; vormen zonder stijl krijgen er een. cols: [[productId, 'fail'|'warn']]. */
-  function colourExport(m, cols) {
+  /* Toets-export: elk afwijkend object krijgt de kleur van zijn (eerste) toetsregel, een eigenschappenset 'Toets ILS' met alle regels
+     waaraan het niet voldoet, en per toetsregel een IfcGroup (zo kun je in een viewer per regel filteren).
+     cols: [[productId, [regelnummers]]], rules: [{ label, st: 'fail'|'warn', rgb: [r, g, b] (0–1) }]. */
+  function colourExport(m, cols, rules) {
     const ifc4 = /IFC4/i.test(m.schema || ''), N = m.maxId + 1, b = m.bytes, item = new Map(), reps = [];
-    const COL = { fail: [0.86, 0.1, 0.1, 'Toets: voldoet niet'], warn: [1, 0.55, 0, 'Toets: aandacht'] };
+    const S = t => "'" + String(t).replace(/\\/g, '\\\\').replace(/'/g, "''").replace(/[^\x20-\x7e]/g, c => '\\X2\\' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0') + '\\X0\\') + "'";
+    const B64 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$';
+    const G = () => { let g = B64[Math.floor(Math.random() * 4)]; for (let k = 1; k < 22; k++) g += B64[Math.floor(Math.random() * 64)]; return "'" + g + "'"; };
     const seen = new Set();
-    const addItems = (rep, st, depth) => {   // IfcShapeRepresentation → items (en via IfcMappedItem de bron)
-      if (depth > 6 || seen.has(rep + ':' + st)) return; seen.add(rep + ':' + st);
+    const addItems = (rep, k, depth) => {   // IfcShapeRepresentation → items (en via IfcMappedItem de bron)
+      if (depth > 6 || seen.has(rep + ':' + k)) return; seen.add(rep + ':' + k);
       const r = entity(m, rep); if (!r) return;
       for (const it of refs(r.args[3])) {
-        if (!(item.get(it) === 'fail')) item.set(it, st);
+        if (!item.has(it)) item.set(it, k);
         const ie = entity(m, it);
-        if (ie && ie.type === 'IFCMAPPEDITEM') { const map = entity(m, ref(ie.args[0])); if (map) addItems(ref(map.args[1]), st, depth + 1); }
+        if (ie && ie.type === 'IFCMAPPEDITEM') { const map = entity(m, ref(ie.args[0])); if (map) addItems(ref(map.args[1]), k, depth + 1); }
       }
     };
-    for (const [pid, st] of cols) {
-      const e = entity(m, pid); if (!e) continue;
+    for (const [pid, ks] of cols) {
+      const e = entity(m, pid); if (!e || !ks.length) continue;
       const pds = entity(m, ref(e.args[6])); if (!pds) continue;
-      for (const rep of refs(pds.args[2])) addItems(rep, st, 0);
+      for (const rep of refs(pds.args[2])) addItems(rep, ks[0], 0);
     }
-    let id = m.maxId + 10; const add = [], style = {};
-    for (const st of ['fail', 'warn']) {
-      const [r, g, bl, nm] = COL[st], c = id++, sh = id++, ss = id++;
-      add.push(`#${c}=IFCCOLOURRGB($,${r.toFixed(3)},${g.toFixed(3)},${bl.toFixed(3)});`, `#${sh}=IFCSURFACESTYLESHADING(#${c}${ifc4 ? ',0.' : ''});`, `#${ss}=IFCSURFACESTYLE('${nm}',.BOTH.,(#${sh}));`);
-      if (ifc4) style[st] = ss; else { const pa = id++; add.push(`#${pa}=IFCPRESENTATIONSTYLEASSIGNMENT((#${ss}));`); style[st] = pa; }
+    let id = m.maxId + 10, oh = 0; const add = [], style = [];
+    for (let k = 1; k < N && !oh; k++) {
+      if (!m.starts[k]) continue;
+      let q = m.starts[k]; const e = m.ends[k]; while (q < e && b[q] !== 61) q++; q++; while (b[q] === 32 || b[q] === 10 || b[q] === 13 || b[q] === 9) q++;
+      if (is(b, q, 'IFCOWNERHISTORY(')) oh = k;
     }
+    const OH = oh ? '#' + oh : '$';
+    rules.forEach((r, k) => {
+      const c = id++, sh = id++, ss = id++, [cr, cg, cb] = r.rgb;
+      add.push(`#${c}=IFCCOLOURRGB($,${cr.toFixed(3)},${cg.toFixed(3)},${cb.toFixed(3)});`, `#${sh}=IFCSURFACESTYLESHADING(#${c}${ifc4 ? ',0.' : ''});`, `#${ss}=IFCSURFACESTYLE(${S('Toets: ' + r.label)},.BOTH.,(#${sh}));`);
+      if (ifc4) style[k] = ss; else { const pa = id++; add.push(`#${pa}=IFCPRESENTATIONSTYLEASSIGNMENT((#${ss}));`); style[k] = pa; }
+    });
     const styled = new Set();
     for (let k = 1; k < N; k++) {
       if (!m.starts[k]) continue;
@@ -1701,7 +1710,23 @@ const IFC = (() => {
       const se = entity(m, k); const it = se && ref(se.args[0]); if (!it || !item.has(it)) continue;
       styled.add(it); reps.push({ start: m.starts[k], end: m.ends[k], text: `#${k}=IFCSTYLEDITEM(#${it},(#${style[item.get(it)]}),${se.args[2] || '$'});` });
     }
-    for (const [it, st] of item) if (!styled.has(it)) add.push(`#${id++}=IFCSTYLEDITEM(#${it},(#${style[st]}),$);`);
+    for (const [it, k] of item) if (!styled.has(it)) add.push(`#${id++}=IFCSTYLEDITEM(#${it},(#${style[k]}),$);`);
+    // eigenschappenset 'Toets ILS' per object
+    const TXT = t => `IFCTEXT(${S(t)})`, LBL = t => `IFCLABEL(${S(t)})`;
+    const prop = (nm, v) => { const p = id++; add.push(`#${p}=IFCPROPERTYSINGLEVALUE(${S(nm)},$,${v},$);`); return p; };
+    for (const [pid, ks] of cols) {
+      if (!ks.length) continue;
+      const fail = ks.some(k => rules[k].st === 'fail');
+      const p1 = prop('Uitkomst', LBL(fail ? 'Voldoet niet' : 'Aandacht')), p2 = prop('Kleur volgens', LBL(rules[ks[0]].label)), p3 = prop('Toetsregels', TXT(ks.map(k => rules[k].label).join('; '))), p4 = prop('Aantal regels', `IFCINTEGER(${ks.length})`);
+      const ps = id++; add.push(`#${ps}=IFCPROPERTYSET(${G()},${OH},'Toets ILS',$,(#${p1},#${p2},#${p3},#${p4}));`);
+      add.push(`#${id++}=IFCRELDEFINESBYPROPERTIES(${G()},${OH},$,$,(#${pid}),#${ps});`);
+    }
+    // een groep per toetsregel
+    rules.forEach((r, k) => {
+      const mem = cols.filter(([, ks]) => ks.includes(k)).map(([pid]) => '#' + pid); if (!mem.length) return;
+      const g = id++; add.push(`#${g}=IFCGROUP(${G()},${OH},${S('Toets ILS – ' + r.label)},${S(r.st === 'fail' ? 'Voldoet niet' : 'Aandacht')},$);`);
+      for (let a = 0; a < mem.length; a += 5000) add.push(`#${id++}=IFCRELASSIGNSTOGROUP(${G()},${OH},$,$,(${mem.slice(a, a + 5000).join(',')}),$,#${g});`);
+    });
     reps.push({ start: m.dataEnd, end: m.dataEnd, text: '\n' + add.join('\n') + '\n' });
     return [...pieces(m, reps, 0, m.dataEnd), tail(m)];
   }

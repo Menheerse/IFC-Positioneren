@@ -344,7 +344,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 .qt tr.g td { font-weight: 600; background: var(--faint); cursor: pointer; } .qt tr.s td:first-child { padding-left: 18px; } .qt tr.s { cursor: pointer; }
 .qt tr.s:hover td, .qt tr.g:hover td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .qt tr.tot td { font-weight: 700; border-top: 2px solid var(--line); }
-.ilsbar { grid-template-columns: 1fr; } .ilsg { font-weight: 700; font-size: 12.5px; margin: 8px 0 0; padding-top: 4px; border-top: 1px solid var(--line); } .ilsx { align-items: center; } .ilsbar select { max-width: 100%; }
+.ilsbar { grid-template-columns: 1fr; } .ilssw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); } .ilsg { font-weight: 700; font-size: 12.5px; margin: 8px 0 0; padding-top: 4px; border-top: 1px solid var(--line); } .ilsx { align-items: center; } .ilsbar select { max-width: 100%; }
 .ilslist { display: grid; gap: 4px; margin: 6px 0; }
 .ilsr { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; align-items: start; border: 1px solid var(--faint); border-left: 4px solid var(--line); border-radius: 5px; padding: 6px 8px; font-size: 12.5px; }
 .ilsr .ic { font-weight: 700; text-align: center; } .ilsr b { font-weight: 600; } .ilsr .tx { color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; } .ilsr button { min-height: 26px; padding: 2px 8px; font-size: 12px; }
@@ -386,7 +386,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.36, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.36</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.37, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.37</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -653,7 +653,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.36 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.37 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -821,7 +821,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
         <li>3.7, 4.6 en 4.8 hangen af van projectafspraken; die staan er als 'handmatig'.</li>
       </ul>
       <p><b>Toetsen op ILS Ontwerp &amp; Engineering</b>: kies bij <i>Toetsen op</i> de ILS O&amp;E (template 724XXX, BWK-CON-INS-BWF) en de fase <b>TO</b> of <b>UO</b> (UO bevat ook de eisen van TO). De app deelt elk element in bij een objectgroep op zijn NL-SfB-code (bijv. 21.12 → 21.1* Buitenwanden; niet constructief) en toetst per groep de gevraagde aspecten: bouwlaag, NL-SfB, entiteit (moet een van de toegestane entiteiten zijn), naam, materiaal, vorm, systeem, en de eigenschappen zoals FireRating, LoadBearing, IsExternal, ThermalTransmittance, AcousticRating, Manufacturer of de Nederlandse naam uit de ILS (in welke eigenschappenset dan ook, van het element of zijn type). Eisen voor onderdelen (isolatie, sparing, kozijn, vlakvulling, wapening) zijn geen losse elementen en worden niet getoetst.</p>
-      <p><b>IFC afwijkingen</b> exporteert van het getoetste model (als zip, zoals de gewone export) een IFC met alleen de elementen die niet voldoen (rood) of aandacht vragen (oranje), om terug te geven aan de modelleur of te openen in je eigen viewer.</p>
+      <p><b>IFC afwijkingen</b> exporteert van het getoetste model (als zip, zoals de gewone export) een IFC met alleen de elementen die niet voldoen of aandacht vragen. Elke toetsregel heeft een eigen kleur (het vlakje in de lijst en de kolom <i>Kleur in IFC</i> in Excel); een element krijgt de kleur van de eerste regel waaraan het niet voldoet. In de eigenschappenset <i>Toets ILS</i> staan per element alle regels, en per regel is er een groep (IfcGroup), zodat je in je viewer per regel kunt filteren, om terug te geven aan de modelleur of te openen in je eigen viewer.</p>
       <p>De toets en het rapport gaan alleen over wat in het model zit: objectgroepen, ruimten, installaties en eigenschappen waarvoor geen elementen in het model staan, komen er niet in voor (een constructiemodel wordt dus alleen op constructieve elementen getoetst). Openingen, ruimten, rasters en annotaties tellen niet mee als element. De toets kijkt naar het IFC-bestand zoals het geladen is, niet naar verplaatsingen in de app.</p>
       <h3 id="h-export">11. Exporteren</h3>
       <ul>
@@ -2449,7 +2449,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
         else if (d.fn === 'findProp') res = IFC.findProp(M, d.pset, d.prop, d.value, d.fromType);
         else if (d.fn === 'sameType') res = IFC.sameType(M, d.pid);
         else if (d.fn === 'ilsData') res = IFC.ilsData(M);
-        else if (d.fn === 'ilsExport') { const keep = new Set(d.cols.map(c => c[0])), X = IFC.load(IFC.filter(M, M.prodIds.filter(p => !keep.has(p))).bytes, M.name); res = new Blob(IFC.colourExport(X, d.cols)); }
+        else if (d.fn === 'ilsExport') { const keep = new Set(d.cols.map(c => c[0])), X = IFC.load(IFC.filter(M, M.prodIds.filter(p => !keep.has(p))).bytes, M.name); res = new Blob(IFC.colourExport(X, d.cols, d.rules)); }
         else if (d.fn === 'propPresence') { const r = IFC.propPresence(M, d.ids, d.names); post({ type: 'reply', rid: d.rid, res: r }, [r.buffer]); return; }
         else if (d.fn === 'propCat') res = IFC.propCatalog(M);
         else if (d.fn === 'propVals') { const r = IFC.propValues(M, d.pids, d.keys); post({ type: 'reply', rid: d.rid, res: r }, [r.n.buffer]); return; }
@@ -4406,27 +4406,32 @@ header h1 { font-size: 20px; white-space: nowrap; }
     if (!byG.size) add('Algemeen', 'Objectgroepen', 'warn', 'Geen enkel element valt in een objectgroep van de ILS; controleer de NL-SfB-codering.', [], 'Algemeen');
   }
   const ILS_IC = { ok: '✓', warn: '!', fail: '✗', info: 'i' };
+  // één kleur per toetsregel die niet voldoet of aandacht vraagt (in de volgorde van het rapport), voor de IFC-export, de lijst en Excel
+  const ILS_PAL = ['#E6194B', '#F58231', '#FFE119', '#4363D8', '#911EB4', '#42D4F4', '#F032E6', '#9A6324', '#800000', '#000075', '#FABED4', '#FFD8B1', '#DCBEFF', '#808000', '#469990', '#7F7F7F', '#BFEF45', '#AAFFC3', '#E0C000', '#C04080'];
+  const ilsRuleCol = X => { const c = new Map(); let k = 0; X.R.forEach((r, j) => { if ((r.st === 'fail' || r.st === 'warn') && r.items.length) c.set(j, ILS_PAL[k++ % ILS_PAL.length]); }); return c; };
+  const ilsRuleLabel = r => (r.grp && r.grp !== 'Algemeen' ? r.grp + ' › ' : r.id + ' ') + r.title;
   function ilsRender() {
     const X = ILS.res; if (!X) return;
     const c = { ok: 0, warn: 0, fail: 0, info: 0 }; for (const r of X.R) c[r.st]++;
     $('ilsInfo').innerHTML = `<b>${esc(X.md.name)}</b> · ${X.meth === 'oe' ? `ILS O&amp;E fase ${X.phase}` : 'BIM basis ILS'} · ${X.schema} · ${X.E.toLocaleString('nl-NL')} elementen · ${X.when.toLocaleString('nl-NL')}<div class="ilssum">${[['ok', '#2e8b57', 'voldoet'], ['warn', '#d98c00', 'aandacht'], ['fail', '#c62828', 'voldoet niet'], ['info', '', 'info']].map(([st, col, t]) => `<button type="button" data-ilsf="${st}" aria-pressed="${ILS.only === st}"${col ? ` style="color:${col}"` : ''} title="${ILS.only === st ? 'Toon weer alle punten' : 'Toon alleen deze punten'}">${ILS_IC[st]} ${c[st]} ${t}</button>`).join('')}${ILS.only ? '<button type="button" data-ilsf="" title="Toon alle punten">alles tonen</button>' : ''}</div>`;
-    let lastG = '';
-    $('ilsList').innerHTML = X.R.map((r, k) => ILS.only && r.st !== ILS.only ? '' : (r.grp && r.grp !== lastG ? `<div class="ilsg">${esc(lastG = r.grp)}</div>` : '') + `<div class="ilsr ${r.st}"><span class="ic" aria-label="${r.st}">${ILS_IC[r.st]}</span><div><b>${r.id} ${esc(r.title)}</b><div class="tx">${esc(r.text)}</div></div>${r.items.length ? `<button type="button" data-ilsk="${k}" title="Kies deze ${r.items.length} elementen in de tekening">Kies</button>` : '<span></span>'}</div>`).join('');
+    let lastG = ''; const RC = ilsRuleCol(X);
+    $('ilsList').innerHTML = X.R.map((r, k) => ILS.only && r.st !== ILS.only ? '' : (r.grp && r.grp !== lastG ? `<div class="ilsg">${esc(lastG = r.grp)}</div>` : '') + `<div class="ilsr ${r.st}"><span class="ic" aria-label="${r.st}">${ILS_IC[r.st]}</span><div><b>${RC.has(k) ? `<span class="ilssw" style="background:${RC.get(k)}" title="Kleur van deze regel in de IFC-export"></span>` : ''}${r.id} ${esc(r.title)}</b><div class="tx">${esc(r.text)}</div></div>${r.items.length ? `<button type="button" data-ilsk="${k}" title="Kies deze ${r.items.length} elementen in de tekening">Kies</button>` : '<span></span>'}</div>`).join('');
   }
 
   /* IFC met alleen de afwijkende elementen: rood = voldoet niet, oranje = aandacht */
   $('ilsIfc').addEventListener('click', async () => {
     const X = ILS.res; if (!X) { setMsg('Voer eerst de toets uit.', 'bad'); return; }
-    const m = X.md.m, st = new Map();
-    for (const r of X.R) { if (r.st !== 'fail' && r.st !== 'warn') continue; for (const i of r.items) if (st.get(i) !== 'fail') st.set(i, r.st); }
+    const m = X.md.m, st = new Map(), RC = ilsRuleCol(X), rules = [], rIdx = new Map();
+    X.R.forEach((r, j) => { if (!RC.has(j)) return; rIdx.set(j, rules.length); const h = RC.get(j); rules.push({ label: ilsRuleLabel(r), st: r.st, rgb: [1, 3, 5].map(o => parseInt(h.slice(o, o + 2), 16) / 255) }); });
+    // per element de regels waaraan het niet voldoet; eerst 'voldoet niet', dan 'aandacht' (de eerste bepaalt de kleur)
+    for (const pass of ['fail', 'warn']) X.R.forEach((r, j) => { if (r.st !== pass || !rIdx.has(j)) return; for (const i of r.items) { let l = st.get(i); if (!l) st.set(i, l = []); l.push(rIdx.get(j)); } });
     if (!st.size) { setMsg('Er zijn geen elementen die niet voldoen of aandacht vragen.', 'good'); return; }
     const b = $('ilsIfc'); b.disabled = true; setMsg(`IFC met ${st.size.toLocaleString('nl-NL')} afwijkende elementen wordt gemaakt…`);
     try {
-      const blob = await rpc(m, 'ilsExport', { cols: [...st].map(([i, s]) => [m.prodIds[i], s]) });
+      const blob = await rpc(m, 'ilsExport', { cols: [...st].map(([i, l]) => [m.prodIds[i], l]), rules });
       const base = X.md.name.replace(/\.ifc(zip|xml)?$/i, '').replace(/[\\/:*?"<>|]/g, '_') + ' - toets ILS afwijkingen', fn = base + '.zip';
       await saveFile(fn, await IFC.zipBlob(base + '.ifc', blob));   // als zip: zo kan het altijd gedownload worden (net als de gewone export)
-      const nf = [...st.values()].filter(x => x === 'fail').length;
-      setMsg(`Opgeslagen: ${fn} (met daarin het .ifc-bestand) — ${nf.toLocaleString('nl-NL')} rood (voldoet niet), ${(st.size - nf).toLocaleString('nl-NL')} oranje (aandacht).`, 'good');
+      setMsg(`Opgeslagen: ${fn} (met daarin het .ifc-bestand): ${st.size.toLocaleString('nl-NL')} elementen in ${rules.length} kleuren, één per toetsregel (zie de kleurvlakjes in de lijst). Per element staat in de set 'Toets ILS' aan welke regels het niet voldoet; per regel is er een groep.`, 'good');
     } catch (e) { setMsg('Exporteren lukte niet: ' + (e && e.message || e), 'bad'); }
     finally { b.disabled = false; }
   });
@@ -4454,8 +4459,8 @@ header h1 { font-size: 20px; white-space: nowrap; }
       title: X.meth === 'oe' ? `Toetsrapport ILS O&E – fase ${X.phase}` : 'Toetsrapport BIM basis ILS', sub: (X.meth === 'oe' ? `ILS Ontwerp en Engineering (template 724XXX, BWK-CON-INS-BWF), fase ${X.phase}` : 'BIM basis ILS versie 2 (BIM Loket / digiGO)') + ` · B-IM Menheerse · IFC Positioneren ${ver}`,
       meta: [['Model', X.md.name], ['Bestand', (m.src && m.src.file) || X.md.name], ['Projectnaam (IFC)', X.project || '–'], ['IFC-schema', X.schema], ['Elementen getoetst', n(X.E)], ['Datum toets', X.when.toLocaleString('nl-NL')]],
       C, summary: `${C.ok} van de ${tb} automatisch getoetste punten voldoen${C.fail ? `; ${C.fail} ${C.fail === 1 ? 'punt voldoet' : 'punten voldoen'} niet` : ''}${C.warn ? `; ${C.warn} ${C.warn === 1 ? 'punt vraagt' : 'punten vragen'} aandacht` : ''}.`,
-      rows: X.R.map(r => ({ id: r.id, title: r.grp && r.grp !== 'Algemeen' && r.title !== r.grp.slice(r.id.length + 1) ? r.title : r.title, st: r.st, text: r.text, n: r.items.length })),
-      det: X.R.filter(r => r.items.length && r.st !== 'ok').map(r => ({ id: r.id, title: r.title, st: r.st, n: r.items.length, items: r.items.map(i => [typeName(m.prodType[i])[0], X.names[i] || '', stName(i), (m.guids[i] || '') + (X.tags && X.tags[i] ? ` (${X.tags[i]})` : '')]) })),
+      rows: X.R.map((r, j) => ({ col: ilsRuleCol(X).get(j) || '', id: r.id, title: r.grp && r.grp !== 'Algemeen' && r.title !== r.grp.slice(r.id.length + 1) ? r.title : r.title, st: r.st, text: r.text, n: r.items.length })),
+      det: X.R.map((r, j) => [r, j]).filter(([r]) => r.items.length && r.st !== 'ok' && r.st !== 'info').map(([r, j]) => ({ col: ilsRuleCol(X).get(j) || '', id: r.id, title: r.title, st: r.st, n: r.items.length, items: r.items.map(i => [typeName(m.prodType[i])[0], X.names[i] || '', stName(i), (m.guids[i] || '') + (X.tags && X.tags[i] ? ` (${X.tags[i]})` : '')]) })),
       note: (X.meth === 'oe' ? 'De toets controleert de eisen van de ILS die' : 'De toets controleert de punten van de BIM basis ILS die') + ' uit het IFC-bestand af te leiden zijn. Doorsnijdingen, de juistheid van de gekozen entiteiten en projectafspraken (naamgeving, bouwfysica, projectspecifieke informatie) vragen een eigen beoordeling. Openingen, ruimten, rasters en annotaties tellen niet mee als element. Gemaakt met IFC Positioneren van B-IM Menheerse.',
       disc: ILS_DISC, revit: !!X.revit
     };
@@ -4497,31 +4502,41 @@ header h1 { font-size: 20px; white-space: nowrap; }
     const R1 = [[{ v: D.title, s: 1 }], [D.sub], [{ v: D.disc, s: 8 }], []];
     for (const [k, v] of D.meta) R1.push([{ v: k, s: 9 }, v]);
     R1.push([], [{ v: 'Voldoet', s: 3 }, D.C.ok, { v: 'Aandacht', s: 4 }, D.C.warn], [{ v: 'Voldoet niet', s: 5 }, D.C.fail, { v: 'Info / handmatig', s: 6 }, D.C.info], [D.summary], []);
-    const hdr1 = R1.push(['Punt', 'Onderdeel', 'Uitkomst', 'Toelichting', 'Aantal elementen'].map(v => ({ v, s: 2 })));
-    for (const r of D.rows) R1.push([{ v: r.id, s: 7 }, { v: r.title, s: 7 }, { v: ILS_SN[r.st], s: SI[r.st] }, { v: r.text, s: 7 }, r.n ? { v: r.n, s: 10 } : '']);
+    const hdr1 = R1.push(['Punt', 'Onderdeel', 'Uitkomst', 'Toelichting', 'Aantal elementen', 'Kleur in IFC'].map(v => ({ v, s: 2 })));
+    const colX = [...new Set(D.rows.map(r => r.col).filter(Boolean))], CS = new Map(colX.map((c, k) => [c, 11 + k]));
+    for (const r of D.rows) R1.push([{ v: r.id, s: 7 }, { v: r.title, s: 7 }, { v: ILS_SN[r.st], s: SI[r.st] }, { v: r.text, s: 7 }, r.n ? { v: r.n, s: 10 } : '', r.col ? { v: ' ', s: CS.get(r.col) } : '']);
     R1.push([]); const noteRow = R1.push([{ v: D.note, s: 7 }]), discRow = R1.push([{ v: D.disc, s: 8 }]);
     // samengevoegde cellen over de volle breedte (A t/m E): titel, regels met tekst over de hele pagina, en de toelichting onderaan
-    const M1 = ['A1:E1', 'A2:E2', 'A3:E3', `A${noteRow}:E${noteRow}`, `A${discRow}:E${discRow}`], H1 = { [noteRow]: 54 };
-    { const sr = R1.findIndex(r => r && r[0] === D.summary) + 1; if (sr) M1.push(`A${sr}:E${sr}`); }
-    const R2 = [[{ v: D.disc, s: 8 }], [], ['Punt', 'Onderdeel', 'Uitkomst', 'IFC-type', 'Naam', 'Bouwlaag', D.revit ? 'GlobalId (BAT-id)' : 'GlobalId'].map(v => ({ v, s: 2 }))];
-    for (const d of D.det) for (const it of d.items) R2.push([d.id, d.title, { v: ILS_SN[d.st], s: SI[d.st] }, ...it]);
+    const M1 = ['A1:F1', 'A2:F2', 'A3:F3', `A${noteRow}:F${noteRow}`, `A${discRow}:F${discRow}`], H1 = { [noteRow]: 54 };
+    { const sr = R1.findIndex(r => r && r[0] === D.summary) + 1; if (sr) M1.push(`A${sr}:F${sr}`); }
+    const R2 = [[{ v: D.disc, s: 8 }], [], ['Punt', 'Onderdeel', 'Uitkomst', 'IFC-type', 'Naam', 'Bouwlaag', D.revit ? 'GlobalId (BAT-id)' : 'GlobalId', 'Kleur in IFC'].map(v => ({ v, s: 2 }))];
+    for (const d of D.det) for (const it of d.items) R2.push([d.id, d.title, { v: ILS_SN[d.st], s: SI[d.st] }, ...it, d.col ? { v: ' ', s: CS.get(d.col) } : '']);
+    // blad Legenda: uitleg bij de kleuren
+    const R3 = [[{ v: 'Legenda kleuren', s: 1 }], [{ v: D.disc, s: 8 }], [], [{ v: 'Kleuren in de IFC-export (knop IFC afwijkingen)', s: 9 }],
+      [{ v: 'Elke toetsregel waaraan elementen niet voldoen of die aandacht vraagt, heeft een eigen kleur. In de IFC-export krijgt een element de kleur van de eerste regel waaraan het niet voldoet (regels die niet voldoen gaan voor regels die aandacht vragen). Alle regels van een element staan in de eigenschappenset "Toets ILS"; per regel is er een groep (IfcGroup) om in de viewer op te filteren.', s: 7 }], [],
+      ['Kleur', 'Punt', 'Onderdeel', 'Uitkomst', 'Aantal elementen'].map(v => ({ v, s: 2 }))];
+    for (const r of D.rows) if (r.col) R3.push([{ v: ' ', s: CS.get(r.col) }, { v: r.id, s: 7 }, { v: r.title, s: 7 }, { v: ILS_SN[r.st], s: SI[r.st] }, { v: r.n, s: 10 }]);
+    R3.push([], [{ v: 'Kleuren van de kolom Uitkomst', s: 9 }], ['Kleur', 'Uitkomst', 'Betekenis'].map(v => ({ v, s: 2 })));
+    for (const [st, t] of [['ok', 'Alle elementen voldoen aan deze regel.'], ['warn', 'Aandachtspunt: controleer en verbeter waar nodig.'], ['fail', 'Voldoet niet: een of meer elementen moeten worden aangepast.'], ['info', 'Ter informatie of handmatig te beoordelen (projectafspraken).']]) R3.push([{ v: ' ', s: SI[st] }, { v: ILS_SN[st], s: SI[st] }, { v: t, s: 7 }]);
+    const noteL = R3.push([]) + 1; R3.push([{ v: 'Een element kan aan meer regels niet voldoen; het telt dan bij elke regel mee. De IFC-export bevat alleen elementen die niet voldoen of aandacht vragen.', s: 7 }]);
     const fill = rgb => `<fill><patternFill patternType="solid"><fgColor rgb="FF${rgb}"/><bgColor indexed="64"/></patternFill></fill>`;
     const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <fonts count="4"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="10"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FFA61B1B"/><name val="Calibri"/></font></fonts>
-<fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill('E9ECEF')}${fill('E3F3EA')}${fill('FDF0D5')}${fill('FBE1E1')}${fill('EEF0F3')}</fills>
+<fills count="${7 + colX.length}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill('E9ECEF')}${fill('E3F3EA')}${fill('FDF0D5')}${fill('FBE1E1')}${fill('EEF0F3')}${colX.map(c => fill(c.slice(1).toUpperCase())).join('')}</fills>
 <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="11"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
+<cellXfs count="${11 + colX.length}"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
 <xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="0" fontId="2" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="0" fontId="2" fillId="5" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="0" fontId="2" fillId="6" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top"/></xf>
-<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top"/></xf></cellXfs>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top"/></xf>${colX.map((c, k) => `<xf numFmtId="0" fontId="0" fillId="${7 + k}" borderId="0" xfId="0" applyFill="1"/>`).join('')}</cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
     return zipStore([
-      { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+      { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
       { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
-      { name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Overzicht" sheetId="1" r:id="rId1"/><sheet name="Elementen" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">Overzicht!$${hdr1}:$${hdr1}</definedName><definedName name="_xlnm.Print_Titles" localSheetId="1">Elementen!$3:$3</definedName></definedNames></workbook>` },
-      { name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+      { name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Overzicht" sheetId="1" r:id="rId1"/><sheet name="Elementen" sheetId="2" r:id="rId2"/><sheet name="Legenda" sheetId="3" r:id="rId4"/></sheets><definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">Overzicht!$${hdr1}:$${hdr1}</definedName><definedName name="_xlnm.Print_Titles" localSheetId="1">Elementen!$3:$3</definedName></definedNames></workbook>` },
+      { name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/></Relationships>' },
       { name: 'xl/styles.xml', data: styles },
-      { name: 'xl/worksheets/sheet1.xml', data: sheet(R1, [18, 34, 16, 80, 16], M1, H1, 0) },
-      { name: 'xl/worksheets/sheet2.xml', data: sheet(R2, [8, 30, 14, 24, 48, 24, 26], ['A1:G1'], null, 3) }
+      { name: 'xl/worksheets/sheet1.xml', data: sheet(R1, [18, 34, 16, 80, 16, 12], M1, H1, 0) },
+      { name: 'xl/worksheets/sheet3.xml', data: sheet(R3, [10, 12, 60, 16, 16], ['A1:E1', 'A2:E2', 'A4:E4', 'A5:E5', `A${noteL}:E${noteL}`], { 5: 58, [noteL]: 30 }, 0) },
+      { name: 'xl/worksheets/sheet2.xml', data: sheet(R2, [8, 30, 14, 24, 48, 24, 26, 12], ['A1:H1'], null, 3) }
     ]);
   }
 
