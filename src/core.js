@@ -1667,6 +1667,70 @@ const IFC = (() => {
     const app = apps.join(' · '), revit = /revit/i.test(app) || /FILE_NAME\s*\([\s\S]*?revit/i.test(head.slice(0, head.indexOf('ENDSEC') > 0 ? head.indexOf('ENDSEC') : head.length));
     return { flags, F: ILS_F, st: TR.st, names: TR.names, tags, app, revit, storeys, schema: m.schema || '', project: pr ? unq(pr.args[2]) || unq(pr.args[5]) : '', spaces: sp, zones: zones.length, counts };
   }
+  /* Kleuren voor een toets-export: de vorm van elk object krijgt een eigen kleur (rood = voldoet niet, oranje = aandacht).
+     Bestaande IfcStyledItems op die vormen worden omgezet; vormen zonder stijl krijgen er een. cols: [[productId, 'fail'|'warn']]. */
+  function colourExport(m, cols) {
+    const ifc4 = /IFC4/i.test(m.schema || ''), N = m.maxId + 1, b = m.bytes, item = new Map(), reps = [];
+    const COL = { fail: [0.86, 0.1, 0.1, 'Toets: voldoet niet'], warn: [1, 0.55, 0, 'Toets: aandacht'] };
+    const seen = new Set();
+    const addItems = (rep, st, depth) => {   // IfcShapeRepresentation → items (en via IfcMappedItem de bron)
+      if (depth > 6 || seen.has(rep + ':' + st)) return; seen.add(rep + ':' + st);
+      const r = entity(m, rep); if (!r) return;
+      for (const it of refs(r.args[3])) {
+        if (!(item.get(it) === 'fail')) item.set(it, st);
+        const ie = entity(m, it);
+        if (ie && ie.type === 'IFCMAPPEDITEM') { const map = entity(m, ref(ie.args[0])); if (map) addItems(ref(map.args[1]), st, depth + 1); }
+      }
+    };
+    for (const [pid, st] of cols) {
+      const e = entity(m, pid); if (!e) continue;
+      const pds = entity(m, ref(e.args[6])); if (!pds) continue;
+      for (const rep of refs(pds.args[2])) addItems(rep, st, 0);
+    }
+    let id = m.maxId + 10; const add = [], style = {};
+    for (const st of ['fail', 'warn']) {
+      const [r, g, bl, nm] = COL[st], c = id++, sh = id++, ss = id++;
+      add.push(`#${c}=IFCCOLOURRGB($,${r.toFixed(3)},${g.toFixed(3)},${bl.toFixed(3)});`, `#${sh}=IFCSURFACESTYLESHADING(#${c}${ifc4 ? ',0.' : ''});`, `#${ss}=IFCSURFACESTYLE('${nm}',.BOTH.,(#${sh}));`);
+      if (ifc4) style[st] = ss; else { const pa = id++; add.push(`#${pa}=IFCPRESENTATIONSTYLEASSIGNMENT((#${ss}));`); style[st] = pa; }
+    }
+    const styled = new Set();
+    for (let k = 1; k < N; k++) {
+      if (!m.starts[k]) continue;
+      let q = m.starts[k]; const e = m.ends[k]; while (q < e && b[q] !== 61) q++; q++; while (b[q] === 32 || b[q] === 10 || b[q] === 13 || b[q] === 9) q++;
+      if (!is(b, q, 'IFCSTYLEDITEM(')) continue;
+      const se = entity(m, k); const it = se && ref(se.args[0]); if (!it || !item.has(it)) continue;
+      styled.add(it); reps.push({ start: m.starts[k], end: m.ends[k], text: `#${k}=IFCSTYLEDITEM(#${it},(#${style[item.get(it)]}),${se.args[2] || '$'});` });
+    }
+    for (const [it, st] of item) if (!styled.has(it)) add.push(`#${id++}=IFCSTYLEDITEM(#${it},(#${style[st]}),$);`);
+    reps.push({ start: m.dataEnd, end: m.dataEnd, text: '\n' + add.join('\n') + '\n' });
+    return [...pieces(m, reps, 0, m.dataEnd), tail(m)];
+  }
+  /* Toets ILS O&E: heeft een object (of zijn type) een ingevulde eigenschap met een van deze namen (in welke set dan ook)?
+     names: per sleutel een lijst namen; hoofdletters, spaties en leestekens tellen niet. Geeft 1/0 per object en sleutel. */
+  function propPresence(m, ids, names) {
+    const R = relIndex(m), K = names.length, out = new Uint8Array(ids.length * K), norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const want = new Map(); names.forEach((l, k) => { for (const nm of l) { const n = norm(nm); let a = want.get(n); if (!a) want.set(n, a = []); a.push(k); } });
+    const psMemo = new Map(), tMemo = new Map();
+    const ps = id => {
+      let r = psMemo.get(id); if (r) return r;
+      r = []; const e = entity(m, id);
+      if (e && (e.type === 'IFCPROPERTYSET' || e.type === 'IFCELEMENTQUANTITY')) for (const pid of refs(e.args[e.type === 'IFCPROPERTYSET' ? 4 : 5])) {
+        const p = entity(m, pid); if (!p) continue; const ks = want.get(norm(unq(p.args[0]))); if (!ks) continue;
+        let v = '';
+        if (p.type === 'IFCPROPERTYSINGLEVALUE') v = valText(m, p.args[2]); else if (QUANTITY_UNIT[p.type] || p.type === 'IFCQUANTITYCOUNT') v = valText(m, p.args[3]);
+        else if (p.type === 'IFCPROPERTYENUMERATEDVALUE' || p.type === 'IFCPROPERTYLISTVALUE') v = (p.args[2] || '').replace(/[()$]/g, '').trim();
+        if (v && v !== 'Onbekend') r.push(...ks);
+      }
+      psMemo.set(id, r); return r;
+    };
+    ids.forEach((id, x) => {
+      const o = x * K, put = l => { for (const k of l) out[o + k] = 1; };
+      const tid = R.typeOf.get(id);
+      if (tid) { let tl = tMemo.get(tid); if (!tl) { tl = []; const te = entity(m, tid); if (te) for (const p of refs(te.args[5])) tl.push(...ps(p)); tMemo.set(tid, tl); } put(tl); }
+      for (const p of R.props.get(id) || []) put(ps(p));
+    });
+    return out;
+  }
   /* Systemen (IfcSystem en subtypes) per object, via IfcRelAssignsToGroup. Het systeemtype staat bij Revit in ObjectType,
      vaak met een code ervoor (W5501_Gekoeld water); daaruit volgt een NL-SfB-code (55.01). */
   const SYS_T = /^IFC(SYSTEM|DISTRIBUTIONSYSTEM|DISTRIBUTIONCIRCUIT|BUILDINGSYSTEM|BUILTSYSTEM)$/;
@@ -2351,6 +2415,6 @@ const IFC = (() => {
     memo.set(C.name, res); return res;
   }
 
-  return { load, split, geometry, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, sameType, discInfo, quantities, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
+  return { load, split, geometry, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, propPresence, colourExport, sameType, discInfo, quantities, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
 })();
 if (typeof module !== 'undefined') module.exports = IFC;
