@@ -1787,6 +1787,59 @@ const IFC = (() => {
     });
     return out;
   }
+  /* IDS (buildingSMART Information Delivery Specification): toets per specificatie.
+     specs: [{ app: [facet], req: [facet], min, max }], facet: { t: 'entity'|'attribute'|'property'|'classification'|'material'|'partOf',
+     name, pdt, value, pset, base, system, card: 'required'|'prohibited'|'optional' }; een waarde is een 'matcher':
+     { eq } | { en: [] } | { re } | { min, max, minEx, maxEx, len, minLen, maxLen } (null = alleen aanwezig zijn).
+     Geeft per specificatie: app (objectnummers die eraan voldoen), fail: per eis de objectnummers die niet voldoen. */
+  function idsCheck(m, specs) {
+    const SD = solData(m), cls = classes(m), N = m.prodIds.length, R = relIndex(m);
+    const num = v => { const x = parseFloat(String(v).replace(',', '.')); return /^[-+]?\d*[.,]?\d+(e[-+]?\d+)?$/i.test(String(v).trim()) ? x : NaN; };
+    const reC = new Map(), rx = p => { let r = reC.get(p); if (!r) { try { r = new RegExp('^(?:' + p.replace(/\\p\{[^}]*\}/g, '.') + ')$', 'u'); } catch (e) { r = /^$/; } reC.set(p, r); } return r; };
+    const eq1 = (a, b) => { if (a == null) return false; a = String(a); b = String(b);
+      if (a === b) return true; const x = num(a), y = num(b);
+      if (isFinite(x) && isFinite(y)) return Math.abs(x - y) <= 1e-6 * Math.max(1, Math.abs(y));
+      if (/^(true|false)$/i.test(a) && /^(true|false)$/i.test(b)) return a.toLowerCase() === b.toLowerCase();
+      return false; };
+    const match = (mt, v) => {
+      if (!mt) return v != null && v !== '';
+      if (v == null) return false;
+      if (mt.eq != null) return eq1(v, mt.eq);
+      if (mt.en) return mt.en.some(e => eq1(v, e));
+      if (mt.re != null && !rx(mt.re).test(String(v))) return false;
+      const x = num(v);
+      if (mt.min != null && !(x >= mt.min)) return false; if (mt.max != null && !(x <= mt.max)) return false;
+      if (mt.minEx != null && !(x > mt.minEx)) return false; if (mt.maxEx != null && !(x < mt.maxEx)) return false;
+      const L = String(v).length;
+      if (mt.len != null && L !== mt.len) return false; if (mt.minLen != null && L < mt.minLen) return false; if (mt.maxLen != null && L > mt.maxLen) return false;
+      return true; };
+    const pdtOf = i => { const e = entity(m, m.prodIds[i]); if (!e) return ''; const a = e.args, l = (a[a.length - 1] || '').trim();
+      let v = /^\.[A-Z0-9_]+\.$/.test(l) ? l.slice(1, -1) : '';
+      if (!v || v === 'NOTDEFINED') { const t = R.typeOf.get(m.prodIds[i]), te = t && entity(m, t); if (te) { const q = (te.args[te.args.length - 1] || '').trim(); if (/^\.[A-Z0-9_]+\.$/.test(q)) v = q.slice(1, -1); if (v === 'USERDEFINED') v = unq(te.args[te.args.length - 2] || '') || v; } }
+      if (v === 'USERDEFINED') v = unq(a[4]) || v; return v; };
+    const attrOf = (i, n) => { const d = SD[i]; if (!d) return null; const e = entity(m, m.prodIds[i]), a = e ? e.args : [];
+      switch (String(n).toLowerCase()) { case 'globalid': return d.guid; case 'name': return d.name || null; case 'description': return d.desc || null; case 'objecttype': return unq(a[4]) || null;
+        case 'tag': return d.tag || null; case 'longname': return /^IFC(SPACE|BUILDINGSTOREY|BUILDING|SITE|ZONE)$/.test(e && e.type) ? unq(a[7]) || null : null; case 'predefinedtype': return pdtOf(i) || null; default: return null; } };
+    // 'match' | 'mismatch' | 'absent'
+    const facet = (f, i) => {
+      const d = SD[i]; if (!d) return 'absent';
+      if (f.t === 'entity') { if (!match(f.name, d.ifc.toUpperCase()) && !(f.name && f.name.eq && d.ifc.toUpperCase() === String(f.name.eq).toUpperCase())) return 'mismatch'; return !f.pdt || match(f.pdt, pdtOf(i)) || (f.pdt.eq && String(pdtOf(i)).toUpperCase() === String(f.pdt.eq).toUpperCase()) ? 'match' : 'mismatch'; }
+      if (f.t === 'attribute') { const v = attrOf(i, f.name && f.name.eq || ''); if (v == null || v === '') return 'absent'; return match(f.value, v) ? 'match' : 'mismatch'; }
+      if (f.t === 'property') { let seen = false;
+        for (const ps of d.ps) { if (ps.cls || !match(f.pset, ps.name)) continue; for (const [k, v] of ps.props) { if (!match(f.base, k)) continue; if (v == null || v === '') continue; seen = true; if (match(f.value, v)) return 'match'; } }
+        return seen ? 'mismatch' : 'absent'; }
+      if (f.t === 'classification') { const L = (cls[i] || []).filter(k => !/afgeleid/i.test(k)); let seen = false;
+        for (const k of L) { const [sys, code, nm] = k.split('\u0001'); if (f.system && !match(f.system, sys)) continue; seen = true; if (!f.value || match(f.value, code) || match(f.value, nm)) return 'match'; }
+        return seen ? 'mismatch' : 'absent'; }
+      if (f.t === 'material') { const L = d.mat ? d.mat.split(', ') : []; if (!L.length) return 'absent'; return !f.value || L.some(x => match(f.value, x)) ? 'match' : 'mismatch'; }
+      return 'match';   // partOf e.d.: niet getoetst
+    };
+    return specs.map(sp => {
+      const app = []; for (let i = 0; i < N; i++) if (SD[i] && sp.app.every(f => facet(f, i) === 'match')) app.push(i);
+      const fail = sp.req.map(f => app.filter(i => { const r = facet(f, i); return f.card === 'prohibited' ? r === 'match' : f.card === 'optional' ? r === 'mismatch' : r !== 'match'; }));
+      return { app, fail };
+    });
+  }
   /* Systemen (IfcSystem en subtypes) per object, via IfcRelAssignsToGroup. Het systeemtype staat bij Revit in ObjectType,
      vaak met een code ervoor (W5501_Gekoeld water); daaruit volgt een NL-SfB-code (55.01). */
   const SYS_T = /^IFC(SYSTEM|DISTRIBUTIONSYSTEM|DISTRIBUTIONCIRCUIT|BUILDINGSYSTEM|BUILTSYSTEM)$/;
@@ -2471,6 +2524,6 @@ const IFC = (() => {
     memo.set(C.name, res); return res;
   }
 
-  return { load, split, geometry, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, propPresence, colourExport, sameType, discInfo, quantities, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
+  return { load, split, geometry, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, propPresence, colourExport, idsCheck, sameType, discInfo, quantities, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
 })();
 if (typeof module !== 'undefined') module.exports = IFC;

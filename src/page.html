@@ -344,7 +344,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 .qt tr.g td { font-weight: 600; background: var(--faint); cursor: pointer; } .qt tr.s td:first-child { padding-left: 18px; } .qt tr.s { cursor: pointer; }
 .qt tr.s:hover td, .qt tr.g:hover td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .qt tr.tot td { font-weight: 700; border-top: 2px solid var(--line); }
-.ilsbar { grid-template-columns: 1fr; } .ilsbt { display: flex; flex-direction: column; gap: 4px; } .ilsr button[aria-pressed="true"] { background: var(--ink); color: var(--panel); } .ilssw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); } .ilsg { font-weight: 700; font-size: 12.5px; margin: 8px 0 0; padding-top: 4px; border-top: 1px solid var(--line); } .ilsx { align-items: center; } .ilsbar select { max-width: 100%; }
+.ilsbar { grid-template-columns: 1fr; } .ilsbt { display: flex; flex-direction: column; gap: 4px; } .ilsx1 { display: inline-flex; gap: 3px; align-items: center; font-size: 11.5px; white-space: nowrap; color: var(--muted); } .ilsr button[aria-pressed="true"] { background: var(--ink); color: var(--panel); } .ilssw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); } .ilsg { font-weight: 700; font-size: 12.5px; margin: 8px 0 0; padding-top: 4px; border-top: 1px solid var(--line); } .ilsx { align-items: center; } .ilsbar select { max-width: 100%; }
 .ilslist { display: grid; gap: 4px; margin: 6px 0; }
 .ilsr { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; align-items: start; border: 1px solid var(--faint); border-left: 4px solid var(--line); border-radius: 5px; padding: 6px 8px; font-size: 12.5px; }
 .ilsr .ic { font-weight: 700; text-align: center; } .ilsr b { font-weight: 600; } .ilsr .tx { color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; } .ilsr button { min-height: 26px; padding: 2px 8px; font-size: 12px; }
@@ -415,7 +415,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.44, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.44</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.46, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.46</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -669,7 +669,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       </section>
       <section id="ilsbox">
         <div class="head"><h2>Toets ILS</h2></div>
-        <div class="qbar ilsbar"><label>Toetsen op<select id="ilsMethod" title="Waarop het model wordt getoetst"><option value="basis">BIM basis ILS (versie 2)</option><option value="oe">ILS De Nijs bouw en ontwikkeling (IFC2x3 TC1)</option></select></label><label id="ilsPhaseL" hidden>Fase<select id="ilsPhase" title="Welke fase van de ILS; per fase gelden de eisen die in het document bij die fase zijn aangevinkt"><option value="VO">VO – Voorontwerp</option><option value="DO">DO – Definitief ontwerp</option><option value="TO">TO – Technisch ontwerp (bestek)</option><option value="UO">UO – Uitvoeringsgereed ontwerp</option></select></label><label>Model<select id="ilsModel" title="Welk model wordt getoetst"></select></label></div>
+        <div class="qbar ilsbar"><label>Toetsen op<select id="ilsMethod" title="Waarop het model wordt getoetst"><option value="basis">BIM basis ILS (versie 2)</option><option value="oe">ILS De Nijs bouw en ontwikkeling (IFC2x3 TC1)</option><option value="ids">IDS inladen…</option></select></label><div id="idsRow" class="row" hidden style="align-items:center"><span class="sub" id="idsName">Nog geen IDS geladen.</span><button type="button" class="small" id="idsPick" title="Kies een IDS-bestand (.ids of .xml, buildingSMART Information Delivery Specification)">IDS-bestand kiezen…</button><input type="file" id="idsFile" accept=".ids,.xml" hidden></div><label id="ilsPhaseL" hidden>Fase<select id="ilsPhase" title="Welke fase van de ILS; per fase gelden de eisen die in het document bij die fase zijn aangevinkt"><option value="VO">VO – Voorontwerp</option><option value="DO">DO – Definitief ontwerp</option><option value="TO">TO – Technisch ontwerp (bestek)</option><option value="UO">UO – Uitvoeringsgereed ontwerp</option></select></label><label>Model<select id="ilsModel" title="Welk model wordt getoetst"></select></label></div>
         <div class="row"><button type="button" class="small primary" id="ilsRun" title="Toets het gekozen model aan de BIM basis ILS (versie 2)">Toets uitvoeren</button></div>
         <div class="row ilsx"><span class="sub">Rapport:</span><button type="button" class="small" data-ilsx="xlsx" title="Toetsrapport als Excel-bestand, met alle elementen die niet voldoen">Excel</button><button type="button" class="small" id="ilsIfc" title="Exporteer een IFC met alleen de elementen die niet voldoen (rood) of aandacht vragen (oranje)">IFC afwijkingen</button></div>
         <p class="sub" id="ilsInfo" aria-live="polite"></p>
@@ -682,7 +682,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.44 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.46 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -850,7 +850,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>3.7, 4.6 en 4.8 hangen af van projectafspraken; die staan er als 'handmatig'.</li>
       </ul>
       <p><b>Toetsen op ILS De Nijs bouw en ontwikkeling</b>: kies bij <i>Toetsen op</i> de ILS De Nijs (organisatiebrede template op basis van ILS Ontwerp en Engineering, IFC2x3 TC1) en de fase <b>VO</b>, <b>DO</b>, <b>TO</b> of <b>UO</b>. Per fase gelden precies de eisen die in het document bij die fase zijn aangevinkt. De app deelt elk element in bij een objectgroep op zijn NL-SfB-code (bijv. 21.12 → 21.1* Buitenwanden; niet constructief; ook een code uit Uniformat of de typenaam telt hiervoor) en toetst per groep de gevraagde aspecten. Eigenschappen worden gezocht op de IFC-naam uit de ILS (bijv. FireRating, LoadBearing, IsExternal, ThermalTransmittance, AcousticRating) of de Nederlandse naam (bijv. Brandwerendheid, Milieuklasse, Kozijnmerk), in welke eigenschappenset dan ook, van het element of zijn type; aspecten die in de ILS een attribuut zijn (Ruimtenummer = Name, Ruimtenaam = LongName, Ruimtefunctie = ObjectType, Deurnummer = Tag) worden op dat attribuut getoetst. Elementen met een andere entiteit dan de ILS noemt, krijgen een aandachtspunt. Eisen voor onderdelen (isolatie, sparing, kozijn, vlakvulling, wapening) zijn geen losse elementen en worden niet getoetst.</p>
-      <p><b>IFC afwijkingen</b> maakt van het getoetste model een IFC (in een zip, net als de gewone export) met alleen de elementen die niet voldoen of aandacht vragen. Zo kun je de modelleur precies laten zien wat er moet gebeuren.</p>
+      <p><b>IDS inladen</b>: kies bij <i>Toetsen op</i> de optie <b>IDS inladen…</b> en selecteer een IDS-bestand (.ids of .xml, de buildingSMART Information Delivery Specification, versie 1.0 of 0.9). De app onthoudt het laatst geladen IDS. Per specificatie zie je op hoeveel elementen hij van toepassing is (applicability) en per eis (requirement) welke elementen niet voldoen. Getoetst worden entiteit (met PredefinedType), attributen (Name, Description, ObjectType, Tag, LongName, GlobalId, PredefinedType), eigenschappen (set, naam en waarde, ook van het type), classificatie (systeem en code) en materiaal, met vaste waarden, keuzelijsten, patronen en grenzen. Verplicht, optioneel en niet-toegestaan worden meegenomen, ook voor de specificatie als geheel. Relaties (partOf) worden niet getoetst.</p>
+      <p><b>IFC afwijkingen</b> maakt van het getoetste model een IFC (in een zip, net als de gewone export) met alleen de elementen die niet voldoen of aandacht vragen. Zo kun je de modelleur precies laten zien wat er moet gebeuren. Welke regels meegaan, kies je met het vinkje <b>in IFC</b> bij elke regel (standaard alle regels die niet voldoen of aandacht vragen). Zet je bijvoorbeeld alleen 3.3 aan, dan bevat de export alleen de elementen die op de verkeerde bouwlaaghoogte liggen.</p>
       <ul>
         <li><b>Elke toetsregel een eigen kleur.</b> In de lijst staat bij elke regel die niet voldoet of aandacht vraagt een gekleurd vlakje; in die kleur staan de elementen in de IFC. In Excel zie je dezelfde kleuren in de kolom <i>Kleur in IFC</i> en op het blad <i>Legenda</i>.</li>
         <li><b>Een element met meer fouten</b> kan maar één kleur hebben. Het krijgt de kleur van de <b>eerste</b> regel waaraan het niet voldoet: eerst de regels die niet voldoen, dan de regels die aandacht vragen, en verder in de volgorde van de lijst (3.x vóór 4.x). Voorbeeld: een element zonder materiaal (4.7) dat ook op de verkeerde bouwlaag staat (3.3), wordt getoond in de kleur van 3.3.</li>
@@ -2489,6 +2490,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         else if (d.fn === 'findProp') res = IFC.findProp(M, d.pset, d.prop, d.value, d.fromType);
         else if (d.fn === 'sameType') res = IFC.sameType(M, d.pid);
         else if (d.fn === 'ilsData') res = IFC.ilsData(M);
+        else if (d.fn === 'idsCheck') res = IFC.idsCheck(M, d.specs);
         else if (d.fn === 'ilsExport') { const keep = new Set(d.cols.map(c => c[0])), X = IFC.load(IFC.filter(M, M.prodIds.filter(p => !keep.has(p))).bytes, M.name); res = new Blob(IFC.colourExport(X, d.cols, d.rules)); }
         else if (d.fn === 'propPresence') { const r = IFC.propPresence(M, d.ids, d.names); post({ type: 'reply', rid: d.rid, res: r }, [r.buffer]); return; }
         else if (d.fn === 'propCat') res = IFC.propCatalog(M);
@@ -4306,10 +4308,10 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   }
   new MutationObserver(() => { if (!$('ilsbox').classList.contains('closed')) ilsModels(); }).observe($('ilsbox'), { attributes: true, attributeFilter: ['class'] });
   $('ilsModel').addEventListener('focus', ilsModels);
-  const ilsMeth = () => { $('ilsPhaseL').hidden = $('ilsMethod').value !== 'oe'; try { localStorage.setItem('ifcpos.ilsMethod', $('ilsMethod').value); localStorage.setItem('ifcpos.ilsPhase', $('ilsPhase').value); } catch (e) {} };
+  const ilsMeth = user => { $('ilsPhaseL').hidden = $('ilsMethod').value !== 'oe'; idsShow(); if (user && $('ilsMethod').value === 'ids' && IDS && !IDS.doc) $('idsFile').click(); try { localStorage.setItem('ifcpos.ilsMethod', $('ilsMethod').value); localStorage.setItem('ifcpos.ilsPhase', $('ilsPhase').value); } catch (e) {} };
   try { const a = localStorage.getItem('ifcpos.ilsMethod'), b = localStorage.getItem('ifcpos.ilsPhase'); if (a) $('ilsMethod').value = a; if (b) $('ilsPhase').value = b; } catch (e) {}
   ilsMeth();
-  for (const id of ['ilsMethod', 'ilsPhase']) $(id).addEventListener('change', () => { ilsMeth(); ILS.res = null; $('ilsList').innerHTML = ''; $('ilsInfo').textContent = ''; });
+  for (const id of ['ilsMethod', 'ilsPhase']) $(id).addEventListener('change', () => { ilsMeth(id === 'ilsMethod'); ILS.res = null; $('ilsList').innerHTML = ''; $('ilsInfo').textContent = ''; });
   $('ilsModel').addEventListener('change', () => { ILS.res = null; $('ilsList').innerHTML = ''; $('ilsInfo').textContent = ''; });
   async function ilsRun() {
     const md = S.models.find(x => String(x.id) === $('ilsModel').value); if (!md) { setMsg('Laad eerst een IFC.', 'bad'); return; }
@@ -4326,6 +4328,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       const share = (bad, of, badT, okT) => bad.length ? `${n(bad.length)} van ${n(of)} ${badT}.` : `Alle ${n(of)} ${okT}.`;
       const meth = $('ilsMethod').value, phase = $('ilsPhase').value;
       if (meth === 'oe') await ilsOE({ md, m, D, el, E, add, n, phase });
+      else if (meth === 'ids') await ilsIDS({ m, add, n });
       else {
       // 3.1 bestandsnaam
       const fn = (m.src && m.src.file || md.name).replace(/\.ifc(zip|xml)?$/i, ''), parts = fn.split(/[_\-]/).filter(Boolean);
@@ -4420,7 +4423,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       add('4.7', 'Materiaal (IfcMaterial)', noM.length ? 'fail' : 'ok', share(noM, E, 'elementen zonder materiaal', 'elementen hebben een materiaal'), noM);
       add('4.8', 'Projectspecifiek', 'info', 'Handmatig: welke informatie verder nodig is, staat in de projectafspraken (BIM-uitvoeringsplan).');
       }
-      ILS.only = ''; ILS.res = { meth, phase, md, R, E, tags: D.tags, revit: D.revit, when: new Date(), schema: D.schema, names: D.names, st: D.st, storeys: D.storeys, project: D.project };
+      ILS.only = ''; ILS.noExp = new Set(); ILS.res = { meth, phase, ids: IDS.doc && IDS.doc.title, md, R, E, tags: D.tags, revit: D.revit, when: new Date(), schema: D.schema, names: D.names, st: D.st, storeys: D.storeys, project: D.project };
       ilsRender();
     } catch (e) { $('ilsInfo').textContent = 'Toetsen lukte niet: ' + (e && e.message || e); }
     finally { $('ilsRun').disabled = false; }
@@ -4485,6 +4488,88 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     }
     if (!byG.size) add('Algemeen', 'Objectgroepen', 'warn', 'Geen enkel element valt in een objectgroep van de ILS; controleer de NL-SfB-codering.', [], 'Algemeen');
   }
+
+  /* --- IDS (buildingSMART Information Delivery Specification) inlezen en toetsen --- */
+  var IDS = { doc: null };   // var: ilsMeth() roept idsShow() al aan voordat dit blok is uitgevoerd
+  function idsParse(xml) {
+    const dom = new DOMParser().parseFromString(xml, 'application/xml');
+    if (dom.getElementsByTagName('parsererror').length) throw new Error('Dit is geen geldig XML-bestand.');
+    const kids = (el, nm) => el ? [...el.children].filter(c => c.localName === nm) : [], kid = (el, nm) => kids(el, nm)[0] || null, txt = el => el ? el.textContent.trim() : '';
+    const root = dom.documentElement; if (!root || root.localName !== 'ids') throw new Error('Dit bestand is geen IDS (geen <ids>-element).');
+    const value = el => {   // <simpleValue> of <xs:restriction>
+      if (!el) return null; const sv = kid(el, 'simpleValue'); if (sv) return { eq: txt(sv) };
+      const r = kid(el, 'restriction'); if (!r) return txt(el) ? { eq: txt(el) } : null;
+      const out = {}, en = kids(r, 'enumeration').map(e => e.getAttribute('value')); if (en.length) out.en = en;
+      const pt = kids(r, 'pattern').map(e => e.getAttribute('value')); if (pt.length) out.re = pt.join('|');
+      for (const [k, nm] of [['min', 'minInclusive'], ['max', 'maxInclusive'], ['minEx', 'minExclusive'], ['maxEx', 'maxExclusive'], ['len', 'length'], ['minLen', 'minLength'], ['maxLen', 'maxLength']]) { const e = kid(r, nm); if (e) out[k] = parseFloat(e.getAttribute('value')); }
+      return out;
+    };
+    const facets = el => el ? [...el.children].map(f => {
+      const t = f.localName, card = f.getAttribute('cardinality') || ({ required: 'required', prohibited: 'prohibited', optional: 'optional' }[f.getAttribute('use')] ||
+        (f.getAttribute('maxOccurs') === '0' ? 'prohibited' : f.getAttribute('minOccurs') === '0' ? 'optional' : 'required'));
+      const o = { t, card };
+      if (t === 'entity') { o.name = value(kid(f, 'name')); o.pdt = value(kid(f, 'predefinedType')); }
+      else if (t === 'attribute') { o.name = value(kid(f, 'name')); o.value = value(kid(f, 'value')); }
+      else if (t === 'property') { o.pset = value(kid(f, 'propertySet')); o.base = value(kid(f, 'baseName')) || value(kid(f, 'name')); o.value = value(kid(f, 'value')); o.dt = f.getAttribute('dataType') || ''; }
+      else if (t === 'classification') { o.system = value(kid(f, 'system')); o.value = value(kid(f, 'value')); }
+      else if (t === 'material') o.value = value(kid(f, 'value'));
+      else if (t === 'partOf') o.rel = f.getAttribute('relation') || '';
+      return o;
+    }) : [];
+    const info = kid(root, 'info'), specs = kids(kid(root, 'specifications'), 'specification').map((sp, k) => {
+      const ap = kid(sp, 'applicability');
+      const min = ap && ap.getAttribute('minOccurs') != null ? +ap.getAttribute('minOccurs') : sp.getAttribute('minOccurs') != null ? +sp.getAttribute('minOccurs') : 0;
+      const mx = ap && ap.getAttribute('maxOccurs') != null ? ap.getAttribute('maxOccurs') : sp.getAttribute('maxOccurs') || 'unbounded';
+      return { name: sp.getAttribute('name') || `Specificatie ${k + 1}`, desc: sp.getAttribute('description') || sp.getAttribute('instructions') || '', ifc: sp.getAttribute('ifcVersion') || '', app: facets(ap), req: facets(kid(sp, 'requirements')), min, max: mx === 'unbounded' ? Infinity : +mx };
+    });
+    if (!specs.length) throw new Error('Het IDS bevat geen specificaties.');
+    return { title: txt(kid(info, 'title')) || 'IDS', version: txt(kid(info, 'version')), author: txt(kid(info, 'author')), specs };
+  }
+  // facet in gewone taal, voor de lijst en het rapport
+  const idsV = v => !v ? '' : v.eq != null ? `= ${v.eq}` : v.en ? `= ${v.en.join(' / ')}` : [v.re != null ? `patroon ${v.re}` : '', v.min != null ? `≥ ${v.min}` : '', v.max != null ? `≤ ${v.max}` : '', v.minEx != null ? `> ${v.minEx}` : '', v.maxEx != null ? `< ${v.maxEx}` : '', v.len != null ? `lengte ${v.len}` : '', v.minLen != null ? `lengte ≥ ${v.minLen}` : '', v.maxLen != null ? `lengte ≤ ${v.maxLen}` : ''].filter(Boolean).join(', ');
+  const idsVn = v => !v ? '' : v.eq != null ? v.eq : v.en ? v.en.join(' / ') : v.re != null ? `/${v.re}/` : idsV(v);
+  function idsFacetText(f) {
+    const C = { required: '', prohibited: 'Niet toegestaan: ', optional: 'Indien aanwezig: ' }[f.card] || '';
+    if (f.t === 'entity') return C + `Entiteit ${idsVn(f.name)}${f.pdt ? ` (PredefinedType ${idsVn(f.pdt)})` : ''}`;
+    if (f.t === 'attribute') return C + `Attribuut ${idsVn(f.name)}${f.value ? ' ' + idsV(f.value) : ' ingevuld'}`;
+    if (f.t === 'property') return C + `Eigenschap ${idsVn(f.pset)} › ${idsVn(f.base)}${f.value ? ' ' + idsV(f.value) : ' ingevuld'}`;
+    if (f.t === 'classification') return C + `Classificatie${f.system ? ' ' + idsVn(f.system) : ''}${f.value ? ' ' + idsV(f.value) : ' aanwezig'}`;
+    if (f.t === 'material') return C + `Materiaal${f.value ? ' ' + idsV(f.value) : ' aanwezig'}`;
+    if (f.t === 'partOf') return C + `Onderdeel van${f.rel ? ' (' + f.rel + ')' : ''} – niet getoetst`;
+    return C + f.t;
+  }
+  function idsShow() {
+    if (!IDS) return; const on = $('ilsMethod').value === 'ids'; $('idsRow').hidden = !on;
+    $('idsName').textContent = IDS.doc ? `IDS: ${IDS.doc.title}${IDS.doc.version ? ' (versie ' + IDS.doc.version + ')' : ''} · ${IDS.doc.specs.length} specificaties` : 'Nog geen IDS geladen.';
+    $('idsPick').textContent = IDS.doc ? 'Ander IDS…' : 'IDS-bestand kiezen…';
+  }
+  try { const x = localStorage.getItem('ifcpos.ids'); if (x) IDS.doc = idsParse(x); } catch (e) {}
+  idsShow();
+  $('idsPick').addEventListener('click', () => $('idsFile').click());
+  $('idsFile').addEventListener('change', async () => {
+    const f = $('idsFile').files[0]; $('idsFile').value = ''; if (!f) return;
+    try { const x = await f.text(); IDS.doc = idsParse(x); IDS.doc.file = f.name; try { localStorage.setItem('ifcpos.ids', x); } catch (e) {}
+      ILS.res = null; $('ilsList').innerHTML = ''; $('ilsInfo').textContent = ''; idsShow(); setMsg(`IDS geladen: ${IDS.doc.title} (${IDS.doc.specs.length} specificaties). Tik op Toets uitvoeren.`, 'good');
+    } catch (e) { setMsg('IDS inlezen lukte niet: ' + (e.message || e), 'bad'); }
+  });
+  async function ilsIDS({ m, add, n }) {
+    if (!IDS.doc) throw new Error('Laad eerst een IDS-bestand (IDS-bestand kiezen…).');
+    const res = await rpc(m, 'idsCheck', { specs: IDS.doc.specs.map(s => ({ app: s.app, req: s.req })) });
+    add('IDS', IDS.doc.title, 'info', `Getoetst op het IDS '${IDS.doc.title}'${IDS.doc.version ? ' versie ' + IDS.doc.version : ''}${IDS.doc.author ? ' (' + IDS.doc.author + ')' : ''}: ${IDS.doc.specs.length} specificaties. Per specificatie: op welke elementen hij van toepassing is (applicability) en aan welke eisen die moeten voldoen (requirements).`, [], 'Algemeen');
+    IDS.doc.specs.forEach((sp, k) => {
+      const r = res[k], g = `${k + 1}. ${sp.name}`;
+      const appT = sp.app.length ? sp.app.map(idsFacetText).join(' én ') : 'alle elementen';
+      if (!r.app.length) { add(String(k + 1), 'Toepasbaar', sp.min > 0 ? 'fail' : 'info', `Geen elementen gevonden voor: ${appT}.${sp.min > 0 ? ' De specificatie is verplicht, dus dit model voldoet niet.' : ' De specificatie is optioneel; er is niets te toetsen.'}`, [], g); return; }
+      if (sp.max === 0) { add(String(k + 1), 'Niet toegestaan', 'fail', `${n(r.app.length)} elementen voldoen aan '${appT}', terwijl die volgens het IDS niet mogen voorkomen.`, r.app, g); return; }
+      add(String(k + 1), 'Toepasbaar', 'info', `${n(r.app.length)} ${r.app.length === 1 ? 'element' : 'elementen'}: ${appT}.${sp.desc ? ' ' + sp.desc : ''}${sp.ifc ? ' (IFC-versie in het IDS: ' + sp.ifc + ')' : ''}`, r.app, g);
+      sp.req.forEach((f, j) => {
+        const bad = r.fail[j], T = idsFacetText(f);
+        if (f.t === 'partOf') { add(String(k + 1), T, 'info', 'Relaties (partOf) toetst de app niet.', [], g); return; }
+        add(String(k + 1), T, bad.length ? 'fail' : 'ok', bad.length ? `${n(bad.length)} van ${n(r.app.length)} elementen voldoen niet.` : (r.app.length === 1 ? 'Het element voldoet.' : `Alle ${n(r.app.length)} elementen voldoen.`), bad, g);
+      });
+      if (!sp.req.length) add(String(k + 1), 'Eisen', 'info', 'Deze specificatie heeft geen eisen.', [], g);
+    });
+  }
   const ILS_IC = { ok: '✓', warn: '!', fail: '✗', info: 'i' };
   // één kleur per toetsregel die niet voldoet of aandacht vraagt (in de volgorde van het rapport), voor de IFC-export, de lijst en Excel
   const ILS_PAL = ['#E6194B', '#F58231', '#FFE119', '#4363D8', '#911EB4', '#42D4F4', '#F032E6', '#9A6324', '#800000', '#000075', '#FABED4', '#FFD8B1', '#DCBEFF', '#808000', '#469990', '#7F7F7F', '#BFEF45', '#AAFFC3', '#E0C000', '#C04080'];
@@ -4493,19 +4578,19 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   function ilsRender() {
     const X = ILS.res; if (!X) return;
     const c = { ok: 0, warn: 0, fail: 0, info: 0 }; for (const r of X.R) c[r.st]++;
-    $('ilsInfo').innerHTML = `<b>${esc(X.md.name)}</b> · ${X.meth === 'oe' ? `ILS De Nijs fase ${X.phase}` : 'BIM basis ILS'} · ${X.schema} · ${X.E.toLocaleString('nl-NL')} elementen · ${X.when.toLocaleString('nl-NL')}<div class="ilssum">${[['ok', '#2e8b57', 'voldoet'], ['warn', '#d98c00', 'aandacht'], ['fail', '#c62828', 'voldoet niet'], ['info', '', 'info']].map(([st, col, t]) => `<button type="button" data-ilsf="${st}" aria-pressed="${ILS.only === st}"${col ? ` style="color:${col}"` : ''} title="${ILS.only === st ? 'Toon weer alle punten' : 'Toon alleen deze punten'}">${ILS_IC[st]} ${c[st]} ${t}</button>`).join('')}${ILS.only ? '<button type="button" data-ilsf="" title="Toon alle punten">alles tonen</button>' : ''}</div>`;
+    $('ilsInfo').innerHTML = `<b>${esc(X.md.name)}</b> · ${X.meth === 'oe' ? `ILS De Nijs fase ${X.phase}` : X.meth === 'ids' ? `IDS ${esc(X.ids || '')}` : 'BIM basis ILS'} · ${X.schema} · ${X.E.toLocaleString('nl-NL')} elementen · ${X.when.toLocaleString('nl-NL')}<div class="ilssum">${[['ok', '#2e8b57', 'voldoet'], ['warn', '#d98c00', 'aandacht'], ['fail', '#c62828', 'voldoet niet'], ['info', '', 'info']].map(([st, col, t]) => `<button type="button" data-ilsf="${st}" aria-pressed="${ILS.only === st}"${col ? ` style="color:${col}"` : ''} title="${ILS.only === st ? 'Toon weer alle punten' : 'Toon alleen deze punten'}">${ILS_IC[st]} ${c[st]} ${t}</button>`).join('')}${ILS.only ? '<button type="button" data-ilsf="" title="Toon alle punten">alles tonen</button>' : ''}</div>`;
     let lastG = ''; const RC = ilsRuleCol(X);
-    $('ilsList').innerHTML = X.R.map((r, k) => ILS.only && r.st !== ILS.only ? '' : (r.grp && r.grp !== lastG ? `<div class="ilsg">${esc(lastG = r.grp)}</div>` : '') + `<div class="ilsr ${r.st}"><span class="ic" aria-label="${r.st}">${ILS_IC[r.st]}</span><div><b>${RC.has(k) ? `<span class="ilssw" style="background:${RC.get(k)}" title="Kleur van deze regel in de IFC-export"></span>` : ''}${r.id} ${esc(r.title)}</b><div class="tx">${esc(r.text)}</div></div>${r.items.length ? `<span class="ilsbt"><button type="button" data-ilsk="${k}" title="Kies deze ${r.items.length} elementen in de tekening">Kies</button><button type="button" data-ilsshow="${k}" aria-pressed="${!!(ILS.iso && ILS.iso.k === k)}" title="${ILS.iso && ILS.iso.k === k ? 'Toon weer het hele model' : 'Toon alleen deze ' + r.items.length + ' elementen (de rest wordt tijdelijk verborgen)'}">${ILS.iso && ILS.iso.k === k ? 'Toon alles' : 'Toon'}</button></span>` : '<span></span>'}</div>`).join('');
+    $('ilsList').innerHTML = X.R.map((r, k) => ILS.only && r.st !== ILS.only ? '' : (r.grp && r.grp !== lastG ? `<div class="ilsg">${esc(lastG = r.grp)}</div>` : '') + `<div class="ilsr ${r.st}"><span class="ic" aria-label="${r.st}">${ILS_IC[r.st]}</span><div><b>${RC.has(k) ? `<span class="ilssw" style="background:${RC.get(k)}" title="Kleur van deze regel in de IFC-export"></span>` : ''}${r.id} ${esc(r.title)}</b><div class="tx">${esc(r.text)}</div></div>${r.items.length ? `<span class="ilsbt"><button type="button" data-ilsk="${k}" title="Kies deze ${r.items.length} elementen in de tekening">Kies</button>${RC.has(k) ? `<label class="ilsx1" title="Neem de elementen van deze regel mee in de export IFC afwijkingen"><input type="checkbox" data-ilsexp="${k}"${ILS.noExp && ILS.noExp.has(k) ? '' : ' checked'}> in IFC</label>` : ''}<button type="button" data-ilsshow="${k}" aria-pressed="${!!(ILS.iso && ILS.iso.k === k)}" title="${ILS.iso && ILS.iso.k === k ? 'Toon weer het hele model' : 'Toon alleen deze ' + r.items.length + ' elementen (de rest wordt tijdelijk verborgen)'}">${ILS.iso && ILS.iso.k === k ? 'Toon alles' : 'Toon'}</button></span>` : '<span></span>'}</div>`).join('');
   }
 
   /* IFC met alleen de afwijkende elementen: rood = voldoet niet, oranje = aandacht */
   $('ilsIfc').addEventListener('click', async () => {
     const X = ILS.res; if (!X) { setMsg('Voer eerst de toets uit.', 'bad'); return; }
     const m = X.md.m, st = new Map(), RC = ilsRuleCol(X), rules = [], rIdx = new Map();
-    X.R.forEach((r, j) => { if (!RC.has(j)) return; rIdx.set(j, rules.length); const h = RC.get(j); rules.push({ label: ilsRuleLabel(r), st: r.st, rgb: [1, 3, 5].map(o => parseInt(h.slice(o, o + 2), 16) / 255) }); });
+    X.R.forEach((r, j) => { if (!RC.has(j) || (ILS.noExp && ILS.noExp.has(j))) return; rIdx.set(j, rules.length); const h = RC.get(j); rules.push({ label: ilsRuleLabel(r), st: r.st, rgb: [1, 3, 5].map(o => parseInt(h.slice(o, o + 2), 16) / 255) }); });
     // per element de regels waaraan het niet voldoet; eerst 'voldoet niet', dan 'aandacht' (de eerste bepaalt de kleur)
     for (const pass of ['fail', 'warn']) X.R.forEach((r, j) => { if (r.st !== pass || !rIdx.has(j)) return; for (const i of r.items) { let l = st.get(i); if (!l) st.set(i, l = []); l.push(rIdx.get(j)); } });
-    if (!st.size) { setMsg('Er zijn geen elementen die niet voldoen of aandacht vragen.', 'good'); return; }
+    if (!st.size) { setMsg(rules.length ? 'Er zijn geen elementen die niet voldoen of aandacht vragen.' : 'Er staat geen enkele toetsregel aan voor de export (vinkje "in IFC" bij de regels).', rules.length ? 'good' : 'bad'); return; }
     const b = $('ilsIfc'); b.disabled = true; setMsg(`IFC met ${st.size.toLocaleString('nl-NL')} afwijkende elementen wordt gemaakt…`);
     try {
       const blob = await rpc(m, 'ilsExport', { cols: [...st].map(([i, l]) => [m.prodIds[i], l]), rules });
@@ -4541,6 +4626,12 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       fitCorners((near.length ? near : C).flat()); } catch (e) {}
     setMsg(`Alleen de ${r.items.length.toLocaleString('nl-NL')} elementen van ${r.id} ${r.title} zijn zichtbaar. Tik nogmaals (Toon alles) om het hele model te zien.`, 'good');
   }
+  $('ilsList').addEventListener('change', e => {
+    const k = e.target.dataset.ilsexp; if (k == null) return; if (!ILS.noExp) ILS.noExp = new Set();
+    if (e.target.checked) ILS.noExp.delete(+k); else ILS.noExp.add(+k);
+    const X = ILS.res, RC = X ? ilsRuleCol(X) : new Map(), on = [...RC.keys()].filter(j => !ILS.noExp.has(j)).length;
+    setMsg(`IFC afwijkingen neemt nu ${on} van de ${RC.size} toetsregels mee.`);
+  });
   $('ilsList').addEventListener('click', e => {
     const sb = e.target.closest('[data-ilsshow]'); if (sb) { ilsIso(+sb.dataset.ilsshow); return; }
     const b = e.target.closest('[data-ilsk]'); if (!b || !ILS.res) return; const r = ILS.res.R[+b.dataset.ilsk], md = ILS.res.md;
@@ -4561,12 +4652,12 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     const tb = C.ok + C.warn + C.fail;
     return {
       file: X.md.name.replace(/\.ifc(zip|xml)?$/i, '').replace(/[\\/:*?"<>|]/g, '_'),
-      title: X.meth === 'oe' ? `Toetsrapport ILS De Nijs – fase ${X.phase}` : 'Toetsrapport BIM basis ILS', sub: (X.meth === 'oe' ? `ILS De Nijs bouw en ontwikkeling (IFC2x3 TC1, op basis van ILS Ontwerp en Engineering), fase ${X.phase}` : 'BIM basis ILS versie 2 (BIM Loket / digiGO)') + ` · B-IM Menheerse · IFC Positioneren ${ver}`,
+      title: X.meth === 'oe' ? `Toetsrapport ILS De Nijs – fase ${X.phase}` : X.meth === 'ids' ? `Toetsrapport IDS – ${X.ids || ''}` : 'Toetsrapport BIM basis ILS', sub: (X.meth === 'oe' ? `ILS De Nijs bouw en ontwikkeling (IFC2x3 TC1, op basis van ILS Ontwerp en Engineering), fase ${X.phase}` : X.meth === 'ids' ? `IDS (buildingSMART Information Delivery Specification): ${X.ids || ''}` : 'BIM basis ILS versie 2 (BIM Loket / digiGO)') + ` · B-IM Menheerse · IFC Positioneren ${ver}`,
       meta: [['Model', X.md.name], ['Bestand', (m.src && m.src.file) || X.md.name], ['Projectnaam (IFC)', X.project || '–'], ['IFC-schema', X.schema], ['Elementen getoetst', n(X.E)], ['Datum toets', X.when.toLocaleString('nl-NL')]],
       C, summary: `${C.ok} van de ${tb} automatisch getoetste punten voldoen${C.fail ? `; ${C.fail} ${C.fail === 1 ? 'punt voldoet' : 'punten voldoen'} niet` : ''}${C.warn ? `; ${C.warn} ${C.warn === 1 ? 'punt vraagt' : 'punten vragen'} aandacht` : ''}.`,
       rows: X.R.map((r, j) => ({ col: ilsRuleCol(X).get(j) || '', id: r.id, title: r.grp && r.grp !== 'Algemeen' && r.title !== r.grp.slice(r.id.length + 1) ? r.title : r.title, st: r.st, text: r.text, n: r.items.length })),
       det: X.R.map((r, j) => [r, j]).filter(([r]) => r.items.length && r.st !== 'ok' && r.st !== 'info').map(([r, j]) => ({ col: ilsRuleCol(X).get(j) || '', id: r.id, title: r.title, st: r.st, n: r.items.length, items: r.items.map(i => [typeName(m.prodType[i])[0], X.names[i] || '', stName(i), (m.guids[i] || '') + (X.tags && X.tags[i] ? ` (${X.tags[i]})` : '')]) })),
-      note: (X.meth === 'oe' ? 'De toets controleert de eisen van de ILS die' : 'De toets controleert de punten van de BIM basis ILS die') + ' uit het IFC-bestand af te leiden zijn. Doorsnijdingen, de juistheid van de gekozen entiteiten en projectafspraken (naamgeving, bouwfysica, projectspecifieke informatie) vragen een eigen beoordeling. Openingen, ruimten, rasters en annotaties tellen niet mee als element. Gemaakt met IFC Positioneren van B-IM Menheerse.',
+      note: (X.meth === 'ids' ? 'De toets controleert de specificaties van het IDS die' : X.meth === 'oe' ? 'De toets controleert de eisen van de ILS die' : 'De toets controleert de punten van de BIM basis ILS die') + ' uit het IFC-bestand af te leiden zijn. Doorsnijdingen, de juistheid van de gekozen entiteiten en projectafspraken (naamgeving, bouwfysica, projectspecifieke informatie) vragen een eigen beoordeling. Openingen, ruimten, rasters en annotaties tellen niet mee als element. Gemaakt met IFC Positioneren van B-IM Menheerse.',
       disc: ILS_DISC, revit: !!X.revit
     };
   }
@@ -4648,7 +4739,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   async function ilsExport(kind) {
     if (!ILS.res) { setMsg('Voer eerst de toets uit.', 'bad'); return; }
     try {
-      const D = await ilsDoc(0), base = (ILS.res.meth === 'oe' ? `Toetsrapport ILS De Nijs ${ILS.res.phase} - ` : 'Toetsrapport ILS - ') + D.file;
+      const D = await ilsDoc(0), base = (ILS.res.meth === 'oe' ? `Toetsrapport ILS De Nijs ${ILS.res.phase} - ` : ILS.res.meth === 'ids' ? 'Toetsrapport IDS - ' : 'Toetsrapport ILS - ') + D.file;
       if (kind === 'xlsx') await saveFile(base + '.xlsx', new Blob([ilsXlsx(D)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
       setMsg(`Toetsrapport opgeslagen (${base}.${kind}).`, 'good');
     } catch (e) { setMsg('Rapport maken lukte niet: ' + (e && e.message || e), 'bad'); }
