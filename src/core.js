@@ -1760,7 +1760,9 @@ const IFC = (() => {
      names: per sleutel een lijst namen; hoofdletters, spaties en leestekens tellen niet. Geeft 1/0 per object en sleutel. */
   function propPresence(m, ids, names) {
     const R = relIndex(m), K = names.length, out = new Uint8Array(ids.length * K), norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
-    const want = new Map(); names.forEach((l, k) => { for (const nm of l) { const n = norm(nm); let a = want.get(n); if (!a) want.set(n, a = []); a.push(k); } });
+    const want = new Map(), attr = []; names.forEach((l, k) => { for (const nm of l) { if (nm[0] === '@') { attr.push([k, nm.slice(1)]); continue; } const n = norm(nm); let a = want.get(n); if (!a) want.set(n, a = []); a.push(k); } });
+    // attributen van het object zelf: @Name, @Description, @ObjectType, @LongName (IfcSpatialStructureElement), @Tag (IfcElement)
+    const AT = { Name: 2, Description: 3, ObjectType: 4 };
     const psMemo = new Map(), tMemo = new Map();
     const ps = id => {
       let r = psMemo.get(id); if (r) return r;
@@ -1779,6 +1781,9 @@ const IFC = (() => {
       const tid = R.typeOf.get(id);
       if (tid) { let tl = tMemo.get(tid); if (!tl) { tl = []; const te = entity(m, tid); if (te) for (const p of refs(te.args[5])) tl.push(...ps(p)); tMemo.set(tid, tl); } put(tl); }
       for (const p of R.props.get(id) || []) put(ps(p));
+      if (attr.length) { const e = entity(m, id), a = e ? e.args : [];
+        for (const [k, nm] of attr) { const ix = AT[nm] != null ? AT[nm] : nm === 'LongName' ? (/^IFC(SPACE|BUILDINGSTOREY|BUILDING|SITE|ZONE)$/.test(e && e.type) ? 7 : -1) : nm === 'Tag' ? (a.length >= 8 && !/^IFC(SPACE|BUILDINGSTOREY|BUILDING|SITE)$/.test(e && e.type) ? 7 : -1) : -1;
+          if (ix >= 0 && unq(a[ix] || '').trim()) out[o + k] = 1; } }
     });
     return out;
   }
