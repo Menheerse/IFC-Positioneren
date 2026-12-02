@@ -1374,8 +1374,27 @@ const IFC = (() => {
       for (const o of refs(e.args[4])) { let l = direct.get(o); if (!l) direct.set(o, l = []); if (!l.includes(k)) l.push(k); }
     }
     const typeOf = new Map();
-    if (direct.size) for (const id of typeRels) { const e = entity(m, id); if (!e) continue; const t = ref(e.args[5]); for (const o of refs(e.args[4])) typeOf.set(o, t); }
-    m.prodClass = m.prodIds.map(id => direct.get(id) || direct.get(typeOf.get(id)) || []);
+    for (const id of typeRels) { const e = entity(m, id); if (!e) continue; const t = ref(e.args[5]); for (const o of refs(e.args[4])) typeOf.set(o, t); }
+    m.prodClass = m.prodIds.map(id => (direct.get(id) || direct.get(typeOf.get(id)) || []).slice());
+    // NL-SfB die niet als NL-SfB-classificatie is meegegeven, maar wel af te leiden is:
+    //  - uit 'Uniformat' (Revit Assembly Code; vaak NL-SfB 4-cijferig of NEN 2699 6-cijferig): de eerste 4 cijfers
+    //  - uit de typenaam of naam (bijv. 'NLRS_22_WA_beton', '23_PBT_FL_breedplaat'): 2 cijfers (hoofdgroep)
+    // Deze komen erbij als 'NL-SfB (afgeleid uit …)', zodat boom, filter en staat ze kunnen gebruiken; de toets meldt ze apart.
+    const isSfb = k => /sfb/i.test(k.split('\u0001')[0]) && !/afgeleid/i.test(k);
+    const UNI = /uniformat|2699|assembly/i, NM = /(?:^|[_:])([1-9]\d)(?=[_.\s-]|$)/;
+    const tName = new Map();
+    m.prodIds.forEach((id, i) => {
+      const L = m.prodClass[i];
+      for (const k of L) {
+        const [sys, code] = k.split('\u0001'); if (isSfb(k) || /afgeleid/i.test(sys)) continue;
+        const dg = String(code || '').replace(/[^\d]/g, '');
+        if (UNI.test(sys) && dg.length >= 2 && dg[0] !== '0') { L.push(`NL-SfB (afgeleid uit ${sys || 'classificatie'})\u0001${dg.length >= 4 ? dg.slice(0, 2) + '.' + dg.slice(2, 4) : dg.slice(0, 2)}\u0001`); break; }
+      }
+      const t = typeOf.get(id); let tn = tName.get(t);
+      if (t && tn === undefined) { const te = entity(m, t); tn = te ? unq(te.args[2]) : ''; tName.set(t, tn); }
+      const e = entity(m, id), nm = e ? unq(e.args[2]) : '';
+      for (const [src, txt] of [['typenaam', tn], ['naam', nm]]) { const r = txt && NM.exec(String(txt).split(':').slice(0, 2).join(':')); if (r) { L.push(`NL-SfB (afgeleid uit ${src})\u0001${r[1]}\u0001`); break; } }
+    });
     return m.prodClass;
   }
 

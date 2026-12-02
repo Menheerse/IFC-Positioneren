@@ -365,6 +365,27 @@ header h1 { font-size: 20px; white-space: nowrap; }
 .rplist label { display: flex; gap: 6px; align-items: baseline; padding: 3px 0 3px 14px; cursor: pointer; } .rplist label .n { color: var(--muted); font-size: 11.5px; margin-left: auto; white-space: nowrap; }
 .rplist .tag { font-size: 10.5px; border: 1px solid var(--line); border-radius: 3px; padding: 0 3px; color: var(--muted); }
 .qt .est { font-style: italic; color: var(--muted); }
+
+/* ---- huisstijl B-IM: navy en oranje uit het logo, meer accent op knoppen en tabbladen ---- */
+:root { --accent: #D9611F; --accent-ink: #ffffff; --navy: #0E2F45; --navy-ink: #ffffff; --tint: rgba(229, 112, 42, .10); --tint2: rgba(14, 47, 69, .07); }
+:root[data-theme="dark"] { --accent: #F08552; --accent-ink: #1a0d06; --navy: #4E86AD; --navy-ink: #0b1720; --tint: rgba(240, 133, 82, .14); --tint2: rgba(120, 170, 205, .12); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent: #F08552; --accent-ink: #1a0d06; --navy: #4E86AD; --navy-ink: #0b1720; --tint: rgba(240, 133, 82, .14); --tint2: rgba(120, 170, 205, .12); } }
+button, .btn { transition: background-color .12s, border-color .12s, color .12s, box-shadow .12s; }
+button:hover:not(:disabled), .btn:hover { border-color: var(--accent); background-color: var(--tint); }
+button:focus-visible, .btn:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.primary, button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 1px 0 rgba(0,0,0,.12); }
+.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 86%, #000); border-color: color-mix(in srgb, var(--accent) 86%, #000); }
+/* ingedrukte schakelknoppen (Gevuld, Kleuren, aanzicht, functies) in navy */
+.seg button[aria-pressed="true"], #zoomwin[aria-pressed="true"], #boxClip[aria-pressed="true"], #cutBtn[aria-pressed="true"], #shadeBtn[aria-pressed="true"], #colBtn[aria-pressed="true"],
+button[aria-pressed="true"]:not(.ilssum button):not(.legend li button) { background: var(--navy); color: var(--navy-ink); border-color: var(--navy); }
+.seg button[aria-pressed="true"]:hover, button[aria-pressed="true"]:not(.ilssum button):hover { background: color-mix(in srgb, var(--navy) 85%, #000); }
+/* tabbladen */
+.tabs { border-bottom: 2px solid var(--faint); }
+.tabs button { color: var(--muted); border-bottom-width: 3px; margin-bottom: -2px; border-radius: 4px 4px 0 0; }
+.tabs button:hover:not(:disabled) { color: var(--navy); background: var(--tint2); border-color: transparent; border-bottom-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.tabs button.on { color: var(--navy); font-weight: 700; background: var(--tint); border-bottom-color: var(--accent); }
+/* kopjes van de panelen met een oranje streep */
+.side > section > .head h2 { color: var(--navy); padding-left: 8px; border-left: 3px solid var(--accent); }
 </style>
 </head>
 <body>
@@ -386,7 +407,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.40, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.40</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.42, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.42</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -653,7 +674,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.40 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.42 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -815,7 +836,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
         <li><b>3.2 Nulpunt</b>: ligt het model dicht bij 0,0,0 en staat IfcBuilding op het nulpunt? Een model in RD-coördinaten voldoet niet; verplaats het met Ligging of 'Model naar 0,0,0'.</li>
         <li><b>3.3 Bouwlagen</b>: de namen (dubbel, niet consequent genummerd, lege bouwlagen), of elk element op een bouwlaag staat, en of het op de juiste hoogte ligt. ✗ als een element helemaal boven zijn bouwlaag ligt; ! als het meer dan 500 mm onder de vloer begint of meer dan 1.500 mm boven de bouwlaag uitsteekt (zoals in BIMcollab).</li>
         <li><b>3.4 Entiteiten</b>: IfcBuildingElementProxy en PredefinedType NOTDEFINED.</li>
-        <li><b>3.5 Name en Type</b> ingevuld; <b>BAT-id</b>: komt het model uit Revit, dan moet elk element in het attribuut Tag zijn Revit Element ID (BAT-id) hebben. In het rapport staat het BAT-id tussen haakjes achter de GlobalId, zodat je het element in Revit terugvindt (Beheren › Selectie op ID); <b>3.6 NL-SfB</b>: elk element een 4-cijferige code (bijv. 21.12).</li>
+        <li><b>3.5 Name en Type</b> ingevuld; <b>BAT-id</b>: komt het model uit Revit, dan moet elk element in het attribuut Tag zijn Revit Element ID (BAT-id) hebben. In het rapport staat het BAT-id tussen haakjes achter de GlobalId, zodat je het element in Revit terugvindt (Beheren › Selectie op ID); <b>3.6 NL-SfB</b>: elk element een 4-cijferige NL-SfB-classificatie (bijv. 21.12). Staat de code er niet als classificatie in, maar wel in <i>Uniformat</i> (Revit Assembly Code, NL-SfB of NEN 2699) of als 2 cijfers in de typenaam of naam (bijv. <i>NLRS_22_WA_beton</i>, <i>23_PBT_FL_breedplaat</i>), dan meldt de toets dat de code op de verkeerde plek staat; de app gebruikt die afgeleide code wel in de boom, het filter, de staat en de ILS O&amp;E-indeling (in het filter als <i>NL-SfB (afgeleid uit …)</i>). <b>NL-SfB tegenstrijdig</b> toont elementen waarbij de classificatie, Uniformat en de (type)naam een andere hoofdgroep geven, of classificatie en Uniformat een andere 4-cijferige code; een naamcode die op 0 eindigt (50, 60) geldt als algemeen en past bij elke code met hetzelfde eerste cijfer.</li>
         <li><b>3.8 Doublures</b>: elementen van dezelfde entiteit op precies dezelfde plek. Doorsnijdingen toetst de app niet; doe daarvoor een clash-controle.</li>
         <li><b>4.1 Ruimten en zones</b>, <b>4.2 installaties in een systeem</b>, <b>4.3 LoadBearing</b>, <b>4.4 IsExternal</b> en <b>4.5 FireRating</b> (alleen bij de entiteiten waarvoor die eigenschap geldt: LoadBearing bij dragende onderdelen, IsExternal bij gevel-, dak-, vloer- en wandonderdelen, FireRating alleen bij wanden, vloeren, daken, deuren, ramen en vliesgevels; liggers, kolommen e.d. staan bij FireRating als info). Ook Nederlandse of andere gangbare namen tellen mee (Dragend, Uitwendig, Brandwerendheid, Fire Rating, FireResistance, WBDBO), in welke eigenschappenset dan ook, van het element of zijn type, en ook als keuze- of lijstwaarde. Een lege waarde of 'onbekend' telt als ontbrekend, <b>4.7 materiaal</b>.</li>
         <li>3.7, 4.6 en 4.8 hangen af van projectafspraken; die staan er als 'handmatig'.</li>
@@ -3363,7 +3384,18 @@ header h1 { font-size: 20px; white-space: nowrap; }
     return (m.sysTree = { groups });
   }
   /* Boom per NL-SfB-code › systeemafkorting › element. */
-  const sfbKeyOf = l => (l || []).find(k => /sfb/i.test(k.split('\u0001')[0])) || (l || []).find(k => /^\d{2}(\.\d{1,2})?\b/.test(k.split('\u0001')[1] || ''));
+  // NL-SfB van een element: eerst een echte NL-SfB-classificatie, dan een andere classificatie met een NL-SfB-code (bijv. Revit 'Default Classification'),
+  // dan afgeleid uit Uniformat (Assembly Code / NEN 2699), en als laatste afgeleid uit de typenaam of naam (2 cijfers).
+  const SFB_UNI = /uniformat|2699|assembly/i;
+  function sfbSrc(l) {
+    l = l || []; const sys = k => k.split('\u0001')[0], code = k => k.split('\u0001')[1] || '';
+    let k = l.find(k => /sfb/i.test(sys(k)) && !/afgeleid/i.test(sys(k))); if (k) return { key: k, kind: 'nlsfb' };
+    k = l.find(k => !/afgeleid/i.test(sys(k)) && !SFB_UNI.test(sys(k)) && /^\d{2}(\.\d{1,2})?\b/.test(code(k))); if (k) return { key: k, kind: 'class' };
+    k = l.find(k => /afgeleid uit/i.test(sys(k)) && SFB_UNI.test(sys(k))); if (k) return { key: k, kind: 'uniformat' };
+    k = l.find(k => /afgeleid uit (typenaam|naam)/i.test(sys(k))); if (k) return { key: k, kind: 'name' };
+    return null;
+  }
+  const sfbKeyOf = l => { const r = sfbSrc(l); return r ? r.key : undefined; };
   function sfbTree(md) {
     const m = md.m; if (m.sfbTree) return m.sfbTree;
     const cls = ensureClasses(m), D = ensureSystems(m); if (!cls || !D || !m.abbrData) return null;
@@ -4332,9 +4364,30 @@ header h1 { font-size: 20px; white-space: nowrap; }
         add('Revit', 'BAT-id (Revit Element ID)', noB.length ? 'fail' : 'ok', (noB.length ? `${n(noB.length)} van ${n(E)} elementen zonder geldig BAT-id (Tag leeg of geen getal).` : `Alle ${n(E)} elementen hebben een BAT-id.`) + ` Het model komt uit Revit (${D.app || 'volgens de bestandskop'}); het BAT-id staat in het attribuut Tag.`, noB);
       }
       // 3.6 NL-SfB
-      const cls = m.prodClass || [], noS = [], badS = [];
-      for (const i of el) { const k = sfbKeyOf(cls[i]); if (!k) { noS.push(i); continue; } const code = (k.split('\u0001')[1] || '').trim(); if (!/^\d{2}[.\s]?\d{2}$/.test(code)) badS.push(i); }
-      add('3.6', 'NL-SfB-classificatie', noS.length ? 'fail' : badS.length ? 'warn' : 'ok', noS.length || badS.length ? `${n(noS.length)} van ${n(E)} elementen zonder NL-SfB-code${badS.length ? `; ${n(badS.length)} met een code die niet uit 4 cijfers bestaat (bijv. 21 in plaats van 21.12)` : ''}.` : `Alle ${n(E)} elementen hebben een 4-cijferige NL-SfB-code.`, noS.concat(badS));
+      const cls = m.prodClass || [], noS = [], badS = [], wrongS = [], confS = [], wrongBy = { uniformat: 0, name: 0 }, confEx = new Map();
+      const dig = k => (k.split('\u0001')[1] || '').replace(/[^\d]/g, '');
+      for (const i of el) {
+        const L = cls[i] || [], r = sfbSrc(L);
+        if (!r) noS.push(i);
+        else if (r.kind === 'uniformat' || r.kind === 'name') { wrongS.push(i); wrongBy[r.kind]++; }
+        else if (!/^\d{2}[.\s]?\d{2}$/.test((r.key.split('\u0001')[1] || '').trim())) badS.push(i);
+        // tegenstrijdig: de bronnen (NL-SfB-classificatie, Uniformat, typenaam/naam) geven een andere hoofdgroep, of NL-SfB en Uniformat een andere 4-cijferige code
+        const src = [];
+        for (const k of L) { const sy = k.split('\u0001')[0], d = dig(k); if (d.length < 2) continue;
+          if (/afgeleid uit (typenaam|naam)/i.test(sy)) src.push(['naam', d.slice(0, 2)]);
+          else if (/afgeleid/i.test(sy)) src.push(['Uniformat', d.slice(0, 4)]);
+          else if (!SFB_UNI.test(sy) && (/sfb/i.test(sy) || /^\d{2}/.test(d))) src.push(['NL-SfB', d.slice(0, 4)]); }
+        // een hoofdgroep die op 0 eindigt (bijv. 50 'installaties algemeen' in NLRS-namen) past bij elke code met hetzelfde eerste cijfer
+        const hs = [...new Set(src.map(x => x[1].slice(0, 2)))], fits = (p, q) => p === q || (p[1] === '0' && p[0] === q[0]) || (q[1] === '0' && p[0] === q[0]);
+        const clash = hs.some((p, x) => hs.some((q, y) => y > x && !fits(p, q))), a = src.find(x => x[0] === 'NL-SfB'), u = src.find(x => x[0] === 'Uniformat');
+        if (clash || (a && u && a[1].length === 4 && u[1].length === 4 && a[1] !== u[1])) { confS.push(i); const ex = src.map(x => `${x[0]} ${x[1].length === 4 ? x[1].slice(0, 2) + '.' + x[1].slice(2) : x[1]}`).join(' ≠ '); confEx.set(ex, (confEx.get(ex) || 0) + 1); }
+      }
+      const okN = E - noS.length - badS.length - wrongS.length, T36 = [];
+      if (wrongS.length) T36.push(`${n(wrongS.length)} elementen hebben geen NL-SfB-classificatie, maar de code is wel af te leiden ${wrongBy.uniformat && wrongBy.name ? `uit Uniformat (${n(wrongBy.uniformat)}) of uit de typenaam/naam (${n(wrongBy.name)})` : wrongBy.uniformat ? 'uit Uniformat (Assembly Code / NEN 2699)' : 'uit de typenaam of naam (alleen de hoofdgroep, 2 cijfers)'}: de code staat op de verkeerde plek. De app gebruikt de afgeleide code wel voor boom, filter, staat en de ILS O&E-indeling`);
+      if (noS.length) T36.push(`${n(noS.length)} elementen hebben helemaal geen NL-SfB-code`);
+      if (badS.length) T36.push(`${n(badS.length)} hebben een NL-SfB-code die niet uit 4 cijfers bestaat (bijv. 21 in plaats van 21.12)`);
+      add('3.6', 'NL-SfB-classificatie', noS.length || wrongS.length ? 'fail' : badS.length ? 'warn' : 'ok', T36.length ? T36.join('; ') + `. ${n(okN)} van ${n(E)} elementen hebben een correcte 4-cijferige NL-SfB-classificatie.` : `Alle ${n(E)} elementen hebben een 4-cijferige NL-SfB-code.`, noS.concat(wrongS, badS));
+      if (confS.length) add('3.6', 'NL-SfB tegenstrijdig', 'warn', `Bij ${n(confS.length)} elementen spreken de NL-SfB-classificatie, Uniformat en de typenaam/naam elkaar tegen. Meest voorkomend: ${[...confEx].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, c]) => `${k} (${n(c)}×)`).join('; ')}. Controleer welke code juist is en pas de andere aan.`, confS);
       add('3.7', 'PropertySets volgens buildingSMART', 'info', 'Handmatig: controleer of eigenschappen in de standaardsets staan (Pset_WallCommon e.d.). Met Eigen kolommen in de Staat zie je welke sets er zijn.');
       // 3.8 doublures
       const P = m.prodBB, seen = new Map(), dups = [];
@@ -4407,7 +4460,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
         let bad, what;
         const lc = OE_NORM(a);
         if (lc === 'bouwlaag') { bad = L.filter(i => D.st[i] < 0 && !has(i, a)); what = 'zonder bouwlaag'; }
-        else if (lc === 'coderingnlsfb') { bad = L.filter(i => !sfbKeyOf(cls[i]) && !has(i, a)); what = 'zonder eigen NL-SfB-classificatie (alleen via het systeem)'; }
+        else if (lc === 'coderingnlsfb') { bad = L.filter(i => { const r = sfbSrc(cls[i]); return !(r && (r.kind === 'nlsfb' || r.kind === 'class')) && !has(i, a); }); what = 'zonder NL-SfB-classificatie (de code is alleen af te leiden uit Uniformat, de (type)naam of het systeem)'; }
         else if (lc === 'entiteit') { bad = L.filter(i => !oeTypes(m.prodType[i]).some(t => IFCS.has(t))); what = `met een andere entiteit dan ${g.i.join(' / ')}`; }
         else if (lc === 'naamgevingelement') { bad = L.filter(i => D.flags[i] & F.noName); what = 'zonder Name'; }
         else if (lc === 'materiaal') { bad = L.filter(i => (D.flags[i] & F.noMat) && !has(i, a)); what = 'zonder materiaal'; }
