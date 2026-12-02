@@ -1608,7 +1608,7 @@ const IFC = (() => {
   const ILS_F = { skip: 1, noName: 2, noType: 4, noMat: 8, proxy: 16, notDef: 32, lbApp: 64, lbMiss: 128, extApp: 256, extMiss: 512, frApp: 1024, frMiss: 2048, mep: 4096 };
   function ilsData(m) {
     const R = relIndex(m), N = m.prodIds.length, b = m.bytes, flags = new Uint16Array(N);
-    const mat = new Set(), spaces = [], zones = [], counts = { site: 0, building: 0, system: 0 };
+    const mat = new Set(), spaces = [], zones = [], counts = { site: 0, building: 0, system: 0 }, tags = new Array(N).fill(''), apps = [];
     for (let id = 1; id <= m.maxId; id++) {
       if (!m.starts[id]) continue;
       let q = m.starts[id]; const e = m.ends[id];
@@ -1617,6 +1617,7 @@ const IFC = (() => {
       if (is(b, q, 'IFCRELASSOCIATESMATERIAL(')) { const r = entity(m, id); if (r) for (const o of refs(r.args[4])) mat.add(o); }
       else if (is(b, q, 'IFCSPACE(')) spaces.push(id);
       else if (is(b, q, 'IFCZONE(')) zones.push(id);
+      else if (is(b, q, 'IFCAPPLICATION(')) { const r = entity(m, id); if (r) apps.push([unq(r.args[2]), unq(r.args[1])].filter(Boolean).join(' ')); }
       else if (is(b, q, 'IFCSITE(')) counts.site++;
       else if (is(b, q, 'IFCBUILDING(')) counts.building++;
       else if (is(b, q, 'IFCSYSTEM(') || is(b, q, 'IFCDISTRIBUTIONSYSTEM(') || is(b, q, 'IFCDISTRIBUTIONCIRCUIT(') || is(b, q, 'IFCBUILDINGSYSTEM(')) counts.system++;
@@ -1640,6 +1641,7 @@ const IFC = (() => {
       const pid = m.prodIds[i], e = entity(m, pid), a = e ? e.args : [], tid = R.typeOf.get(pid);
       let f = 0;
       if (!unq(a[2])) f |= ILS_F.noName;
+      if (a.length >= 8) tags[i] = unq(a[7]);
       if (!tid && !unq(a[4])) f |= ILS_F.noType;
       if (!mat.has(pid) && !(tid && mat.has(tid))) f |= ILS_F.noMat;
       if (t === 'IFCBUILDINGELEMENTPROXY') f |= ILS_F.proxy;
@@ -1660,7 +1662,10 @@ const IFC = (() => {
     const pr = entity(m, m.projectId), TR = tree(m), tmp = !m.memo; if (tmp) m.memo = new Map();
     const storeys = TR.storeys.map(st => { const e = entity(m, st.id); let z = st.elev; if (e) { const W = placementMatrix(m, ref(e.args[5]), 0); z = W[11] * m.f; } return { name: st.name, elev: st.elev, z }; });
     if (tmp) m.memo = null;
-    return { flags, F: ILS_F, st: TR.st, names: TR.names, storeys, schema: m.schema || '', project: pr ? unq(pr.args[2]) || unq(pr.args[5]) : '', spaces: sp, zones: zones.length, counts };
+    // Revit-export? (FILE_NAME in de kop of IfcApplication)
+    let head = ''; for (let k = 0; k < Math.min(b.length, 6000); k++) head += String.fromCharCode(b[k]);
+    const app = apps.join(' · '), revit = /revit/i.test(app) || /FILE_NAME\s*\([\s\S]*?revit/i.test(head.slice(0, head.indexOf('ENDSEC') > 0 ? head.indexOf('ENDSEC') : head.length));
+    return { flags, F: ILS_F, st: TR.st, names: TR.names, tags, app, revit, storeys, schema: m.schema || '', project: pr ? unq(pr.args[2]) || unq(pr.args[5]) : '', spaces: sp, zones: zones.length, counts };
   }
   /* Systemen (IfcSystem en subtypes) per object, via IfcRelAssignsToGroup. Het systeemtype staat bij Revit in ObjectType,
      vaak met een code ervoor (W5501_Gekoeld water); daaruit volgt een NL-SfB-code (55.01). */

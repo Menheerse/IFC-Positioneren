@@ -386,7 +386,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.28, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.28</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.29, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.29</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -653,7 +653,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.28 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.29 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -815,7 +815,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
         <li><b>3.2 Nulpunt</b>: ligt het model dicht bij 0,0,0 en staat IfcBuilding op het nulpunt? Een model in RD-coördinaten voldoet niet; verplaats het met Ligging of 'Model naar 0,0,0'.</li>
         <li><b>3.3 Bouwlagen</b>: de namen (dubbel, niet consequent genummerd, lege bouwlagen), of elk element op een bouwlaag staat, en of het op de juiste hoogte ligt. ✗ als een element helemaal boven zijn bouwlaag ligt; ! als het meer dan 500 mm onder de vloer begint of meer dan 1.500 mm boven de bouwlaag uitsteekt (zoals in BIMcollab).</li>
         <li><b>3.4 Entiteiten</b>: IfcBuildingElementProxy en PredefinedType NOTDEFINED.</li>
-        <li><b>3.5 Name en Type</b> ingevuld; <b>3.6 NL-SfB</b>: elk element een 4-cijferige code (bijv. 21.12).</li>
+        <li><b>3.5 Name en Type</b> ingevuld; <b>BAT-id</b>: komt het model uit Revit, dan moet elk element in het attribuut Tag zijn Revit Element ID (BAT-id) hebben. In het rapport staat het BAT-id tussen haakjes achter de GlobalId, zodat je het element in Revit terugvindt (Beheren › Selectie op ID); <b>3.6 NL-SfB</b>: elk element een 4-cijferige code (bijv. 21.12).</li>
         <li><b>3.8 Doublures</b>: elementen van dezelfde entiteit op precies dezelfde plek. Doorsnijdingen toetst de app niet; doe daarvoor een clash-controle.</li>
         <li><b>4.1 Ruimten en zones</b>, <b>4.2 installaties in een systeem</b>, <b>4.3 LoadBearing</b>, <b>4.4 IsExternal</b> en <b>4.5 FireRating</b> (alleen bij de entiteiten waarvoor die eigenschap bestaat, van het element zelf of zijn type), <b>4.7 materiaal</b>.</li>
         <li>3.7, 4.6 en 4.8 hangen af van projectafspraken; die staan er als 'handmatig'.</li>
@@ -4303,6 +4303,11 @@ header h1 { font-size: 20px; white-space: nowrap; }
       const noN = by(F.noName), noT = by(F.noType);
       add('3.5', 'Name ingevuld', noN.length ? 'fail' : 'ok', share(noN, E, 'elementen zonder Name', 'elementen hebben een Name'), noN);
       add('3.5', 'Type ingevuld', noT.length ? 'fail' : 'ok', share(noT, E, 'elementen zonder type (IfcTypeObject of ObjectType)', 'elementen hebben een type'), noT);
+      // Revit: BAT-id = Revit Element ID in het IFC-attribuut Tag
+      if (D.revit) {
+        const noB = el.filter(i => !/^\d+$/.test((D.tags[i] || '').trim()));
+        add('Revit', 'BAT-id (Revit Element ID)', noB.length ? 'fail' : 'ok', (noB.length ? `${n(noB.length)} van ${n(E)} elementen zonder geldig BAT-id (Tag leeg of geen getal).` : `Alle ${n(E)} elementen hebben een BAT-id.`) + ` Het model komt uit Revit (${D.app || 'volgens de bestandskop'}); het BAT-id staat in het attribuut Tag.`, noB);
+      } else add('Revit', 'BAT-id (Revit Element ID)', 'info', `Geen Revit-model${D.app ? ` (gemaakt met ${D.app})` : ''}; BAT-id niet getoetst.`);
       // 3.6 NL-SfB
       const cls = m.prodClass || [], noS = [], badS = [];
       for (const i of el) { const k = sfbKeyOf(cls[i]); if (!k) { noS.push(i); continue; } const code = (k.split('\u0001')[1] || '').trim(); if (!/^\d{2}[.\s]?\d{2}$/.test(code)) badS.push(i); }
@@ -4328,7 +4333,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       const noM = by(F.noMat);
       add('4.7', 'Materiaal (IfcMaterial)', noM.length ? 'fail' : 'ok', share(noM, E, 'elementen zonder materiaal', 'elementen hebben een materiaal'), noM);
       add('4.8', 'Projectspecifiek', 'info', 'Handmatig: welke informatie verder nodig is, staat in de projectafspraken (BIM-uitvoeringsplan).');
-      ILS.only = ''; ILS.res = { md, R, E, when: new Date(), schema: D.schema, names: D.names, st: D.st, storeys: D.storeys, project: D.project };
+      ILS.only = ''; ILS.res = { md, R, E, tags: D.tags, revit: D.revit, when: new Date(), schema: D.schema, names: D.names, st: D.st, storeys: D.storeys, project: D.project };
       ilsRender();
     } catch (e) { $('ilsInfo').textContent = 'Toetsen lukte niet: ' + (e && e.message || e); }
     finally { $('ilsRun').disabled = false; }
@@ -4367,9 +4372,9 @@ header h1 { font-size: 20px; white-space: nowrap; }
       meta: [['Model', X.md.name], ['Bestand', (m.src && m.src.file) || X.md.name], ['Projectnaam (IFC)', X.project || '–'], ['IFC-schema', X.schema], ['Elementen getoetst', n(X.E)], ['Datum toets', X.when.toLocaleString('nl-NL')]],
       C, summary: `${C.ok} van de ${tb} automatisch getoetste punten voldoen${C.fail ? `; ${C.fail} ${C.fail === 1 ? 'punt voldoet' : 'punten voldoen'} niet` : ''}${C.warn ? `; ${C.warn} ${C.warn === 1 ? 'punt vraagt' : 'punten vragen'} aandacht` : ''}.`,
       rows: X.R.map(r => ({ id: r.id, title: r.title, st: r.st, text: r.text, n: r.items.length })),
-      det: X.R.filter(r => r.items.length && r.st !== 'ok').map(r => ({ id: r.id, title: r.title, st: r.st, n: r.items.length, items: r.items.slice(0, maxItems || r.items.length).map(i => [typeName(m.prodType[i])[0], X.names[i] || '', stName(i), m.guids[i] || '']) })),
+      det: X.R.filter(r => r.items.length && r.st !== 'ok').map(r => ({ id: r.id, title: r.title, st: r.st, n: r.items.length, items: r.items.slice(0, maxItems || r.items.length).map(i => [typeName(m.prodType[i])[0], X.names[i] || '', stName(i), (m.guids[i] || '') + (X.tags && X.tags[i] ? ` (${X.tags[i]})` : '')]) })),
       note: 'De toets controleert de punten van de BIM basis ILS die uit het IFC-bestand af te leiden zijn. Doorsnijdingen, de juistheid van de gekozen entiteiten en projectafspraken (naamgeving, bouwfysica, projectspecifieke informatie) vragen een eigen beoordeling. Openingen, ruimten, rasters en annotaties tellen niet mee als element. Gemaakt met IFC Positioneren van B-IM Menheerse.',
-      disc: ILS_DISC
+      disc: ILS_DISC, revit: !!X.revit
     };
   }
   /* zip zonder compressie (voor .xlsx) */
@@ -4411,7 +4416,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
     R1.push(['Punt', 'Onderdeel', 'Uitkomst', 'Toelichting', 'Aantal elementen'].map(v => ({ v, s: 2 })));
     for (const r of D.rows) R1.push([{ v: r.id, s: 7 }, { v: r.title, s: 7 }, { v: ILS_SN[r.st], s: SI[r.st] }, { v: r.text, s: 7 }, r.n ? r.n : '']);
     R1.push([], [{ v: D.note, s: 7 }], [{ v: D.disc, s: 8 }]);
-    const R2 = [[{ v: D.disc, s: 8 }], [], ['Punt', 'Onderdeel', 'Uitkomst', 'IFC-type', 'Naam', 'Bouwlaag', 'GlobalId'].map(v => ({ v, s: 2 }))];
+    const R2 = [[{ v: D.disc, s: 8 }], [], ['Punt', 'Onderdeel', 'Uitkomst', 'IFC-type', 'Naam', 'Bouwlaag', D.revit ? 'GlobalId (BAT-id)' : 'GlobalId'].map(v => ({ v, s: 2 }))];
     for (const d of D.det) for (const it of d.items) R2.push([d.id, d.title, { v: ILS_SN[d.st], s: SI[d.st] }, ...it]);
     const fill = rgb => `<fill><patternFill patternType="solid"><fgColor rgb="FF${rgb}"/><bgColor indexed="64"/></patternFill></fill>`;
     const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
@@ -4494,7 +4499,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       y -= 6; ensure(60); paraT('Elementen die niet voldoen of aandacht vragen', 13, { bold: true, after: 2 });
       for (const d of D.det) {
         ensure(60); y -= 4; paraT(`${d.id} ${d.title}  ·  ${ILS_SN[d.st].toLowerCase()}, ${d.n.toLocaleString('nl-NL')} elementen`, 10.5, { bold: true, col: ILS_TXT[d.st], after: 2 });
-        tableT([92, 196, 92, CW - 380], ['IFC-type', 'Naam', 'Bouwlaag', 'GlobalId'], d.items.map(it => [it[0], it[1], it[2], [it[3], { sz: 7.5 }]]), { sz: 8 });
+        tableT([88, 180, 86, CW - 354], ['IFC-type', 'Naam', 'Bouwlaag', D.revit ? 'GlobalId (BAT-id)' : 'GlobalId'], d.items.map(it => [it[0], it[1], it[2], [it[3], { sz: 7.5 }]]), { sz: 8 });
         if (d.n > d.items.length) paraT(`… en nog ${(d.n - d.items.length).toLocaleString('nl-NL')} elementen. De volledige lijst staat in het Excel-rapport.`, 8.5, { col: [0.36, 0.39, 0.44], after: 6 });
       }
     }
