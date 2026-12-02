@@ -386,7 +386,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.35, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.35</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.36, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.36</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -653,7 +653,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.35 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.36 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -820,9 +820,9 @@ header h1 { font-size: 20px; white-space: nowrap; }
         <li><b>4.1 Ruimten en zones</b>, <b>4.2 installaties in een systeem</b>, <b>4.3 LoadBearing</b>, <b>4.4 IsExternal</b> en <b>4.5 FireRating</b> (alleen bij de entiteiten waarvoor die eigenschap bestaat, van het element zelf of zijn type), <b>4.7 materiaal</b>.</li>
         <li>3.7, 4.6 en 4.8 hangen af van projectafspraken; die staan er als 'handmatig'.</li>
       </ul>
-      <p><b>Toetsen op ILS Ontwerp &amp; Engineering</b>: kies bij <i>Toetsen op</i> de ILS O&amp;E (template 724XXX, BWK-CON-INS-BWF) en de fase <b>TO</b> of <b>UO</b> (UO bevat ook de eisen van TO). De app deelt elk element in bij een objectgroep op zijn NL-SfB-code (bijv. 21.12 → 21.1* Buitenwanden; niet constructief) en toetst per groep de gevraagde aspecten: bouwlaag, NL-SfB, entiteit (moet een van de toegestane entiteiten zijn), naam, materiaal, vorm, systeem, en de eigenschappen zoals FireRating, LoadBearing, IsExternal, ThermalTransmittance, AcousticRating, Manufacturer of de Nederlandse naam uit de ILS (in welke eigenschappenset dan ook, van het element of zijn type). Eisen voor onderdelen (isolatie, sparing, kozijn, vlakvulling, wapening) staan als 'handmatig'.</p>
+      <p><b>Toetsen op ILS Ontwerp &amp; Engineering</b>: kies bij <i>Toetsen op</i> de ILS O&amp;E (template 724XXX, BWK-CON-INS-BWF) en de fase <b>TO</b> of <b>UO</b> (UO bevat ook de eisen van TO). De app deelt elk element in bij een objectgroep op zijn NL-SfB-code (bijv. 21.12 → 21.1* Buitenwanden; niet constructief) en toetst per groep de gevraagde aspecten: bouwlaag, NL-SfB, entiteit (moet een van de toegestane entiteiten zijn), naam, materiaal, vorm, systeem, en de eigenschappen zoals FireRating, LoadBearing, IsExternal, ThermalTransmittance, AcousticRating, Manufacturer of de Nederlandse naam uit de ILS (in welke eigenschappenset dan ook, van het element of zijn type). Eisen voor onderdelen (isolatie, sparing, kozijn, vlakvulling, wapening) zijn geen losse elementen en worden niet getoetst.</p>
       <p><b>IFC afwijkingen</b> exporteert van het getoetste model (als zip, zoals de gewone export) een IFC met alleen de elementen die niet voldoen (rood) of aandacht vragen (oranje), om terug te geven aan de modelleur of te openen in je eigen viewer.</p>
-      <p>Openingen, ruimten, rasters en annotaties tellen niet mee als element. De toets kijkt naar het IFC-bestand zoals het geladen is, niet naar verplaatsingen in de app.</p>
+      <p>De toets en het rapport gaan alleen over wat in het model zit: objectgroepen, ruimten, installaties en eigenschappen waarvoor geen elementen in het model staan, komen er niet in voor (een constructiemodel wordt dus alleen op constructieve elementen getoetst). Openingen, ruimten, rasters en annotaties tellen niet mee als element. De toets kijkt naar het IFC-bestand zoals het geladen is, niet naar verplaatsingen in de app.</p>
       <h3 id="h-export">11. Exporteren</h3>
       <ul>
         <li>De aangevinkte modellen worden één IFC. Het klantmodel is de basis; staat dat uit, dan is het eerste aangevinkte model de basis. Verplaatste modellen en verplaatste elementen staan in de export op hun nieuwe plek.</li>
@@ -4318,7 +4318,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       if (D.revit) {
         const noB = el.filter(i => !/^\d+$/.test((D.tags[i] || '').trim()));
         add('Revit', 'BAT-id (Revit Element ID)', noB.length ? 'fail' : 'ok', (noB.length ? `${n(noB.length)} van ${n(E)} elementen zonder geldig BAT-id (Tag leeg of geen getal).` : `Alle ${n(E)} elementen hebben een BAT-id.`) + ` Het model komt uit Revit (${D.app || 'volgens de bestandskop'}); het BAT-id staat in het attribuut Tag.`, noB);
-      } else add('Revit', 'BAT-id (Revit Element ID)', 'info', `Geen Revit-model${D.app ? ` (gemaakt met ${D.app})` : ''}; BAT-id niet getoetst.`);
+      }
       // 3.6 NL-SfB
       const cls = m.prodClass || [], noS = [], badS = [];
       for (const i of el) { const k = sfbKeyOf(cls[i]); if (!k) { noS.push(i); continue; } const code = (k.split('\u0001')[1] || '').trim(); if (!/^\d{2}[.\s]?\d{2}$/.test(code)) badS.push(i); }
@@ -4331,14 +4331,14 @@ header h1 { font-size: 20px; white-space: nowrap; }
       add('3.8', 'Doorsnijdingen', 'info', 'Niet getoetst: doe een clash-controle in je controlesoftware.');
       // 4.1 ruimten
       const sp = D.spaces, spNo = sp.filter(x => !x.name && !x.long), spZ = sp.filter(x => x.zone).length;
-      add('4.1', 'Ruimten (IfcSpace) en zones', sp.length ? (spNo.length ? 'warn' : 'ok') : 'info', sp.length ? `${n(sp.length)} ruimten${spNo.length ? `, waarvan ${n(spNo.length)} zonder naam of functie` : ''}; ${n(D.zones)} zones (IfcZone), ${n(spZ)} ruimten in een zone.` : 'Geen ruimten in dit model. Dat kan kloppen als een ander aspectmodel (meestal het architectuurmodel) de ruimten levert.');
+      if (sp.length) add('4.1', 'Ruimten (IfcSpace) en zones', sp.length ? (spNo.length ? 'warn' : 'ok') : 'info', sp.length ? `${n(sp.length)} ruimten${spNo.length ? `, waarvan ${n(spNo.length)} zonder naam of functie` : ''}; ${n(D.zones)} zones (IfcZone), ${n(spZ)} ruimten in een zone.` : 'Geen ruimten in dit model. Dat kan kloppen als een ander aspectmodel (meestal het architectuurmodel) de ruimten levert.');
       // 4.2 systemen
       const mep = by(F.mep), sd = m.sysData, noSys = sd ? mep.filter(i => sd.of[i] < 0) : [];
-      add('4.2', 'Installaties in een systeem (IfcSystem)', !mep.length ? 'info' : noSys.length ? 'warn' : 'ok', !mep.length ? 'Geen installatie-elementen in dit model.' : noSys.length ? `${n(noSys.length)} van ${n(mep.length)} installatie-elementen horen bij geen enkel systeem (${n(D.counts.system)} systemen in het model).` : `Alle ${n(mep.length)} installatie-elementen horen bij een systeem.`, noSys);
+      if (mep.length) add('4.2', 'Installaties in een systeem (IfcSystem)', !mep.length ? 'info' : noSys.length ? 'warn' : 'ok', !mep.length ? 'Geen installatie-elementen in dit model.' : noSys.length ? `${n(noSys.length)} van ${n(mep.length)} installatie-elementen horen bij geen enkel systeem (${n(D.counts.system)} systemen in het model).` : `Alle ${n(mep.length)} installatie-elementen horen bij een systeem.`, noSys);
       // 4.3 – 4.5 eigenschappen
       for (const [id, title, app, miss, prop] of [['4.3', 'Dragend (LoadBearing)', F.lbApp, F.lbMiss, 'LoadBearing'], ['4.4', 'In-/uitwendig (IsExternal)', F.extApp, F.extMiss, 'IsExternal'], ['4.5', 'Brandwerendheid (FireRating)', F.frApp, F.frMiss, 'FireRating']]) {
         const A = by(app), M = by(miss);
-        add(id, title, !A.length ? 'info' : M.length ? 'fail' : 'ok', !A.length ? `Geen elementen waarvoor ${prop} geldt.` : M.length ? `${n(M.length)} van ${n(A.length)} elementen waarvoor ${prop} geldt, hebben geen waarde.` : `Alle ${n(A.length)} elementen waarvoor ${prop} geldt, hebben een waarde.`, M);
+        if (A.length) add(id, title, !A.length ? 'info' : M.length ? 'fail' : 'ok', !A.length ? `Geen elementen waarvoor ${prop} geldt.` : M.length ? `${n(M.length)} van ${n(A.length)} elementen waarvoor ${prop} geldt, hebben geen waarde.` : `Alle ${n(A.length)} elementen waarvoor ${prop} geldt, hebben een waarde.`, M);
       }
       add('4.6', 'Bouwfysica', 'info', 'Handmatig: controleer de bouwfysische eigenschappen die in het project zijn afgesproken (bijv. ThermalTransmittance, AcousticRating).');
       const noM = by(F.noMat);
@@ -4388,7 +4388,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       add(g.c, 'Objectgroep', 'info', `${n(L.length)} ${L.length === 1 ? 'element' : 'elementen'} in deze objectgroep. Toegestane entiteiten: ${g.i.join(', ')}.`, L, gname);
       for (const [a, sub] of rows) {
         const key = a + '|' + sub; if (seen.has(key)) continue; seen.add(key);
-        if (sub) { add(g.c, `${sub} › ${a}`, 'info', `Handmatig: geldt voor het onderdeel '${sub}' (laag, sparing of deel van het element); dat is in de IFC niet eenduidig te toetsen.`, [], gname); continue; }
+        if (sub) continue;   // onderdelen (isolatie, sparing, kozijn …) zijn geen losse elementen in het model
         let bad, what;
         const lc = OE_NORM(a);
         if (lc === 'bouwlaag') { bad = L.filter(i => D.st[i] < 0 && !has(i, a)); what = 'zonder bouwlaag'; }
