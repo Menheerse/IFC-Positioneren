@@ -344,7 +344,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 .qt tr.g td { font-weight: 600; background: var(--faint); cursor: pointer; } .qt tr.s td:first-child { padding-left: 18px; } .qt tr.s { cursor: pointer; }
 .qt tr.s:hover td, .qt tr.g:hover td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .qt tr.tot td { font-weight: 700; border-top: 2px solid var(--line); }
-.ilsbar { grid-template-columns: 1fr; } .ilssw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); } .ilsg { font-weight: 700; font-size: 12.5px; margin: 8px 0 0; padding-top: 4px; border-top: 1px solid var(--line); } .ilsx { align-items: center; } .ilsbar select { max-width: 100%; }
+.ilsbar { grid-template-columns: 1fr; } .ilsbt { display: flex; flex-direction: column; gap: 4px; } .ilsr button[aria-pressed="true"] { background: var(--ink); color: var(--panel); } .ilssw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); } .ilsg { font-weight: 700; font-size: 12.5px; margin: 8px 0 0; padding-top: 4px; border-top: 1px solid var(--line); } .ilsx { align-items: center; } .ilsbar select { max-width: 100%; }
 .ilslist { display: grid; gap: 4px; margin: 6px 0; }
 .ilsr { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; align-items: start; border: 1px solid var(--faint); border-left: 4px solid var(--line); border-radius: 5px; padding: 6px 8px; font-size: 12.5px; }
 .ilsr .ic { font-weight: 700; text-align: center; } .ilsr b { font-weight: 600; } .ilsr .tx { color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; } .ilsr button { min-height: 26px; padding: 2px 8px; font-size: 12px; }
@@ -386,7 +386,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.39, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.39</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.40, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.40</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -645,7 +645,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
         <div class="row ilsx"><span class="sub">Rapport:</span><button type="button" class="small" data-ilsx="xlsx" title="Toetsrapport als Excel-bestand, met alle elementen die niet voldoen">Excel</button><button type="button" class="small" id="ilsIfc" title="Exporteer een IFC met alleen de elementen die niet voldoen (rood) of aandacht vragen (oranje)">IFC afwijkingen</button></div>
         <p class="sub" id="ilsInfo" aria-live="polite"></p>
         <div class="ilslist" id="ilsList"></div>
-        <p class="sub">Toetst de punten van de BIM basis ILS die uit het IFC-bestand te halen zijn. ✓ voldoet, ! aandachtspunt, ✗ voldoet niet, i ter informatie of handmatig controleren. Met <b>Kies</b> selecteer je de elementen die niet voldoen. Afspraken die per project gelden (naamgeving, wie wat levert) kan de app niet beoordelen. Dit is een geautomatiseerde controle; aan de uitkomst kunnen geen rechten worden ontleend.</p>
+        <p class="sub">Toetst de punten van de BIM basis ILS die uit het IFC-bestand te halen zijn. ✓ voldoet, ! aandachtspunt, ✗ voldoet niet, i ter informatie of handmatig controleren. Met <b>Kies</b> selecteer je de elementen die niet voldoen; met <b>Toon</b> zie je alleen die elementen (de rest van het model en andere modellen worden tijdelijk verborgen, filters gaan uit en de tekening zoomt erop in; <b>Toon alles</b> zet alles terug). Afspraken die per project gelden (naamgeving, wie wat levert) kan de app niet beoordelen. Dit is een geautomatiseerde controle; aan de uitkomst kunnen geen rechten worden ontleend.</p>
       </section>
     </div>
   </div>
@@ -653,7 +653,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.39 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.40 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -4274,6 +4274,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
   async function ilsRun() {
     const md = S.models.find(x => String(x.id) === $('ilsModel').value); if (!md) { setMsg('Laad eerst een IFC.', 'bad'); return; }
     const m = md.m; if (!m.geomDone) { setMsg('Het model wordt nog ingelezen; probeer het zo opnieuw.', 'bad'); return; }
+    ilsIsoOff(true);
     $('ilsRun').disabled = true; $('ilsInfo').textContent = 'Bezig met toetsen…'; $('ilsList').innerHTML = '';
     try {
       const [D, G] = await Promise.all([rpc(m, 'ilsData', {}), rpc(m, 'georef', {})]);
@@ -4429,7 +4430,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
     const c = { ok: 0, warn: 0, fail: 0, info: 0 }; for (const r of X.R) c[r.st]++;
     $('ilsInfo').innerHTML = `<b>${esc(X.md.name)}</b> · ${X.meth === 'oe' ? `ILS O&amp;E fase ${X.phase}` : 'BIM basis ILS'} · ${X.schema} · ${X.E.toLocaleString('nl-NL')} elementen · ${X.when.toLocaleString('nl-NL')}<div class="ilssum">${[['ok', '#2e8b57', 'voldoet'], ['warn', '#d98c00', 'aandacht'], ['fail', '#c62828', 'voldoet niet'], ['info', '', 'info']].map(([st, col, t]) => `<button type="button" data-ilsf="${st}" aria-pressed="${ILS.only === st}"${col ? ` style="color:${col}"` : ''} title="${ILS.only === st ? 'Toon weer alle punten' : 'Toon alleen deze punten'}">${ILS_IC[st]} ${c[st]} ${t}</button>`).join('')}${ILS.only ? '<button type="button" data-ilsf="" title="Toon alle punten">alles tonen</button>' : ''}</div>`;
     let lastG = ''; const RC = ilsRuleCol(X);
-    $('ilsList').innerHTML = X.R.map((r, k) => ILS.only && r.st !== ILS.only ? '' : (r.grp && r.grp !== lastG ? `<div class="ilsg">${esc(lastG = r.grp)}</div>` : '') + `<div class="ilsr ${r.st}"><span class="ic" aria-label="${r.st}">${ILS_IC[r.st]}</span><div><b>${RC.has(k) ? `<span class="ilssw" style="background:${RC.get(k)}" title="Kleur van deze regel in de IFC-export"></span>` : ''}${r.id} ${esc(r.title)}</b><div class="tx">${esc(r.text)}</div></div>${r.items.length ? `<button type="button" data-ilsk="${k}" title="Kies deze ${r.items.length} elementen in de tekening">Kies</button>` : '<span></span>'}</div>`).join('');
+    $('ilsList').innerHTML = X.R.map((r, k) => ILS.only && r.st !== ILS.only ? '' : (r.grp && r.grp !== lastG ? `<div class="ilsg">${esc(lastG = r.grp)}</div>` : '') + `<div class="ilsr ${r.st}"><span class="ic" aria-label="${r.st}">${ILS_IC[r.st]}</span><div><b>${RC.has(k) ? `<span class="ilssw" style="background:${RC.get(k)}" title="Kleur van deze regel in de IFC-export"></span>` : ''}${r.id} ${esc(r.title)}</b><div class="tx">${esc(r.text)}</div></div>${r.items.length ? `<span class="ilsbt"><button type="button" data-ilsk="${k}" title="Kies deze ${r.items.length} elementen in de tekening">Kies</button><button type="button" data-ilsshow="${k}" aria-pressed="${!!(ILS.iso && ILS.iso.k === k)}" title="${ILS.iso && ILS.iso.k === k ? 'Toon weer het hele model' : 'Toon alleen deze ' + r.items.length + ' elementen (de rest wordt tijdelijk verborgen)'}">${ILS.iso && ILS.iso.k === k ? 'Toon alles' : 'Toon'}</button></span>` : '<span></span>'}</div>`).join('');
   }
 
   /* IFC met alleen de afwijkende elementen: rood = voldoet niet, oranje = aandacht */
@@ -4451,7 +4452,32 @@ header h1 { font-size: 20px; white-space: nowrap; }
   });
   $('ilsRun').addEventListener('click', ilsRun);
   $('ilsInfo').addEventListener('click', e => { const b = e.target.closest('[data-ilsf]'); if (!b) return; const st = b.dataset.ilsf; ILS.only = ILS.only === st ? '' : st; ilsRender(); });
+  // isoleren: alleen de elementen van één toetsregel tonen (andere elementen en modellen tijdelijk verborgen)
+  function ilsIsoOff(quiet) {
+    const I = ILS.iso; if (!I) return; ILS.iso = null;
+    showAllEls(); for (const md of I.models) if (S.models.includes(md)) md.visible = true;
+    renderList(); fChanged(); renderEl(); if (!quiet) fit(); requestDraw(); if (!quiet) setMsg('Het hele model is weer zichtbaar.');
+  }
+  function ilsIso(k) {
+    const X = ILS.res, r = X && X.R[k]; if (!r) return;
+    if (ILS.iso) { const same = ILS.iso.k === k; ilsIsoOff(true); if (same) { fit(); ilsRender(); setMsg('Het hele model is weer zichtbaar.'); return; } }
+    const md = X.md, m = md.m; if (!S.models.includes(md)) { setMsg('Dit model is niet meer geladen.', 'bad'); return; }
+    const keep = new Set(r.items), hidden = [];
+    for (const o of S.models) if (o !== md && o.visible) { o.visible = false; hidden.push(o); }
+    md.visible = true; showAllEls();
+    S.typeOff.clear(); S.classOff.clear(); S.sysOff.clear(); S.legSel = null;   // filters uit, zodat alles van deze regel te zien is
+    m.elOff = new Set(); for (let i = 0; i < m.prodIds.length; i++) if (!keep.has(i)) m.elOff.add(i); S.elHidden = m.elOff.size;
+    ILS.iso = { k, models: hidden };
+    const L = r.items.slice(0, 20000).map(i => ({ md, i })); S.sels = []; S.selEl = null;
+    renderList(); fChanged(); renderEl(); ilsRender();
+    // inzoomen op de elementen; een enkel element ver weg (bijv. een nulpuntobject) telt niet mee voor het beeld
+    try { const C = L.map(x => elCorners(x)).filter(c => c && c.length), mid = [0, 1, 2].map(k => { const v = C.map(c => c.reduce((a, q) => a + q[k], 0) / c.length).sort((a, b) => a - b); return v[v.length >> 1]; });
+      const near = C.filter(c => { const q = [0, 1, 2].map(k => c.reduce((a, p) => a + p[k], 0) / c.length); return Math.hypot(q[0] - mid[0], q[1] - mid[1]) < 5e6; });
+      fitCorners((near.length ? near : C).flat()); } catch (e) {}
+    setMsg(`Alleen de ${r.items.length.toLocaleString('nl-NL')} elementen van ${r.id} ${r.title} zijn zichtbaar. Tik nogmaals (Toon alles) om het hele model te zien.`, 'good');
+  }
   $('ilsList').addEventListener('click', e => {
+    const sb = e.target.closest('[data-ilsshow]'); if (sb) { ilsIso(+sb.dataset.ilsshow); return; }
     const b = e.target.closest('[data-ilsk]'); if (!b || !ILS.res) return; const r = ILS.res.R[+b.dataset.ilsk], md = ILS.res.md;
     if (!S.models.includes(md)) { setMsg('Dit model is niet meer geladen.', 'bad'); return; }
     if (!md.visible) { md.visible = true; renderList(); }
