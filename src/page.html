@@ -386,7 +386,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.30, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.30</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.31, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.31</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -642,7 +642,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
         <div class="head"><h2>Toets BIM basis ILS</h2></div>
         <div class="qbar ilsbar"><label>Model<select id="ilsModel" title="Welk model wordt getoetst"></select></label></div>
         <div class="row"><button type="button" class="small primary" id="ilsRun" title="Toets het gekozen model aan de BIM basis ILS (versie 2)">Toets uitvoeren</button></div>
-        <div class="row ilsx"><span class="sub">Rapport:</span><button type="button" class="small" data-ilsx="pdf" title="Toetsrapport als PDF, met alle elementen (of beknopt: 50 per punt)">PDF</button><button type="button" class="small" data-ilsx="xlsx" title="Toetsrapport als Excel-bestand, met alle elementen die niet voldoen">Excel</button><label class="check" title="PDF met hoogstens 50 elementen per punt; Excel bevat altijd alles"><input type="checkbox" id="ilsShort"> beknopt</label></div>
+        <div class="row ilsx"><span class="sub">Rapport:</span><button type="button" class="small" data-ilsx="pdf" title="Toetsrapport als PDF: beknopt met 10 voorbeelden per punt, of met alle elementen">PDF</button><button type="button" class="small" data-ilsx="xlsx" title="Toetsrapport als Excel-bestand, met alle elementen die niet voldoen">Excel</button><label class="check" title="PDF met per punt hoogstens 10 voorbeelden (van elke soort één); Excel bevat altijd alles"><input type="checkbox" id="ilsShort" checked> beknopt</label></div>
         <p class="sub" id="ilsInfo" aria-live="polite"></p>
         <div class="ilslist" id="ilsList"></div>
         <p class="sub">Toetst de punten van de BIM basis ILS die uit het IFC-bestand te halen zijn. ✓ voldoet, ! aandachtspunt, ✗ voldoet niet, i ter informatie of handmatig controleren. Met <b>Kies</b> selecteer je de elementen die niet voldoen. Afspraken die per project gelden (naamgeving, wie wat levert) kan de app niet beoordelen. Dit is een geautomatiseerde controle; aan de uitkomst kunnen geen rechten worden ontleend.</p>
@@ -653,7 +653,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.30 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.31 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -809,7 +809,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       </ul>
 
       <h3 id="h-toets">Toets BIM basis ILS</h3>
-      <p>Het tabblad <b>Toets</b> controleert een model op de BIM basis ILS (versie 2, BIM Loket / digiGO). Kies het model en tik <b>Toets uitvoeren</b>. Per punt van de ILS zie je ✓ (voldoet), ! (aandachtspunt), ✗ (voldoet niet) of i (informatie of handmatig controleren). Met <b>Kies</b> selecteer je de elementen die niet voldoen, zodat je ze in de tekening, de boom of bij Element bekijkt. Met <b>Rapport: PDF of Excel</b> maak je een toetsrapport met de gegevens van het model, de score en per punt de uitkomst en toelichting, en per punt dat niet voldoet de elementen (IFC-type, naam, bouwlaag, GlobalId). Beide bevatten alle elementen (in Excel op het blad <i>Elementen</i>); met het vinkje <b>beknopt</b> toont de PDF er hoogstens 50 per punt. Elk rapport vermeldt dat het een geautomatiseerde controle is waaraan geen rechten kunnen worden ontleend.</p>
+      <p>Het tabblad <b>Toets</b> controleert een model op de BIM basis ILS (versie 2, BIM Loket / digiGO). Kies het model en tik <b>Toets uitvoeren</b>. Per punt van de ILS zie je ✓ (voldoet), ! (aandachtspunt), ✗ (voldoet niet) of i (informatie of handmatig controleren). Met <b>Kies</b> selecteer je de elementen die niet voldoen, zodat je ze in de tekening, de boom of bij Element bekijkt. Met <b>Rapport: PDF of Excel</b> maak je een toetsrapport met de gegevens van het model, de score en per punt de uitkomst en toelichting, en per punt dat niet voldoet de elementen (IFC-type, naam, bouwlaag, GlobalId). Beide bevatten alle elementen (in Excel op het blad <i>Elementen</i>); met het vinkje <b>beknopt</b> (standaard aan) toont de PDF per punt hoogstens 10 voorbeelden, van elke soort element één, zodat de modelleur ziet wat er mis is en de rest op dezelfde manier kan aanpassen. Elk rapport vermeldt dat het een geautomatiseerde controle is waaraan geen rechten kunnen worden ontleend.</p>
       <ul>
         <li><b>3.1 Bestandsnaam</b>: toont bestandsnaam en projectnaam; of die de projectafspraak volgen, beoordeel je zelf.</li>
         <li><b>3.2 Nulpunt</b>: ligt het model dicht bij 0,0,0 en staat IfcBuilding op het nulpunt? Een model in RD-coördinaten voldoet niet; verplaats het met Ligging of 'Model naar 0,0,0'.</li>
@@ -4359,6 +4359,14 @@ header h1 { font-size: 20px; white-space: nowrap; }
   const ILS_SN = { ok: 'Voldoet', warn: 'Aandacht', fail: 'Voldoet niet', info: 'Info / handmatig' };
   const ILS_RGB = { ok: [0.89, 0.95, 0.92], warn: [0.99, 0.94, 0.84], fail: [0.98, 0.88, 0.88], info: [0.93, 0.94, 0.95] };
   const ILS_TXT = { ok: [0.12, 0.42, 0.25], warn: [0.54, 0.35, 0], fail: [0.65, 0.11, 0.11], info: [0.29, 0.32, 0.36] };
+  // voorbeelden kiezen: eerst één per soort (IFC-type + familie/type uit de naam), zodat de modelleur alle soorten fouten ziet
+  function ilsPick(m, X, items, max) {
+    if (!max || items.length <= max) return items;
+    const seen = new Set(), out = [], rest = [];
+    for (const i of items) { const k = m.prodType[i] + '|' + String(X.names[i] || '').split(':').slice(0, 2).join(':'); if (!seen.has(k) && out.length < max) { seen.add(k); out.push(i); } else rest.push(i); }
+    for (const i of rest) { if (out.length >= max) break; out.push(i); }
+    return out;
+  }
   async function ilsDoc(maxItems) {
     const X = ILS.res; if (!X) return null;
     const m = X.md.m; if (!m.guids) { if (!m.guidReq) m.guidReq = rpc(m, 'guids', {}).then(g => { m.guids = g; }); await m.guidReq; }
@@ -4372,7 +4380,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       meta: [['Model', X.md.name], ['Bestand', (m.src && m.src.file) || X.md.name], ['Projectnaam (IFC)', X.project || '–'], ['IFC-schema', X.schema], ['Elementen getoetst', n(X.E)], ['Datum toets', X.when.toLocaleString('nl-NL')]],
       C, summary: `${C.ok} van de ${tb} automatisch getoetste punten voldoen${C.fail ? `; ${C.fail} ${C.fail === 1 ? 'punt voldoet' : 'punten voldoen'} niet` : ''}${C.warn ? `; ${C.warn} ${C.warn === 1 ? 'punt vraagt' : 'punten vragen'} aandacht` : ''}.`,
       rows: X.R.map(r => ({ id: r.id, title: r.title, st: r.st, text: r.text, n: r.items.length })),
-      det: X.R.filter(r => r.items.length && r.st !== 'ok').map(r => ({ id: r.id, title: r.title, st: r.st, n: r.items.length, items: r.items.slice(0, maxItems || r.items.length).map(i => [typeName(m.prodType[i])[0], X.names[i] || '', stName(i), (m.guids[i] || '') + (X.tags && X.tags[i] ? ` (${X.tags[i]})` : '')]) })),
+      det: X.R.filter(r => r.items.length && r.st !== 'ok').map(r => ({ id: r.id, title: r.title, st: r.st, n: r.items.length, items: ilsPick(m, X, r.items, maxItems).map(i => [typeName(m.prodType[i])[0], X.names[i] || '', stName(i), (m.guids[i] || '') + (X.tags && X.tags[i] ? ` (${X.tags[i]})` : '')]) })),
       note: 'De toets controleert de punten van de BIM basis ILS die uit het IFC-bestand af te leiden zijn. Doorsnijdingen, de juistheid van de gekozen entiteiten en projectafspraken (naamgeving, bouwfysica, projectspecifieke informatie) vragen een eigen beoordeling. Openingen, ruimten, rasters en annotaties tellen niet mee als element. Gemaakt met IFC Positioneren van B-IM Menheerse.',
       disc: ILS_DISC, revit: !!X.revit
     };
@@ -4499,8 +4507,8 @@ header h1 { font-size: 20px; white-space: nowrap; }
       y -= 6; ensure(60); paraT('Elementen die niet voldoen of aandacht vragen', 13, { bold: true, after: 2 });
       for (const d of D.det) {
         ensure(60); y -= 4; paraT(`${d.id} ${d.title}  ·  ${ILS_SN[d.st].toLowerCase()}, ${d.n.toLocaleString('nl-NL')} elementen`, 10.5, { bold: true, col: ILS_TXT[d.st], after: 2 });
-        tableT([88, 180, 86, CW - 354], ['IFC-type', 'Naam', 'Bouwlaag', D.revit ? 'GlobalId (BAT-id)' : 'GlobalId'], d.items.map(it => [it[0], it[1], it[2], [it[3], { sz: 7.5 }]]), { sz: 8 });
-        if (d.n > d.items.length) paraT(`… en nog ${(d.n - d.items.length).toLocaleString('nl-NL')} elementen. De volledige lijst staat in het Excel-rapport.`, 8.5, { col: [0.36, 0.39, 0.44], after: 6 });
+        tableT([106, 168, 80, CW - 354], ['IFC-type', 'Naam', 'Bouwlaag', D.revit ? 'GlobalId (BAT-id)' : 'GlobalId'], d.items.map(it => [it[0], it[1], it[2], [it[3], { sz: 7.5 }]]), { sz: 8 });
+        if (d.n > d.items.length) paraT(`Hierboven ${d.items.length} voorbeelden (van elke soort één); in totaal ${d.n.toLocaleString('nl-NL')} elementen. Pas de overige elementen op dezelfde manier aan. De volledige lijst staat in het Excel-rapport.`, 8.5, { col: [0.36, 0.39, 0.44], after: 6 });
       }
     }
     y -= 8; paraT(D.note, 8.5, { col: [0.36, 0.39, 0.44] });
@@ -4528,12 +4536,14 @@ header h1 { font-size: 20px; white-space: nowrap; }
   async function ilsExport(kind) {
     if (!ILS.res) { setMsg('Voer eerst de toets uit.', 'bad'); return; }
     try {
-      const D = await ilsDoc(kind === 'pdf' && $('ilsShort').checked ? 50 : 0), base = 'Toetsrapport ILS - ' + D.file;
+      const D = await ilsDoc(kind === 'pdf' && $('ilsShort').checked ? 10 : 0), base = 'Toetsrapport ILS - ' + D.file;
       if (kind === 'pdf') await saveFile(base + '.pdf', ilsPdf(D, ilsLogoCol()));
       else if (kind === 'xlsx') await saveFile(base + '.xlsx', new Blob([ilsXlsx(D)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
       setMsg(`Toetsrapport opgeslagen (${base}.${kind}).`, 'good');
     } catch (e) { setMsg('Rapport maken lukte niet: ' + (e && e.message || e), 'bad'); }
   }
+  try { const v = localStorage.getItem('ifcpos.ilsShort'); if (v != null) $('ilsShort').checked = v === '1'; } catch (e) {}
+  $('ilsShort').addEventListener('change', () => { try { localStorage.setItem('ifcpos.ilsShort', $('ilsShort').checked ? '1' : '0'); } catch (e) {} });
   document.querySelectorAll('[data-ilsx]').forEach(b => b.addEventListener('click', () => ilsExport(b.dataset.ilsx)));
 
   /* --- handleiding --- */
