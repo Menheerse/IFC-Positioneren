@@ -312,8 +312,8 @@ header h1 { font-size: 20px; white-space: nowrap; }
 .status { display: flex; gap: 12px; align-items: center; min-height: 30px; padding: 4px 10px; border-top: 1px solid var(--line); font-size: 12.5px; }
 .status .hint { flex: 1 1 auto; min-width: 0; padding: 0; border: 0; min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; font-size: 12.5px; }
 .status .note { padding: 0; flex: none; white-space: nowrap; max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
-.tabs { display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid var(--line); background: var(--panel); border-radius: 6px 6px 0 0; position: sticky; top: 0; z-index: 4; scrollbar-width: none; }
-.tabs button { flex: 1 1 auto; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; min-height: 40px; padding: 0 4px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0; overflow-x: auto; border-bottom: 1px solid var(--line); background: var(--panel); border-radius: 6px 6px 0 0; position: sticky; top: 0; z-index: 4; scrollbar-width: none; }
+.tabs button { flex: 1 1 auto; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; min-height: 38px; padding: 0 2px; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .tabs button.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
 .side { display: flex; flex-direction: column; gap: 10px; }
 .side > * { flex: none; }
@@ -344,6 +344,12 @@ header h1 { font-size: 20px; white-space: nowrap; }
 .qt tr.g td { font-weight: 600; background: var(--faint); cursor: pointer; } .qt tr.s td:first-child { padding-left: 18px; } .qt tr.s { cursor: pointer; }
 .qt tr.s:hover td, .qt tr.g:hover td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .qt tr.tot td { font-weight: 700; border-top: 2px solid var(--line); }
+.ilsbar { grid-template-columns: 1fr; } .ilsbar select { max-width: 100%; }
+.ilslist { display: grid; gap: 4px; margin: 6px 0; }
+.ilsr { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; align-items: start; border: 1px solid var(--faint); border-left: 4px solid var(--line); border-radius: 5px; padding: 6px 8px; font-size: 12.5px; }
+.ilsr .ic { font-weight: 700; text-align: center; } .ilsr b { font-weight: 600; } .ilsr .tx { color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; } .ilsr button { min-height: 26px; padding: 2px 8px; font-size: 12px; }
+.ilsr.ok { border-left-color: #2e8b57; } .ilsr.ok .ic { color: #2e8b57; } .ilsr.warn { border-left-color: #d98c00; } .ilsr.warn .ic { color: #d98c00; } .ilsr.fail { border-left-color: #c62828; } .ilsr.fail .ic { color: #c62828; } .ilsr.info .ic { color: var(--muted); }
+.ilssum { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12.5px; margin: 4px 0; } .ilssum span { font-weight: 600; }
 .qmode { margin-bottom: 8px; } .qmode button { flex: 1 1 auto; padding: 7px 10px; min-height: 32px; font-size: 13px; }
 .qt th.tx, .qt td.tx { text-align: left; } .qt td.tx { white-space: nowrap; max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
 .qt th[data-sc] { cursor: pointer; } .qt th[data-sc]:hover { color: var(--ink); } .qt tr.e { cursor: pointer; } .qt tr.e:hover td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
@@ -380,7 +386,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.26, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.26</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.27, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.27</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -632,18 +638,26 @@ header h1 { font-size: 20px; white-space: nowrap; }
         <div class="row"><button type="button" class="small" id="qCsv" title="Sla de staat op als CSV-bestand voor Excel (puntkomma, komma als decimaalteken)">Exporteer naar Excel (CSV)</button></div>
         <p class="sub">Waarden uit de IFC (BaseQuantities / Qto) staan gewoon; <i>≈ cursief</i> is berekend uit de vorm (alleen lengte). Bij Revit komen de hoeveelheden alleen mee als bij het exporteren 'Export base quantities' aan stond. Tik een regel om die elementen te kiezen.</p>
       </section>
+      <section id="ilsbox">
+        <div class="head"><h2>Toets BIM basis ILS</h2></div>
+        <div class="qbar ilsbar"><label>Model<select id="ilsModel" title="Welk model wordt getoetst"></select></label></div>
+        <div class="row"><button type="button" class="small primary" id="ilsRun" title="Toets het gekozen model aan de BIM basis ILS (versie 2)">Toets uitvoeren</button><button type="button" class="small" id="ilsCsv" title="Sla de uitkomst op als CSV-bestand voor Excel, met per punt de elementen die niet voldoen">Rapport naar Excel (CSV)</button></div>
+        <p class="sub" id="ilsInfo" aria-live="polite"></p>
+        <div class="ilslist" id="ilsList"></div>
+        <p class="sub">Toetst de punten van de BIM basis ILS die uit het IFC-bestand te halen zijn. ✓ voldoet, ! aandachtspunt, ✗ voldoet niet, i ter informatie of handmatig controleren. Met <b>Kies</b> selecteer je de elementen die niet voldoen. Afspraken die per project gelden (naamgeving, wie wat levert) kan de app niet beoordelen.</p>
+      </section>
     </div>
   </div>
 </div>
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.26 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.27 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
         <button type="button" data-go="h-element">Elementen</button><button type="button" data-go="h-verplaatsen">Model verplaatsen</button><button type="button" data-go="h-snap">Snappen</button><button type="button" data-go="h-meten">Meten</button>
-        <button type="button" data-go="h-box">3D-box</button><button type="button" data-go="h-staat">Staat</button><button type="button" data-go="h-export">Exporteren</button><button type="button" data-go="h-gpu">Snelheid</button><button type="button" data-go="h-grenzen">Beperkingen</button>
+        <button type="button" data-go="h-box">3D-box</button><button type="button" data-go="h-staat">Staat</button><button type="button" data-go="h-toets">Toets ILS</button><button type="button" data-go="h-export">Exporteren</button><button type="button" data-go="h-gpu">Snelheid</button><button type="button" data-go="h-grenzen">Beperkingen</button>
       </nav>
 
       <p class="disclaimer"><b>Disclaimer.</b> IFC Positioneren is door B-IM Menheerse ontwikkeld voor eigen gebruik. De app wordt aangeboden zoals hij is, zonder garantie op juistheid, volledigheid of geschiktheid voor een bepaald doel. Controleer exports altijd in je eigen BIM-software voordat je ze gebruikt of doorstuurt. Gebruik is op eigen risico; B-IM Menheerse is niet aansprakelijk voor schade die ontstaat door het gebruik van de app of van de bestanden die ermee gemaakt zijn. Je IFC-bestanden blijven op je eigen computer; de app stuurt niets door.</p>
@@ -793,6 +807,19 @@ header h1 { font-size: 20px; white-space: nowrap; }
         <li>De lijst met eigenschappen wordt de eerste keer op de achtergrond opgebouwd; bij een zwaar model duurt dat even. Daarna gaat het direct.</li>
       </ul>
 
+      <h3 id="h-toets">Toets BIM basis ILS</h3>
+      <p>Het tabblad <b>Toets</b> controleert een model op de BIM basis ILS (versie 2, BIM Loket / digiGO). Kies het model en tik <b>Toets uitvoeren</b>. Per punt van de ILS zie je ✓ (voldoet), ! (aandachtspunt), ✗ (voldoet niet) of i (informatie of handmatig controleren). Met <b>Kies</b> selecteer je de elementen die niet voldoen, zodat je ze in de tekening, de boom of bij Element bekijkt. <b>Rapport naar Excel (CSV)</b> slaat de uitkomst op, met daaronder per punt de elementen (GlobalId, IFC-type, naam).</p>
+      <ul>
+        <li><b>3.1 Bestandsnaam</b>: toont bestandsnaam en projectnaam; of die de projectafspraak volgen, beoordeel je zelf.</li>
+        <li><b>3.2 Nulpunt</b>: ligt het model dicht bij 0,0,0 en staat IfcBuilding op het nulpunt? Een model in RD-coördinaten voldoet niet; verplaats het met Ligging of 'Model naar 0,0,0'.</li>
+        <li><b>3.3 Bouwlagen</b>: de namen (dubbel, niet consequent genummerd, lege bouwlagen), of elk element op een bouwlaag staat, en of het op de juiste hoogte ligt. ✗ als een element helemaal boven zijn bouwlaag ligt; ! als het meer dan 500 mm onder de vloer begint of meer dan 1.500 mm boven de bouwlaag uitsteekt (zoals in BIMcollab).</li>
+        <li><b>3.4 Entiteiten</b>: IfcBuildingElementProxy en PredefinedType NOTDEFINED.</li>
+        <li><b>3.5 Name en Type</b> ingevuld; <b>3.6 NL-SfB</b>: elk element een 4-cijferige code (bijv. 21.12).</li>
+        <li><b>3.8 Doublures</b>: elementen van dezelfde entiteit op precies dezelfde plek. Doorsnijdingen toetst de app niet; doe daarvoor een clash-controle.</li>
+        <li><b>4.1 Ruimten en zones</b>, <b>4.2 installaties in een systeem</b>, <b>4.3 LoadBearing</b>, <b>4.4 IsExternal</b> en <b>4.5 FireRating</b> (alleen bij de entiteiten waarvoor die eigenschap bestaat, van het element zelf of zijn type), <b>4.7 materiaal</b>.</li>
+        <li>3.7, 4.6 en 4.8 hangen af van projectafspraken; die staan er als 'handmatig'.</li>
+      </ul>
+      <p>Openingen, ruimten, rasters en annotaties tellen niet mee als element. De toets kijkt naar het IFC-bestand zoals het geladen is, niet naar verplaatsingen in de app.</p>
       <h3 id="h-export">11. Exporteren</h3>
       <ul>
         <li>De aangevinkte modellen worden één IFC. Het klantmodel is de basis; staat dat uit, dan is het eerste aangevinkte model de basis. Verplaatste modellen en verplaatste elementen staan in de export op hun nieuwe plek.</li>
@@ -2418,6 +2445,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
         else if (d.fn === 'discInfo') res = IFC.discInfo(M, d.deep);
         else if (d.fn === 'findProp') res = IFC.findProp(M, d.pset, d.prop, d.value, d.fromType);
         else if (d.fn === 'sameType') res = IFC.sameType(M, d.pid);
+        else if (d.fn === 'ilsData') res = IFC.ilsData(M);
         else if (d.fn === 'propCat') res = IFC.propCatalog(M);
         else if (d.fn === 'propVals') { const r = IFC.propValues(M, d.pids, d.keys); post({ type: 'reply', rid: d.rid, res: r }, [r.n.buffer]); return; }
         else if (d.fn === 'prep') { const X = d.drop ? IFC.load(IFC.filter(M, d.drop).bytes, M.name) : M; X.elMove = new Map((d.moves || []).map(([id, x, y, z]) => [id, [x / X.f, y / X.f, z / X.f]])); EM.set(d.key, X); res = { maxId: X.maxId + 4 * X.elMove.size, roots: X.roots.length, projectId: X.projectId }; }
@@ -3259,7 +3287,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 
   /* --- zijpaneel met tabbladen: één paneel tegelijk (Positie hoort bij Modellen) --- */
   const sections = [...document.querySelectorAll('.side > section')];
-  const TABS = [['Modellen', [0, 2]], ['Boom', [1]], ['Element', [3]], ['Filter', [4]], ['Box', [5]], ['Staat', [7]], ['Export', [6]]];
+  const TABS = [['Modellen', [0, 2]], ['Boom', [1]], ['Element', [3]], ['Filter', [4]], ['Box', [5]], ['Staat', [7]], ['Toets', [8]], ['Export', [6]]];
   const tabOf = sec => TABS.findIndex(([, l]) => l.includes(sections.indexOf(sec)));
   let curTab = 0; try { curTab = Math.max(0, Math.min(TABS.length - 1, +(localStorage.getItem('ifcpos.tab') || 0))); } catch (e) {}
   const tabBtns = TABS.map(([name], k) => {
@@ -4212,6 +4240,123 @@ header h1 { font-size: 20px; white-space: nowrap; }
     try { await saveFile('rapport.csv', new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' })); setMsg('Rapport opgeslagen (rapport.csv).', 'good'); } catch (e) { setMsg('Opslaan lukte niet: ' + e.message, 'bad'); }
   }
   rpModeSync();
+
+  /* --- toets BIM basis ILS (versie 2) --- */
+  const ILS = { res: null };
+  function ilsModels() {
+    const sel = $('ilsModel'), cur = sel.value, L = S.models.filter(md => !md.demo || S.models.every(x => x.demo));
+    sel.innerHTML = L.length ? L.map(md => `<option value="${md.id}">${esc(md.name)}${isBase(md) ? ' (klantmodel)' : ''}</option>`).join('') : '<option value="">Nog geen model geladen</option>';
+    if (L.some(md => String(md.id) === cur)) sel.value = cur; else { const k = L.find(md => md.id === S.selId) || L[0]; if (k) sel.value = k.id; }
+  }
+  new MutationObserver(() => { if (!$('ilsbox').classList.contains('closed')) ilsModels(); }).observe($('ilsbox'), { attributes: true, attributeFilter: ['class'] });
+  $('ilsModel').addEventListener('focus', ilsModels);
+  $('ilsModel').addEventListener('change', () => { ILS.res = null; $('ilsList').innerHTML = ''; $('ilsInfo').textContent = ''; });
+  async function ilsRun() {
+    const md = S.models.find(x => String(x.id) === $('ilsModel').value); if (!md) { setMsg('Laad eerst een IFC.', 'bad'); return; }
+    const m = md.m; if (!m.geomDone) { setMsg('Het model wordt nog ingelezen; probeer het zo opnieuw.', 'bad'); return; }
+    $('ilsRun').disabled = true; $('ilsInfo').textContent = 'Bezig met toetsen…'; $('ilsList').innerHTML = '';
+    try {
+      const [D, G] = await Promise.all([rpc(m, 'ilsData', {}), rpc(m, 'georef', {})]);
+      ensureClasses(m); await (m.classReq || Promise.resolve()); ensureSystems(m); await (m.sysReq || Promise.resolve());
+      const N = m.prodIds.length, F = D.F, el = []; for (let i = 0; i < N; i++) if (!(D.flags[i] & F.skip)) el.push(i);
+      const n = x => x.toLocaleString('nl-NL'), E = el.length, R = [];
+      const add = (id, title, st, text, items) => R.push({ id, title, st, text, items: items || [] });
+      const by = bit => el.filter(i => D.flags[i] & bit);
+      const share = (bad, of, badT, okT) => bad.length ? `${n(bad.length)} van ${n(of)} ${badT}.` : `Alle ${n(of)} ${okT}.`;
+      // 3.1 bestandsnaam
+      const fn = (m.src && m.src.file || md.name).replace(/\.ifc(zip|xml)?$/i, ''), parts = fn.split(/[_\-]/).filter(Boolean);
+      add('3.1', 'Bestandsnaam', parts.length >= 3 ? 'info' : 'warn', `Bestand: ${fn}. Projectnaam in de IFC: ${D.project || '(leeg)'}. ${parts.length >= 3 ? 'Controleer of de naam de projectafspraak volgt.' : 'De naam heeft geen duidelijke opbouw (bijv. project_discipline_omschrijving); controleer de projectafspraak.'}`);
+      // 3.2 lokale positie (nulpunt)
+      const bp = G.building && G.building.p, bd = bp ? Math.hypot(bp[0], bp[1]) : 0;
+      let cx = 0, cy = 0; if (m.min && m.max) { cx = (m.min[0] + m.max[0]) / 2; cy = (m.min[1] + m.max[1]) / 2; }
+      const far = Math.hypot(cx, cy), km = x => (x / 1e6).toLocaleString('nl-NL', { maximumFractionDigits: 1 }) + ' km', mm = x => n(Math.round(x)) + ' mm';
+      if (far > 1e7) add('3.2', 'Lokale positie (nulpunt)', 'fail', `Het model ligt ${km(far)} van het nulpunt (waarschijnlijk in RD-coördinaten). De ILS vraagt een ligging dicht bij 0,0,0. Verplaats het model met Ligging (tabblad Modellen) of 'Model naar 0,0,0'.`);
+      else if (bp && bd > 1) add('3.2', 'Lokale positie (nulpunt)', 'warn', `IfcBuilding ligt op X ${mm(bp[0])}, Y ${mm(bp[1])} en niet op 0,0,0. Het model ligt wel dicht bij het nulpunt (midden op ${mm(far)}). Controleer of dit de afgesproken positie is.`);
+      else add('3.2', 'Lokale positie (nulpunt)', 'ok', `IfcBuilding ligt op het nulpunt; het model ligt rond 0,0,0 (midden op ${mm(far)}).${G.map ? ' Georeferentie aanwezig.' : ''}`);
+      // 3.3 bouwlagen
+      const SL = D.storeys.map((s, k) => ({ ...s, k })).sort((a, b) => a.z - b.z), cnt = new Array(D.storeys.length).fill(0);
+      for (const i of el) if (D.st[i] >= 0) cnt[D.st[i]]++;
+      const noSt = el.filter(i => D.st[i] < 0), names = SL.map(s => s.name), dup = names.filter((x, k) => names.indexOf(x) !== k), empty = SL.filter(s => !cnt[s.k]).map(s => s.name);
+      const numbered = names.filter(x => /^-?\d{1,2}\b/.test(x)).length, mixed = numbered && numbered < names.length;
+      if (!SL.length) add('3.3', 'Bouwlagen', 'fail', 'Het model heeft geen bouwlagen (IfcBuildingStorey).');
+      else add('3.3', 'Bouwlagen en naamgeving', dup.length || mixed ? 'warn' : empty.length ? 'warn' : 'info', `${SL.length} bouwlagen: ${names.join(' · ')}.${dup.length ? ` Dubbele namen: ${[...new Set(dup)].join(', ')}.` : ''}${mixed ? ' De naamgeving is niet consequent (niet alle namen beginnen met een nummer).' : ''}${empty.length ? ` Zonder elementen: ${empty.join(', ')}.` : ''} Controleer de namen tegen de projectafspraak.`);
+      add('3.3', 'Elk element op een bouwlaag', noSt.length ? 'fail' : 'ok', share(noSt, E, 'elementen zonder bouwlaag', 'elementen staan op een bouwlaag'), noSt);
+      if (SL.length) {
+        const red = [], low = [], orange = [], P = m.prodBB, idx = new Map(SL.map((s, r) => [s.k, r]));
+        for (const i of el) {
+          const k = D.st[i]; if (k < 0 || !P || P[i * 6 + 5] < P[i * 6 + 2]) continue;
+          const r = idx.get(k), ok = SL[r].z, bk = r + 1 < SL.length ? SL[r + 1].z : Infinity, zb = P[i * 6 + 2], zt = P[i * 6 + 5];
+          if (zb > bk + 1) red.push(i); else if (zb < ok - 500) low.push(i); else if (zt > bk + 1500) orange.push(i);
+        }
+        const T = [];
+        if (red.length) T.push(`${n(red.length)} elementen liggen helemaal boven hun bouwlaag (onderkant boven de vloer van de bouwlaag erboven): waarschijnlijk de verkeerde bouwlaag`);
+        if (low.length) T.push(`${n(low.length)} beginnen meer dan 500 mm onder de vloer van hun bouwlaag`);
+        if (orange.length) T.push(`${n(orange.length)} steken meer dan 1.500 mm boven de bouwlaag uit`);
+        add('3.3', 'Juiste bouwlaag (hoogte)', red.length ? 'fail' : low.length || orange.length ? 'warn' : 'ok', T.length ? T.join('; ') + '. Doorgaande elementen (schachten, stijgleidingen, kolommen over meer lagen) horen volgens de ILS per bouwlaag te worden opgeknipt.' : 'Alle elementen liggen binnen de hoogte van hun bouwlaag.', red.concat(low, orange));
+      }
+      // 3.4 entiteiten
+      const prox = by(F.proxy), nd = by(F.notDef);
+      add('3.4', 'Juiste entiteit (geen proxy)', prox.length ? 'warn' : 'ok', prox.length ? `${n(prox.length)} van ${n(E)} elementen zijn IfcBuildingElementProxy; geef ze waar mogelijk een specifieke entiteit (bijv. IfcWall, IfcPipeSegment).` : 'Geen IfcBuildingElementProxy gebruikt.', prox);
+      add('3.4', 'Type-indeling (PredefinedType)', nd.length ? 'warn' : 'info', nd.length ? `${n(nd.length)} elementen hebben PredefinedType NOTDEFINED (of USERDEFINED zonder ObjectType).` : 'Geen NOTDEFINED gevonden. Controleer steekproefsgewijs of de entiteiten kloppen.', nd);
+      // 3.5 Name en Type
+      const noN = by(F.noName), noT = by(F.noType);
+      add('3.5', 'Name ingevuld', noN.length ? 'fail' : 'ok', share(noN, E, 'elementen zonder Name', 'elementen hebben een Name'), noN);
+      add('3.5', 'Type ingevuld', noT.length ? 'fail' : 'ok', share(noT, E, 'elementen zonder type (IfcTypeObject of ObjectType)', 'elementen hebben een type'), noT);
+      // 3.6 NL-SfB
+      const cls = m.prodClass || [], noS = [], badS = [];
+      for (const i of el) { const k = sfbKeyOf(cls[i]); if (!k) { noS.push(i); continue; } const code = (k.split('\u0001')[1] || '').trim(); if (!/^\d{2}[.\s]?\d{2}$/.test(code)) badS.push(i); }
+      add('3.6', 'NL-SfB-classificatie', noS.length ? 'fail' : badS.length ? 'warn' : 'ok', noS.length || badS.length ? `${n(noS.length)} van ${n(E)} elementen zonder NL-SfB-code${badS.length ? `; ${n(badS.length)} met een code die niet uit 4 cijfers bestaat (bijv. 21 in plaats van 21.12)` : ''}.` : `Alle ${n(E)} elementen hebben een 4-cijferige NL-SfB-code.`, noS.concat(badS));
+      add('3.7', 'PropertySets volgens buildingSMART', 'info', 'Handmatig: controleer of eigenschappen in de standaardsets staan (Pset_WallCommon e.d.). Met Eigen kolommen in de Staat zie je welke sets er zijn.');
+      // 3.8 doublures
+      const P = m.prodBB, seen = new Map(), dups = [];
+      if (P) for (const i of el) { const o = i * 6; if (!(P[o + 3] > P[o])) continue; const k = m.prodType[i] + ':' + [0, 1, 2, 3, 4, 5].map(c => Math.round(P[o + c])).join(','); if (seen.has(k)) dups.push(i); else seen.set(k, i); }
+      add('3.8', 'Doublures', dups.length ? 'fail' : 'ok', dups.length ? `${n(dups.length)} elementen liggen precies op een gelijk element (zelfde entiteit en omhullende).` : 'Geen doublures gevonden (zelfde entiteit op dezelfde plek).', dups);
+      add('3.8', 'Doorsnijdingen', 'info', 'Niet getoetst: doe een clash-controle in je controlesoftware.');
+      // 4.1 ruimten
+      const sp = D.spaces, spNo = sp.filter(x => !x.name && !x.long), spZ = sp.filter(x => x.zone).length;
+      add('4.1', 'Ruimten (IfcSpace) en zones', sp.length ? (spNo.length ? 'warn' : 'ok') : 'info', sp.length ? `${n(sp.length)} ruimten${spNo.length ? `, waarvan ${n(spNo.length)} zonder naam of functie` : ''}; ${n(D.zones)} zones (IfcZone), ${n(spZ)} ruimten in een zone.` : 'Geen ruimten in dit model. Dat kan kloppen als een ander aspectmodel (meestal het architectuurmodel) de ruimten levert.');
+      // 4.2 systemen
+      const mep = by(F.mep), sd = m.sysData, noSys = sd ? mep.filter(i => sd.of[i] < 0) : [];
+      add('4.2', 'Installaties in een systeem (IfcSystem)', !mep.length ? 'info' : noSys.length ? 'warn' : 'ok', !mep.length ? 'Geen installatie-elementen in dit model.' : noSys.length ? `${n(noSys.length)} van ${n(mep.length)} installatie-elementen horen bij geen enkel systeem (${n(D.counts.system)} systemen in het model).` : `Alle ${n(mep.length)} installatie-elementen horen bij een systeem.`, noSys);
+      // 4.3 – 4.5 eigenschappen
+      for (const [id, title, app, miss, prop] of [['4.3', 'Dragend (LoadBearing)', F.lbApp, F.lbMiss, 'LoadBearing'], ['4.4', 'In-/uitwendig (IsExternal)', F.extApp, F.extMiss, 'IsExternal'], ['4.5', 'Brandwerendheid (FireRating)', F.frApp, F.frMiss, 'FireRating']]) {
+        const A = by(app), M = by(miss);
+        add(id, title, !A.length ? 'info' : M.length ? 'fail' : 'ok', !A.length ? `Geen elementen waarvoor ${prop} geldt.` : M.length ? `${n(M.length)} van ${n(A.length)} elementen waarvoor ${prop} geldt, hebben geen waarde.` : `Alle ${n(A.length)} elementen waarvoor ${prop} geldt, hebben een waarde.`, M);
+      }
+      add('4.6', 'Bouwfysica', 'info', 'Handmatig: controleer de bouwfysische eigenschappen die in het project zijn afgesproken (bijv. ThermalTransmittance, AcousticRating).');
+      const noM = by(F.noMat);
+      add('4.7', 'Materiaal (IfcMaterial)', noM.length ? 'fail' : 'ok', share(noM, E, 'elementen zonder materiaal', 'elementen hebben een materiaal'), noM);
+      add('4.8', 'Projectspecifiek', 'info', 'Handmatig: welke informatie verder nodig is, staat in de projectafspraken (BIM-uitvoeringsplan).');
+      ILS.res = { md, R, E, when: new Date(), schema: D.schema, names: D.names };
+      ilsRender();
+    } catch (e) { $('ilsInfo').textContent = 'Toetsen lukte niet: ' + (e && e.message || e); }
+    finally { $('ilsRun').disabled = false; }
+  }
+  const ILS_IC = { ok: '✓', warn: '!', fail: '✗', info: 'i' };
+  function ilsRender() {
+    const X = ILS.res; if (!X) return;
+    const c = { ok: 0, warn: 0, fail: 0, info: 0 }; for (const r of X.R) c[r.st]++;
+    $('ilsInfo').innerHTML = `<b>${esc(X.md.name)}</b> · ${X.schema} · ${X.E.toLocaleString('nl-NL')} elementen · ${X.when.toLocaleString('nl-NL')}<div class="ilssum"><span style="color:#2e8b57">✓ ${c.ok} voldoet</span><span style="color:#d98c00">! ${c.warn} aandacht</span><span style="color:#c62828">✗ ${c.fail} voldoet niet</span><span>i ${c.info} info</span></div>`;
+    $('ilsList').innerHTML = X.R.map((r, k) => `<div class="ilsr ${r.st}"><span class="ic" aria-label="${r.st}">${ILS_IC[r.st]}</span><div><b>${r.id} ${esc(r.title)}</b><div class="tx">${esc(r.text)}</div></div>${r.items.length ? `<button type="button" data-ilsk="${k}" title="Kies deze ${r.items.length} elementen in de tekening">Kies</button>` : '<span></span>'}</div>`).join('');
+  }
+  $('ilsRun').addEventListener('click', ilsRun);
+  $('ilsList').addEventListener('click', e => {
+    const b = e.target.closest('[data-ilsk]'); if (!b || !ILS.res) return; const r = ILS.res.R[+b.dataset.ilsk], md = ILS.res.md;
+    if (!S.models.includes(md)) { setMsg('Dit model is niet meer geladen.', 'bad'); return; }
+    if (!md.visible) { md.visible = true; renderList(); }
+    const L = r.items.slice(0, 20000).map(i => ({ md, i })); S.sels = L; S.selEl = L[L.length - 1]; S.selId = md.id; renderEl(); requestDraw();
+    setMsg(`${r.items.length.toLocaleString('nl-NL')} elementen gekozen: ${r.id} ${r.title}.${r.items.length > 20000 ? ' (de eerste 20.000)' : ''}`, 'good');
+  });
+  $('ilsCsv').addEventListener('click', async () => {
+    const X = ILS.res; if (!X) { setMsg('Voer eerst de toets uit.', 'bad'); return; }
+    const m = X.md.m; if (!m.guids) { if (!m.guidReq) m.guidReq = rpc(m, 'guids', {}).then(g => { m.guids = g; }); await m.guidReq; }
+    const q = s => '"' + String(s).replace(/"/g, '""') + '"', SN = { ok: 'voldoet', warn: 'aandacht', fail: 'voldoet niet', info: 'info' };
+    const lines = [q('Toets BIM basis ILS (versie 2) — IFC Positioneren'), q('Model: ' + X.md.name), q('Schema: ' + X.schema), q('Datum: ' + X.when.toLocaleString('nl-NL')), q('Elementen: ' + X.E), '', ['Punt', 'Onderdeel', 'Uitkomst', 'Toelichting', 'Aantal elementen'].map(q).join(';')];
+    for (const r of X.R) lines.push([q(r.id), q(r.title), q(SN[r.st]), q(r.text), r.items.length].join(';'));
+    lines.push('', ['Punt', 'Onderdeel', 'GlobalId', 'IFC-type', 'Naam'].map(q).join(';'));
+    for (const r of X.R) for (const i of r.items) lines.push([q(r.id), q(r.title), q(m.guids[i] || ''), q(typeName(m.prodType[i])[0]), q(X.names[i] || '')].join(';'));
+    try { await saveFile('toets-bim-basis-ils.csv', new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' })); setMsg('Toetsrapport opgeslagen (toets-bim-basis-ils.csv).', 'good'); } catch (e) { setMsg('Opslaan lukte niet: ' + e.message, 'bad'); }
+  });
 
   /* --- handleiding --- */
   let helpBack = null;

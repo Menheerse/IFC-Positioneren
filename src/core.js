@@ -1598,6 +1598,70 @@ const IFC = (() => {
     });
     return { t: T, n: N, u: U };
   }
+  /* Toets BIM basis ILS: per element de kenmerken die de toets nodig heeft (bits in flags), plus projectgegevens.
+     Wat geometrie nodig heeft (nulpunt, bouwlaaghoogtes, doublures) en de classificatie doet de pagina. */
+  const ILS_SKIP = /^IFC(SPACE|OPENINGELEMENT|OPENINGSTANDARDCASE|ANNOTATION|GRID|SITE|BUILDING|BUILDINGSTOREY|VIRTUALELEMENT|ZONE|SPATIALZONE|EXTERNALSPATIALELEMENT|GEOGRAPHICELEMENT)$/;
+  const ILS_LB = /^IFC(WALL|SLAB|BEAM|COLUMN|MEMBER|PLATE|FOOTING|PILE)$/;
+  const ILS_EXT = /^IFC(WALL|SLAB|BEAM|COLUMN|MEMBER|PLATE|DOOR|WINDOW|ROOF|COVERING|CURTAINWALL|RAILING|RAMP|STAIR|CHIMNEY|SHADINGDEVICE)$/;
+  const ILS_FR = /^IFC(WALL|SLAB|BEAM|COLUMN|MEMBER|PLATE|DOOR|WINDOW|ROOF|COVERING|CURTAINWALL|STAIR|RAMP|CHIMNEY)$/;
+  const ILS_MEP = /^IFC(FLOW|DISTRIBUTION|ENERGYCONVERSION|PIPE|DUCT|CABLE|AIRTERMINAL|VALVE|PUMP|FAN|BOILER|CHILLER|COIL|TANK|SANITARYTERMINAL|LIGHTFIXTURE|LAMP|OUTLET|SWITCHINGDEVICE|PROTECTIVEDEVICE|ELECTRIC|JUNCTIONBOX|UNITARYEQUIPMENT|AIRTOAIRHEATRECOVERY|DAMPER|FILTER|FIRESUPPRESSIONTERMINAL|SPACEHEATER|WASTETERMINAL|STACKTERMINAL|ALARM|SENSOR|ACTUATOR|CONTROLLER|FLOWMETER|FLOWINSTRUMENT|HEATEXCHANGER|HUMIDIFIER|COMPRESSOR|CONDENSER|COOLEDBEAM|COOLINGTOWER|EVAPORAT|MEDICALDEVICE|INTERCEPTOR|COMMUNICATIONSAPPLIANCE|AUDIOVISUALAPPLIANCE|TRANSFORMER|MOTORCONNECTION|SOLARDEVICE|BURNER|ENGINE|TUBEBUNDLE)/;
+  const ILS_F = { skip: 1, noName: 2, noType: 4, noMat: 8, proxy: 16, notDef: 32, lbApp: 64, lbMiss: 128, extApp: 256, extMiss: 512, frApp: 1024, frMiss: 2048, mep: 4096 };
+  function ilsData(m) {
+    const R = relIndex(m), N = m.prodIds.length, b = m.bytes, flags = new Uint16Array(N);
+    const mat = new Set(), spaces = [], zones = [], counts = { site: 0, building: 0, system: 0 };
+    for (let id = 1; id <= m.maxId; id++) {
+      if (!m.starts[id]) continue;
+      let q = m.starts[id]; const e = m.ends[id];
+      while (q < e && b[q] !== 61) q++; q++; while (b[q] === 32 || b[q] === 10 || b[q] === 13 || b[q] === 9) q++;
+      if (b[q] !== 73) continue;
+      if (is(b, q, 'IFCRELASSOCIATESMATERIAL(')) { const r = entity(m, id); if (r) for (const o of refs(r.args[4])) mat.add(o); }
+      else if (is(b, q, 'IFCSPACE(')) spaces.push(id);
+      else if (is(b, q, 'IFCZONE(')) zones.push(id);
+      else if (is(b, q, 'IFCSITE(')) counts.site++;
+      else if (is(b, q, 'IFCBUILDING(')) counts.building++;
+      else if (is(b, q, 'IFCSYSTEM(') || is(b, q, 'IFCDISTRIBUTIONSYSTEM(') || is(b, q, 'IFCDISTRIBUTIONCIRCUIT(') || is(b, q, 'IFCBUILDINGSYSTEM(')) counts.system++;
+    }
+    // LoadBearing / IsExternal / FireRating: per eigenschappenset eenmalig
+    const WANT = { LoadBearing: 0, IsExternal: 1, FireRating: 2 }, psMemo = new Map(), tMemo = new Map();
+    const psVals = ps => {
+      let r = psMemo.get(ps); if (r !== undefined) return r;
+      r = 0; const e = entity(m, ps);
+      if (e && e.type === 'IFCPROPERTYSET') for (const id of refs(e.args[4])) {
+        const p = entity(m, id); if (!p || p.type !== 'IFCPROPERTYSINGLEVALUE') continue;
+        const k = WANT[unq(p.args[0])]; if (k === undefined) continue;
+        const v = valText(m, p.args[2]); if (v && v !== 'Onbekend') r |= 1 << k;
+      }
+      psMemo.set(ps, r); return r;
+    };
+    const typeVals = tid => { let r = tMemo.get(tid); if (r !== undefined) return r; r = 0; const te = entity(m, tid); if (te) for (const ps of refs(te.args[5])) r |= psVals(ps); tMemo.set(tid, r); return r; };
+    for (let i = 0; i < N; i++) {
+      const t = (m.prodType[i] || '').replace(/(STANDARDCASE|ELEMENTEDCASE)$/, '');
+      if (ILS_SKIP.test(t)) { flags[i] = ILS_F.skip; continue; }
+      const pid = m.prodIds[i], e = entity(m, pid), a = e ? e.args : [], tid = R.typeOf.get(pid);
+      let f = 0;
+      if (!unq(a[2])) f |= ILS_F.noName;
+      if (!tid && !unq(a[4])) f |= ILS_F.noType;
+      if (!mat.has(pid) && !(tid && mat.has(tid))) f |= ILS_F.noMat;
+      if (t === 'IFCBUILDINGELEMENTPROXY') f |= ILS_F.proxy;
+      const last = (a[a.length - 1] || '').trim(); if (last === '.NOTDEFINED.' || (last === '.USERDEFINED.' && !unq(a[4]))) f |= ILS_F.notDef;
+      if (ILS_MEP.test(t)) f |= ILS_F.mep;
+      const lb = ILS_LB.test(t), ex = ILS_EXT.test(t), fr = ILS_FR.test(t);
+      if (lb || ex || fr) {
+        let v = tid ? typeVals(tid) : 0; for (const ps of R.props.get(pid) || []) v |= psVals(ps);
+        if (lb) { f |= ILS_F.lbApp; if (!(v & 1)) f |= ILS_F.lbMiss; }
+        if (ex) { f |= ILS_F.extApp; if (!(v & 2)) f |= ILS_F.extMiss; }
+        if (fr) { f |= ILS_F.frApp; if (!(v & 4)) f |= ILS_F.frMiss; }
+      }
+      flags[i] = f;
+    }
+    const inZone = new Set();
+    for (const [o, gl] of R.groups) if (gl.some(g => zones.includes(g))) inZone.add(o);
+    const sp = spaces.map(id => { const e = entity(m, id), a = e ? e.args : []; return { id, name: unq(a[2]), long: unq(a[7]), zone: inZone.has(id) }; });
+    const pr = entity(m, m.projectId), TR = tree(m), tmp = !m.memo; if (tmp) m.memo = new Map();
+    const storeys = TR.storeys.map(st => { const e = entity(m, st.id); let z = st.elev; if (e) { const W = placementMatrix(m, ref(e.args[5]), 0); z = W[11] * m.f; } return { name: st.name, elev: st.elev, z }; });
+    if (tmp) m.memo = null;
+    return { flags, F: ILS_F, st: TR.st, names: TR.names, storeys, schema: m.schema || '', project: pr ? unq(pr.args[2]) || unq(pr.args[5]) : '', spaces: sp, zones: zones.length, counts };
+  }
   /* Systemen (IfcSystem en subtypes) per object, via IfcRelAssignsToGroup. Het systeemtype staat bij Revit in ObjectType,
      vaak met een code ervoor (W5501_Gekoeld water); daaruit volgt een NL-SfB-code (55.01). */
   const SYS_T = /^IFC(SYSTEM|DISTRIBUTIONSYSTEM|DISTRIBUTIONCIRCUIT|BUILDINGSYSTEM|BUILTSYSTEM)$/;
@@ -2282,6 +2346,6 @@ const IFC = (() => {
     memo.set(C.name, res); return res;
   }
 
-  return { load, split, geometry, triangulate, csg, look, tree, findProp, propCatalog, propValues, sameType, discInfo, quantities, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
+  return { load, split, geometry, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, sameType, discInfo, quantities, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
 })();
 if (typeof module !== 'undefined') module.exports = IFC;

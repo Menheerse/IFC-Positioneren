@@ -15,3 +15,8 @@ const filled = pids.filter((p, x) => r.t[x * 3] !== '').length;
 assert(filled > 0, `eigenschap ${c0.pset} › ${c0.prop} gevuld bij ${filled} elementen`);
 const numK = cat.find(c => c.num > 0);
 if (numK) { const r2 = IFC.propValues(m, m.prodIds, [numK.pset + '\u0001' + numK.prop]); assert([...r2.n].some(isFinite), 'getalwaarden worden als getal teruggegeven (' + numK.prop + ', eenheid ' + (r2.u[0] || '—') + ')'); }
+// toets BIM basis ILS: kenmerken per element
+const D = IFC.ilsData(m);
+assert(D.flags.length === m.prodIds.length && D.storeys.length > 0, 'ILS-gegevens per element en bouwlagen (' + D.storeys.length + ')');
+assert(D.st.every(k => k >= -1 && k < D.storeys.length), 'bouwlaag per element verwijst naar een bestaande bouwlaag');
+assert(typeof D.project === 'string' && D.counts.building >= 1, 'project en gebouw gevonden');
