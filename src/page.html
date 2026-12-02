@@ -415,7 +415,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.47, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.47</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.48, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.48</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -671,7 +671,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <div class="head"><h2>Toets ILS</h2></div>
         <div class="qbar ilsbar"><label>Toetsen op<select id="ilsMethod" title="Waarop het model wordt getoetst"><option value="basis">BIM basis ILS (versie 2)</option><option value="oe">ILS De Nijs bouw en ontwikkeling (IFC2x3 TC1)</option><option value="ids">IDS inladen…</option></select></label><div id="idsRow" class="row" hidden style="align-items:center"><span class="sub" id="idsName">Nog geen IDS geladen.</span><button type="button" class="small" id="idsPick" title="Kies een IDS-bestand (.ids of .xml, buildingSMART Information Delivery Specification)">IDS-bestand kiezen…</button><input type="file" id="idsFile" accept=".ids,.xml" hidden></div><label id="ilsPhaseL" hidden>Fase<select id="ilsPhase" title="Welke fase van de ILS; per fase gelden de eisen die in het document bij die fase zijn aangevinkt"><option value="VO">VO – Voorontwerp</option><option value="DO">DO – Definitief ontwerp</option><option value="TO">TO – Technisch ontwerp (bestek)</option><option value="UO">UO – Uitvoeringsgereed ontwerp</option></select></label><label>Model<select id="ilsModel" title="Welk model wordt getoetst"></select></label></div>
         <div class="row"><button type="button" class="small primary" id="ilsRun" title="Toets het gekozen model aan de BIM basis ILS (versie 2)">Toets uitvoeren</button></div>
-        <div class="row ilsx"><span class="sub">Rapport:</span><button type="button" class="small" data-ilsx="xlsx" title="Toetsrapport als Excel-bestand, met alle elementen die niet voldoen">Excel</button><button type="button" class="small" id="ilsIfc" title="Exporteer een IFC met alleen de elementen die niet voldoen (rood) of aandacht vragen (oranje)">IFC afwijkingen</button></div>
+        <div class="row ilsx"><span class="sub">Rapport:</span><button type="button" class="small" data-ilsx="xlsx" title="Toetsrapport als Excel-bestand, met alle elementen die niet voldoen">Excel</button><button type="button" class="small" id="ilsAll" title="Excel-rapport en IFC afwijkingen samen in één zip (met de aangevinkte regels)">Excel + IFC compleet</button><button type="button" class="small" id="ilsIfc" title="Exporteer een IFC met alleen de elementen die niet voldoen (rood) of aandacht vragen (oranje)">IFC afwijkingen</button></div>
         <p class="sub" id="ilsInfo" aria-live="polite"></p>
         <div class="ilslist" id="ilsList"></div>
         <p class="sub">Toetst de punten van de BIM basis ILS die uit het IFC-bestand te halen zijn. ✓ voldoet, ! aandachtspunt, ✗ voldoet niet, i ter informatie of handmatig controleren. Met <b>Kies</b> selecteer je de elementen die niet voldoen; met <b>Toon</b> zie je alleen die elementen (de rest van het model en andere modellen worden tijdelijk verborgen, filters gaan uit en de tekening zoomt erop in; <b>Toon alles</b> zet alles terug). Afspraken die per project gelden (naamgeving, wie wat levert) kan de app niet beoordelen. Dit is een geautomatiseerde controle; aan de uitkomst kunnen geen rechten worden ontleend.</p>
@@ -682,7 +682,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.47 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.48 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -851,7 +851,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       </ul>
       <p><b>Toetsen op ILS De Nijs bouw en ontwikkeling</b>: kies bij <i>Toetsen op</i> de ILS De Nijs (organisatiebrede template op basis van ILS Ontwerp en Engineering, IFC2x3 TC1) en de fase <b>VO</b>, <b>DO</b>, <b>TO</b> of <b>UO</b>. Per fase gelden precies de eisen die in het document bij die fase zijn aangevinkt. De app deelt elk element in bij een objectgroep op zijn NL-SfB-code (bijv. 21.12 → 21.1* Buitenwanden; niet constructief; ook een code uit Uniformat of de typenaam telt hiervoor) en toetst per groep de gevraagde aspecten. Eigenschappen worden gezocht op de IFC-naam uit de ILS (bijv. FireRating, LoadBearing, IsExternal, ThermalTransmittance, AcousticRating) of de Nederlandse naam (bijv. Brandwerendheid, Milieuklasse, Kozijnmerk), in welke eigenschappenset dan ook, van het element of zijn type; aspecten die in de ILS een attribuut zijn (Ruimtenummer = Name, Ruimtenaam = LongName, Ruimtefunctie = ObjectType, Deurnummer = Tag) worden op dat attribuut getoetst. Elementen met een andere entiteit dan de ILS noemt, krijgen een aandachtspunt. Eisen voor onderdelen (isolatie, sparing, kozijn, vlakvulling, wapening) zijn geen losse elementen en worden niet getoetst.</p>
       <p><b>IDS inladen</b>: kies bij <i>Toetsen op</i> de optie <b>IDS inladen…</b> en selecteer een IDS-bestand (.ids of .xml, de buildingSMART Information Delivery Specification, versie 1.0 of 0.9). De app onthoudt het laatst geladen IDS. Per specificatie zie je op hoeveel elementen hij van toepassing is (applicability) en per eis (requirement) welke elementen niet voldoen. Getoetst worden entiteit (met PredefinedType), attributen (Name, Description, ObjectType, Tag, LongName, GlobalId, PredefinedType), eigenschappen (set, naam en waarde, ook van het type), classificatie (systeem en code) en materiaal, met vaste waarden, keuzelijsten, patronen en grenzen. Verplicht, optioneel en niet-toegestaan worden meegenomen, ook voor de specificatie als geheel. Relaties (partOf) worden niet getoetst.</p>
-      <p><b>IFC afwijkingen</b> maakt van het getoetste model een IFC (in een zip, net als de gewone export) met alleen de elementen die niet voldoen of aandacht vragen. Zo kun je de modelleur precies laten zien wat er moet gebeuren. Welke regels meegaan, kies je met het vinkje <b>in IFC</b> bij elke regel (standaard alle regels die niet voldoen of aandacht vragen). Zet je bijvoorbeeld alleen 3.3 aan, dan bevat de export alleen de elementen die op de verkeerde bouwlaaghoogte liggen. Hetzelfde vinkje geldt voor het Excel-rapport: op het blad <i>Elementen</i> en in de <i>Legenda</i> staan alleen de aangevinkte regels. Het blad <i>Overzicht</i> toont altijd de hele toets; bij regels die uit staan staat in de kolom <i>Kleur in IFC</i> "niet in export".</p>
+      <p><b>IFC afwijkingen</b> maakt van het getoetste model een IFC (in een zip, net als de gewone export) met alleen de elementen die niet voldoen of aandacht vragen. Zo kun je de modelleur precies laten zien wat er moet gebeuren. Welke regels meegaan, kies je met het vinkje <b>in IFC</b> bij elke regel (standaard alle regels die niet voldoen of aandacht vragen). Zet je bijvoorbeeld alleen 3.3 aan, dan bevat de export alleen de elementen die op de verkeerde bouwlaaghoogte liggen. Hetzelfde vinkje geldt voor het Excel-rapport: op het blad <i>Elementen</i> en in de <i>Legenda</i> staan alleen de aangevinkte regels. Het blad <i>Overzicht</i> toont altijd de hele toets; bij regels die uit staan staat in de kolom <i>Kleur in IFC</i> "niet in export". <b>Excel + IFC compleet</b> zet het Excel-rapport en de IFC afwijkingen samen in één zip (met dezelfde aangevinkte regels).</p>
       <ul>
         <li><b>Elke toetsregel een eigen kleur.</b> In de lijst staat bij elke regel die niet voldoet of aandacht vraagt een gekleurd vlakje; in die kleur staan de elementen in de IFC. In Excel zie je dezelfde kleuren in de kolom <i>Kleur in IFC</i> en op het blad <i>Legenda</i>.</li>
         <li><b>Een element met meer fouten</b> kan maar één kleur hebben. Het krijgt de kleur van de <b>eerste</b> regel waaraan het niet voldoet: eerst de regels die niet voldoen, dan de regels die aandacht vragen, en verder in de volgorde van de lijst (3.x vóór 4.x). Voorbeeld: een element zonder materiaal (4.7) dat ook op de verkeerde bouwlaag staat (3.3), wordt getoond in de kleur van 3.3.</li>
@@ -4584,19 +4584,40 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   }
 
   /* IFC met alleen de afwijkende elementen: rood = voldoet niet, oranje = aandacht */
-  $('ilsIfc').addEventListener('click', async () => {
-    const X = ILS.res; if (!X) { setMsg('Voer eerst de toets uit.', 'bad'); return; }
-    const m = X.md.m, st = new Map(), RC = ilsRuleCol(X), rules = [], rIdx = new Map();
-    X.R.forEach((r, j) => { if (!RC.has(j) || (ILS.noExp && ILS.noExp.has(j))) return; rIdx.set(j, rules.length); const h = RC.get(j); rules.push({ label: ilsRuleLabel(r), st: r.st, rgb: [1, 3, 5].map(o => parseInt(h.slice(o, o + 2), 16) / 255) }); });
+  // IFC met de afwijkende elementen van de aangevinkte regels (all = alle regels, ongeacht de vinkjes)
+  async function ilsIfcBlob(all) {
+    const X = ILS.res, m = X.md.m, st = new Map(), RC = ilsRuleCol(X), rules = [], rIdx = new Map();
+    X.R.forEach((r, j) => { if (!RC.has(j) || (!all && ILS.noExp && ILS.noExp.has(j))) return; rIdx.set(j, rules.length); const h = RC.get(j); rules.push({ label: ilsRuleLabel(r), st: r.st, rgb: [1, 3, 5].map(o => parseInt(h.slice(o, o + 2), 16) / 255) }); });
     // per element de regels waaraan het niet voldoet; eerst 'voldoet niet', dan 'aandacht' (de eerste bepaalt de kleur)
     for (const pass of ['fail', 'warn']) X.R.forEach((r, j) => { if (r.st !== pass || !rIdx.has(j)) return; for (const i of r.items) { let l = st.get(i); if (!l) st.set(i, l = []); l.push(rIdx.get(j)); } });
-    if (!st.size) { setMsg(rules.length ? 'Er zijn geen elementen die niet voldoen of aandacht vragen.' : 'Er staat geen enkele toetsregel aan voor de export (vinkje "in IFC" bij de regels).', rules.length ? 'good' : 'bad'); return; }
-    const b = $('ilsIfc'); b.disabled = true; setMsg(`IFC met ${st.size.toLocaleString('nl-NL')} afwijkende elementen wordt gemaakt…`);
+    if (!st.size) return { n: 0, rules: rules.length };
+    const blob = await rpc(m, 'ilsExport', { cols: [...st].map(([i, l]) => [m.prodIds[i], l]), rules });
+    return { blob, n: st.size, rules: rules.length, base: X.md.name.replace(/\.ifc(zip|xml)?$/i, '').replace(/[\\/:*?"<>|]/g, '_') + ' - toets ILS afwijkingen' };
+  }
+  $('ilsIfc').addEventListener('click', async () => {
+    if (!ILS.res) { setMsg('Voer eerst de toets uit.', 'bad'); return; }
+    const b = $('ilsIfc'); b.disabled = true; setMsg('IFC met afwijkende elementen wordt gemaakt…');
     try {
-      const blob = await rpc(m, 'ilsExport', { cols: [...st].map(([i, l]) => [m.prodIds[i], l]), rules });
-      const base = X.md.name.replace(/\.ifc(zip|xml)?$/i, '').replace(/[\\/:*?"<>|]/g, '_') + ' - toets ILS afwijkingen', fn = base + '.zip';
-      await saveFile(fn, await IFC.zipBlob(base + '.ifc', blob));   // als zip: zo kan het altijd gedownload worden (net als de gewone export)
-      setMsg(`Opgeslagen: ${fn} (met daarin het .ifc-bestand): ${st.size.toLocaleString('nl-NL')} elementen in ${rules.length} kleuren, één per toetsregel (zie de kleurvlakjes in de lijst). Per element staat in de set 'Toets ILS' aan welke regels het niet voldoet; per regel is er een groep.`, 'good');
+      const r = await ilsIfcBlob(false);
+      if (!r.n) { setMsg(r.rules ? 'Er zijn geen elementen die niet voldoen of aandacht vragen.' : 'Er staat geen enkele toetsregel aan voor de export (vinkje "in IFC" bij de regels).', r.rules ? 'good' : 'bad'); return; }
+      const fn = r.base + '.zip';
+      await saveFile(fn, await IFC.zipBlob(r.base + '.ifc', r.blob));   // als zip: zo kan het altijd gedownload worden (net als de gewone export)
+      setMsg(`Opgeslagen: ${fn} (met daarin het .ifc-bestand): ${r.n.toLocaleString('nl-NL')} elementen in ${r.rules} kleuren, één per toetsregel (zie de kleurvlakjes in de lijst). Per element staat in de set 'Toets ILS' aan welke regels het niet voldoet; per regel is er een groep.`, 'good');
+    } catch (e) { setMsg('Exporteren lukte niet: ' + (e && e.message || e), 'bad'); }
+    finally { b.disabled = false; }
+  });
+  // Excel en IFC compleet: het Excel-rapport en de IFC afwijkingen samen in één zip (met dezelfde vinkjes 'in IFC')
+  $('ilsAll').addEventListener('click', async () => {
+    if (!ILS.res) { setMsg('Voer eerst de toets uit.', 'bad'); return; }
+    const b = $('ilsAll'); b.disabled = true; setMsg('Excel-rapport en IFC afwijkingen worden gemaakt…');
+    try {
+      const D = await ilsDoc(0), xb = new Uint8Array(await ilsXlsx(D).arrayBuffer()), r = await ilsIfcBlob(false);
+      const rep = (ILS.res.meth === 'oe' ? `Toetsrapport ILS De Nijs ${ILS.res.phase} - ` : ILS.res.meth === 'ids' ? 'Toetsrapport IDS - ' : 'Toetsrapport ILS - ') + D.file;
+      const files = [{ name: rep + '.xlsx', data: xb }];
+      if (r.n) files.push({ name: r.base + '.ifc', data: new Uint8Array(await r.blob.arrayBuffer()) });
+      const fn = rep + ' (compleet).zip';
+      await saveFile(fn, zipStore(files));
+      setMsg(`Opgeslagen: ${fn} met het Excel-rapport${r.n ? ` en de IFC met ${r.n.toLocaleString('nl-NL')} afwijkende elementen (${r.rules} toetsregels)` : ' (geen afwijkende elementen voor een IFC)'}.`, 'good');
     } catch (e) { setMsg('Exporteren lukte niet: ' + (e && e.message || e), 'bad'); }
     finally { b.disabled = false; }
   });
