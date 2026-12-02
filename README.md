@@ -9,13 +9,13 @@ Ontwikkeld door B-IM Menheerse voor eigen gebruik. Zie [Disclaimer](#disclaimer)
 - **Laden en positioneren**: meerdere IFC's (IFC2X3 en IFC4) naast een klantmodel; verplaatsen, draaien, punt op punt, uitlijnen, punaise tegen per ongeluk verschuiven.
 - **Ligging bepalen**: verschuiving en draaiing t.o.v. het klantmodel uit de site-plaatsing, een nulpuntobject (bijv. HM_Nulpunt), de georeferentie (IfcMapConversion / ePSet_MapConversion) of gelijke stramienen.
 - **Exporteren**: één samengevoegde IFC of losse bestanden, met nieuw nulpunt; de oorspronkelijke bytes blijven behouden en de georeferentie schuift mee.
-- **Toets BIM basis ILS**: controle van een model op de BIM basis ILS (versie 2), met selectie van de elementen die niet voldoen en een rapport naar Excel.
+- **Toets BIM basis ILS**: controle van een model op de BIM basis ILS (versie 2), met selectie van de elementen die niet voldoen en een toetsrapport als PDF of Excel.
 - **Staat**: hoeveelhedenstaat of eigen kolommen uit de IFC, met groeperen en (sub)totalen; export naar Excel (CSV).
 - **Bekijken**: boven, voor, zij en 3D; gevulde weergave of lijnen; doorsnede en Doorsnedebox met arcering op het snijvlak.
 - **Ordenen**: boom per bouwlaag, systeem of NL-SfB › systeemafkorting; filter op IFC-type, classificatie en systeem; eigenschappen per element.
 - **Kleuren**: kleuren uit de IFC, systeemkleuren (via systeemcode of System Abbreviation), eigen kleuren per element of groep, met legenda.
 - **Meten en coördinaten**: afstanden, X/Y/Z in klantmodel, export en RD.
-- **Toets BIM basis ILS**: controle van een model op de BIM basis ILS (versie 2), met selectie van de elementen die niet voldoen en een rapport naar Excel.
+- **Toets BIM basis ILS**: controle van een model op de BIM basis ILS (versie 2), met selectie van de elementen die niet voldoen en een toetsrapport als PDF of Excel.
 - **Staat**: aantallen en hoeveelheden per groep, te exporteren als CSV.
 - **Projectbestand** (`.ifcpos`): posities, filters, kleuren en instellingen bewaren; melding als een IFC op schijf nieuwer is.
 
