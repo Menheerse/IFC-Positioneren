@@ -386,7 +386,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.32, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.32</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.34, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.34</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -642,7 +642,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
         <div class="head"><h2>Toets ILS</h2></div>
         <div class="qbar ilsbar"><label>Toetsen op<select id="ilsMethod" title="Waarop het model wordt getoetst"><option value="basis">BIM basis ILS (versie 2)</option><option value="oe">ILS Ontwerp &amp; Engineering (template 724XXX)</option></select></label><label id="ilsPhaseL" hidden>Fase<select id="ilsPhase" title="Welke fase van de ILS O&amp;E; UO bevat ook de eisen van TO"><option value="TO">TO – Technisch ontwerp (bestek)</option><option value="UO">UO – Uitvoeringsgereed ontwerp</option></select></label><label>Model<select id="ilsModel" title="Welk model wordt getoetst"></select></label></div>
         <div class="row"><button type="button" class="small primary" id="ilsRun" title="Toets het gekozen model aan de BIM basis ILS (versie 2)">Toets uitvoeren</button></div>
-        <div class="row ilsx"><span class="sub">Rapport:</span><button type="button" class="small" data-ilsx="pdf" title="Toetsrapport als PDF: beknopt met 10 voorbeelden per punt, of met alle elementen">PDF</button><button type="button" class="small" data-ilsx="xlsx" title="Toetsrapport als Excel-bestand, met alle elementen die niet voldoen">Excel</button><button type="button" class="small" id="ilsIfc" title="Exporteer een IFC met alleen de elementen die niet voldoen (rood) of aandacht vragen (oranje)">IFC afwijkingen</button><label class="check" title="PDF met per punt hoogstens 10 voorbeelden (van elke soort één); Excel bevat altijd alles"><input type="checkbox" id="ilsShort" checked> beknopt</label></div>
+        <div class="row ilsx"><span class="sub">Rapport:</span><button type="button" class="small" data-ilsx="xlsx" title="Toetsrapport als Excel-bestand, met alle elementen die niet voldoen">Excel</button><button type="button" class="small" id="ilsIfc" title="Exporteer een IFC met alleen de elementen die niet voldoen (rood) of aandacht vragen (oranje)">IFC afwijkingen</button></div>
         <p class="sub" id="ilsInfo" aria-live="polite"></p>
         <div class="ilslist" id="ilsList"></div>
         <p class="sub">Toetst de punten van de BIM basis ILS die uit het IFC-bestand te halen zijn. ✓ voldoet, ! aandachtspunt, ✗ voldoet niet, i ter informatie of handmatig controleren. Met <b>Kies</b> selecteer je de elementen die niet voldoen. Afspraken die per project gelden (naamgeving, wie wat levert) kan de app niet beoordelen. Dit is een geautomatiseerde controle; aan de uitkomst kunnen geen rechten worden ontleend.</p>
@@ -653,7 +653,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.32 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.34 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -809,7 +809,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       </ul>
 
       <h3 id="h-toets">Toets BIM basis ILS</h3>
-      <p>Het tabblad <b>Toets</b> controleert een model op de BIM basis ILS (versie 2, BIM Loket / digiGO). Kies het model en tik <b>Toets uitvoeren</b>. Per punt van de ILS zie je ✓ (voldoet), ! (aandachtspunt), ✗ (voldoet niet) of i (informatie of handmatig controleren). Met <b>Kies</b> selecteer je de elementen die niet voldoen, zodat je ze in de tekening, de boom of bij Element bekijkt. Met <b>Rapport: PDF of Excel</b> maak je een toetsrapport met de gegevens van het model, de score en per punt de uitkomst en toelichting, en per punt dat niet voldoet de elementen (IFC-type, naam, bouwlaag, GlobalId). Beide bevatten alle elementen (in Excel op het blad <i>Elementen</i>); met het vinkje <b>beknopt</b> (standaard aan) toont de PDF per punt hoogstens 10 voorbeelden, van elke soort element één, zodat de modelleur ziet wat er mis is en de rest op dezelfde manier kan aanpassen. Elk rapport vermeldt dat het een geautomatiseerde controle is waaraan geen rechten kunnen worden ontleend.</p>
+      <p>Het tabblad <b>Toets</b> controleert een model op de BIM basis ILS (versie 2, BIM Loket / digiGO). Kies het model en tik <b>Toets uitvoeren</b>. Per punt van de ILS zie je ✓ (voldoet), ! (aandachtspunt), ✗ (voldoet niet) of i (informatie of handmatig controleren). Met <b>Kies</b> selecteer je de elementen die niet voldoen, zodat je ze in de tekening, de boom of bij Element bekijkt. Met <b>Rapport: Excel</b> maak je een toetsrapport met de gegevens van het model, de score, per punt de uitkomst en toelichting (blad <i>Overzicht</i>) en alle elementen die niet voldoen of aandacht vragen, met IFC-type, naam, bouwlaag en GlobalId (blad <i>Elementen</i>). Het rapport vermeldt dat het een geautomatiseerde controle is waaraan geen rechten kunnen worden ontleend.</p>
       <ul>
         <li><b>3.1 Bestandsnaam</b>: toont bestandsnaam en projectnaam; of die de projectafspraak volgen, beoordeel je zelf.</li>
         <li><b>3.2 Nulpunt</b>: ligt het model dicht bij 0,0,0 en staat IfcBuilding op het nulpunt? Een model in RD-coördinaten voldoet niet; verplaats het met Ligging of 'Model naar 0,0,0'.</li>
@@ -4439,19 +4439,9 @@ header h1 { font-size: 20px; white-space: nowrap; }
     const L = r.items.slice(0, 20000).map(i => ({ md, i })); S.sels = L; S.selEl = L[L.length - 1]; S.selId = md.id; renderEl(); requestDraw();
     setMsg(`${r.items.length.toLocaleString('nl-NL')} elementen gekozen: ${r.id} ${r.title}.${r.items.length > 20000 ? ' (de eerste 20.000)' : ''}`, 'good');
   });
-  /* --- toetsrapport als PDF of Excel (.xlsx); alles in de browser gemaakt --- */
+  /* --- toetsrapport als Excel (.xlsx), in de browser gemaakt --- */
   const ILS_DISC = 'Dit is een geautomatiseerde controle. Aan de uitkomst kunnen geen rechten worden ontleend.';
   const ILS_SN = { ok: 'Voldoet', warn: 'Aandacht', fail: 'Voldoet niet', info: 'Info / handmatig' };
-  const ILS_RGB = { ok: [0.89, 0.95, 0.92], warn: [0.99, 0.94, 0.84], fail: [0.98, 0.88, 0.88], info: [0.93, 0.94, 0.95] };
-  const ILS_TXT = { ok: [0.12, 0.42, 0.25], warn: [0.54, 0.35, 0], fail: [0.65, 0.11, 0.11], info: [0.29, 0.32, 0.36] };
-  // voorbeelden kiezen: eerst één per soort (IFC-type + familie/type uit de naam), zodat de modelleur alle soorten fouten ziet
-  function ilsPick(m, X, items, max) {
-    if (!max || items.length <= max) return items;
-    const seen = new Set(), out = [], rest = [];
-    for (const i of items) { const k = m.prodType[i] + '|' + String(X.names[i] || '').split(':').slice(0, 2).join(':'); if (!seen.has(k) && out.length < max) { seen.add(k); out.push(i); } else rest.push(i); }
-    for (const i of rest) { if (out.length >= max) break; out.push(i); }
-    return out;
-  }
   async function ilsDoc(maxItems) {
     const X = ILS.res; if (!X) return null;
     const m = X.md.m; if (!m.guids) { if (!m.guidReq) m.guidReq = rpc(m, 'guids', {}).then(g => { m.guids = g; }); await m.guidReq; }
@@ -4465,8 +4455,8 @@ header h1 { font-size: 20px; white-space: nowrap; }
       meta: [['Model', X.md.name], ['Bestand', (m.src && m.src.file) || X.md.name], ['Projectnaam (IFC)', X.project || '–'], ['IFC-schema', X.schema], ['Elementen getoetst', n(X.E)], ['Datum toets', X.when.toLocaleString('nl-NL')]],
       C, summary: `${C.ok} van de ${tb} automatisch getoetste punten voldoen${C.fail ? `; ${C.fail} ${C.fail === 1 ? 'punt voldoet' : 'punten voldoen'} niet` : ''}${C.warn ? `; ${C.warn} ${C.warn === 1 ? 'punt vraagt' : 'punten vragen'} aandacht` : ''}.`,
       rows: X.R.map(r => ({ id: r.id, title: r.grp && r.grp !== 'Algemeen' && r.title !== r.grp.slice(r.id.length + 1) ? r.title : r.title, st: r.st, text: r.text, n: r.items.length })),
-      det: X.R.filter(r => r.items.length && r.st !== 'ok').map(r => ({ id: r.id, title: r.title, st: r.st, n: r.items.length, items: ilsPick(m, X, r.items, maxItems).map(i => [typeName(m.prodType[i])[0], X.names[i] || '', stName(i), (m.guids[i] || '') + (X.tags && X.tags[i] ? ` (${X.tags[i]})` : '')]) })),
-      note: 'De toets controleert de punten van de BIM basis ILS die uit het IFC-bestand af te leiden zijn. Doorsnijdingen, de juistheid van de gekozen entiteiten en projectafspraken (naamgeving, bouwfysica, projectspecifieke informatie) vragen een eigen beoordeling. Openingen, ruimten, rasters en annotaties tellen niet mee als element. Gemaakt met IFC Positioneren van B-IM Menheerse.',
+      det: X.R.filter(r => r.items.length && r.st !== 'ok').map(r => ({ id: r.id, title: r.title, st: r.st, n: r.items.length, items: r.items.map(i => [typeName(m.prodType[i])[0], X.names[i] || '', stName(i), (m.guids[i] || '') + (X.tags && X.tags[i] ? ` (${X.tags[i]})` : '')]) })),
+      note: (X.meth === 'oe' ? 'De toets controleert de eisen van de ILS die' : 'De toets controleert de punten van de BIM basis ILS die') + ' uit het IFC-bestand af te leiden zijn. Doorsnijdingen, de juistheid van de gekozen entiteiten en projectafspraken (naamgeving, bouwfysica, projectspecifieke informatie) vragen een eigen beoordeling. Openingen, ruimten, rasters en annotaties tellen niet mee als element. Gemaakt met IFC Positioneren van B-IM Menheerse.',
       disc: ILS_DISC, revit: !!X.revit
     };
   }
@@ -4497,18 +4487,22 @@ header h1 { font-size: 20px; white-space: nowrap; }
   /* Excel (.xlsx): blad Overzicht en blad Elementen (alle elementen) */
   function ilsXlsx(D) {
     const col = c => { let s = ''; c++; while (c) { const r = (c - 1) % 26; s = String.fromCharCode(65 + r) + s; c = (c - 1 - r) / 26; } return s; };
-    const sheet = (rows, widths, merges) => {
-      const xr = rows.map((r, y) => `<row r="${y + 1}">${(r || []).map((v, x) => { if (v == null || v === '') return ''; const o = typeof v === 'object' && !Array.isArray(v) ? v : { v }, ref = col(x) + (y + 1), s = o.s ? ` s="${o.s}"` : '';
+    const sheet = (rows, widths, merges, hts, head) => {
+      const xr = rows.map((r, y) => `<row r="${y + 1}"${hts && hts[y + 1] ? ` ht="${hts[y + 1]}" customHeight="1"` : ''}>${(r || []).map((v, x) => { if (v == null || v === '') return ''; const o = typeof v === 'object' && !Array.isArray(v) ? v : { v }, ref = col(x) + (y + 1), s = o.s ? ` s="${o.s}"` : '';
         return typeof o.v === 'number' ? `<c r="${ref}"${s}><v>${o.v}</v></c>` : `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xesc(o.v)}</t></is></c>`; }).join('')}</row>`).join('');
-      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"/></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${xr}</sheetData>${merges && merges.length ? `<mergeCells count="${merges.length}">${merges.map(r => `<mergeCell ref="${r}"/>`).join('')}</mergeCells>` : ''}</worksheet>`;
+      // afdrukken: liggend A4, alle kolommen op één paginabreedte, kopregel van de tabel op elke pagina (Print_Titles in workbook.xml)
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0">${head ? `<pane ySplit="${head}" topLeftCell="A${head + 1}" activePane="bottomLeft" state="frozen"/>` : ''}</sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${xr}</sheetData>${merges && merges.length ? `<mergeCells count="${merges.length}">${merges.map(r => `<mergeCell ref="${r}"/>`).join('')}</mergeCells>` : ''}<printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;L&amp;8${xesc(D.disc)}&amp;R&amp;8Pagina &amp;P van &amp;N</oddFooter></headerFooter></worksheet>`;
     };
     const SI = { ok: 3, warn: 4, fail: 5, info: 6 };
     const R1 = [[{ v: D.title, s: 1 }], [D.sub], [{ v: D.disc, s: 8 }], []];
     for (const [k, v] of D.meta) R1.push([{ v: k, s: 9 }, v]);
     R1.push([], [{ v: 'Voldoet', s: 3 }, D.C.ok, { v: 'Aandacht', s: 4 }, D.C.warn], [{ v: 'Voldoet niet', s: 5 }, D.C.fail, { v: 'Info / handmatig', s: 6 }, D.C.info], [D.summary], []);
-    R1.push(['Punt', 'Onderdeel', 'Uitkomst', 'Toelichting', 'Aantal elementen'].map(v => ({ v, s: 2 })));
-    for (const r of D.rows) R1.push([{ v: r.id, s: 7 }, { v: r.title, s: 7 }, { v: ILS_SN[r.st], s: SI[r.st] }, { v: r.text, s: 7 }, r.n ? r.n : '']);
-    R1.push([], [{ v: D.note, s: 7 }], [{ v: D.disc, s: 8 }]);
+    const hdr1 = R1.push(['Punt', 'Onderdeel', 'Uitkomst', 'Toelichting', 'Aantal elementen'].map(v => ({ v, s: 2 })));
+    for (const r of D.rows) R1.push([{ v: r.id, s: 7 }, { v: r.title, s: 7 }, { v: ILS_SN[r.st], s: SI[r.st] }, { v: r.text, s: 7 }, r.n ? { v: r.n, s: 10 } : '']);
+    R1.push([]); const noteRow = R1.push([{ v: D.note, s: 7 }]), discRow = R1.push([{ v: D.disc, s: 8 }]);
+    // samengevoegde cellen over de volle breedte (A t/m E): titel, regels met tekst over de hele pagina, en de toelichting onderaan
+    const M1 = ['A1:E1', 'A2:E2', 'A3:E3', `A${noteRow}:E${noteRow}`, `A${discRow}:E${discRow}`], H1 = { [noteRow]: 54 };
+    { const sr = R1.findIndex(r => r && r[0] === D.summary) + 1; if (sr) M1.push(`A${sr}:E${sr}`); }
     const R2 = [[{ v: D.disc, s: 8 }], [], ['Punt', 'Onderdeel', 'Uitkomst', 'IFC-type', 'Naam', 'Bouwlaag', D.revit ? 'GlobalId (BAT-id)' : 'GlobalId'].map(v => ({ v, s: 2 }))];
     for (const d of D.det) for (const it of d.items) R2.push([d.id, d.title, { v: ILS_SN[d.st], s: SI[d.st] }, ...it]);
     const fill = rgb => `<fill><patternFill patternType="solid"><fgColor rgb="FF${rgb}"/><bgColor indexed="64"/></patternFill></fill>`;
@@ -4516,119 +4510,29 @@ header h1 { font-size: 20px; white-space: nowrap; }
 <fonts count="4"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="10"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FFA61B1B"/><name val="Calibri"/></font></fonts>
 <fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill('E9ECEF')}${fill('E3F3EA')}${fill('FDF0D5')}${fill('FBE1E1')}${fill('EEF0F3')}</fills>
 <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
+<cellXfs count="11"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
 <xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="0" fontId="2" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="0" fontId="2" fillId="5" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="0" fontId="2" fillId="6" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top"/></xf>
-<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top"/></xf></cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
     return zipStore([
       { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
       { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
-      { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Overzicht" sheetId="1" r:id="rId1"/><sheet name="Elementen" sheetId="2" r:id="rId2"/></sheets></workbook>' },
+      { name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Overzicht" sheetId="1" r:id="rId1"/><sheet name="Elementen" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">Overzicht!$${hdr1}:$${hdr1}</definedName><definedName name="_xlnm.Print_Titles" localSheetId="1">Elementen!$3:$3</definedName></definedNames></workbook>` },
       { name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
       { name: 'xl/styles.xml', data: styles },
-      { name: 'xl/worksheets/sheet1.xml', data: sheet(R1, [18, 34, 16, 80, 16]) },
-      { name: 'xl/worksheets/sheet2.xml', data: sheet(R2, [8, 30, 14, 24, 48, 24, 26]) }
+      { name: 'xl/worksheets/sheet1.xml', data: sheet(R1, [18, 34, 16, 80, 16], M1, H1, 0) },
+      { name: 'xl/worksheets/sheet2.xml', data: sheet(R2, [8, 30, 14, 24, 48, 24, 26], ['A1:G1'], null, 3) }
     ]);
   }
 
-  /* PDF: eigen kleine PDF-schrijver (Helvetica, A4), met logo, tabellen en voettekst op elke pagina */
-  const HW = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
-  const HB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
-  const WIN = { '€': 128, '‚': 130, '„': 132, '…': 133, '‘': 145, '’': 146, '“': 147, '”': 148, '•': 149, '–': 150, '—': 151, '›': 155, '‹': 139 };
-  const pdfCh = ch => { const c = ch.charCodeAt(0); if (WIN[ch]) return WIN[ch]; if (c < 256 && !(c >= 128 && c < 160)) return c; const b = ch.normalize('NFD')[0]; return b.charCodeAt(0) < 128 ? b.charCodeAt(0) : 63; };
-  const pdfW = (s, bold, sz) => { let w = 0; const T = bold ? HB : HW; for (const ch of s) { const c = pdfCh(ch); w += c >= 32 && c <= 126 ? T[c - 32] : c === 150 ? 556 : c === 151 ? 1000 : c === 133 ? 1000 : (() => { const b = ch.normalize('NFD')[0].charCodeAt(0); return b >= 32 && b <= 126 ? T[b - 32] : 556; })(); } return w * sz / 1000; };
-  const pdfS = s => { let o = '('; for (const ch of String(s)) { const c = pdfCh(ch); o += c === 40 || c === 41 || c === 92 ? '\\' + String.fromCharCode(c) : c < 32 ? ' ' : c > 126 ? '\\' + c.toString(8).padStart(3, '0') : String.fromCharCode(c); } return o + ')'; };
-  function ilsPdf(D, logoCol) {
-    const PW = 595.28, PH = 841.89, ML = 42, MR = 42, MT = 44, MB = 54, CW = PW - ML - MR, pages = []; let ops = [], y = 0;
-    const f3 = x => (Math.round(x * 100) / 100).toString();
-    const rgb = (c, fill = true) => `${c.map(f3).join(' ')} ${fill ? 'rg' : 'RG'}`;
-    const newPage = () => { ops = []; pages.push(ops); y = PH - MT; };
-    const ensure = h => { if (y - h < MB) { newPage(); return true; } return false; };
-    const text = (x, yy, s, sz, bold, col) => ops.push(`BT ${rgb(col || [0.11, 0.13, 0.16])} /${bold ? 'F2' : 'F1'} ${sz} Tf ${f3(x)} ${f3(yy)} Td ${pdfS(s)} Tj ET`);
-    const rect = (x, yy, w, h, col) => ops.push(`${rgb(col)} ${f3(x)} ${f3(yy)} ${f3(w)} ${f3(h)} re f`);
-    const line = (x1, y1, x2, y2, col, w) => ops.push(`${rgb(col, false)} ${w || 0.5} w ${f3(x1)} ${f3(y1)} m ${f3(x2)} ${f3(y2)} l S`);
-    const wrap = (s, w, sz, bold) => {
-      const out = []; for (const para of String(s).split('\n')) { let cur = '';
-        for (const word of para.split(/\s+/)) { if (!word) continue; const t = cur ? cur + ' ' + word : word;
-          if (pdfW(t, bold, sz) <= w) { cur = t; continue; }
-          if (cur) out.push(cur);
-          if (pdfW(word, bold, sz) > w) { let piece = ''; for (const ch of word) { if (pdfW(piece + ch, bold, sz) > w) { out.push(piece); piece = ch; } else piece += ch; } cur = piece; } else cur = word; }
-        out.push(cur); }
-      return out;
-    };
-    const paraT = (s, sz, o = {}) => { const L = wrap(s, o.w || CW, sz, o.bold), lh = sz * 1.32; for (const l of L) { ensure(lh); y -= lh; text(o.x || ML, y + sz * 0.28, l, sz, o.bold, o.col); } y -= o.after == null ? 4 : o.after; };
-    // tabel: kolombreedtes (in pt), kop, regels: [[tekst, {bold, col, fill, sz}]]
-    const tableT = (W, head, rows, o = {}) => {
-      const sz = o.sz || 8.5, lh = sz * 1.28, pad = 3.5;
-      const drawHead = () => { const h = lh + pad * 2; ensure(h + lh * 2); rect(ML, y - h, CW, h, [0.95, 0.96, 0.965]); let x = ML; head.forEach((t, k) => { text(x + pad, y - pad - sz * 0.98, t, sz, true); x += W[k]; }); y -= h; };
-      drawHead();
-      for (const r of rows) {
-        const cells = r.map((c, k) => { const v = Array.isArray(c) ? c : [c, {}]; return { L: wrap(v[0], W[k] - pad * 2, v[1].sz || sz, v[1].bold), o: v[1] }; });
-        const h = Math.max(...cells.map(c => c.L.length)) * lh + pad * 2;
-        if (ensure(h)) drawHead();
-        let x = ML; cells.forEach((c, k) => { if (c.o.fill) rect(x + 1, y - h + 1.5, W[k] - 2, h - 3, c.o.fill); c.L.forEach((l, j) => text(x + pad, y - pad - sz * 0.98 - j * lh, l, c.o.sz || sz, c.o.bold, c.o.col)); x += W[k]; });
-        y -= h; line(ML, y, ML + CW, y, [0.89, 0.9, 0.92], 0.4);
-      }
-      y -= 6;
-    };
-    newPage();
-    // kop met logo
-    const L0 = ML, top = y, s = 0.22, P = (px, py) => `${f3(L0 + px * s)} ${f3(top - py * s)}`;
-    const poly = (pts, col, op) => ops.push(`${rgb(col)} ${pts.map((p, k) => P(p[0], p[1]) + (k ? ' l' : ' m')).join(' ')} h f`);
-    poly([[100, 20], [169.3, 60], [100, 100], [30.7, 60]], logoCol.acc); poly([[30.7, 60], [100, 100], [100, 180], [30.7, 140]], logoCol.ink); poly([[100, 100], [169.3, 60], [169.3, 140], [100, 180]], logoCol.ink2);
-    ops.push(`${rgb(logoCol.bg, false)} 1.2 w ${P(30.7, 60)} m ${P(100, 100)} l ${P(169.3, 60)} l S ${P(100, 100)} m ${P(100, 180)} l S`);
-    text(ML + 52, top - 18, D.title, 17, true); text(ML + 52, top - 32, D.sub, 8.5, false, [0.36, 0.39, 0.44]);
-    y = top - 46; line(ML, y, ML + CW, y, [0.78, 0.31, 0.16], 2); y -= 12;
-    // vrijwaring
-    { const L = wrap(D.disc, CW - 16, 9.5, true), h = L.length * 12.5 + 10; rect(ML, y - h, CW, h, [0.98, 0.88, 0.88]); L.forEach((l, j) => text(ML + 8, y - 15 - j * 12.5, l, 9.5, true, [0.65, 0.11, 0.11])); y -= h + 12; }
-    for (const [k, v] of D.meta) { const L = wrap(v, CW - 120, 9.5); ensure(L.length * 12.5); text(ML, y - 10, k, 9.5, false, [0.36, 0.39, 0.44]); L.forEach((l, j) => text(ML + 120, y - 10 - j * 12.5, l, 9.5)); y -= L.length * 12.5 + 1; }
-    y -= 10;
-    // score
-    const bw = (CW - 18) / 4; ['ok', 'warn', 'fail', 'info'].forEach((st, k) => { const x = ML + k * (bw + 6); rect(x, y - 44, bw, 44, ILS_RGB[st]); text(x + 9, y - 25, String(D.C[st]), 20, true, ILS_TXT[st]); text(x + 9, y - 38, ILS_SN[st].toLowerCase(), 8.5, false, ILS_TXT[st]); });
-    y -= 56; paraT(D.summary, 10, { after: 10 });
-    paraT('Overzicht', 13, { bold: true, after: 4 });
-    tableT([34, 120, 72, CW - 226], ['Punt', 'Onderdeel', 'Uitkomst', 'Toelichting'], D.rows.map(r => [r.id, r.title, [ILS_SN[r.st], { bold: true, col: ILS_TXT[r.st], fill: ILS_RGB[r.st] }], r.text]));
-    if (D.det.length) {
-      y -= 6; ensure(60); paraT('Elementen die niet voldoen of aandacht vragen', 13, { bold: true, after: 2 });
-      for (const d of D.det) {
-        ensure(60); y -= 4; paraT(`${d.id} ${d.title}  ·  ${ILS_SN[d.st].toLowerCase()}, ${d.n.toLocaleString('nl-NL')} elementen`, 10.5, { bold: true, col: ILS_TXT[d.st], after: 2 });
-        tableT([106, 168, 80, CW - 354], ['IFC-type', 'Naam', 'Bouwlaag', D.revit ? 'GlobalId (BAT-id)' : 'GlobalId'], d.items.map(it => [it[0], it[1], it[2], [it[3], { sz: 7.5 }]]), { sz: 8 });
-        if (d.n > d.items.length) paraT(`Hierboven ${d.items.length} voorbeelden (van elke soort één); in totaal ${d.n.toLocaleString('nl-NL')} elementen. Pas de overige elementen op dezelfde manier aan. De volledige lijst staat in het Excel-rapport.`, 8.5, { col: [0.36, 0.39, 0.44], after: 6 });
-      }
-    }
-    y -= 8; paraT(D.note, 8.5, { col: [0.36, 0.39, 0.44] });
-    // voettekst op elke pagina
-    pages.forEach((p, k) => { p.push(`${rgb([0.85, 0.87, 0.89], false)} 0.5 w ${ML} ${MB - 18} m ${ML + CW} ${MB - 18} l S`);
-      p.push(`BT ${rgb([0.36, 0.39, 0.44])} /F1 7.5 Tf ${ML} ${MB - 30} Td ${pdfS(D.disc)} Tj ET`);
-      const pg = `Pagina ${k + 1} van ${pages.length}`; p.push(`BT ${rgb([0.36, 0.39, 0.44])} /F1 7.5 Tf ${f3(ML + CW - pdfW(pg, false, 7.5))} ${MB - 30} Td ${pdfS(pg)} Tj ET`); });
-    // PDF-objecten
-    const objs = [], add = s => objs.push(s) && objs.length;
-    const cat = add(''), pgs = add(''), f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'), f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
-    const kids = [];
-    for (const p of pages) { const st = p.join('\n'), c = add(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`); kids.push(add(`<< /Type /Page /Parent ${pgs} 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${c} 0 R >>`)); }
-    objs[cat - 1] = `<< /Type /Catalog /Pages ${pgs} 0 R >>`; objs[pgs - 1] = `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
-    const info = add(`<< /Title ${pdfS(D.title + ' - ' + D.file)} /Producer (IFC Positioneren - B-IM Menheerse) >>`);
-    let out = '%PDF-1.4\n%âãÏÓ\n'; const offs = [];
-    objs.forEach((o, k) => { offs.push(out.length); out += `${k + 1} 0 obj\n${o}\nendobj\n`; });
-    const xref = out.length; out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${objs.length + 1} /Root ${cat} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF`;
-    const bytes = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
-    return new Blob([bytes], { type: 'application/pdf' });
-  }
-  const ilsLogoCol = () => {
-    const cs = getComputedStyle(document.querySelector('.brand') || document.body), p = v => { const t = cs.getPropertyValue(v).trim(); const c = document.createElement('canvas').getContext('2d'); c.fillStyle = t || '#333'; const h = c.fillStyle; if (h[0] === '#') return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); const m = /([\d.]+)\D+([\d.]+)\D+([\d.]+)/.exec(h); return m ? [m[1], m[2], m[3]].map(x => +x / 255) : [0.2, 0.2, 0.2]; };
-    const ink = p('--b-ink'), bg = p('--b-bg'); return { acc: p('--b-acc'), ink, ink2: ink.map((c, k) => c * 0.8 + bg[k] * 0.2), bg };
-  };
   async function ilsExport(kind) {
     if (!ILS.res) { setMsg('Voer eerst de toets uit.', 'bad'); return; }
     try {
-      const D = await ilsDoc(kind === 'pdf' && $('ilsShort').checked ? 10 : 0), base = (ILS.res.meth === 'oe' ? `Toetsrapport ILS OE ${ILS.res.phase} - ` : 'Toetsrapport ILS - ') + D.file;
-      if (kind === 'pdf') await saveFile(base + '.pdf', ilsPdf(D, ilsLogoCol()));
-      else if (kind === 'xlsx') await saveFile(base + '.xlsx', new Blob([ilsXlsx(D)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const D = await ilsDoc(0), base = (ILS.res.meth === 'oe' ? `Toetsrapport ILS OE ${ILS.res.phase} - ` : 'Toetsrapport ILS - ') + D.file;
+      if (kind === 'xlsx') await saveFile(base + '.xlsx', new Blob([ilsXlsx(D)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
       setMsg(`Toetsrapport opgeslagen (${base}.${kind}).`, 'good');
     } catch (e) { setMsg('Rapport maken lukte niet: ' + (e && e.message || e), 'bad'); }
   }
-  try { const v = localStorage.getItem('ifcpos.ilsShort'); if (v != null) $('ilsShort').checked = v === '1'; } catch (e) {}
-  $('ilsShort').addEventListener('change', () => { try { localStorage.setItem('ifcpos.ilsShort', $('ilsShort').checked ? '1' : '0'); } catch (e) {} });
   document.querySelectorAll('[data-ilsx]').forEach(b => b.addEventListener('click', () => ilsExport(b.dataset.ilsx)));
 
   /* --- handleiding --- */
