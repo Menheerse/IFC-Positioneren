@@ -377,8 +377,16 @@ button:focus-visible, .btn:focus-visible, select:focus-visible, input:focus-visi
 .primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 86%, #000); border-color: color-mix(in srgb, var(--accent) 86%, #000); }
 /* ingedrukte schakelknoppen (Gevuld, Kleuren, aanzicht, functies) in navy */
 .seg button[aria-pressed="true"], #zoomwin[aria-pressed="true"], #boxClip[aria-pressed="true"], #cutBtn[aria-pressed="true"], #shadeBtn[aria-pressed="true"], #colBtn[aria-pressed="true"],
-button[aria-pressed="true"]:not(.ilssum button):not(.legend li button) { background: var(--navy); color: var(--navy-ink); border-color: var(--navy); }
-.seg button[aria-pressed="true"]:hover, button[aria-pressed="true"]:not(.ilssum button):hover { background: color-mix(in srgb, var(--navy) 85%, #000); }
+button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick) { background: var(--navy); color: var(--navy-ink); border-color: var(--navy); }
+.seg button[aria-pressed="true"]:hover, button[aria-pressed="true"]:not(.ilssum button):not(.pick):hover { background: color-mix(in srgb, var(--navy) 85%, #000); }
+/* modelkaart: gekozen kaart licht met navy rand en oranje accent, tekst goed leesbaar */
+.card .pick, .card .pick:hover:not(:disabled) { background: transparent; color: var(--ink); border-color: transparent; }
+.card.sel { border-color: var(--navy); background: color-mix(in srgb, var(--navy) 6%, var(--panel)); box-shadow: inset 0 0 0 1px var(--navy); }
+.card .meta { color: color-mix(in srgb, var(--ink) 78%, var(--panel)); }
+/* kleine en secundaire tekst iets donkerder voor meer contrast */
+:root { --muted: #46535b; }
+:root[data-theme="dark"] { --muted: #aab6bd; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --muted: #aab6bd; } }
 /* tabbladen */
 .tabs { border-bottom: 2px solid var(--faint); }
 .tabs button { color: var(--muted); border-bottom-width: 3px; margin-bottom: -2px; border-radius: 4px 4px 0 0; }
@@ -407,7 +415,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button) { backgro
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.42, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.42</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.43, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.43</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -674,7 +682,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button) { backgro
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.42 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.43 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
