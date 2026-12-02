@@ -386,7 +386,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.38, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.38</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.39, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.39</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -653,7 +653,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.38 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.39 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -817,7 +817,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
         <li><b>3.4 Entiteiten</b>: IfcBuildingElementProxy en PredefinedType NOTDEFINED.</li>
         <li><b>3.5 Name en Type</b> ingevuld; <b>BAT-id</b>: komt het model uit Revit, dan moet elk element in het attribuut Tag zijn Revit Element ID (BAT-id) hebben. In het rapport staat het BAT-id tussen haakjes achter de GlobalId, zodat je het element in Revit terugvindt (Beheren › Selectie op ID); <b>3.6 NL-SfB</b>: elk element een 4-cijferige code (bijv. 21.12).</li>
         <li><b>3.8 Doublures</b>: elementen van dezelfde entiteit op precies dezelfde plek. Doorsnijdingen toetst de app niet; doe daarvoor een clash-controle.</li>
-        <li><b>4.1 Ruimten en zones</b>, <b>4.2 installaties in een systeem</b>, <b>4.3 LoadBearing</b>, <b>4.4 IsExternal</b> en <b>4.5 FireRating</b> (alleen bij de entiteiten waarvoor die eigenschap bestaat, van het element zelf of zijn type), <b>4.7 materiaal</b>.</li>
+        <li><b>4.1 Ruimten en zones</b>, <b>4.2 installaties in een systeem</b>, <b>4.3 LoadBearing</b>, <b>4.4 IsExternal</b> en <b>4.5 FireRating</b> (alleen bij de entiteiten waarvoor die eigenschap geldt: LoadBearing bij dragende onderdelen, IsExternal bij gevel-, dak-, vloer- en wandonderdelen, FireRating alleen bij wanden, vloeren, daken, deuren, ramen en vliesgevels; liggers, kolommen e.d. staan bij FireRating als info). Ook Nederlandse of andere gangbare namen tellen mee (Dragend, Uitwendig, Brandwerendheid, Fire Rating, FireResistance, WBDBO), in welke eigenschappenset dan ook, van het element of zijn type, en ook als keuze- of lijstwaarde. Een lege waarde of 'onbekend' telt als ontbrekend, <b>4.7 materiaal</b>.</li>
         <li>3.7, 4.6 en 4.8 hangen af van projectafspraken; die staan er als 'handmatig'.</li>
       </ul>
       <p><b>Toetsen op ILS Ontwerp &amp; Engineering</b>: kies bij <i>Toetsen op</i> de ILS O&amp;E (template 724XXX, BWK-CON-INS-BWF) en de fase <b>TO</b> of <b>UO</b> (UO bevat ook de eisen van TO). De app deelt elk element in bij een objectgroep op zijn NL-SfB-code (bijv. 21.12 → 21.1* Buitenwanden; niet constructief) en toetst per groep de gevraagde aspecten: bouwlaag, NL-SfB, entiteit (moet een van de toegestane entiteiten zijn), naam, materiaal, vorm, systeem, en de eigenschappen zoals FireRating, LoadBearing, IsExternal, ThermalTransmittance, AcousticRating, Manufacturer of de Nederlandse naam uit de ILS (in welke eigenschappenset dan ook, van het element of zijn type). Eisen voor onderdelen (isolatie, sparing, kozijn, vlakvulling, wapening) zijn geen losse elementen en worden niet getoetst.</p>
@@ -4347,10 +4347,12 @@ header h1 { font-size: 20px; white-space: nowrap; }
       const mep = by(F.mep), sd = m.sysData, noSys = sd ? mep.filter(i => sd.of[i] < 0) : [];
       if (mep.length) add('4.2', 'Installaties in een systeem (IfcSystem)', !mep.length ? 'info' : noSys.length ? 'warn' : 'ok', !mep.length ? 'Geen installatie-elementen in dit model.' : noSys.length ? `${n(noSys.length)} van ${n(mep.length)} installatie-elementen horen bij geen enkel systeem (${n(D.counts.system)} systemen in het model).` : `Alle ${n(mep.length)} installatie-elementen horen bij een systeem.`, noSys);
       // 4.3 – 4.5 eigenschappen
-      for (const [id, title, app, miss, prop] of [['4.3', 'Dragend (LoadBearing)', F.lbApp, F.lbMiss, 'LoadBearing'], ['4.4', 'In-/uitwendig (IsExternal)', F.extApp, F.extMiss, 'IsExternal'], ['4.5', 'Brandwerendheid (FireRating)', F.frApp, F.frMiss, 'FireRating']]) {
+      const ALIAS = { LoadBearing: 'LoadBearing, Dragend', IsExternal: 'IsExternal, Uitwendig, Extern', FireRating: 'FireRating, Brandwerendheid, FireResistance, WBDBO' };
+      for (const [id, title, app, miss, prop, ents] of [['4.3', 'Dragend (LoadBearing)', F.lbApp, F.lbMiss, 'LoadBearing', 'wanden, vloeren, liggers, kolommen, staven, platen, funderingen en palen'], ['4.4', 'In-/uitwendig (IsExternal)', F.extApp, F.extMiss, 'IsExternal', 'wanden, vloeren, daken, liggers, kolommen, staven, platen, deuren, ramen, vliesgevels, bekledingen, balustrades, trappen en hellingen'], ['4.5', 'Brandwerendheid (FireRating)', F.frApp, F.frMiss, 'FireRating', 'wanden, vloeren, daken, deuren, ramen en vliesgevels']]) {
         const A = by(app), M = by(miss);
-        if (A.length) add(id, title, !A.length ? 'info' : M.length ? 'fail' : 'ok', !A.length ? `Geen elementen waarvoor ${prop} geldt.` : M.length ? `${n(M.length)} van ${n(A.length)} elementen waarvoor ${prop} geldt, hebben geen waarde.` : `Alle ${n(A.length)} elementen waarvoor ${prop} geldt, hebben een waarde.`, M);
+        if (A.length) add(id, title, M.length ? 'fail' : 'ok', (M.length ? `${n(M.length)} van ${n(A.length)} elementen hebben geen waarde.` : `Alle ${n(A.length)} elementen hebben een waarde.`) + ` Getoetst bij ${ents}. Meegeteld als ${ALIAS[prop]} (in elke eigenschappenset, van het element of zijn type; leeg of 'onbekend' telt niet).`, M);
       }
+      { const O = by(F.frOther); if (O.length) { const h = O.filter(i => D.flags[i] & F.frOtherHas).length; add('4.5', 'Brandwerendheid overige elementen', 'info', `${n(O.length)} liggers, kolommen, staven, platen, bekledingen, trappen e.d. zijn niet getoetst op brandwerendheid; ${n(h)} daarvan hebben wel een waarde. Is brandwerendheid van de hoofddraagconstructie in het project gevraagd, controleer die dan apart.`); } }
       add('4.6', 'Bouwfysica', 'info', 'Handmatig: controleer de bouwfysische eigenschappen die in het project zijn afgesproken (bijv. ThermalTransmittance, AcousticRating).');
       const noM = by(F.noMat);
       add('4.7', 'Materiaal (IfcMaterial)', noM.length ? 'fail' : 'ok', share(noM, E, 'elementen zonder materiaal', 'elementen hebben een materiaal'), noM);
@@ -4372,6 +4374,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
     [/^IFC(SENSOR|ACTUATOR|ALARM|CONTROLLER|FLOWINSTRUMENT|UNITARYCONTROLELEMENT|PROTECTIVEDEVICETRIPPINGUNIT)$/, 'IFCDISTRIBUTIONCONTROLELEMENT'], [/^IFC(STAIRFLIGHT)$/, 'IFCSTAIR'], [/^IFC(RAMPFLIGHT)$/, 'IFCRAMP'], [/^IFC(FURNITURE|SYSTEMFURNITUREELEMENT)$/, 'IFCFURNISHINGELEMENT']];
   const oeTypes = t => { t = t.replace(/(STANDARDCASE|ELEMENTEDCASE)$/, ''); const L = [t]; for (const [re, sup] of OE_SUPER) if (re.test(t)) L.push(sup);
     if (/^IFC(FLOW|DISTRIBUTION|ENERGYCONVERSION)/.test(t) || L.some(x => /^IFC(FLOW|ENERGYCONVERSION|DISTRIBUTIONCONTROL)/.test(x))) L.push('IFCDISTRIBUTIONELEMENT', 'IFCDISTRIBUTIONFLOWELEMENT'); return L; };
+  const OE_ALIAS = { 'Dragend': ['LoadBearing', 'IsLoadBearing'], 'Uitwendig': ['IsExternal', 'Extern'], 'Binnen/buitenruimte': ['IsExternal'], 'Brandwerendheid': ['FireRating', 'FireResistance', 'WBDBO'] };
   const OE_NORM = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
   async function ilsOE({ md, m, D, el, E, add, n, phase }) {
     const F = D.F, cls = m.prodClass || [], sd = m.sysData, P = m.prodBB;
@@ -4387,7 +4390,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
     if (noGroup.length) add('Algemeen', 'Geen objectgroep in de ILS', 'info', `${n(noGroup.length)} elementen hebben een NL-SfB-code waarvoor de ILS geen eisen stelt.`, noGroup, 'Algemeen');
     // alle eigenschapsnamen die nodig zijn, in één keer per model opvragen
     const keys = [], kIdx = new Map();
-    const PROP = a => ILS_OE.p[a] ? [a, ...ILS_OE.p[a]] : [a];
+    const PROP = a => [...new Set([a, ...(ILS_OE.p[a] || []), ...(OE_ALIAS[a] || [])])];
     for (const [g] of byG) for (const [a] of g.r) if (!kIdx.has(a)) { kIdx.set(a, keys.length); keys.push(PROP(a)); }
     const ids = [...new Set([...byG.values()].flat())], pos = new Map(ids.map((i, x) => [i, x]));
     const pres = keys.length ? await rpc(m, 'propPresence', { ids: ids.map(i => m.prodIds[i]), names: keys }) : new Uint8Array(0), K = keys.length;

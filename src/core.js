@@ -1603,9 +1603,12 @@ const IFC = (() => {
   const ILS_SKIP = /^IFC(SPACE|OPENINGELEMENT|OPENINGSTANDARDCASE|ANNOTATION|GRID|SITE|BUILDING|BUILDINGSTOREY|VIRTUALELEMENT|ZONE|SPATIALZONE|EXTERNALSPATIALELEMENT|GEOGRAPHICELEMENT)$/;
   const ILS_LB = /^IFC(WALL|SLAB|BEAM|COLUMN|MEMBER|PLATE|FOOTING|PILE)$/;
   const ILS_EXT = /^IFC(WALL|SLAB|BEAM|COLUMN|MEMBER|PLATE|DOOR|WINDOW|ROOF|COVERING|CURTAINWALL|RAILING|RAMP|STAIR|CHIMNEY|SHADINGDEVICE)$/;
-  const ILS_FR = /^IFC(WALL|SLAB|BEAM|COLUMN|MEMBER|PLATE|DOOR|WINDOW|ROOF|COVERING|CURTAINWALL|STAIR|RAMP|CHIMNEY)$/;
+  // FireRating alleen waar brandwerendheid gebruikelijk gevraagd wordt (scheidingsconstructies); de rest telt als info
+  const ILS_FR = /^IFC(WALL|SLAB|ROOF|DOOR|WINDOW|CURTAINWALL)$/, ILS_FR2 = /^IFC(BEAM|COLUMN|MEMBER|PLATE|COVERING|STAIR|RAMP|CHIMNEY)$/;
+  // namen die meetellen (hoofdletters, spaties en leestekens tellen niet)
+  const ILS_PN = { loadbearing: 0, isloadbearing: 0, dragend: 0, isexternal: 1, external: 1, uitwendig: 1, extern: 1, firerating: 2, brandwerendheid: 2, fireresistance: 2, fireresistancerating: 2, brandwerendheidmin: 2, wbdbo: 2 };
   const ILS_MEP = /^IFC(FLOW|DISTRIBUTION|ENERGYCONVERSION|PIPE|DUCT|CABLE|AIRTERMINAL|VALVE|PUMP|FAN|BOILER|CHILLER|COIL|TANK|SANITARYTERMINAL|LIGHTFIXTURE|LAMP|OUTLET|SWITCHINGDEVICE|PROTECTIVEDEVICE|ELECTRIC|JUNCTIONBOX|UNITARYEQUIPMENT|AIRTOAIRHEATRECOVERY|DAMPER|FILTER|FIRESUPPRESSIONTERMINAL|SPACEHEATER|WASTETERMINAL|STACKTERMINAL|ALARM|SENSOR|ACTUATOR|CONTROLLER|FLOWMETER|FLOWINSTRUMENT|HEATEXCHANGER|HUMIDIFIER|COMPRESSOR|CONDENSER|COOLEDBEAM|COOLINGTOWER|EVAPORAT|MEDICALDEVICE|INTERCEPTOR|COMMUNICATIONSAPPLIANCE|AUDIOVISUALAPPLIANCE|TRANSFORMER|MOTORCONNECTION|SOLARDEVICE|BURNER|ENGINE|TUBEBUNDLE)/;
-  const ILS_F = { skip: 1, noName: 2, noType: 4, noMat: 8, proxy: 16, notDef: 32, lbApp: 64, lbMiss: 128, extApp: 256, extMiss: 512, frApp: 1024, frMiss: 2048, mep: 4096 };
+  const ILS_F = { skip: 1, noName: 2, noType: 4, noMat: 8, proxy: 16, notDef: 32, lbApp: 64, lbMiss: 128, extApp: 256, extMiss: 512, frApp: 1024, frMiss: 2048, mep: 4096, frOther: 8192, frOtherHas: 16384 };
   function ilsData(m) {
     const R = relIndex(m), N = m.prodIds.length, b = m.bytes, flags = new Uint16Array(N);
     const mat = new Set(), spaces = [], zones = [], counts = { site: 0, building: 0, system: 0 }, tags = new Array(N).fill(''), apps = [];
@@ -1623,14 +1626,17 @@ const IFC = (() => {
       else if (is(b, q, 'IFCSYSTEM(') || is(b, q, 'IFCDISTRIBUTIONSYSTEM(') || is(b, q, 'IFCDISTRIBUTIONCIRCUIT(') || is(b, q, 'IFCBUILDINGSYSTEM(')) counts.system++;
     }
     // LoadBearing / IsExternal / FireRating: per eigenschappenset eenmalig
-    const WANT = { LoadBearing: 0, IsExternal: 1, FireRating: 2 }, psMemo = new Map(), tMemo = new Map();
+    const psMemo = new Map(), tMemo = new Map(), pn = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
     const psVals = ps => {
       let r = psMemo.get(ps); if (r !== undefined) return r;
       r = 0; const e = entity(m, ps);
       if (e && e.type === 'IFCPROPERTYSET') for (const id of refs(e.args[4])) {
-        const p = entity(m, id); if (!p || p.type !== 'IFCPROPERTYSINGLEVALUE') continue;
-        const k = WANT[unq(p.args[0])]; if (k === undefined) continue;
-        const v = valText(m, p.args[2]); if (v && v !== 'Onbekend') r |= 1 << k;
+        const p = entity(m, id); if (!p) continue;
+        const k = ILS_PN[pn(unq(p.args[0]))]; if (k === undefined) continue;
+        let v = '';
+        if (p.type === 'IFCPROPERTYSINGLEVALUE') v = valText(m, p.args[2]);
+        else if (p.type === 'IFCPROPERTYENUMERATEDVALUE' || p.type === 'IFCPROPERTYLISTVALUE') v = (p.args[2] || '').replace(/[()$\s]/g, '').replace(/^\.U\.$/, '');
+        if (v && v !== 'Onbekend') r |= 1 << k;
       }
       psMemo.set(ps, r); return r;
     };
@@ -1647,12 +1653,13 @@ const IFC = (() => {
       if (t === 'IFCBUILDINGELEMENTPROXY') f |= ILS_F.proxy;
       const last = (a[a.length - 1] || '').trim(); if (last === '.NOTDEFINED.' || (last === '.USERDEFINED.' && !unq(a[4]))) f |= ILS_F.notDef;
       if (ILS_MEP.test(t)) f |= ILS_F.mep;
-      const lb = ILS_LB.test(t), ex = ILS_EXT.test(t), fr = ILS_FR.test(t);
-      if (lb || ex || fr) {
+      const lb = ILS_LB.test(t), ex = ILS_EXT.test(t), fr = ILS_FR.test(t), fr2 = ILS_FR2.test(t);
+      if (lb || ex || fr || fr2) {
         let v = tid ? typeVals(tid) : 0; for (const ps of R.props.get(pid) || []) v |= psVals(ps);
         if (lb) { f |= ILS_F.lbApp; if (!(v & 1)) f |= ILS_F.lbMiss; }
         if (ex) { f |= ILS_F.extApp; if (!(v & 2)) f |= ILS_F.extMiss; }
         if (fr) { f |= ILS_F.frApp; if (!(v & 4)) f |= ILS_F.frMiss; }
+        if (fr2) { f |= ILS_F.frOther; if (v & 4) f |= ILS_F.frOtherHas; }
       }
       flags[i] = f;
     }
