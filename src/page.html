@@ -240,7 +240,7 @@ header { align-items: center; }
 #tree .tn .tag { font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
 #flist .sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
 #tree .tn .sw { width: 11px; height: 11px; border-radius: 2px; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
-#sysColBtn::before, #hatchBtn::before, #hatchMatBtn::before { content: "\2610  "; } #sysColBtn[aria-checked="true"]::before, #hatchBtn[aria-checked="true"]::before, #hatchMatBtn[aria-checked="true"]::before { content: "\2611  "; }
+#sysColBtn::before, #hatchBtn::before { content: "\2610  "; } #sysColBtn[aria-checked="true"]::before, #hatchBtn[aria-checked="true"]::before { content: "\2611  "; }
 
 #pdlg .dlgbox { max-width: 560px; max-height: calc(100vh - 32px); overflow: auto; } #pdlg .dlgbox:has(table.geo) { max-width: 760px; }
 table.geo { border-collapse: collapse; width: 100%; font-size: 12.5px; } table.geo th, table.geo td { text-align: left; vertical-align: top; padding: 4px 6px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; } table.geo th { font-weight: 600; } table.geo td:first-child { white-space: nowrap; color: var(--muted); }
@@ -298,7 +298,6 @@ header h1 { font-size: 20px; white-space: nowrap; }
 .legend li button .pal, #tree .pal, #flist .pal { all: unset; cursor: pointer; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); border-radius: 4px; } .legend li button .pal:hover, #tree .pal:hover, #flist .pal:hover { color: var(--accent); background: rgba(0,0,0,.06); }
 .legend li { display: grid; grid-template-columns: 1fr 22px; align-items: center; } #tree .tn .pal { opacity: 0; } #tree .tn:hover .pal, #tree .tn .pal:focus { opacity: 1; } @media (hover: none) { #tree .tn .pal { opacity: 1; } }
 .ucrow { align-items: center; } .ucpick { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; } .ucpick input { width: 34px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 5px; background: none; }
-.legend .hsw { width: 24px; height: 12px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); image-rendering: pixelated; } #legHatch .ucl li { grid-template-columns: 26px 1fr auto 0; }
 .legend .lgnote { margin: 0; padding: 0 10px 7px; color: var(--muted); font-size: 11.5px; }
 .vctl { position: absolute; top: 8px; right: 8px; z-index: 5; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 16px); }
 .vctl > .seg, .vctl > button { background: var(--panel); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
@@ -367,14 +366,13 @@ header h1 { font-size: 20px; white-space: nowrap; }
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.24, 1 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.24</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.25, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.25</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
         <button type="button" role="menuitem" id="newProj" title="Begin opnieuw: alle geladen modellen worden gewist (je krijgt eerst een vraag ter bevestiging)">Nieuw project</button>
         <button type="button" role="menuitem" id="projSave" title="Sla het project op als klein bestand (.ifcpos): welke IFC's, posities, kopieën, verplaatste en verborgen elementen, nulpunt, box, doorsnede, filters en aanzicht">Project opslaan…</button>
         <button type="button" role="menuitemcheckbox" id="hatchBtn" aria-checked="true" title="Arceer de doorgesneden elementen op het snijvlak van de doorsnede en de Doorsnedebox (alleen bij Gevuld)">Arcering snijvlak</button>
-        <button type="button" role="menuitemcheckbox" id="hatchMatBtn" aria-checked="true" title="Arceer per materiaal volgens NEN 47 (beton, metselwerk, hout, isolatie, staal …); uit = overal dezelfde arcering">Arcering per materiaal (NEN 47)</button>
         <button type="button" role="menuitemcheckbox" id="sysColBtn" aria-checked="true" title="Kleur installaties per systeemtype volgens de ingebouwde kleurtabel (bijv. CV aanvoer rood, retour blauw). Gaat boven de kleuren uit de IFC; werkt als Kleuren aan staat">Systeemkleuren</button>
         <button type="button" role="menuitem" id="aboutBtn" title="Over deze app en de disclaimer">Over deze app</button>
         <label class="mi" role="menuitem" id="projOpenBtn" title="Open een eerder opgeslagen project (.ifcpos); daarna wijs je de IFC's aan"><input class="vh" type="file" id="projFile" accept=".ifcpos,.json,application/json">Project openen…</label>
@@ -414,7 +412,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
           </div></div></details>
       </div>
       <div class="sheet"><canvas id="cvbg" aria-hidden="true"></canvas><canvas id="cv" tabindex="0" aria-label="Tekenvlak met de geladen modellen"></canvas>
-        <div class="legend" id="legend" hidden><button type="button" class="lghead" id="legHead" aria-expanded="true" title="Legenda in- of uitklappen">Kleuren</button><div id="legUc"></div><div id="legHatch"></div><ul id="legList"></ul><p class="lgnote" id="legNote"></p></div>
+        <div class="legend" id="legend" hidden><button type="button" class="lghead" id="legHead" aria-expanded="true" title="Legenda in- of uitklappen">Kleuren</button><div id="legUc"></div><ul id="legList"></ul><p class="lgnote" id="legNote"></p></div>
         <input type="color" id="ucInput" value="#e0218a" tabindex="-1" aria-hidden="true" style="position:fixed;left:-100px;top:0;width:1px;height:1px;opacity:0">
         <div class="vctl" role="group" aria-label="Aanzicht en zoomen">
           <div class="seg" role="group" aria-label="Aanzicht">
@@ -620,7 +618,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.24 · 01-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.25 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -653,7 +651,6 @@ header h1 { font-size: 20px; white-space: nowrap; }
         <li><b>Kleuren</b> (IFC-kleuren, bij Gevuld): elementen krijgen de kleur uit de IFC, van de vorm zelf of van het materiaal; glas en andere doorzichtige materialen zijn doorzichtig. Sparingen worden uit wanden en vloeren gesneden en afsnijdingen (bijvoorbeeld een wand onder een schuin dak) worden verwerkt. Zet de knop uit voor één kleur per model.</li>
         <li><b>Doorsnede</b>: verbergt alles aan één kant van een snijvlak. Kies X, Y of Z (hoogte) en schuif de positie. Draai de kant om met <b>Kant omdraaien</b> of door het ronde flippertje (twee pijlen) op het snijvlak in de tekening aan te tikken. Dit verandert alleen de weergave, niet het IFC.</li>
         <li><b>Arcering</b> (Project › Arcering snijvlak, standaard aan): bij Gevuld worden de doorgesneden elementen op het snijvlak gearceerd, bij de Doorsnede en op de zijden van de Doorsnedebox. Alleen elementen die het vlak echt doorsnijdt krijgen arcering. Tijdens draaien en zoomen valt de arcering even weg, zodat het beeld vlot blijft; hij komt terug zodra het beeld stilstaat. Is de vorm van een element niet helemaal gesloten (komt in IFC soms voor), dan kan de arcering daar vlekkerig zijn. De export verandert niet.</li>
-        <li><b>Arcering per materiaal (NEN 47)</b> (Project-menu, standaard aan): elk doorgesneden element krijgt de doorsnede-aanduiding van zijn materiaal volgens NEN 47:1970, in de vorm voor schaal 1:20 en groter: baksteen dubbele schuine lijnen (nr. 1), kalkzandsteen/betonblokken schuine lijnen (3), lichte scheidingswanden groepjes lijnen (4), gewapend beton in het werk grijs vlak (5), prefab beton grijs met schuine lijnen (6), ongewapend beton grijs met kruisarcering (7), natuursteen lijnen om en om gestreept (9), naaldhout schuine lijnen (12), loofhout kruisarcering (13), bekledingsplaat dichte haakse lijnen (16), isolatie zigzag (17), staal zwart (18), aluminium/koper/brons grijs (19), zink/lood/bitumen zwart (20, 21, 24), kunststof dichte schuine lijnen (22), zand stippen (26) en glas evenwijdige lijnen (29). Alle schuine lijnen staan onder 45°. Wat de app niet herkent blijft open, zoals NEN 47 voorschrijft. De app leidt het materiaal af uit de materiaalnaam in de IFC (bij een wand in lagen telt de dragende of steenachtige laag, anders de dikste), en anders uit de naam van het element of type. De legenda linksboven toont welke aanduidingen in beeld zijn en hoeveel elementen. De lijnafstand is op schermmaat (schaalt niet mee) en een element krijgt één aanduiding, ook als het uit lagen bestaat; de B (materiaal erbij schrijven) tekent de app niet.</li>
         <li><b>Filter</b> (zijpaneel): kies onder Elementtype, Classificatie (bijvoorbeeld NL-SfB) of <b>Systeem</b> wat je wilt zien. Onder Systeem staan de systeemafkortingen (TL, RL, DWA, DBL …) met hun systeemkleur en omschrijving, plus <i>Zonder systeem</i>; zo zet je bijvoorbeeld met <b>Alleen</b> bij TL alleen de toevoerlucht aan. Vink een regel uit om die elementen te verbergen of tik op <b>Alleen</b>. <b>Alles tonen</b> zet het filter uit. Een element is verborgen als zijn type, een van zijn classificatiecodes óf zijn systeem uit staat.</li>
       </ul>
 
@@ -2064,8 +2061,8 @@ header h1 { font-size: 20px; white-space: nowrap; }
   const legKey = e => e.abbr ? e.abbr : e.code + ' ' + e.desc;
   function renderLegend() {
     const box = $('legend'); if (!box) return;
-    const hOn = !!(S.capCats && S.capCats.size), vis = S.models.filter(md => md.visible && md.m.legList && md.m.sysRGB), sysOn = S.sysCol && S.ifcCol && vis.length > 0, ucOn = S.ifcCol && S.uc.length > 0, on = sysOn || ucOn || hOn;
-    const sig = on ? vis.map(md => md.id).join(',') + '|' + [...(S.legSel || [])].join(',') + '|' + S.ucVer + '|' + S.models.map(md => md.visible ? md.m.ucVer : 'x').join(',') + '|' + sysOn + '|' + (S.capSig || '') + (S.hatchMat ? 'm' : '') : 'off';
+    const vis = S.models.filter(md => md.visible && md.m.legList && md.m.sysRGB), sysOn = S.sysCol && S.ifcCol && vis.length > 0, ucOn = S.ifcCol && S.uc.length > 0, on = sysOn || ucOn;
+    const sig = on ? vis.map(md => md.id).join(',') + '|' + [...(S.legSel || [])].join(',') + '|' + S.ucVer + '|' + S.models.map(md => md.visible ? md.m.ucVer : 'x').join(',') + '|' + sysOn : 'off';
     if (sig === legSig) return; legSig = sig;
     box.hidden = !on; if (!on) return;
     // eigen kleuren
@@ -2075,7 +2072,6 @@ header h1 { font-size: 20px; white-space: nowrap; }
       uh = `<div class="ucsub"><span>Eigen kleuren</span><button type="button" id="ucClearAll" title="Haal alle eigen kleuren weg">wis alle</button></div><ul class="ucl">` + S.uc.map((r, k) => `<li><span class="sw" style="background:${hex6(r.rgb)}"></span><span class="ds" title="${esc(r.label)}">${esc(r.label)}</span><span class="n">${cnt[k].toLocaleString('nl-NL')}</span><button type="button" class="x" data-ucdel="${k}" title="Haal deze eigen kleur weg" aria-label="Haal eigen kleur weg: ${esc(r.label)}">×</button></li>`).join('') + '</ul>';
     }
     $('legUc').innerHTML = uh;
-    $('legHatch').innerHTML = hOn ? `<div class="ucsub"><span>Arcering ${S.hatchMat ? '(NEN 47)' : ''}</span></div><ul class="ucl">` + [...S.capCats].sort((a, b) => a[0] - b[0]).map(([k, n]) => `<li><img class="hsw" alt="" src="${hatchSwatch(S.hatchMat ? k : 0)}"><span class="ds">${esc(S.hatchMat ? IFC.MATCAT[k] : 'doorgesneden')}</span><span class="n">${n.toLocaleString('nl-NL')}</span><span></span></li>`).join('') + '</ul>' : '';
     if (!sysOn) { $('legList').innerHTML = ''; $('legNote').textContent = ''; return; }
     const agg = new Map(); let none = 0;
     for (const md of vis) { const m = md.m; for (let i = 0; i < m.legIdx.length; i++) { const k = m.legIdx[i]; if (k < 0) { none++; continue; } const e = m.legList[k], key = legKey(e); let a = agg.get(key); if (!a) agg.set(key, a = { ...e, key, n: 0 }); a.n++; } }
@@ -2084,28 +2080,6 @@ header h1 { font-size: 20px; white-space: nowrap; }
     const sel = S.legSel;
     $('legList').innerHTML = L.map((e, n) => `<li class="${sel && !sel.has(e.key) ? 'dim' : ''}"><button type="button" data-leg="${n}" aria-pressed="${!!(sel && sel.has(e.key))}" title="${esc((e.abbr ? e.abbr + ' · ' : '') + e.code + ' ' + e.desc)} — tik om alleen dit systeem te tonen (Shift of Ctrl: erbij)"><span class="sw" style="background:${hex6(e.rgb)}"></span><span class="cd">${esc(e.abbr || e.code)}</span><span class="ds">${esc(e.desc)}</span><span class="n">${e.n.toLocaleString('nl-NL')}</span></button><button type="button" class="pal" data-legpal="${n}" title="Geef ${esc(e.abbr || e.code)} een eigen kleur" aria-label="Eigen kleur voor ${esc(e.abbr || e.code)}">${PALICON}</button></li>`).join('');
     $('legNote').textContent = sel ? 'Alleen de gekozen systemen zijn zichtbaar. Tik nogmaals om alles te tonen.' : (none ? `${none.toLocaleString('nl-NL')} elementen zonder systeemkleur (eigen kleur).` : '');
-  }
-  /* Klein voorbeeld van een arceerpatroon (zelfde regels als op het snijvlak) voor de legenda. */
-  const hsCache = new Map();
-  function hatchSwatch(k) {
-    if (hsCache.has(k)) return hsCache.get(k);
-    const w = 30, h = 14, c = document.createElement('canvas'); c.width = w; c.height = h; const x2 = c.getContext('2d'), im = x2.createImageData(w, h);
-    const st = (v, per, wd) => (((v % per) + per) % per) < wd ? 1 : 0, hs = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
-    const F = [244, 243, 240], H = [40, 40, 40];
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const px = x + .5, py = (h - y) + .5, a = (px + py) * .7071, b = (px - py) * .7071; let ln = 0, g = 0, glass = false;
-      if (k === 1) { const v = ((b % 9) + 9) % 9; ln = (v < 1 || (v > 2.4 && v < 3.4)) ? 1 : 0; }
-      else if (k === 2 || k === 6) ln = st(b, 7, 1); else if (k === 3) g = .5; else if (k === 4) { g = .5; ln = st(b, 8, 1); } else if (k === 5) { g = .5; ln = Math.max(st(a, 8, 1), st(b, 8, 1)); }
-      else if (k === 16 || k === 17) ln = Math.max(st(a, 7, 1), st(b, 7, 1)); else if (k === 7) ln = st(px, 3, 1);
-      else if (k === 8) { const z = Math.abs(((px % 10) + 10) % 10 - 5) * 1.732; ln = Math.abs((((py - z) % 16) + 16) % 16 - 1) < .9 ? 1 : 0; }
-      else if (k === 9 || k === 18) ln = 1; else if (k === 10) { const v = px % 16; ln = (v < 8 && v % 2 < 1) ? 1 : 0; } else if (k === 11) glass = true;
-      else if (k === 12) { const q = ((Math.floor(b / 7) % 2) + 2) % 2; ln = st(b, 7, 1) * (q < .5 ? 1 : st(a, 4, 2.5)); } else if (k === 13) ln = hs(Math.floor(px / 2.5), Math.floor(py / 2.5)) > .9 ? 1 : 0;
-      else if (k === 14) g = .3; else if (k === 15) ln = st(b, 3.2, 1); else ln = 0;
-      const o = (y * w + x) * 4;
-      for (let q = 0; q < 3; q++) { const base = glass ? F[q] * .4 + [158, 209, 242][q] * .6 : F[q] + (H[q] - F[q]) * g; im.data[o + q] = Math.round(glass ? base + (H[q] - base) * st(py, 2.5, .8) * .7 : base + (H[q] - base) * ln); }
-      im.data[o + 3] = 255;
-    }
-    x2.putImageData(im, 0, 0); const u = c.toDataURL(); hsCache.set(k, u); return u;
   }
   $('legHead').addEventListener('click', () => { const b = $('legend'); b.classList.toggle('closed'); $('legHead').setAttribute('aria-expanded', !b.classList.contains('closed')); try { localStorage.setItem('ifcpos.legClosed', b.classList.contains('closed') ? '1' : '0'); } catch (e) {} });
   try { if (localStorage.getItem('ifcpos.legClosed') === '1') { $('legend').classList.add('closed'); $('legHead').setAttribute('aria-expanded', 'false'); } } catch (e) {}
@@ -2403,7 +2377,6 @@ header h1 { font-size: 20px; white-space: nowrap; }
         else if (d.fn === 'sysAbbr') { const a = IFC.sysAbbr(M); res = { list: a.list, of: a.of, fromProp: a.fromProp }; }
         else if (d.fn === 'georef') res = IFC.georef(M);
         else if (d.fn === 'guids') res = IFC.guids(M);
-        else if (d.fn === 'matCats') res = IFC.matCats(M);
         else if (d.fn === 'discInfo') res = IFC.discInfo(M, d.deep);
         else if (d.fn === 'findProp') res = IFC.findProp(M, d.pset, d.prop, d.value, d.fromType);
         else if (d.fn === 'sameType') res = IFC.sameType(M, d.pid);
@@ -2625,37 +2598,17 @@ header h1 { font-size: 20px; white-space: nowrap; }
         void main() { vw = p; gl_Position = U * vec4(p, 1.0); }`));
       gl.attachShader(pc, sh(gl.FRAGMENT_SHADER, `#version 300 es
         precision highp float; in vec3 vw; out vec4 o;
-        uniform vec3 F; uniform vec3 H; uniform float D; uniform float bOn; uniform vec3 bMin; uniform vec3 bMax; uniform float cutOn; uniform vec4 CUT; uniform int PAT;
-        float st(float v, float per, float w) { return mod(v, per) < w ? 1.0 : 0.0; }
-        float hs(vec2 c) { return fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453); }
+        uniform vec3 F; uniform vec3 H; uniform float D; uniform float bOn; uniform vec3 bMin; uniform vec3 bMax; uniform float cutOn; uniform vec4 CUT;
         void main() {
           if (bOn > 0.5 && (any(lessThan(vw, bMin)) || any(greaterThan(vw, bMax)))) discard;
           if (cutOn > 0.5 && ((CUT.x < 0.5 ? vw.x : (CUT.x < 1.5 ? vw.y : vw.z)) - CUT.y) * CUT.z > 0.0) discard;
-          vec2 p = gl_FragCoord.xy / D; float a = (p.x + p.y) * 0.7071, b = (p.x - p.y) * 0.7071, ln = 0.0, g = 0.0;
-          // patronen naar NEN 47:1970 (schaal 1:20 en groter); b = lijnen onder 45° oplopend (/), a = aflopend (\\)
-          if (PAT == 1) { float v = mod(b, 9.0); ln = (v < 1.0 || (v > 2.4 && v < 3.4)) ? 1.0 : 0.0; }   // 1 baksteen: dubbele schuine lijnen
-          else if (PAT == 2 || PAT == 6) ln = st(b, 7.0, 1.0);                  // 3 kalkzandsteen/kunststeen, 12 naaldhout: schuine lijnen
-          else if (PAT == 3) g = 0.5;                                           // 5 gewapend beton in het werk: grijs vlak
-          else if (PAT == 4) { g = 0.5; ln = st(b, 8.0, 1.0); }                // 6 gewapend beton prefab: grijs met schuine lijnen
-          else if (PAT == 5) { g = 0.5; ln = max(st(a, 8.0, 1.0), st(b, 8.0, 1.0)); }   // 7 ongewapend beton: grijs met kruisarcering
-          else if (PAT == 16 || PAT == 17) ln = max(st(a, 7.0, 1.0), st(b, 7.0, 1.0));  // 13 loofhout, 2 speciaal steenachtig: kruisarcering
-          else if (PAT == 7) ln = st(p.x, 3.0, 1.0);                            // 16 bekledingsplaat: dichte lijnen haaks
-          else if (PAT == 8) { float z = abs(mod(p.x, 10.0) - 5.0) * 1.732; ln = abs(mod(p.y - z, 16.0) - 1.0) < 0.9 ? 1.0 : 0.0; }   // 17 isolatie: zigzag 60°
-          else if (PAT == 9 || PAT == 18) ln = 1.0;                             // 18 staal, 20/21/24 lood, zink, bitumen: zwart
-          else if (PAT == 10) { float v = mod(p.x, 16.0); ln = (v < 8.0 && mod(v, 2.0) < 1.0) ? 1.0 : 0.0; }   // 4 lichte scheidingswand: groepen lijnen
-          else if (PAT == 11) { o = vec4(mix(mix(F, vec3(0.62, 0.82, 0.95), 0.6), H, st(p.y, 2.5, 0.8) * 0.7), 1.0); return; }   // 29 glas: dichte evenwijdige lijnen
-          else if (PAT == 12) { float k = mod(floor(b / 7.0), 2.0); ln = st(b, 7.0, 1.0) * (k < 0.5 ? 1.0 : st(a, 4.0, 2.5)); }   // 9 natuursteen: lijnen, om en om gestreept
-          else if (PAT == 13) ln = hs(floor(p / 2.5)) > 0.9 ? 1.0 : 0.0;      // 26 zand: stippen
-          else if (PAT == 14) g = 0.3;                                          // 19 aluminium, koper, brons: grijs vlak
-          else if (PAT == 15) ln = st(b, 3.2, 1.0);                             // 22 kunststof: dichte schuine lijnen
-          else { ln = 0.0; }                                                    // onbekend: open laten (NEN 47)
-          vec3 base = mix(F, H, g);
-          o = vec4(mix(base, H, ln), 1.0);
+          float d = mod(gl_FragCoord.x - gl_FragCoord.y, 7.0 * D);
+          o = vec4(d < 1.25 * D ? H : F, 1.0);
         }`));
       gl.linkProgram(pc);
       if (!gl.getProgramParameter(pc, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pc));
       PC = { pr: pc, vao: gl.createVertexArray(), buf: gl.createBuffer() };
-      for (const u of ['U', 'F', 'H', 'D', 'PAT', 'bOn', 'bMin', 'bMax', 'cutOn', 'CUT']) PC[u] = gl.getUniformLocation(pc, u);
+      for (const u of ['U', 'F', 'H', 'D', 'bOn', 'bMin', 'bMax', 'cutOn', 'CUT']) PC[u] = gl.getUniformLocation(pc, u);
       gl.bindVertexArray(PC.vao); gl.bindBuffer(gl.ARRAY_BUFFER, PC.buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
     } catch (e) { console.error(e); gl = null; glFail = true; return null; }
     return gl;
@@ -2895,25 +2848,19 @@ header h1 { font-size: 20px; white-space: nowrap; }
     return out;
   }
   /* Alleen elementen die het vlak echt doorsnijdt tellen mee (anders geven open vormen elders valse arcering). Per vlak gecachet. */
-  /* Materiaalsoort per element (eenmalig uit de worker); tot die er is, krijgt alles de algemene arcering. */
-  function matCatsOf(m) {
-    if (m.matCat) return m.matCat;
-    if (!m.matReq && m.geomDone) m.matReq = rpc(m, 'matCats', {}).then(r => { m.matCat = r; requestDraw(); }, () => { m.matCat = new Uint8Array(m.prodIds.length); });
-    return null;
-  }
   function capFlags(md, P) {
     const F = md.fl, m = md.m; if (!F) return null;
-    const key = F.sig + '|' + P.k + '|' + P.pos + '|' + md.o + '|' + md.rot + '|' + (m.matCat ? 'm' : '');
+    const key = F.sig + '|' + P.k + '|' + P.pos + '|' + md.o + '|' + md.rot;
     if (!md.capC) md.capC = new Map();
     const hit = md.capC.get(P.k + ':' + P.z + ':' + (P.cut ? 1 : 0)); if (hit && hit.key === key) return hit;
-    const mc = matCatsOf(m), cats = new Map();
+    const cats = new Map();
     const t = tf(md), B = m.prodBB, n = m.prodIds.length, data = new Uint8Array(F.data.length); let cnt = 0;
     for (let i = 0; i < n; i++) {
       if (F.data[i] !== 2) continue;
       const o = i * 6; let lo, hi;
       if (P.k === 2) { lo = B[o + 2] + t.o[2]; hi = B[o + 5] + t.o[2]; }
       else { lo = Infinity; hi = -Infinity; for (const x of [B[o], B[o + 3]]) for (const y of [B[o + 1], B[o + 4]]) { const w = P.k === 0 ? t.c * x - t.s * y + t.o[0] : t.s * x + t.c * y + t.o[1]; if (w < lo) lo = w; if (w > hi) hi = w; } }
-      if (lo < P.pos - 0.5 && hi > P.pos + 0.5) { const k = mc ? mc[i] : 0; data[i] = k + 1; cnt++; cats.set(k, (cats.get(k) || 0) + 1); }
+      if (lo < P.pos - 0.5 && hi > P.pos + 0.5) { data[i] = 1; cnt++; cats.set(0, (cats.get(0) || 0) + 1); }
     }
     if (hit && hit.tex) gl.deleteTexture(hit.tex);
     const r = { key, cnt, cats, tex: cnt ? texR(data, gl.RED_INTEGER, gl.UNSIGNED_BYTE, gl.R8UI) : null };
@@ -2926,7 +2873,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
     const clip = boxClipOn() ? S.box : null, cen = [0, 1, 2].map(k => (wb[0][k] + wb[1][k]) / 2), { N, kx, ky, kz, Nc } = fr;
     const U = new Float32Array([kx * BR[0], ky * BU[0], kz * N[0], 0, kx * BR[1], ky * BU[1], kz * N[1], 0, kx * BR[2], ky * BU[2], kz * N[2], 0,
       kx * (dot(BR, cen) - BCX), ky * (dot(BU, cen) - BCY), kz * (dot(N, cen) - Nc), 1]);
-    const sheet = rgb(C.sheet), ink = rgb(C.ink), fill = sheet.map((v, i) => v * .94 + ink[i] * .06), hatch = ink.map((v, i) => v * .9 + sheet[i] * .1);
+    const sheet = rgb(C.sheet), ink = rgb(C.ink), fill = sheet.map((v, i) => v * .78 + ink[i] * .22), hatch = ink.map((v, i) => v * .8 + sheet[i] * .2);
     gl.enable(gl.STENCIL_TEST);
     const seen = new Map();
     for (const P of planes) {
@@ -2952,15 +2899,13 @@ header h1 { font-size: 20px; white-space: nowrap; }
         gl.colorMask(true, true, true, true); gl.depthMask(true); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
         gl.stencilFunc(gl.EQUAL, 1, 1); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
         gl.useProgram(PC.pr); gl.uniformMatrix4fv(PC.U, false, U);
-        gl.uniform3fv(PC.F, fill); gl.uniform3fv(PC.H, hatch); gl.uniform1f(PC.D, dpr); gl.uniform1i(PC.PAT, S.hatchMat ? cat : 0);
+        gl.uniform3fv(PC.F, fill); gl.uniform3fv(PC.H, hatch); gl.uniform1f(PC.D, dpr);
         if (P.cut && clip) { gl.uniform1f(PC.bOn, 1); gl.uniform3f(PC.bMin, clip.min[0] - cen[0], clip.min[1] - cen[1], clip.min[2] - cen[2]); gl.uniform3f(PC.bMax, clip.max[0] - cen[0], clip.max[1] - cen[1], clip.max[2] - cen[2]); } else gl.uniform1f(PC.bOn, 0);
         if (!P.cut && S.cut.on) { gl.uniform1f(PC.cutOn, 1); gl.uniform4f(PC.CUT, S.cut.k, S.cut.pos - cen[S.cut.k], S.cut.flip ? -1 : 1, 0); } else gl.uniform1f(PC.cutOn, 0);
         gl.bindVertexArray(PC.vao); gl.bindBuffer(gl.ARRAY_BUFFER, PC.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(quad.flat()), gl.STREAM_DRAW);
         gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -1); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.POLYGON_OFFSET_FILL);
       }
     }
-    const sig = [...seen.keys()].sort((a, b) => a - b).join(',');
-    if (sig !== S.capSig) { S.capSig = sig; S.capCats = seen; legSig = ''; }
     gl.disable(gl.STENCIL_TEST); gl.stencilMask(0xff); gl.useProgram(P1.pr); gl.bindVertexArray(null);
   }
   let GLX = null;   // tekenen voor het box-venster: eigen framebuffer, alleen binnen de box, zonder doorsnede
@@ -3015,7 +2960,6 @@ header h1 { font-size: 20px; white-space: nowrap; }
     }
     // arcering op de snijvlakken (niet tijdens bewegen en niet in het box-venster)
     if (glass && level === 0 && !GLX && (S.cut.on || boxClipOn()) && S.hatch) { try { renderCaps(list, fr, C); } catch (e) { console.error(e); S.hatch = false; } }
-    else if (level === 0 && !GLX && S.capSig) { S.capSig = ''; S.capCats = null; legSig = ''; }
     // doorzichtige vlakken (glas) als laatste, zonder de diepte te overschrijven
     if (glass && S.ifcCol) {
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
@@ -3095,10 +3039,6 @@ header h1 { font-size: 20px; white-space: nowrap; }
   S.sysCol = true; try { if (localStorage.getItem('ifcpos.syscol') === '0') S.sysCol = false; } catch (e) {}
   S.hatch = true; try { if (localStorage.getItem('ifcpos.hatch') === '0') S.hatch = false; } catch (e) {}
   $('hatchBtn').setAttribute('aria-checked', S.hatch);
-  S.hatchMat = true; try { if (localStorage.getItem('ifcpos.hatchMat') === '0') S.hatchMat = false; } catch (e) {}
-  $('hatchMatBtn').setAttribute('aria-checked', S.hatchMat);
-  $('hatchMatBtn').addEventListener('click', () => { S.hatchMat = !S.hatchMat; $('hatchMatBtn').setAttribute('aria-checked', S.hatchMat); $('pmenu').open = false; try { localStorage.setItem('ifcpos.hatchMat', S.hatchMat ? '1' : '0'); } catch (e) {} legSig = ''; requestDraw();
-    setMsg(S.hatchMat ? 'Arcering per materiaal (NEN 47) aan.' : 'Arcering per materiaal uit: overal dezelfde arcering.', 'good'); });
   $('hatchBtn').addEventListener('click', () => { S.hatch = !S.hatch; $('hatchBtn').setAttribute('aria-checked', S.hatch); $('pmenu').open = false; try { localStorage.setItem('ifcpos.hatch', S.hatch ? '1' : '0'); } catch (e) {} requestDraw();
     setMsg(S.hatch ? 'Arcering aan: doorgesneden elementen worden op het snijvlak gearceerd (bij Gevuld, met Doorsnede of Doorsnedebox).' : 'Arcering uit.', 'good'); });
   $('sysColBtn').setAttribute('aria-checked', S.sysCol);

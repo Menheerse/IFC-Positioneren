@@ -1556,61 +1556,6 @@ const IFC = (() => {
     return (m.sysData = { sys: list, of });
   }
 
-  /* Materiaalsoort per object voor de arcering (NEN 47). Bij een opbouw in lagen telt de dikste laag.
-     Codes: zie MATCAT; 0 = onbekend (algemene arcering). */
-  const MATCAT = ['overig (open)', 'baksteen', 'kalkzandsteen / kunststeen', 'gewapend beton in het werk', 'gewapend beton prefab', 'ongewapend beton', 'naaldhout', 'bekledingsplaat / plaatmateriaal', 'isolatie', 'staal', 'lichte scheidingswand', 'glas', 'natuursteen', 'zand / grond', 'aluminium, koper, brons', 'kunststof', 'loofhout', 'speciaal steenachtig', 'zink, lood, bitumen'];
-  const MATRX = [
-    [9, /\b(staal|steel|s235|s275|s355|ijzer|iron|hea|heb|hem|ipe|unp|upe|koker|rhs|shs|chs|kolomstaal)\b|staal/],
-    [18, /zink|zinc|\blood\b|\blead\b|bitumen|epdm|dakbedekking|bitumineus/],
-    [14, /alumin|koper|copper|brons|bronze|rvs|roestvast|stainless|messing/],
-    [11, /\bglas|glass|glazing|beglazing/],
-    [8, /isolat|insulat|steenwol|glaswol|mineral ?wool|rockwool|\bpir\b|\beps\b|\bxps\b|\bpur\b|polystyreen|kingspan|resol|houtvezel ?isol/],
-    [10, /gips|gyps|plaster|metalstud|metal stud|scheidingswand|fermacell|separatiewand/],
-    [7, /triplex|multiplex|\bosb\b|spaanplaat|\bmdf\b|plywood|\blvl\b|kerto|plaatmateriaal|underlayment|cementvezel|bekledingsplaat|trespa|rockpanel|\bhpl\b|eternit/],
-    [16, /loofhout|hardhout|eiken|\boak|meranti|merbau|bamboe|bamboo|baboo|moso|beuken|essen|teak|azob|okoume|accoya|fineer/],
-    [6, /hout|timber|wood|vuren|grenen|naaldhout|clt|glulam|gelamineerd|\bhsb\b|houtskelet|spruce|douglas|larix|lariks/],
-    [17, /dakpan|keramiek|ceramic|\btegel|vuurvast|cementraam|raamdorpel/],
-    [2, /kalkzandsteen|\bkzs\b|silka|calduran|calcium ?silicate|cellenbeton|gasbeton|ytong|kunststeen|betonblok|lijmblok/],
-    [1, /baksteen|metselwerk|\bbrick|gevelsteen|klinker|waalformaat|vormbak/],
-    [4, /prefab|kanaalplaat|breedplaat|hollow ?core|predal|bubbledeck|systeemvloer|filigran|\bvp\b|vloerplaat beton|kanaalpl/],
-    [5, /ongewapend|werkvloer|stampbeton|schraal beton|plain concrete|vulbeton|lichtbeton/],
-    [3, /beton|concrete|\bc\d\d\/\d\d|ihwg|in het werk|cement|zandcement|dekvloer|screed/],
-    [12, /natuursteen|graniet|hardsteen|marmer|granite|marble|\blimestone|leisteen/],
-    [13, /\bzand|\bgrond|\bsoil|\bsand|\bgrind|gravel|aarde/],
-    [15, /\bpvc|kunststof|plastic|\bhdpe|\bpe\b|\bpp\b|rubber|polyeth|polycarbon/]
-  ];
-  const matCatOf = t => { t = (t || '').toLowerCase(); for (const [k, rx] of MATRX) if (rx.test(t)) return k; return 0; };
-  function matMain(m, mid, depth) {
-    if (!mid || depth > 6) return '';
-    const e = entity(m, mid); if (!e) return '';
-    if (e.type === 'IFCMATERIAL') return unq(e.args[0]);
-    if (e.type === 'IFCMATERIALLAYERSETUSAGE' || e.type === 'IFCMATERIALPROFILESETUSAGE') return matMain(m, ref(e.args[0]), depth + 1);
-    if (e.type === 'IFCMATERIALLAYERSET') {
-      // dragende/steenachtige lagen gaan voor (een spouwmuur is kalkzandsteen, niet isolatie), daarna de dikste
-      let best = '', bt = -1;
-      for (const l of refs(e.args[0])) { const L = entity(m, l); if (!L) continue; const th = parseFloat(L.args[1]) || 0, n = matMain(m, ref(L.args[0]), depth + 1); if (!n) continue; const k = matCatOf(n), sc = th + ([1, 2, 3, 4, 5, 6, 9, 12].includes(k) ? 1e9 : k ? 1e6 : 0); if (sc > bt) { bt = sc; best = n; } }
-      return best;
-    }
-    if (e.type === 'IFCMATERIALLAYER') return matMain(m, ref(e.args[0]), depth + 1);
-    if (e.type === 'IFCMATERIALLIST') { for (const x of refs(e.args[0])) { const n = matMain(m, x, depth + 1); if (n) return n; } return ''; }
-    if (e.type === 'IFCMATERIALCONSTITUENTSET' || e.type === 'IFCMATERIALPROFILESET') { for (const x of refs(e.args[2])) { const n = matMain(m, x, depth + 1); if (n) return n; } return ''; }
-    if (e.type === 'IFCMATERIALCONSTITUENT' || e.type === 'IFCMATERIALPROFILE') return matMain(m, ref(e.args[2]), depth + 1);
-    return '';
-  }
-  function matCats(m) {
-    const L = look(m), N = m.prodIds.length, out = new Uint8Array(N), memo = new Map();
-    const mm = mid => { if (!mid) return ''; if (memo.has(mid)) return memo.get(mid); const s = matMain(m, mid, 0); memo.set(mid, s); return s; };
-    for (let i = 0; i < N; i++) {
-      const pid = m.prodIds[i], tid = L.typeOf.get(pid), e = entity(m, pid); if (!e) continue;
-      const mid = L.matOf.get(pid) || (tid ? L.matOf.get(tid) : 0), mat = mm(mid);
-      let k = matCatOf(mat);
-      if (!k && mid) { const all = []; matNames(m, mid, all, 0); k = matCatOf(all.join(' ')); }
-      if (!k) { let tn = ''; if (tid) { const te = entity(m, tid); if (te) tn = unq(te.args[2]); } k = matCatOf(unq(e.args[2]) + ' ' + tn); }
-      if (!k) { const t = e.type; if (t === 'IFCPILE' || t === 'IFCFOOTING') k = 3; else if (/^IFC(PLATE|MEMBER)/.test(t) && /profiel|hea|ipe|hoek/i.test(unq(e.args[2]))) k = 9; }
-      out[i] = k;
-    }
-    return out;
-  }
   /* GlobalId per object (in de volgorde van prodIds). */
   function guids(m) {
     const b = m.bytes, out = new Array(m.prodIds.length);
@@ -2266,6 +2211,6 @@ const IFC = (() => {
     memo.set(C.name, res); return res;
   }
 
-  return { load, split, geometry, triangulate, csg, look, tree, findProp, sameType, discInfo, quantities, systems, sysCode, sysColours, colTable, classes, georef, guids, matCats, MATCAT, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
+  return { load, split, geometry, triangulate, csg, look, tree, findProp, sameType, discInfo, quantities, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
 })();
 if (typeof module !== 'undefined') module.exports = IFC;
