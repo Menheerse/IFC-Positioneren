@@ -344,6 +344,20 @@ header h1 { font-size: 20px; white-space: nowrap; }
 .qt tr.g td { font-weight: 600; background: var(--faint); cursor: pointer; } .qt tr.s td:first-child { padding-left: 18px; } .qt tr.s { cursor: pointer; }
 .qt tr.s:hover td, .qt tr.g:hover td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .qt tr.tot td { font-weight: 700; border-top: 2px solid var(--line); }
+.qmode { margin-bottom: 8px; } .qmode button { flex: 1 1 auto; padding: 7px 10px; min-height: 32px; font-size: 13px; }
+.qt th.tx, .qt td.tx { text-align: left; } .qt td.tx { white-space: nowrap; max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
+.qt th[data-sc] { cursor: pointer; } .qt th[data-sc]:hover { color: var(--ink); } .qt tr.e { cursor: pointer; } .qt tr.e:hover td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.rpcols { display: grid; gap: 4px; margin: 6px 0 8px; }
+.rpc { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: 12.5px; border: 1px solid var(--faint); border-radius: 5px; padding: 3px 4px 3px 8px; }
+.rpc .ctl { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; } .rpc .nm { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rpc .ps { color: var(--muted); font-size: 11px; }
+.rpc select { font-size: 12px; min-height: 28px; max-width: 120px; } .rpc .ck { display: inline-flex; gap: 3px; align-items: center; font-size: 12px; white-space: nowrap; }
+.qt tr.st td { font-weight: 600; border-top: 1px solid var(--line); } .qt tr.st { cursor: pointer; } .qt tr.st:hover td { background: color-mix(in srgb, var(--accent) 12%, transparent); } .rpc button { min-height: 26px; padding: 2px 7px; font-size: 12px; } .rpc select[hidden] { display: none; }
+.rptpl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .rptpl select, .rptpl input { font-size: 12.5px; min-height: 30px; } .rptpl input { width: 130px; }
+#rpdlg .dlgbox { max-width: 640px; max-height: calc(100vh - 32px); }
+.rplist { overflow: auto; max-height: 58vh; border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 13px; }
+.rplist details { border-bottom: 1px solid var(--faint); } .rplist summary { cursor: pointer; padding: 6px 0; font-weight: 600; } .rplist summary .n { color: var(--muted); font-weight: 400; }
+.rplist label { display: flex; gap: 6px; align-items: baseline; padding: 3px 0 3px 14px; cursor: pointer; } .rplist label .n { color: var(--muted); font-size: 11.5px; margin-left: auto; white-space: nowrap; }
+.rplist .tag { font-size: 10.5px; border: 1px solid var(--line); border-radius: 3px; padding: 0 3px; color: var(--muted); }
 .qt .est { font-style: italic; color: var(--muted); }
 </style>
 </head>
@@ -366,16 +380,16 @@ header h1 { font-size: 20px; white-space: nowrap; }
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.25, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.25</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.26, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.26</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
         <button type="button" role="menuitem" id="newProj" title="Begin opnieuw: alle geladen modellen worden gewist (je krijgt eerst een vraag ter bevestiging)">Nieuw project</button>
+        <label class="mi" role="menuitem" id="projOpenBtn" title="Open een eerder opgeslagen project (.ifcpos); daarna wijs je de IFC's aan"><input class="vh" type="file" id="projFile" accept=".ifcpos,.json,application/json">Project openen…</label>
         <button type="button" role="menuitem" id="projSave" title="Sla het project op als klein bestand (.ifcpos): welke IFC's, posities, kopieën, verplaatste en verborgen elementen, nulpunt, box, doorsnede, filters en aanzicht">Project opslaan…</button>
         <button type="button" role="menuitemcheckbox" id="hatchBtn" aria-checked="true" title="Arceer de doorgesneden elementen op het snijvlak van de doorsnede en de Doorsnedebox (alleen bij Gevuld)">Arcering snijvlak</button>
         <button type="button" role="menuitemcheckbox" id="sysColBtn" aria-checked="true" title="Kleur installaties per systeemtype volgens de ingebouwde kleurtabel (bijv. CV aanvoer rood, retour blauw). Gaat boven de kleuren uit de IFC; werkt als Kleuren aan staat">Systeemkleuren</button>
         <button type="button" role="menuitem" id="aboutBtn" title="Over deze app en de disclaimer">Over deze app</button>
-        <label class="mi" role="menuitem" id="projOpenBtn" title="Open een eerder opgeslagen project (.ifcpos); daarna wijs je de IFC's aan"><input class="vh" type="file" id="projFile" accept=".ifcpos,.json,application/json">Project openen…</label>
       </div></details>
     <button type="button" id="helpBtn" title="Open de handleiding met uitleg over alle functies" class="helpbtn small" aria-haspopup="dialog">Help</button>
   </header>
@@ -599,13 +613,19 @@ header h1 { font-size: 20px; white-space: nowrap; }
       </section>
       <section id="qtobox">
         <div class="head"><h2>Hoeveelhedenstaat</h2></div>
+        <div class="seg qmode" id="qMode"><button type="button" data-qm="std" aria-pressed="true" title="Vaste staat: aantal, lengte, oppervlak, inhoud en gewicht per groep">Hoeveelheden</button><button type="button" data-qm="rp" aria-pressed="false" title="Kies zelf de kolommen uit de IFC en per kolom wat ermee gebeurt (tonen, groeperen, optellen …)">Eigen kolommen</button></div>
         <div class="qbar">
           <label>Bereik<select id="qScope" title="Welke elementen worden geteld">
             <option value="box">Wat in de 3D-box valt</option><option value="sel">Selectie</option><option value="vis">Zichtbaar (na filter)</option><option value="all">Alles</option></select></label>
-          <label>Groeperen op<select id="qGroup" title="Eerste indeling van de staat">
+          <label class="qstd">Groeperen op<select id="qGroup" title="Eerste indeling van de staat">
             <option value="sfb">NL-SfB</option><option value="sfb2">NL-SfB hoofdgroep (2 cijfers)</option><option value="ifc">IFC-type</option><option value="type">Elementtype</option><option value="storey">Bouwlaag</option><option value="systype">Systeemtype</option><option value="sys">Systeem</option><option value="model">Model</option></select></label>
-          <label>Daarbinnen<select id="qSub" title="Tweede indeling binnen elke groep">
+          <label class="qstd">Daarbinnen<select id="qSub" title="Tweede indeling binnen elke groep">
             <option value="">Geen</option><option value="type">Elementtype</option><option value="ifc">IFC-type</option><option value="storey">Bouwlaag</option><option value="systype">Systeemtype</option><option value="sys">Systeem</option><option value="model">Model</option></select></label>
+        </div>
+        <div id="rpBox" hidden>
+          <div class="rpcols" id="rpCols"></div>
+          <div class="row"><button type="button" class="small" id="rpAdd" title="Kies eigenschappen uit de IFC als kolom">+ Kolommen kiezen…</button><label class="check" id="rpItemsRow" title="Aan: elk element op een eigen regel, met kop en subtotaal per groep. Uit: één regel per groep."><input type="checkbox" id="rpItems"> Elke regel tonen</label></div>
+          <div class="rptpl"><select id="rpTpl" title="Laad een bewaard sjabloon met kolommen"><option value="">Sjabloon laden…</option></select><button type="button" class="small" id="rpDel" title="Verwijder het gekozen sjabloon">Verwijder</button><input type="text" id="rpName" placeholder="Naam sjabloon" aria-label="Naam sjabloon"><button type="button" class="small" id="rpSave" title="Bewaar deze kolommen als sjabloon (in deze browser), om ze bij een ander project te gebruiken">Bewaar</button></div>
         </div>
         <p class="sub" id="qInfo" aria-live="polite"></p>
         <div class="qwrap"><table class="qt" id="qTable"></table></div>
@@ -618,7 +638,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.25 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.26 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -634,7 +654,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
         <li>Zet de losse modellen (of losse elementen) op hun plek en exporteer.</li>
       </ol>
       <p>De app opent met twee voorbeeldmodellen om mee te oefenen. Ze verdwijnen zodra je eigen bestanden laadt. Met <b>Nieuw project</b> begin je leeg. Je bestanden blijven op je eigen apparaat; de app stuurt niets door.</p>
-      <p><b>Het scherm</b>: bovenin het logo, de titel en rechts de menu’s <b>Project</b> (Nieuw project, Project opslaan, Project openen) en <b>Help</b>. Links de tekening met daarboven één werkbalk: IFC’s laden, de bewerkfuncties (Selecteren, Verplaatsen, Punt op punt, Uitlijnen, Meten), 3D-box en Doorsnedebox, Gevuld, Kleuren, Doorsnede en het menu <b>Snap</b>. Rechtsboven in de tekening kies je het aanzicht (Boven, Voor, Zij, 3D), Zoom venster, Alles in beeld (icoon met vier hoeken) en Pan (icoon met vier pijlen). Onder de tekening staat één statusregel met uitleg bij de gekozen functie; meldingen verschijnen kort rechtsonder in de tekening (tik op de statusregel om de laatste melding nog eens te zien). Rechts staan de panelen als tabbladen: <b>Modellen</b> (met de positie van het gekozen model), <b>Boom</b>, <b>Element</b>, <b>Filter</b>, <b>Box</b> (uitsnede met 3D-box) en <b>Export</b>; de app onthoudt welk tabblad open was en springt vanzelf naar het juiste tabblad als je bijvoorbeeld een element kiest. Op een smal scherm loopt de werkbalk door over meer regels.</p>
+      <p><b>Het scherm</b>: bovenin het logo, de titel en rechts de menu’s <b>Project</b> (Nieuw project, Project openen, Project opslaan) en <b>Help</b>. Links de tekening met daarboven één werkbalk: IFC’s laden, de bewerkfuncties (Selecteren, Verplaatsen, Punt op punt, Uitlijnen, Meten), 3D-box en Doorsnedebox, Gevuld, Kleuren, Doorsnede en het menu <b>Snap</b>. Rechtsboven in de tekening kies je het aanzicht (Boven, Voor, Zij, 3D), Zoom venster, Alles in beeld (icoon met vier hoeken) en Pan (icoon met vier pijlen). Onder de tekening staat één statusregel met uitleg bij de gekozen functie; meldingen verschijnen kort rechtsonder in de tekening (tik op de statusregel om de laatste melding nog eens te zien). Rechts staan de panelen als tabbladen: <b>Modellen</b> (met de positie van het gekozen model), <b>Boom</b>, <b>Element</b>, <b>Filter</b>, <b>Box</b> (uitsnede met 3D-box) en <b>Export</b>; de app onthoudt welk tabblad open was en springt vanzelf naar het juiste tabblad als je bijvoorbeeld een element kiest. Op een smal scherm loopt de werkbalk door over meer regels.</p>
       <p><b>Project opslaan en openen</b>: met <b>Project opslaan</b> (menu Project, rechtsboven) bewaar je je werk als klein bestand (.ifcpos). Daarin staan welke IFC's erbij horen (naam, grootte en een vingerafdruk van de inhoud), welk het klantmodel is, de posities, draaiingen en kopieën, de verplaatste en verborgen elementen, het nulpunt, de 3D-box, de doorsnede, de filters en het aanzicht. Je kunt er de Windows-map met de IFC's bij zetten en een opmerking. De IFC's zelf zitten er niet in. Met <b>Project openen</b> kies je het .ifcpos-bestand; daarna zie je welke IFC's nodig zijn en in welke map ze stonden (met <b>Kopieer pad</b> plak je die map in het bestandsvenster). Selecteer de IFC's, gerust de hele map: de app herkent ze aan de vingerafdruk, of anders aan de naam, en zet alles terug. Is een IFC sinds het opslaan gewijzigd, dan meldt de app dat, met de wijzigingsdatum: een <b>nieuwere versie</b> (met de oude en nieuwe datum) of, als waarschuwing in rood, een <b>oudere versie</b> dan bij het opslaan (bijvoorbeeld als je per ongeluk een oud bestand kiest). Bij projecten die vóór versie 4.9 zijn opgeslagen is de oude datum niet bekend; dan staat er alleen 'gewijzigd'; ontbreekt er een, dan wordt dat model overgeslagen. De browser kan bestanden niet zelf via een pad openen, daarom wijs je ze één keer aan.</p>
       <p><b>Uitleg bij de knoppen</b>: ga met de muis op een knop staan; na een korte pauze verschijnt wat hij doet.</p>
       <p><b>Grootte</b>: samen mag je tot 2,5 GB aan IFC's laden. Is een bestand groter dan 500 MB, dan meldt de app dat het eigenlijk te zwaar is: het laden duurt dan lang en niet alles past gevuld. Lever dan liever een lichtere versie aan (per bouwdeel of discipline) of maak een uitsnede met de 3D-box. Is het maximum bereikt, dan staat dat op de knop <b>IFC's laden</b>; je kunt pas weer laden als je een model verwijdert.</p>
@@ -763,6 +783,15 @@ header h1 { font-size: 20px; white-space: nowrap; }
         <li>Tik op een regel om die elementen te kiezen; daarna kun je ze bijvoorbeeld verbergen, verplaatsen of de box eromheen zetten.</li>
         <li><b>Exporteer naar Excel (CSV)</b> slaat de staat op met datum, bereik (en boxmaten) en modellen erbij.</li>
       </ul>
+      <p><b>Eigen kolommen</b> (bovenin het tabblad Staat): stel zelf een staat samen uit de gegevens in de IFC, zoals een staat in Revit.</p>
+      <ul>
+        <li><b>+ Kolommen kiezen…</b> toont alle eigenschappen die in de zichtbare modellen voorkomen, per eigenschappenset, met het aantal elementen. Zoek op naam (bijv. <i>FireRating</i>) of set en vink aan wat je wilt. Onder <i>Algemeen</i> staan onder meer model, IFC-type, elementtype, naam, GlobalId, bouwlaag, NL-SfB, systeem en systeemafkorting; onder <i>Hoeveelheden</i> lengte, oppervlak, inhoud en gewicht. 'type' betekent dat de eigenschap alleen op het elementtype staat; 'getal' dat je ermee kunt rekenen. Heeft een element de eigenschap zelf én via zijn type, dan telt die van het element.</li>
+        <li>Per kolom: <b>Groeperen</b> deelt de staat in op die kolom (meer kolommen = groepen in groepen, in de volgorde van de kolommen). <b>Totaal</b> berekent per groep een subtotaal en onderaan het totaal; kies de soort: som, gemiddelde, minimum, maximum, aantal ingevuld of aantal verschillende waarden. Met ↑ ↓ zet je de kolommen in volgorde, met × haal je er een weg.</li>
+        <li><b>Elke regel tonen</b> (bij groeperen): aan = elk element op een eigen regel, met een kop en een subtotaal per groep; uit = één regel per groep. Zonder groeperen staat elk element op een eigen regel; tik op een kolomkop om daarop te sorteren.</li>
+        <li>Het bereik (box, selectie, zichtbaar, alles) werkt zoals bij de gewone staat en loopt live mee. Tik een regel om die elementen te kiezen. In beeld staan maximaal 1.500 regels; de CSV bevat alles, met per regel de soort (kop, regel, groep, subtotaal, totaal), zodat je in Excel kunt filteren.</li>
+        <li><b>Sjablonen</b>: geef je kolommen een naam en tik <b>Bewaar</b>; met <i>Sjabloon laden</i> gebruik je ze opnieuw, ook bij een ander project (bewaard in deze browser). De gekozen kolommen gaan ook mee in het projectbestand.</li>
+        <li>De lijst met eigenschappen wordt de eerste keer op de achtergrond opgebouwd; bij een zwaar model duurt dat even. Daarna gaat het direct.</li>
+      </ul>
 
       <h3 id="h-export">11. Exporteren</h3>
       <ul>
@@ -815,6 +844,15 @@ header h1 { font-size: 20px; white-space: nowrap; }
     <h2 id="pdlgTitle">Project opslaan</h2>
     <div id="pdlgBody"></div>
     <div class="row" id="pdlgBtns"></div>
+  </div>
+</div>
+<div class="dlg" id="rpdlg" hidden>
+  <div class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="rpTitle">
+    <h2 id="rpTitle">Kolommen kiezen</h2>
+    <input type="search" id="rpQ" placeholder="Zoek op eigenschap of set, bijv. FireRating of Pset_Wall" aria-label="Zoek eigenschap">
+    <div class="rplist" id="rpList"></div>
+    <p class="sub" id="rpInfo"></p>
+    <div class="row"><button type="button" class="primary" id="rpOk">Klaar</button><button type="button" id="rpCancel">Annuleren</button></div>
   </div>
 </div>
 <div class="dlg" id="dlg" hidden>
@@ -2380,6 +2418,8 @@ header h1 { font-size: 20px; white-space: nowrap; }
         else if (d.fn === 'discInfo') res = IFC.discInfo(M, d.deep);
         else if (d.fn === 'findProp') res = IFC.findProp(M, d.pset, d.prop, d.value, d.fromType);
         else if (d.fn === 'sameType') res = IFC.sameType(M, d.pid);
+        else if (d.fn === 'propCat') res = IFC.propCatalog(M);
+        else if (d.fn === 'propVals') { const r = IFC.propValues(M, d.pids, d.keys); post({ type: 'reply', rid: d.rid, res: r }, [r.n.buffer]); return; }
         else if (d.fn === 'prep') { const X = d.drop ? IFC.load(IFC.filter(M, d.drop).bytes, M.name) : M; X.elMove = new Map((d.moves || []).map(([id, x, y, z]) => [id, [x / X.f, y / X.f, z / X.f]])); EM.set(d.key, X); res = { maxId: X.maxId + 4 * X.elMove.size, roots: X.roots.length, projectId: X.projectId }; }
         else if (d.fn === 'other') { const r = IFC.mergeOther(EM.get(d.key), d.T, d.salt, d.name, d.offset, d.baseProj); res = { blob: new Blob(r.parts), ctx: r.ctx }; }
         else if (d.fn === 'base') { const B = IFC.mergeBase(EM.get(d.key), d.T, d.ctx, d.hasOthers); res = { head: new Blob(B.head), marker: B.marker ? new Blob([B.marker]) : null, tail: new Blob(B.tail) }; }
@@ -3508,6 +3548,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
     }
     return { app: 'IFC Positioneren', kind: 'project', version: 1, saved: new Date().toISOString(), name: meta.name, folder: meta.folder, note: meta.note, files, models, state,
       zero: S.zero, box: S.box, cut: S.cut, filter: { typeOff: [...S.typeOff], classOff: [...S.classOff], sysOff: [...S.sysOff], fExp: S.fExp }, colors: S.uc.map(r => ({ label: r.label, rgb: r.rgb, sel: JSON.parse(JSON.stringify(r.sel, (k, v) => v instanceof Set ? [...v] : v)) })),
+      report: { on: RP.on, cols: RP.cols, items: RP.items },
       view: { view: S.view, az: S.az, el: S.el, scale: S.scale, tgt: S.tgt, shadeAll: S.shadeAll, ifcCol: S.ifcCol, kinds: S.kinds } };
   }
   async function saveFile(filename, blob) {
@@ -3635,6 +3676,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
     if (P.box) { S.box = { on: !!P.box.on, set: !!P.box.set, clip: P.box.clip !== false, exp: P.box.exp !== false, min: (P.box.min || [0, 0, 0]).slice(), max: (P.box.max || [0, 0, 0]).slice() }; syncBox(); }
     if (P.cut) { S.cut = Object.assign({ on: false, set: false, k: 2, pos: 0, flip: false }, P.cut); }
     S.uc = Array.isArray(P.colors) ? P.colors.filter(r => r && r.sel && typeof r.rgb === 'number').map(r => ({ label: r.label || 'eigen kleur', rgb: r.rgb, sel: r.sel.guid ? { ...r.sel, guid: new Set(r.sel.guid) } : r.sel })) : []; S.ucVer++;
+    if (P.report && Array.isArray(P.report.cols)) { RP.on = !!P.report.on; RP.cols = rpCols(P.report.cols); RP.items = !!P.report.items; RP.sort = null; rpStore(); rpModeSync(); }
     if (P.filter) { S.typeOff = new Set(P.filter.typeOff || []); S.classOff = new Set(P.filter.classOff || []); S.sysOff = new Set(P.filter.sysOff || []); S.fExp = !!P.filter.fExp; S.fVer++; }
     if (P.view) {
       const V = P.view; S.view = V.view || 'top'; if (isFinite(V.az)) S.az = V.az; if (isFinite(V.el)) S.el = V.el; if (isFinite(V.scale)) S.scale = V.scale; if (V.tgt) S.tgt = V.tgt.slice();
@@ -3847,6 +3889,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
   async function qtoRun() {
     if (QT.busy) { QT.again = true; return; } QT.busy = true;
     try {
+      if (RP.on) { await rpRun(); return; }
       const scope = qtoScope(), g1 = $('qGroup').value, g2 = $('qSub').value;
       if (S.box.on === false && $('qScope').value === 'box') { $('qInfo').textContent = 'De 3D-box staat uit. Zet de box aan (Doorsnedebox of tabblad Box), of kies een ander bereik.'; $('qTable').innerHTML = ''; return; }
       let total = 0; for (const [, l] of scope) total += l.length;
@@ -3936,6 +3979,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
   try { for (const id of ['qScope', 'qGroup', 'qSub']) { const v = localStorage.getItem('ifcpos.' + id); if (v != null && [...$(id).options].some(o => o.value === v)) $(id).value = v; } } catch (e) {}
   new MutationObserver(() => qtoSoon()).observe($('qtobox'), { attributes: true, attributeFilter: ['class'] });
   $('qCsv').addEventListener('click', async () => {
+    if (RP.on) return rpCsv();
     if (!QT.flat || !QT.flat.length) { setMsg('Er is nog geen staat om op te slaan.', 'bad'); return; }
     const CN = ['Lengte (m)', 'Oppervlak (m²)', 'Inhoud (m³)', 'Gewicht (kg)'], n = v => v.toLocaleString('nl-NL', { useGrouping: false, maximumFractionDigits: 3 });
     const q = s => '"' + String(s).replace(/"/g, '""') + '"';
@@ -3944,6 +3988,230 @@ header h1 { font-size: 20px; white-space: nowrap; }
     for (const [cls, label, o] of QT.flat) lines.push([cls === 'g' ? 'groep' : cls === 's' ? 'onder' : 'totaal', q(label), o.n, ...QT.cols.map(c => o.has[c] ? (o.est[c] ? '≈' : '') + n(o.v[c]) : '')].join(';'));
     try { await saveFile('hoeveelhedenstaat.csv', new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' })); setMsg('Hoeveelhedenstaat opgeslagen (hoeveelhedenstaat.csv).', 'good'); } catch (e) { setMsg('Opslaan lukte niet: ' + e.message, 'bad'); }
   });
+
+  /* --- eigen kolommen (rapport): per kolom een IFC-veld en wat ermee gebeurt --- */
+  const RP_BASIC = [['@model', 'Model'], ['@ifc', 'IFC-type'], ['@typename', 'Elementtype'], ['@name', 'Naam'], ['@guid', 'GlobalId'], ['@tag', 'Tag'], ['@desc', 'Omschrijving'], ['@objtype', 'ObjectType'], ['@storey', 'Bouwlaag'], ['@sfb', 'NL-SfB'], ['@sys', 'Systeem'], ['@systype', 'Systeemtype'], ['@abbr', 'Systeemafkorting']];
+  const RP_QTY = [['@len', 'Lengte', 'm'], ['@area', 'Oppervlak', 'm²'], ['@vol', 'Inhoud', 'm³'], ['@kg', 'Gewicht', 'kg']];
+  const RP_LOCAL = new Set(['@model', '@ifc', '@storey', '@sfb', '@sys', '@systype', '@abbr', '@len', '@area', '@vol', '@kg']);
+  const RP_FN = [['sum', 'Som'], ['avg', 'Gemiddelde'], ['min', 'Minimum'], ['max', 'Maximum'], ['cnt', 'Aantal ingevuld'], ['uniq', 'Aantal verschillend']];
+  const RP_NUMFN = new Set(['sum', 'avg', 'min', 'max']);
+  const RP = { on: false, cols: [], items: false, sort: null, lastTot: 'sum' };
+  // kolom: { k: veld, grp: groeperen, tot: '' of soort totaal }
+  const rpCol = c => c && c.k ? { k: c.k, grp: !!(c.grp || c.fn === 'group'), tot: RP_FN.some(f => f[0] === c.tot) ? c.tot : RP_FN.some(f => f[0] === c.fn) ? c.fn : '' } : null;
+  const rpCols = L => (Array.isArray(L) ? L : []).map(rpCol).filter(Boolean);
+  try { const v = JSON.parse(localStorage.getItem('ifcpos.rp') || 'null'); if (v) { RP.on = !!v.on; RP.cols = rpCols(v.cols); RP.items = !!v.items; } } catch (e) {}
+  if (!RP.cols.length) RP.cols = [{ k: '@ifc', grp: true, tot: '' }, { k: '@typename', grp: true, tot: '' }, { k: '@vol', grp: false, tot: 'sum' }];
+  const rpStore = () => { try { localStorage.setItem('ifcpos.rp', JSON.stringify({ on: RP.on, cols: RP.cols, items: RP.items })); } catch (e) {} };
+  const rpSplit = k => k[0] === '@' ? ['', (RP_BASIC.find(x => x[0] === k) || RP_QTY.find(x => x[0] === k) || [k, k])[1]] : k.split('\u0001');
+  function rpModeSync() {
+    document.querySelectorAll('[data-qm]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.qm === 'rp') === RP.on));
+    document.querySelectorAll('#qtobox .qstd').forEach(l => { l.hidden = RP.on; });
+    $('rpBox').hidden = !RP.on; rpColsRender();
+  }
+  function rpColsRender() {
+    $('rpCols').innerHTML = RP.cols.length ? RP.cols.map((c, j) => { const [ps, pr] = rpSplit(c.k);
+      return `<div class="rpc" data-j="${j}"><span class="nm" title="${esc(ps ? ps + ' › ' + pr : pr)}">${ps ? `<span class="ps">${esc(ps)} › </span>` : ''}${esc(pr)}</span><button type="button" data-rmv="${j},-1" title="Kolom naar links"${j ? '' : ' disabled'}>↑</button><button type="button" data-rmv="${j},1" title="Kolom naar rechts"${j < RP.cols.length - 1 ? '' : ' disabled'}>↓</button><button type="button" data-rdel="${j}" title="Kolom weghalen">×</button><span class="ctl"><label class="ck" title="Groepeer op deze kolom (in de volgorde van de kolommen)"><input type="checkbox" data-rgrp="${j}"${c.grp ? ' checked' : ''}> Groeperen</label><label class="ck" title="Bereken een (sub)totaal voor deze kolom"><input type="checkbox" data-rtot="${j}"${c.tot ? ' checked' : ''}> Totaal</label><select data-rfn="${j}" aria-label="Soort totaal voor ${esc(pr)}"${c.tot ? '' : ' hidden'}>${RP_FN.map(([v, t]) => `<option value="${v}"${v === (c.tot || 'sum') ? ' selected' : ''}>${t}</option>`).join('')}</select></span></div>`; }).join('')
+      : '<p class="sub">Nog geen kolommen. Tik op <b>+ Kolommen kiezen…</b></p>';
+    $('rpItems').checked = RP.items; $('rpItemsRow').hidden = !RP.cols.some(c => c.grp);
+    const L = rpTpls(); $('rpTpl').innerHTML = '<option value="">Sjabloon laden…</option>' + Object.keys(L).sort((a, b) => a.localeCompare(b, 'nl')).map(n => `<option>${esc(n)}</option>`).join('');
+  }
+  const rpTpls = () => { try { return JSON.parse(localStorage.getItem('ifcpos.rpTpl') || '{}') || {}; } catch (e) { return {}; } };
+  const rpChanged = () => { RP.sort = null; rpStore(); rpColsRender(); qtoSoon(); };
+  $('qMode').addEventListener('click', e => { const b = e.target.closest('[data-qm]'); if (!b) return; RP.on = b.dataset.qm === 'rp'; rpStore(); rpModeSync(); $('qTable').innerHTML = ''; qtoSoon(); });
+  $('rpCols').addEventListener('change', e => {
+    const d = e.target.dataset;
+    if (d.rfn != null) RP.cols[+d.rfn].tot = RP.lastTot = e.target.value;
+    else if (d.rgrp != null) RP.cols[+d.rgrp].grp = e.target.checked;
+    else if (d.rtot != null) RP.cols[+d.rtot].tot = e.target.checked ? RP.lastTot || 'sum' : '';
+    else return;
+    rpChanged();
+  });
+  $('rpItems').addEventListener('change', () => { RP.items = $('rpItems').checked; rpChanged(); });
+  $('rpCols').addEventListener('click', e => {
+    const mv = e.target.closest('[data-rmv]'), dl = e.target.closest('[data-rdel]');
+    if (mv) { const [j, d] = mv.dataset.rmv.split(',').map(Number), c = RP.cols.splice(j, 1)[0]; RP.cols.splice(j + d, 0, c); rpChanged(); }
+    if (dl) { RP.cols.splice(+dl.dataset.rdel, 1); rpChanged(); }
+  });
+  $('rpTpl').addEventListener('change', () => { const n = $('rpTpl').value, c = rpTpls()[n]; if (!c) return; RP.cols = rpCols(c.cols || c); if (c.cols) RP.items = !!c.items; $('rpName').value = n; rpChanged(); $('rpTpl').value = n; setMsg(`Sjabloon ${n} geladen.`, 'good'); });
+  $('rpSave').addEventListener('click', () => {
+    const n = $('rpName').value.trim(); if (!n) { setMsg('Geef het sjabloon eerst een naam.', 'bad'); $('rpName').focus(); return; }
+    if (!RP.cols.length) { setMsg('Er zijn nog geen kolommen om te bewaren.', 'bad'); return; }
+    const L = rpTpls(); L[n] = { cols: RP.cols.map(c => ({ ...c })), items: RP.items }; try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {}
+    rpColsRender(); $('rpTpl').value = n; setMsg(`Sjabloon ${n} bewaard (in deze browser).`, 'good');
+  });
+  $('rpDel').addEventListener('click', () => { const n = $('rpTpl').value || $('rpName').value.trim(), L = rpTpls(); if (!n || !L[n]) { setMsg('Kies eerst het sjabloon dat weg moet.', 'bad'); return; } delete L[n]; try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {} rpColsRender(); setMsg(`Sjabloon ${n} verwijderd.`); });
+
+  /* kolommen kiezen: lijst van alle eigenschappen in de zichtbare modellen (eenmalig per model uit de achtergrond) */
+  let rpPick = null;
+  async function rpOpen() {
+    const mods = S.models.filter(md => md.visible && md.m.geomDone);
+    rpPick = new Set(RP.cols.map(c => c.k));
+    $('rpdlg').hidden = false; $('rpQ').value = ''; $('rpList').innerHTML = '<p class="sub">Eigenschappen worden verzameld…</p>'; $('rpInfo').textContent = '';
+    const cat = new Map(); let tot = 0;
+    try {
+      const seen = new Set();
+      for (const md of mods) {
+        const m = md.m; if (seen.has(m)) continue; seen.add(m); tot += m.prodIds.length;
+        if (!m.propCat) m.propCat = await rpc(m, 'propCat', {});
+        for (const c of m.propCat) { const k = c.pset + '\u0001' + c.prop; const o = cat.get(k); if (o) { o.n += c.n; o.num += c.num; o.typ += c.typ; } else cat.set(k, { ...c }); }
+      }
+    } catch (e) { $('rpList').innerHTML = `<p class="sub">Eigenschappen lezen lukte niet: ${esc(e.message || e)}</p>`; return; }
+    if ($('rpdlg').hidden) return;
+    const n = x => x.toLocaleString('nl-NL'), sets = new Map();
+    for (const c of cat.values()) { let l = sets.get(c.pset); if (!l) sets.set(c.pset, l = []); l.push(c); }
+    const item = (k, label, note, tag) => `<label data-q="${esc((k + ' ' + label).toLowerCase())}"><input type="checkbox" data-rk="${esc(k)}"${rpPick.has(k) ? ' checked' : ''}> <span>${esc(label)}</span>${tag ? ` <span class="tag">${tag}</span>` : ''}<span class="n">${note}</span></label>`;
+    let h = `<details open><summary>Algemeen</summary>${RP_BASIC.map(([k, t]) => item(k, t, '')).join('')}</details>`;
+    h += `<details open><summary>Hoeveelheden <span class="n">(uit BaseQuantities/Qto, lengte zo nodig uit de vorm)</span></summary>${RP_QTY.map(([k, t, u]) => item(k, t + ' (' + u + ')', '')).join('')}</details>`;
+    for (const [ps, l] of [...sets].sort((a, b) => a[0].localeCompare(b[0], 'nl'))) {
+      l.sort((a, b) => a.prop.localeCompare(b.prop, 'nl', { numeric: true }));
+      const open = l.some(c => rpPick.has(c.pset + '\u0001' + c.prop));
+      h += `<details${open ? ' open' : ''}><summary>${esc(ps)} <span class="n">(${l.length})</span></summary>${l.map(c => item(c.pset + '\u0001' + c.prop, c.prop, n(c.n) + ' el.', (c.typ === c.n ? 'type' : '') + (c.num >= c.n / 2 ? (c.typ === c.n ? ' · ' : '') + 'getal' : ''))).join('')}</details>`;
+    }
+    $('rpList').innerHTML = h;
+    $('rpInfo').textContent = `${n(cat.size)} eigenschappen in ${n(sets.size)} sets, uit ${n(tot)} elementen. 'type' = staat alleen op het elementtype; 'getal' = rekenbaar (som, gemiddelde …).`;
+    $('rpQ').focus();
+  }
+  $('rpAdd').addEventListener('click', () => { if (!S.models.some(md => md.visible && md.m.geomDone)) { setMsg('Laad eerst een IFC.', 'bad'); return; } rpOpen(); });
+  $('rpQ').addEventListener('input', () => {
+    const q = $('rpQ').value.trim().toLowerCase();
+    for (const d of $('rpList').querySelectorAll('details')) {
+      const setHit = q && d.querySelector('summary').textContent.toLowerCase().includes(q); let any = false;
+      for (const l of d.querySelectorAll('label')) { const ok = !q || setHit || l.dataset.q.includes(q); l.hidden = !ok; any = any || ok; }
+      d.hidden = !any; if (q) d.open = any;
+    }
+  });
+  $('rpList').addEventListener('change', e => { const k = e.target.dataset.rk; if (k == null) return; e.target.checked ? rpPick.add(k) : rpPick.delete(k); });
+  const rpClose = () => { $('rpdlg').hidden = true; $('rpAdd').focus(); };
+  $('rpCancel').addEventListener('click', rpClose);
+  $('rpdlg').addEventListener('keydown', e => { if (e.key === 'Escape') rpClose(); });
+  $('rpOk').addEventListener('click', () => {
+    const keep = RP.cols.filter(c => rpPick.has(c.k)), have = new Set(keep.map(c => c.k)), cats = [];
+    for (const md of S.models) if (md.m.propCat) cats.push(md.m.propCat);
+    for (const k of rpPick) if (!have.has(k)) {
+      let tot = '';
+      if (RP_QTY.some(x => x[0] === k)) tot = 'sum';
+      else if (k[0] !== '@') { for (const C of cats) { const c = C.find(x => x.pset + '\u0001' + x.prop === k); if (c) { if (c.q && c.num >= c.n / 2) tot = 'sum'; break; } } }
+      keep.push({ k, grp: false, tot });
+    }
+    RP.cols = keep; rpClose(); rpChanged();
+  });
+
+  /* waarden ophalen (per model en sleutel eenmalig per element) en de tabel opbouwen */
+  async function rpFetch(md, l, keys) {
+    const m = md.m, N = m.prodIds.length, ks = keys.filter(k => !RP_LOCAL.has(k));
+    if (!m.rpV) m.rpV = new Map();
+    for (const k of ks) if (!m.rpV.has(k)) m.rpV.set(k, { t: new Array(N).fill(''), n: new Float64Array(N).fill(NaN), ok: new Uint8Array(N), u: '' });
+    const V = ks.map(k => m.rpV.get(k)), miss = ks.length ? l.filter(i => V.some(v => !v.ok[i])) : [];
+    for (let a = 0; a < miss.length; a += 20000) {
+      const part = miss.slice(a, a + 20000), r = await rpc(m, 'propVals', { pids: part.map(i => m.prodIds[i]), keys: ks }), K = ks.length;
+      part.forEach((i, x) => { for (let j = 0; j < K; j++) { const v = V[j]; v.t[i] = r.t[x * K + j]; v.n[i] = r.n[x * K + j]; v.ok[i] = 1; } });
+      ks.forEach((k, j) => { if (r.u[j] && !V[j].u) V[j].u = r.u[j]; });
+    }
+  }
+  const rpNum = x => x.toLocaleString('nl-NL', { maximumFractionDigits: Math.abs(x) >= 100 ? 1 : 3 });
+  function rpAgg(fn, vals) {   // vals: [[tekst, getal]]
+    if (fn === 'cnt') { const c = vals.filter(v => v[0] !== '').length; return [rpNum(c), c]; }
+    if (fn === 'uniq') { const c = new Set(vals.map(v => v[0]).filter(Boolean)).size; return [rpNum(c), c]; }
+    if (RP_NUMFN.has(fn)) {
+      let s = 0, c = 0, mn = Infinity, mx = -Infinity; for (const [, x] of vals) if (isFinite(x)) { s += x; c++; if (x < mn) mn = x; if (x > mx) mx = x; }
+      if (!c) return ['–', NaN]; const r = fn === 'sum' ? s : fn === 'avg' ? s / c : fn === 'min' ? mn : mx; return [rpNum(r), r];
+    }
+    const u = new Set(vals.map(v => v[0])); u.delete('');
+    return u.size === 1 ? [[...u][0], vals.find(v => v[0])[1]] : u.size ? [`(${u.size} waarden)`, NaN] : ['', NaN];
+  }
+  async function rpRun() {
+    const scope = qtoScope(), cols = RP.cols, keys = cols.map(c => c.k);
+    if (S.box.on === false && $('qScope').value === 'box') { $('qInfo').textContent = 'De 3D-box staat uit. Zet de box aan (Doorsnedebox of tabblad Box), of kies een ander bereik.'; $('qTable').innerHTML = ''; return; }
+    if (!cols.length) { $('qInfo').textContent = 'Kies eerst kolommen.'; $('qTable').innerHTML = ''; QT.rp = null; return; }
+    let total = 0; for (const [, l] of scope) total += l.length;
+    $('qInfo').textContent = total ? `${total.toLocaleString('nl-NL')} elementen worden gelezen…` : 'Geen elementen in dit bereik.';
+    const need = new Set(keys), qty = RP_QTY.some(x => need.has(x[0]));
+    for (const [md, l] of scope) {
+      const m = md.m;
+      if (qty) { if (!m.qMain) m.qMain = new Map(); const miss = l.filter(i => !m.qMain.has(i));
+        for (let a = 0; a < miss.length; a += 20000) { const part = miss.slice(a, a + 20000), r = await rpc(m, 'qto', { pids: part.map(i => m.prodIds[i]) }); part.forEach((i, j) => m.qMain.set(i, { q: [r.q[j * 4], r.q[j * 4 + 1], r.q[j * 4 + 2], r.q[j * 4 + 3]], t: r.tn[j] })); } }
+      if (need.has('@sfb') && !m.prodClass) { ensureClasses(m); await (m.classReq || Promise.resolve()); }
+      if (need.has('@storey') && !m.tree) { treeData(md); await (m.treeReq || Promise.resolve()); }
+      if (['@sfb', '@sys', '@systype', '@abbr'].some(k => need.has(k)) && !m.sysData) { ensureSystems(m); await (m.sysReq || Promise.resolve()); }
+      await rpFetch(md, l, keys);
+    }
+    // waarde van kolom j voor element i: [tekst, getal]
+    const units = cols.map(c => { const q = RP_QTY.find(x => x[0] === c.k); if (q) return q[2]; for (const [md] of scope) { const v = md.m.rpV && md.m.rpV.get(c.k); if (v && v.u) return v.u; } return ''; });
+    const stIdx = new Map(); if (need.has('@storey')) for (const [md] of scope) if (md.m.tree && !stIdx.has(md.m)) { const a = new Map(); for (const gg of md.m.tree.groups) for (const l of gg.types.values()) for (const i of l) a.set(i, gg.name); stIdx.set(md.m, a); }
+    const val = (k, md, i) => {
+      const m = md.m;
+      if (!RP_LOCAL.has(k)) { const v = m.rpV.get(k); return [v.t[i] || '', v.n[i]]; }
+      if (k === '@model') return [md.name, NaN];
+      if (k === '@ifc') { const t = typeName(m.prodType[i]); return [t[1] ? `${t[1]} (${t[0]})` : t[0], NaN]; }
+      if (k === '@storey') return [(stIdx.get(m) || new Map()).get(i) || '', NaN];
+      if (k === '@sfb') { const kk = sfbKeyOf((m.prodClass || [])[i]); if (kk) { const [, code, name] = kk.split('\u0001'); return [[code, name].filter(Boolean).join(' '), NaN]; } const sy = sysOf(m, i); return [sy && sy.code ? `${sy.code} ${sy.label} (via systeem)` : '', NaN]; }
+      if (k === '@sys') { const sy = sysOf(m, i); return [sy ? sy.name : '', NaN]; }
+      if (k === '@systype') { const sy = sysOf(m, i); return [sy ? sysTypeLabel(sy) : '', NaN]; }
+      if (k === '@abbr') return [abbrOf(m, i), NaN];
+      const c = ['@len', '@area', '@vol', '@kg'].indexOf(k), e = m.qMain.get(i); let x = e ? e.q[c] : NaN;
+      if (isNaN(x) && c === 0 && LINEAR.test(m.prodType[i]) && m.prodBB) { const o = i * 6, P = m.prodBB; x = Math.max(P[o + 3] - P[o], P[o + 4] - P[o + 1], P[o + 5] - P[o + 2]) / 1000; }
+      return isNaN(x) ? ['', NaN] : [rpNum(x), x];
+    };
+    const G = cols.map((c, j) => c.grp ? j : -1).filter(j => j >= 0), grouped = G.length > 0, itemize = !grouped || RP.items, anyTot = cols.some(c => c.tot);
+    const head = cols.map((c, j) => { const [, pr] = rpSplit(c.k), u = units[j] && c.tot !== 'cnt' && c.tot !== 'uniq' ? units[j] : ''; return pr + (c.tot && c.tot !== 'sum' ? ' · ' + RP_FN.find(f => f[0] === c.tot)[1].toLowerCase() : '') + (u ? ` (${u})` : ''); });
+    const isTx = cols.map(c => !c.tot);
+    const all = []; for (const [md, l] of scope) for (const i of l) all.push({ md, i, v: cols.map(c => val(c.k, md, i)) });
+    const cmp = (x, y) => isFinite(x[1]) && isFinite(y[1]) ? x[1] - y[1] : x[0].localeCompare(y[0], 'nl', { numeric: true });
+    const sc = RP.sort || { c: cols.findIndex(c => !c.grp), d: 1 };
+    // groep-/subtotaalregel: groepswaarden t/m dit niveau, totalen volgens de kolom, overige kolommen de waarde als die overal gelijk is
+    const aggRow = (L, lvl) => cols.map((c, j) => c.grp && G.indexOf(j) <= lvl ? L[0].v[j] : c.tot ? rpAgg(c.tot, L.map(e => e.v[j])) : rpAgg('show', L.map(e => e.v[j])));
+    const blank = (r, j) => !cols[j].tot && !(cols[j].grp && G.indexOf(j) <= r.lvl);
+    const rows = [];   // { cls: 'h' kop | 'e' element | 'a' groep | 'st' subtotaal, cells, items, lvl, label }
+    const walk = (L, lvl) => {
+      if (lvl === G.length) {
+        if (itemize) { if (sc.c >= 0) L.sort((a, b) => cmp(a.v[sc.c], b.v[sc.c]) * sc.d); for (const e of L) rows.push({ cls: 'e', cells: e.v, items: [[e.md, e.i]], lvl }); }
+        else rows.push({ cls: 'a', cells: aggRow(L, lvl - 1), items: L.map(e => [e.md, e.i]), lvl: Math.max(0, lvl - 1) });
+        return;
+      }
+      const j = G[lvl], P = new Map();
+      for (const e of L) { const k = e.v[j][0]; let l = P.get(k); if (!l) P.set(k, l = []); l.push(e); }
+      const last = lvl === G.length - 1;
+      for (const [k, l] of [...P].sort((a, b) => cmp(a[1][0].v[j], b[1][0].v[j]))) {
+        if (!itemize && last) { walk(l, lvl + 1); continue; }   // alleen groepen: één regel per laagste groep
+        const items = l.map(e => [e.md, e.i]);
+        rows.push({ cls: 'h', label: `${head[j]}: ${k || '(leeg)'}`, items, lvl });
+        walk(l, lvl + 1);
+        rows.push({ cls: 'st', label: 'Subtotaal ' + (k || '(leeg)'), cells: aggRow(l, lvl), items, lvl });
+      }
+    };
+    walk(all, 0);
+    const totC = cols.map((c, j) => c.tot ? rpAgg(c.tot, all.map(e => e.v[j])) : ['', NaN]);
+    QT.rp = { head, rows, tot: totC, grouped, isTx, n: all.length, blank };
+    const MAX = 1500, NC = cols.length + (grouped ? 1 : 0);
+    QT.rows = rows.map(r => ({ n: r.items.length, items: r.items }));
+    const ind = r => r.lvl ? ` style="padding-left:${6 + 14 * r.lvl}px"` : '';
+    const h = [`<thead><tr>${head.map((t, j) => `<th class="${isTx[j] ? 'tx' : ''}"${itemize ? ` data-sc="${j}" title="Sorteer de regels op deze kolom"` : ''}>${esc(t)}${RP.sort && RP.sort.c === j && itemize ? (RP.sort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}${grouped ? '<th>Aantal</th>' : ''}</tr></thead><tbody>`];
+    rows.slice(0, MAX).forEach((r, x) => {
+      const tt = ` data-r="${x}" title="Tik om ${r.items.length === 1 ? 'dit element' : 'deze ' + r.items.length + ' elementen'} te kiezen"`;
+      if (r.cls === 'h') h.push(`<tr class="g"${tt}><td class="tx" colspan="${NC}"${ind(r)}>${esc(r.label)}</td></tr>`);
+      else h.push(`<tr class="${r.cls === 'st' ? 'st' : r.cls === 'a' ? 's' : 'e'}"${tt}>${r.cells.map((c, j) => `<td class="${isTx[j] ? 'tx' : ''}"${j === 0 ? ind(r) : ''}${isTx[j] && c[0] ? ` title="${esc(c[0])}"` : ''}>${(r.cls === 'st' && blank(r, j)) || (r.cls !== 'e' && cols[j].grp && G.indexOf(j) < r.lvl) ? '' : esc(c[0])}</td>`).join('')}${grouped ? `<td>${r.cls === 'e' ? '' : r.items.length.toLocaleString('nl-NL')}</td>` : ''}</tr>`);
+    });
+    if (rows.length && (anyTot || grouped)) h.push(`<tr class="tot"><td class="tx">${totC[0][0] ? esc(totC[0][0]) : 'Totaal'}</td>${totC.slice(1).map((c, j) => `<td class="${isTx[j + 1] ? 'tx' : ''}">${esc(c[0])}</td>`).join('')}${grouped ? `<td>${all.length.toLocaleString('nl-NL')}</td>` : ''}</tr>`);
+    h.push('</tbody>');
+    $('qTable').innerHTML = rows.length ? h.join('') : '';
+    const B = S.box, scp = $('qScope').value;
+    QT.meta = scp === 'box' && S.box.on ? `3D-box: midden ${[0, 1, 2].map(k => Math.round((B.min[k] + B.max[k]) / 2)).join(' / ')} mm, maat ${[0, 1, 2].map(k => Math.round(B.max[k] - B.min[k])).join(' × ')} mm` : $('qScope').selectedOptions[0].text;
+    $('qInfo').textContent = total ? `${total.toLocaleString('nl-NL')} elementen · ${rows.length.toLocaleString('nl-NL')} regels · ${QT.meta}.${rows.length > MAX ? ` Hier de eerste ${MAX}; de CSV bevat alles.` : ''}` : 'Geen elementen in dit bereik.';
+  }
+  $('qTable').addEventListener('click', e => { const th = e.target.closest('th[data-sc]'); if (!th || !RP.on) return; const c = +th.dataset.sc; RP.sort = RP.sort && RP.sort.c === c ? { c, d: -RP.sort.d } : { c, d: 1 }; qtoSoon(); });
+  async function rpCsv() {
+    const R = QT.rp; if (!R || !R.rows.length) { setMsg('Er is nog geen rapport om op te slaan.', 'bad'); return; }
+    const q = s => '"' + String(s).replace(/"/g, '""') + '"', num = x => x.toLocaleString('nl-NL', { useGrouping: false, maximumFractionDigits: 6 });
+    const cell = (c, j) => R.isTx[j] ? q(c[0]) : isFinite(c[1]) ? num(c[1]) : q(c[0]);
+    const lines = [q('Rapport IFC Positioneren'), q('Datum: ' + new Date().toLocaleString('nl-NL')), q('Bereik: ' + (QT.meta || '')), q('Modellen: ' + S.models.filter(m => m.visible).map(m => m.name).join(', ')),
+      q('Kolommen: ' + RP.cols.map(c => { const [ps, pr] = rpSplit(c.k); return (ps ? ps + ' › ' : '') + pr + (c.grp ? ' [groeperen]' : '') + (c.tot ? ' [' + RP_FN.find(f => f[0] === c.tot)[1].toLowerCase() + ']' : ''); }).join('; ')), '',
+      [q('Soort'), q('Groep'), ...R.head.map(q), ...(R.grouped ? [q('Aantal')] : [])].join(';')];
+    const SO = { h: 'kop', e: 'regel', a: 'groep', st: 'subtotaal' };
+    for (const r of R.rows) lines.push([q(SO[r.cls]), q(r.label || ''), ...(r.cells ? r.cells.map((c, j) => r.cls === 'st' && R.blank(r, j) ? '' : cell(c, j)) : R.head.map(() => '')), ...(R.grouped ? [r.cls === 'e' ? '' : r.items.length] : [])].join(';'));
+    lines.push([q('totaal'), q('Totaal'), ...R.tot.map((c, j) => c[0] ? cell(c, j) : ''), ...(R.grouped ? [R.n] : [])].join(';'));
+    try { await saveFile('rapport.csv', new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' })); setMsg('Rapport opgeslagen (rapport.csv).', 'good'); } catch (e) { setMsg('Opslaan lukte niet: ' + e.message, 'bad'); }
+  }
+  rpModeSync();
 
   /* --- handleiding --- */
   let helpBack = null;

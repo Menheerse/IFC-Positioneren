@@ -1447,7 +1447,11 @@ const IFC = (() => {
       } else if (QUANTITY_UNIT[e.type] || e.type === 'IFCQUANTITYCOUNT') value = valText(m, e.args[3], QUANTITY_UNIT[e.type]);
       else if (e.type === 'IFCCOMPLEXPROPERTY') value = `(${refs(e.args[3]).length} onderdelen)`;
       else continue;
-      out.push({ name, value });
+      // ruwe getalwaarde (in de eenheid van het model) en de eenheid, voor rapporten
+      let num = NaN, unit = '';
+      const raw = e.type === 'IFCPROPERTYSINGLEVALUE' ? e.args[2] : QUANTITY_UNIT[e.type] || e.type === 'IFCQUANTITYCOUNT' ? e.args[3] : null;
+      if (raw) { const mm = /^(?:[A-Z0-9_]+\s*\()?\s*([-+]?[0-9.]+(?:E[-+]?[0-9]+)?)\s*\)?$/i.exec(raw.trim()); if (mm) { num = parseFloat(mm[1]); const sp = value.lastIndexOf(' '); if (sp > 0 && /\d/.test(value[0] === '-' ? value[1] : value[0])) unit = value.slice(sp + 1); } }
+      out.push(isFinite(num) ? { name, value, num, unit } : { name, value });
     }
     return out;
   }
@@ -1526,6 +1530,73 @@ const IFC = (() => {
       if (ok) out.push(pid);
     }
     return out;
+  }
+  /* Rapport: welke eigenschappen (set + naam) komen voor, bij hoeveel objecten (van het object zelf of van zijn type),
+     en hoe vaak als getal. Eenmalig per model; sets die gedeeld worden, worden één keer gelezen. */
+  function propCatalog(m) {
+    if (m.propCat) return m.propCat;
+    const R = relIndex(m), cat = new Map(), psK = new Map(), tK = new Map(), pK = new Map();
+    const NUMV = /^(?:[A-Z0-9_]+\s*\()?\s*[-+]?[0-9.]+(?:E[-+]?[0-9]+)?\s*\)?$/i;
+    const prop = id => {   // [naam, getal?]; eigenschappen worden in Revit vaak gedeeld door sets
+      let r = pK.get(id); if (r !== undefined) return r;
+      const e = entity(m, id); r = null;
+      if (e) { const q = QUANTITY_UNIT[e.type] || e.type === 'IFCQUANTITYCOUNT', raw = e.type === 'IFCPROPERTYSINGLEVALUE' ? e.args[2] : q ? e.args[3] : null;
+        if (q || /^IFCPROPERTY(SINGLE|ENUMERATED|LIST|BOUNDED)VALUE$|^IFCCOMPLEXPROPERTY$/.test(e.type)) r = [unq(e.args[0]), !!(raw && NUMV.test(raw.trim()))]; }
+      pK.set(id, r); return r;
+    };
+    const keysOf = ps => {
+      if (psK.has(ps)) return psK.get(ps);
+      const e = entity(m, ps); let r = [];
+      if (e && (e.type === 'IFCPROPERTYSET' || e.type === 'IFCELEMENTQUANTITY')) { const nm = unq(e.args[2]), qs = e.type === 'IFCELEMENTQUANTITY'; for (const id of refs(e.args[qs ? 5 : 4])) { const p = prop(id); if (p) r.push([nm + '\u0001' + p[0], qs, p[1]]); } }
+      psK.set(ps, r); return r;
+    };
+    const add = (L, i, own) => { for (const [k, q, num] of L) { let c = cat.get(k); if (!c) cat.set(k, c = { n: 0, num: 0, q, typ: 0, last: -1 }); if (c.last !== i) { c.last = i; c.n++; if (num) c.num++; if (!own) c.typ++; } } };
+    for (let i = 0; i < m.prodIds.length; i++) {
+      const pid = m.prodIds[i];
+      for (const ps of R.props.get(pid) || []) add(keysOf(ps), i, true);
+      const tid = R.typeOf.get(pid);
+      if (tid) { let L = tK.get(tid); if (!L) { const te = entity(m, tid); L = []; if (te) for (const ps of refs(te.args[5])) L.push(...keysOf(ps)); tK.set(tid, L); } add(L, i, false); }
+    }
+    return (m.propCat = [...cat].map(([k, c]) => { const [pset, prop] = k.split('\u0001'); return { pset, prop, n: c.n, num: c.num, q: c.q, typ: c.typ }; }));
+  }
+  /* Rapport: waarden per object voor de gevraagde sleutels ('set\u0001naam', of '@guid', '@name', '@desc', '@objtype', '@tag', '@typename').
+     Een eigenschap van het object zelf gaat voor die van zijn type. Geeft tekst, getal (NaN als geen getal) en eenheid per sleutel. */
+  function propValues(m, pids, keys) {
+    const R = relIndex(m), K = keys.length, T = new Array(pids.length * K).fill(''), N = new Float64Array(pids.length * K).fill(NaN), U = new Array(K).fill('');
+    const want = new Map(), basic = [];
+    keys.forEach((k, j) => { if (k[0] === '@') basic.push([k, j]); else { const [ps, pr] = k.split('\u0001'); let w = want.get(ps); if (!w) want.set(ps, w = new Map()); let l = w.get(pr); if (!l) w.set(pr, l = []); l.push(j); } });
+    const memo = new Map(), tmemo = new Map(), vmemo = new Map();
+    const look = ps => {
+      if (memo.has(ps)) return memo.get(ps);
+      const e = entity(m, ps); let r = null;
+      if (e && (e.type === 'IFCPROPERTYSET' || e.type === 'IFCELEMENTQUANTITY')) {
+        const w = want.get(unq(e.args[2]));
+        if (w) { r = []; for (const id of refs(e.args[e.type === 'IFCELEMENTQUANTITY' ? 5 : 4])) {
+          let v = vmemo.get(id);
+          if (v === undefined) { const pe = entity(m, id), l = pe && w.get(unq(pe.args[0])); v = l ? propList(m, [id])[0] || null : null; vmemo.set(id, v); }
+          const l = v && w.get(v.name); if (l) for (const j of l) r.push([j, v.value, v.num === undefined ? NaN : v.num, v.unit || '']); } }
+      }
+      memo.set(ps, r); return r;
+    };
+    pids.forEach((pid, x) => {
+      const o = x * K, put = r => { if (r) for (const [j, t, n, u] of r) { T[o + j] = t; N[o + j] = n; if (u && !U[j]) U[j] = u; } };
+      const tid = R.typeOf.get(pid);
+      if (want.size) {
+        if (tid) { let tl = tmemo.get(tid); if (!tl) { const te = entity(m, tid); tmemo.set(tid, tl = te ? refs(te.args[5]) : []); } for (const ps of tl) put(look(ps)); }
+        for (const ps of R.props.get(pid) || []) put(look(ps));
+      }
+      if (basic.length) {
+        const e = entity(m, pid), a = e ? e.args : [];
+        for (const [k, j] of basic) {
+          let v = '';
+          if (k === '@guid') v = unq(a[0]); else if (k === '@name') v = unq(a[2]); else if (k === '@desc') v = unq(a[3]); else if (k === '@objtype') v = unq(a[4]);
+          else if (k === '@tag') v = a.length >= 8 ? unq(a[7]) : '';
+          else if (k === '@typename') { const te = tid && entity(m, tid); v = te ? unq(te.args[2]) : ''; }
+          T[o + j] = v || '';
+        }
+      }
+    });
+    return { t: T, n: N, u: U };
   }
   /* Systemen (IfcSystem en subtypes) per object, via IfcRelAssignsToGroup. Het systeemtype staat bij Revit in ObjectType,
      vaak met een code ervoor (W5501_Gekoeld water); daaruit volgt een NL-SfB-code (55.01). */
@@ -2211,6 +2282,6 @@ const IFC = (() => {
     memo.set(C.name, res); return res;
   }
 
-  return { load, split, geometry, triangulate, csg, look, tree, findProp, sameType, discInfo, quantities, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
+  return { load, split, geometry, triangulate, csg, look, tree, findProp, propCatalog, propValues, sameType, discInfo, quantities, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
 })();
 if (typeof module !== 'undefined') module.exports = IFC;
