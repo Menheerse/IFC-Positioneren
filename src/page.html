@@ -386,7 +386,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.37, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.37</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.38, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.38</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -653,7 +653,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.37 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.38 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -821,7 +821,18 @@ header h1 { font-size: 20px; white-space: nowrap; }
         <li>3.7, 4.6 en 4.8 hangen af van projectafspraken; die staan er als 'handmatig'.</li>
       </ul>
       <p><b>Toetsen op ILS Ontwerp &amp; Engineering</b>: kies bij <i>Toetsen op</i> de ILS O&amp;E (template 724XXX, BWK-CON-INS-BWF) en de fase <b>TO</b> of <b>UO</b> (UO bevat ook de eisen van TO). De app deelt elk element in bij een objectgroep op zijn NL-SfB-code (bijv. 21.12 → 21.1* Buitenwanden; niet constructief) en toetst per groep de gevraagde aspecten: bouwlaag, NL-SfB, entiteit (moet een van de toegestane entiteiten zijn), naam, materiaal, vorm, systeem, en de eigenschappen zoals FireRating, LoadBearing, IsExternal, ThermalTransmittance, AcousticRating, Manufacturer of de Nederlandse naam uit de ILS (in welke eigenschappenset dan ook, van het element of zijn type). Eisen voor onderdelen (isolatie, sparing, kozijn, vlakvulling, wapening) zijn geen losse elementen en worden niet getoetst.</p>
-      <p><b>IFC afwijkingen</b> exporteert van het getoetste model (als zip, zoals de gewone export) een IFC met alleen de elementen die niet voldoen of aandacht vragen. Elke toetsregel heeft een eigen kleur (het vlakje in de lijst en de kolom <i>Kleur in IFC</i> in Excel); een element krijgt de kleur van de eerste regel waaraan het niet voldoet. In de eigenschappenset <i>Toets ILS</i> staan per element alle regels, en per regel is er een groep (IfcGroup), zodat je in je viewer per regel kunt filteren, om terug te geven aan de modelleur of te openen in je eigen viewer.</p>
+      <p><b>IFC afwijkingen</b> maakt van het getoetste model een IFC (in een zip, net als de gewone export) met alleen de elementen die niet voldoen of aandacht vragen. Zo kun je de modelleur precies laten zien wat er moet gebeuren.</p>
+      <ul>
+        <li><b>Elke toetsregel een eigen kleur.</b> In de lijst staat bij elke regel die niet voldoet of aandacht vraagt een gekleurd vlakje; in die kleur staan de elementen in de IFC. In Excel zie je dezelfde kleuren in de kolom <i>Kleur in IFC</i> en op het blad <i>Legenda</i>.</li>
+        <li><b>Een element met meer fouten</b> kan maar één kleur hebben. Het krijgt de kleur van de <b>eerste</b> regel waaraan het niet voldoet: eerst de regels die niet voldoen, dan de regels die aandacht vragen, en verder in de volgorde van de lijst (3.x vóór 4.x). Voorbeeld: een element zonder materiaal (4.7) dat ook op de verkeerde bouwlaag staat (3.3), wordt getoond in de kleur van 3.3.</li>
+        <li><b>Toch alle fouten zien.</b> De andere fouten gaan niet verloren:
+          <ul>
+            <li>Klik het element aan in je viewer: in de eigenschappenset <b>Toets ILS</b> staan de uitkomst, de regel waarvan het de kleur heeft, <i>alle</i> regels waaraan het niet voldoet en het aantal.</li>
+            <li>Per regel is er een <b>groep</b> (IfcGroup, bijv. <i>Toets ILS – 4.7 Materiaal</i>). Het element zit in de groep van elke regel waaraan het niet voldoet, dus als je in Solibri of BIMcollab op een groep filtert, zie je alle elementen van die regel, ook als ze door een andere regel een andere kleur hebben.</li>
+            <li>In Excel (blad <i>Elementen</i>) en in de lijst hierboven telt het element bij elke regel mee; met <b>Kies</b> selecteer je het per regel.</li>
+          </ul></li>
+        <li>Tip: open je de export in deze app, zet dan <b>Systeemkleuren</b> uit (menu Project), anders gaan de systeemkleuren voor de toetskleuren.</li>
+      </ul>
       <p>De toets en het rapport gaan alleen over wat in het model zit: objectgroepen, ruimten, installaties en eigenschappen waarvoor geen elementen in het model staan, komen er niet in voor (een constructiemodel wordt dus alleen op constructieve elementen getoetst). Openingen, ruimten, rasters en annotaties tellen niet mee als element. De toets kijkt naar het IFC-bestand zoals het geladen is, niet naar verplaatsingen in de app.</p>
       <h3 id="h-export">11. Exporteren</h3>
       <ul>
