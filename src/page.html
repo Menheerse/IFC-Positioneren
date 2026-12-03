@@ -414,6 +414,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 .bxl .bxs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.bxl .bxs label{font-size:11px;min-width:0}.bxl .bxs input{width:100%;min-width:0;box-sizing:border-box}
 .bxl .bxi{overflow-wrap:anywhere}
 .bxl .bxi{font-size:11px;opacity:.8}
+.msearch{display:flex;gap:8px;align-items:center;margin:0 0 8px}.msearch input{flex:1;min-width:0}.msearch .sub{white-space:nowrap;margin:0}
 </style>
 </head>
 <body>
@@ -435,7 +436,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.63, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.63</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.64, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.64</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -531,6 +532,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <nav class="tabs" id="tabs" role="tablist" aria-label="Panelen"></nav>
       <section>
         <div class="head"><h2>Modellen</h2></div>
+        <div class="msearch" id="msearch" hidden><input type="search" id="mq" placeholder="Zoek model, bijv. blok H of installatie" aria-label="Zoek in de modellen" autocomplete="off" spellcheck="false"><span class="sub" id="mqn"></span></div>
         <ul class="models" id="models"></ul>
       </section>
       <section id="treebox">
@@ -708,7 +710,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.63 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.64 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -724,7 +726,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>Zet de losse modellen (of losse elementen) op hun plek en exporteer.</li>
       </ol>
       <p>De app opent met twee voorbeeldmodellen om mee te oefenen. Ze verdwijnen zodra je eigen bestanden laadt. Met <b>Nieuw project</b> begin je leeg. Je bestanden blijven op je eigen apparaat; de app stuurt niets door.</p>
-      <p><b>Het scherm</b>: bovenin het logo, de titel en rechts de menu’s <b>Project</b> (Nieuw project, Project openen, Project opslaan) en <b>Help</b>. Links de tekening met daarboven één werkbalk: IFC’s laden, de bewerkfuncties (Selecteren, Verplaatsen, Punt op punt, Uitlijnen, Meten), 3D-box en Doorsnedebox, Gevuld, Kleuren, Doorsnede en het menu <b>Snap</b>. Rechtsboven in de tekening kies je het aanzicht (Boven, Voor, Zij, 3D), Zoom venster, Alles in beeld (icoon met vier hoeken) en Pan (icoon met vier pijlen). Onder de tekening staat één statusregel met uitleg bij de gekozen functie; meldingen verschijnen kort rechtsonder in de tekening (tik op de statusregel om de laatste melding nog eens te zien). Rechts staan de panelen als tabbladen: <b>Modellen</b> (met de positie van het gekozen model), <b>Boom</b>, <b>Element</b>, <b>Filter</b>, <b>Box</b> (uitsnede met 3D-box) en <b>Export</b>; de app onthoudt welk tabblad open was en springt vanzelf naar het juiste tabblad als je bijvoorbeeld een element kiest. Op een smal scherm loopt de werkbalk door over meer regels.</p>
+      <p><b>Het scherm</b>: bovenin het logo, de titel en rechts de menu’s <b>Project</b> (Nieuw project, Project openen, Project opslaan) en <b>Help</b>. Links de tekening met daarboven één werkbalk: IFC’s laden, de bewerkfuncties (Selecteren, Verplaatsen, Punt op punt, Uitlijnen, Meten), 3D-box en Doorsnedebox, Gevuld, Kleuren, Doorsnede en het menu <b>Snap</b>. Rechtsboven in de tekening kies je het aanzicht (Boven, Voor, Zij, 3D), Zoom venster, Alles in beeld (icoon met vier hoeken) en Pan (icoon met vier pijlen). Onder de tekening staat één statusregel met uitleg bij de gekozen functie; meldingen verschijnen kort rechtsonder in de tekening (tik op de statusregel om de laatste melding nog eens te zien). Rechts staan de panelen als tabbladen: <b>Modellen</b> (met bovenaan een zoekveld dat de lijst filtert op naam, IFC-versie of discipline; meerdere woorden moeten allemaal voorkomen, Escape wist het zoekveld; de tekening en de export veranderen daar niet door, en met de positie van het gekozen model), <b>Boom</b>, <b>Element</b>, <b>Filter</b>, <b>Box</b> (uitsnede met 3D-box) en <b>Export</b>; de app onthoudt welk tabblad open was en springt vanzelf naar het juiste tabblad als je bijvoorbeeld een element kiest. Op een smal scherm loopt de werkbalk door over meer regels.</p>
       <p><b>Project opslaan en openen</b>: met <b>Project opslaan</b> (menu Project, rechtsboven) bewaar je je werk als klein bestand (.ifcpos; in claude.ai .ifcpos.json, omdat daar alleen bekende bestandstypen gedownload mogen worden). Daarin staan welke IFC's erbij horen (naam, grootte en een vingerafdruk van de inhoud), welk het klantmodel is, de posities, draaiingen en kopieën, de verplaatste en verborgen elementen, het nulpunt, de 3D-box, de doorsnede, de filters en het aanzicht. Je kunt er de Windows-map met de IFC's bij zetten, per model het volledige pad naar het bestand (bijv. <i>C:\ownCloud\BIM\Projecten\…\model.ifc</i>; in Verkenner: Shift + rechtsklik › Kopiëren als pad) en een opmerking. Bij openen staat het pad per bestand erbij met <b>Kopieer pad</b>: plak het in het veld Bestandsnaam van het bestandsvenster en je opent precies dat bestand. De IFC's zelf zitten er niet in. Met <b>Project openen</b> kies je het .ifcpos-bestand; daarna zie je welke IFC's nodig zijn en in welke map ze stonden (met <b>Kopieer pad</b> plak je die map in het bestandsvenster). Selecteer de IFC's, gerust de hele map: de app herkent ze aan de vingerafdruk, of anders aan de naam, en zet alles terug. Is een IFC sinds het opslaan gewijzigd, dan meldt de app dat, met de wijzigingsdatum: een <b>nieuwere versie</b> (met de oude en nieuwe datum) of, als waarschuwing in rood, een <b>oudere versie</b> dan bij het opslaan (bijvoorbeeld als je per ongeluk een oud bestand kiest). Bij projecten die vóór versie 4.9 zijn opgeslagen is de oude datum niet bekend; dan staat er alleen 'gewijzigd'; ontbreekt er een, dan wordt dat model overgeslagen. Een browser mag geen bestanden openen via een getypt pad. Daarom kun je in Chrome of Edge de <b>map koppelen</b> (bij Project opslaan, of met <b>Map kiezen</b> bij openen): de app onthoudt die map in deze browser en laadt de IFC's bij het openen van het project automatisch (de browser vraagt soms één klik toestemming). Alle submappen worden doorzocht. Staat een IFC er niet meer, dan meldt de app dat in rood en kun je per bestand een <b>Nieuwe locatie…</b> aanwijzen of het <b>Uit project halen</b>; bij de volgende keer opslaan hoort het er dan niet meer bij. Map koppelen werkt alleen als je de app los opent (GitHub Pages), niet in het ingesloten venster van claude.ai. Daar gebruik je bij openen <b>Map kiezen (met submappen)</b>: kies de projectmap (bijv. <i>Projecten\2026-014</i>) en de app zoekt de IFC's zelf op in die map en alle submappen. De browser vraagt dan of je de bestanden wilt 'uploaden'; er gaat niets naar internet, alles blijft op je computer. Dit onthoudt de map niet, dus dat doe je bij elk openen.</p>
       <p><b>Uitleg bij de knoppen</b>: ga met de muis op een knop staan; na een korte pauze verschijnt wat hij doet.</p>
       <p><b>Grootte</b>: samen mag je tot 2,5 GB aan IFC's laden. Is een bestand groter dan 500 MB, dan meldt de app dat het eigenlijk te zwaar is: het laden duurt dan lang en niet alles past gevuld. Lever dan liever een lichtere versie aan (per bouwdeel of discipline) of maak een uitsnede met de 3D-box. Is het maximum bereikt, dan staat dat op de knop <b>IFC's laden</b>; je kunt pas weer laden als je een model verwijdert.</p>
@@ -1523,7 +1525,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     if (typeof syncLoadBtn === 'function') try { syncLoadBtn(); } catch (e) {}
     $('models').innerHTML = S.models.map(md => {
       const m = md.m, base = isBase(md);
-      return `<li class="card${md.id === S.selId ? ' sel' : ''}${md.visible ? '' : ' off'}" style="${base ? '' : '--c:' + md.color}">
+      return `<li class="card${md.id === S.selId ? ' sel' : ''}${md.visible ? '' : ' off'}" data-mid="${md.id}" style="${base ? '' : '--c:' + md.color}">
         <button type="button" class="pick" data-act="select" title="Kies dit model om het te verplaatsen of te bewerken" data-id="${md.id}" aria-pressed="${md.id === S.selId}">
           <span class="name">${esc(md.name)}${base ? '<span class="pill base">Klantmodel</span>' : ''}${md.demo ? '<span class="pill">Voorbeeld</span>' : ''}</span>
           <span class="meta">${esc(m.schema)} · ${esc(IFC.unitName(m.unit))} · ${m.placementIds.length.toLocaleString('nl-NL')} objecten · ${fmtSize(m.size || 0)}</span>
@@ -1542,7 +1544,23 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     }).join('') || '<li class="sub">Nog geen modellen geladen.</li>';
     renderPos(); renderIssues(); renderHint(); renderMeas(); boxInfo(); syncCut(); renderFilter(); renderEl();
     if (typeof renderTree === 'function') try { renderTree(); } catch (e) {}
+    mFilter();
   }
+  /* zoeken in de modellenlijst: filtert alleen de lijst, niet de tekening of de export */
+  function mFilter() {
+    const box = $('msearch'), q = ($('mq').value || '').toLowerCase().trim(), words = q.split(/\s+/).filter(Boolean);
+    box.hidden = S.models.length < 2; if (box.hidden && q) $('mq').value = '';
+    let n = 0;
+    for (const li of $('models').querySelectorAll('li[data-mid]')) {
+      const md = byId(+li.dataset.mid), txt = md ? [md.name, md.m.schema, li.textContent].join(' ').toLowerCase() : '';
+      const ok = !words.length || words.every(w => txt.includes(w)); li.hidden = !ok; if (ok) n++;
+    }
+    $('mqn').textContent = words.length ? `${n} van ${S.models.length}` : '';
+    let none = $('models').querySelector('.mnone');
+    if (words.length && !n) { if (!none) { none = document.createElement('li'); none.className = 'sub mnone'; $('models').appendChild(none); } none.textContent = `Geen model gevonden met "${q}".`; } else if (none) none.remove();
+  }
+  $('mq').addEventListener('input', mFilter);
+  $('mq').addEventListener('keydown', e => { if (e.key === 'Escape') { $('mq').value = ''; mFilter(); } });
   function renderPos() {
     const md = sel(), form = $('posform'), note = $('posnote');
     if (!md) { $('postitle').textContent = 'Positie'; note.textContent = 'Kies een model om het te verplaatsen.'; form.hidden = true; return; }
