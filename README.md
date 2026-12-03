@@ -73,4 +73,4 @@ Alle rechten voorbehouden, tenzij in een LICENSE-bestand anders is aangegeven.
 Er zijn twee versies van de app:
 
 - **Test** (`dist/test.html`, artifact *TEST · IFC Positioneren*): elke wijziging komt eerst hier, met een oranje TEST-label.
-- **Live** (`dist/index.html`, artifact *IFC Positioneren* en GitHub Pages): alleen bijgewerkt na akkoord. Elke live-versie krijgt een git-tag `live-vX.YY`.
+- **Live** (`dist/index.html`, artifact *IFC Positioneren* en GitHub Pages): alleen bijgewerkt na akkoord. De branch `live` wijst altijd naar de code van de live-versie; `main` is de testversie.
