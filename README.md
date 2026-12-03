@@ -8,7 +8,7 @@ Ontwikkeld door B-IM Menheerse voor eigen gebruik. Zie [Disclaimer](#disclaimer)
 
 - **Laden en positioneren**: meerdere IFC's (IFC2X3 en IFC4) naast een klantmodel; verplaatsen, draaien, punt op punt, uitlijnen, punaise tegen per ongeluk verschuiven.
 - **Ligging bepalen**: verschuiving en draaiing t.o.v. het klantmodel uit de site-plaatsing, een nulpuntobject (bijv. HM_Nulpunt), de georeferentie (IfcMapConversion / ePSet_MapConversion) of gelijke stramienen.
-- **Exporteren**: één samengevoegde IFC of losse bestanden, met nieuw nulpunt; de oorspronkelijke bytes blijven behouden en de georeferentie schuift mee.
+- **Exporteren**: één samengevoegde IFC, of alle modellen als losse IFC's op hun nieuwe plek in één zip, met nieuw nulpunt; de oorspronkelijke bytes blijven behouden en de georeferentie schuift mee. IFC2X3 en IFC4 samen: de IFC4-modellen worden eerst omgezet naar IFC2x3 (engine uit de app IFC4 naar IFC2x3) en daarna samengevoegd.
 - **Toets ILS**: controle van een model op de BIM basis ILS (versie 2) of de ILS De Nijs bouw en ontwikkeling (fase VO/DO/TO/UO) of een eigen IDS-bestand, met selectie van de elementen die niet voldoen, een toetsrapport in Excel en een IFC met alleen de afwijkende elementen (rood/oranje).
 - **Staat**: hoeveelhedenstaat of eigen kolommen uit de IFC, met groeperen en (sub)totalen; export naar Excel (CSV).
 - **Bekijken**: boven, voor, zij en 3D; gevulde weergave of lijnen; doorsnede en Doorsnedebox met arcering op het snijvlak.
@@ -46,6 +46,7 @@ npm run build    # bouwt dist/index.html (één zelfstandig bestand)
 
 | Pad | Inhoud |
 |---|---|
+| `src/convert.js`, `src/ifc-schemas.json` | Omzetter IFC4/IFC4.3 → IFC2x3 met de schemadata; wordt pas bij het exporteren in een eigen Web Worker gestart. |
 | `src/core.js` | IFC-kern: STEP-lezer, index, geometrie (ook CSG voor openingen), eigenschappen, classificaties, systemen, materialen, georeferentie, export. Draait in een Web Worker en ook in Node (voor de tests). |
 | `src/page.html` | De app: opmaak, WebGL2-weergave, bediening, help. Bevat de markering `/*__CORE__*/` waar `core.js` bij het bouwen wordt ingevoegd. |
 | `scripts/build.js` | Voegt `core.js` in `page.html` en schrijft `dist/index.html`. |

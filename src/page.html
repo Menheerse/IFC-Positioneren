@@ -421,7 +421,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.52, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.52</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.53, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.53</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -649,8 +649,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <div class="row"><button type="button" class="small" id="zeroPick" title="Tik een punt in de tekening dat het nieuwe nulpunt van de export wordt">Kies nulpunt in tekening</button><button type="button" class="small" id="zeroModel" title="Zet het nulpunt op de linksonderhoek van het klantmodel (afgerond op hele meters omlaag). Handig om een model in RD-coördinaten naar 0,0,0 te halen. Hoogtes blijven gelijk.">Model naar 0,0,0</button><button type="button" class="small" id="zeroReset" title="Gebruik weer het nulpunt van het klantmodel">Nulpunt terugzetten</button></div>
         <p class="sub">Het nieuwe nulpunt geef je op in de coördinaten van het klantmodel. In de export ligt dat punt op 0,0,0.</p>
         <ul id="issues"></ul>
-        <div class="row"><button type="button" class="primary" id="exportAll" title="Voeg alle modellen samen tot één IFC-bestand en download het">Exporteer als één IFC</button></div>
-        <p class="sub">Je krijgt een zip met daarin het nieuwe .ifc-bestand. Laad je dat bestand later weer in deze app, dan staan de onderdelen weer los in de lijst en kun je ze opnieuw verplaatsen.</p>
+        <div class="row"><button type="button" class="primary" id="exportAll" title="Voeg alle modellen samen tot één IFC-bestand en download het">Exporteer als één IFC</button><button type="button" id="exportLoose" title="Exporteer elk aangevinkt model als een eigen IFC, op zijn nieuwe plek (verplaatsing, draaiing en nieuw nulpunt verwerkt), samen in één zip">Exporteer als losse IFC's</button></div>
+        <p class="sub">Je krijgt een zip met daarin het nieuwe .ifc-bestand. Laad je dat bestand later weer in deze app, dan staan de onderdelen weer los in de lijst en kun je ze opnieuw verplaatsen. Met <b>Exporteer als losse IFC's</b> krijg je elk model als eigen IFC op zijn nieuwe plek, samen in één zip.</p>
       </section>
       <section id="qtobox">
         <div class="head"><h2>Hoeveelhedenstaat</h2></div>
@@ -689,7 +689,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.52 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.53 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -905,7 +905,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>Zijn de geladen IFC's samen groter dan 500 MB, dan wordt de gevulde weergave alleen binnen de Doorsnedebox opgebouwd (zie 3D-box).</li>
         <li>Systeemkleuren werken alleen voor installaties die in het IFC aan een systeem (IfcSystem) gekoppeld zijn en waarvan het systeemtype in de ingebouwde kleurtabel staat.</li>
         <li>De app kan niet zelf in je mappen kijken; bij Project openen wijs je de IFC's één keer aan. Pas dan ziet de app of een bestand nieuwer of ouder is.</li>
-        <li>De app zet een IFC4 niet om naar IFC2X3 (of andersom); daarvoor kun je per versie apart exporteren, of het bestand opnieuw laten exporteren in de juiste versie.</li>
+        <li>Is het klantmodel (of een van de modellen) IFC2X3 en zijn er IFC4- of IFC4.3-modellen bij, dan kun je bij het exporteren kiezen voor <b>Samenvoegen als IFC2x3 (IFC4 eerst omzetten)</b>: de IFC4-modellen worden eerst omgezet naar IFC2x3 (met dezelfde omzetting als de app <i>IFC4 naar IFC2x3</i>: entiteiten die in IFC2x3 niet bestaan krijgen de dichtstbijzijnde IFC2x3-entiteit, IFC4-geometrie wordt vertaald) en daarna samengevoegd tot één IFC2x3-bestand. De IFC2x3-modellen zelf blijven ongewijzigd. Omzetten naar IFC4 kan niet.</li>
+        <li><b>Exporteer als losse IFC's</b> maakt van elk aangevinkt model een eigen IFC op zijn nieuwe plek (verplaatsing, draaiing en het nieuwe nulpunt zijn verwerkt) en zet ze samen in één zip. Elk model houdt zijn eigen IFC-versie; de box en het filter gelden hier niet.</li>
         <li>De 3D-box kiest op het rechthoekige blok om elk object, niet op de exacte vorm.</li>
         <li>Een element verplaatsen verschuift zijn eigen plaatsing. Deelt een element zijn plaatsing met een ander object (zeldzaam), dan schuift dat object mee.</li>
         <li>Bij verschuiven en draaien past de app de IfcMapConversion aan, maar niet de breedte/lengte van de site, ware noord of Revits ePSet_MapConversion (IFC2X3).</li>
@@ -943,6 +944,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 <script id="ifc-core">
 /*__CORE__*/
 </script>
+<script type="text/plain" id="convEngine">/*__CONV__*/</script>
+<script type="application/json" id="convSchemas">/*__SCHEMAS__*/</script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -2505,6 +2508,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         else if (d.fn === 'prep') { const X = d.drop ? IFC.load(IFC.filter(M, d.drop).bytes, M.name) : M; X.elMove = new Map((d.moves || []).map(([id, x, y, z]) => [id, [x / X.f, y / X.f, z / X.f]])); EM.set(d.key, X); res = { maxId: X.maxId + 4 * X.elMove.size, roots: X.roots.length, projectId: X.projectId }; }
         else if (d.fn === 'other') { const r = IFC.mergeOther(EM.get(d.key), d.T, d.salt, d.name, d.offset, d.baseProj); res = { blob: new Blob(r.parts), ctx: r.ctx }; }
         else if (d.fn === 'base') { const B = IFC.mergeBase(EM.get(d.key), d.T, d.ctx, d.hasOthers); res = { head: new Blob(B.head), marker: B.marker ? new Blob([B.marker]) : null, tail: new Blob(B.tail) }; }
+        else if (d.fn === 'raw') { const b = M.bytes.slice(); post({ type: 'reply', rid: d.rid, res: b }, [b.buffer]); return; }
         else if (d.fn === 'single') { M.elMove = new Map((d.moves || []).map(([id, x, y, z]) => [id, [x / M.f, y / M.f, z / M.f]])); res = new Blob(IFC.exportSingle(M, d.T, d.salt)); M.elMove = null; }
         else if (d.fn === 'unprep') { EM.delete(d.key); res = true; }
         post({ type: 'reply', rid: d.rid, res });
@@ -4971,7 +4975,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
           const bs = byId(S.baseId);
           if (bs && !bs.demo && m.schema !== bs.m.schema && !(opts && opts.quiet)) {
             setMsg('');
-            const go = allOk || await ask(`${part.name} is ${m.schema}. Het klantmodel (${bs.name}) is ${bs.m.schema}. Je kunt het model gewoon laden, positioneren en meten. Bij het exporteren kies je dan: aparte IFC's per versie maken, of alleen de modellen van één versie samenvoegen.`, fi < FL.length - 1 || pk < parts.length - 1);
+            const go = allOk || await ask(`${part.name} is ${m.schema}. Het klantmodel (${bs.name}) is ${bs.m.schema}. Je kunt het model gewoon laden, positioneren en meten. Bij het exporteren kies je dan: ${[bs.m.schema, m.schema].includes('IFC2X3') ? 'alles samenvoegen als IFC2x3 (de IFC4-modellen worden dan eerst omgezet), ' : ''}aparte IFC's per versie maken, of alleen de modellen van één versie samenvoegen.`, fi < FL.length - 1 || pk < parts.length - 1);
             if (go === 'all') allOk = true;
             if (!go) { skipped.push(part.name); try { m.worker.terminate(); } catch (e) {} continue; }
             notes.push(`${part.name} is geladen als ${m.schema}; het klantmodel is ${bs.m.schema}. Bij exporteren krijg je de keuze om per versie een aparte IFC te maken.`);
@@ -5028,7 +5032,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     catch (e) { setMsg('Exporteren lukte niet: ' + e.message, 'bad'); }
   }
   /* Eén groep modellen (zelfde IFC-versie) samenvoegen tot één bestand. Geeft het aantal objecten in de uitsnede terug, of -1 als er niets te exporteren viel. */
-  async function exportGroup(base, others, name, cutting) {
+  async function exportGroup(base, others, name, cutting, mOf) {
+    const MM = md => (mOf && mOf(md)) || md.m;   // bij omzetten naar IFC2x3: het omgezette model, met de plek en verplaatsingen van het origineel
     let hit = 0;
     const items = [];
     for (const md of [base, ...others]) {
@@ -5039,16 +5044,94 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     }
     if (cutting && !hit) return -1;
     try {
-      const info = await Promise.all(items.map(it => rpc(it.md.m, 'prep', { key: it.key, drop: it.drop, moves: elMoves(it.md.m) })));
+      const info = await Promise.all(items.map(it => rpc(MM(it.md), 'prep', { key: it.key, drop: it.drop, moves: elMoves(it.md.m) })));
       const after = (k) => it => info[k].maxId + (it.T ? 4 * info[k].roots : 0);
       let running = after(0)(items[0]);
       const offs = items.slice(1).map((it, j) => { const o = running; running += after(j + 1)(it); return o; });
-      const outs = await Promise.all(items.slice(1).map((it, j) => rpc(it.md.m, 'other', { key: it.key, T: it.T, salt: it.md.salt, name: it.md.name, offset: offs[j], baseProj: info[0].projectId })));
-      const B = await rpc(base.m, 'base', { key: items[0].key, T: items[0].T, ctx: outs.flatMap(o => o.ctx), hasOthers: outs.length > 0 });
+      const outs = await Promise.all(items.slice(1).map((it, j) => rpc(MM(it.md), 'other', { key: it.key, T: it.T, salt: it.md.salt, name: it.md.name, offset: offs[j], baseProj: info[0].projectId })));
+      const B = await rpc(MM(base), 'base', { key: items[0].key, T: items[0].T, ctx: outs.flatMap(o => o.ctx), hasOthers: outs.length > 0 });
       await save(name, new Blob([B.head, ...(B.marker ? [B.marker] : []), ...outs.map(o => o.blob), B.tail]));
-    } finally { for (const it of items) rpc(it.md.m, 'unprep', { key: it.key }).catch(() => {}); }
+    } finally { for (const it of items) rpc(MM(it.md), 'unprep', { key: it.key }).catch(() => {}); }
     return hit;
   }
+
+  /* --- IFC4 / IFC4.3 omzetten naar IFC2x3 (engine uit de app 'IFC4 naar IFC2x3'), in een eigen worker, pas bij gebruik --- */
+  let convW = null, convSeq = 0; const convWait = new Map();
+  function convWorker() {
+    if (convW) return convW;
+    const src = $('convEngine').textContent + `
+;let CONV = null;
+self.onmessage = ev => { const d = ev.data;
+  try {
+    if (!CONV) CONV = self.IfcConverter.createConverter(JSON.parse(d.schemas || self.SCH)); if (d.schemas) { self.SCH = d.schemas; if (!d.buf) return; }
+    const u = new Uint8Array(d.buf); let t = ''; for (let i = 0; i < u.length; i += 32768) t += String.fromCharCode.apply(null, u.subarray(i, i + 32768));
+    const r = CONV.convert(t, { fileName: d.name, onProgress: (m, p) => self.postMessage({ id: d.id, progress: p, msg: m }) });
+    const o = new Uint8Array(r.ifc.length); for (let i = 0; i < r.ifc.length; i++) o[i] = r.ifc.charCodeAt(i) & 255;
+    const rep = { sourceSchema: r.report.sourceSchema, messages: r.report.messages.map(m => ({ level: m.level, text: m.text, count: m.count })), mappings: r.report.mappings.filter(x => x.kind !== 'identiek').map(x => ({ from: x.from, to: x.to, count: x.count, kind: x.kind })), errors: r.report.validation ? r.report.validation.errorCount : 0 };
+    self.postMessage({ id: d.id, done: true, buf: o.buffer, report: rep }, [o.buffer]);
+  } catch (e) { self.postMessage({ id: d.id, error: String(e && e.message || e) }); } };`;
+    convW = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    convW.onmessage = ev => { const m = ev.data, w = convWait.get(m.id); if (!w) return;
+      if (m.error) { convWait.delete(m.id); w.rej(new Error(m.error)); } else if (m.done) { convWait.delete(m.id); w.res(m); } else if (w.prog) w.prog(m); };
+    convW.postMessage({ schemas: $('convSchemas').textContent });
+    return convW;
+  }
+  function convertBytes(buf, name, prog) { return new Promise((res, rej) => { const id = ++convSeq; convWait.set(id, { res, rej, prog }); convWorker().postMessage({ id, buf, name }, [buf]); }); }
+  // zet de gegeven modellen om naar IFC2x3; geeft per model een tijdelijk (onzichtbaar) model terug om mee te exporteren
+  async function toIfc2x3(list) {
+    const out = new Map(), reps = [];
+    for (const [k, md] of list.entries()) {
+      setMsg(`${md.name} omzetten van ${md.m.schema} naar IFC2x3 (${k + 1} van ${list.length})…`); await paint();
+      const raw = await rpc(md.m, 'raw', {});
+      const r = await convertBytes(raw.buffer, md.name, p => { if (p.msg) setMsg(`${md.name}: ${p.msg}`); });
+      const tm = await loadModel(new Uint8Array(r.buf), md.name, true);
+      out.set(md, tm); reps.push({ md, rep: r.report });
+    }
+    return { out, reps };
+  }
+  /* zip met meerdere bestanden (deflate waar de browser dat kan) */
+  async function zipMany(files) {
+    const crcT = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; }
+    const parts = [], central = []; let off = 0; const d = new Date();
+    const dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+    for (const f of files) {
+      const data = f.data instanceof Uint8Array ? f.data : new Uint8Array(await f.data.arrayBuffer()), name = new TextEncoder().encode(f.name);
+      let c = 0xFFFFFFFF; for (let i = 0; i < data.length; i++) c = crcT[(c ^ data[i]) & 255] ^ (c >>> 8); c = (c ^ 0xFFFFFFFF) >>> 0;
+      let body = data, method = 0;
+      if (typeof CompressionStream !== 'undefined') try { const z = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); if (z.length < data.length) { body = z; method = 8; } } catch (e) {}
+      const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, method, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, c, true); h.setUint32(18, body.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+      parts.push(h.buffer, name, body);
+      const z = new DataView(new ArrayBuffer(46)); z.setUint32(0, 0x02014b50, true); z.setUint16(4, 20, true); z.setUint16(6, 20, true); z.setUint16(8, 0x0800, true); z.setUint16(10, method, true); z.setUint16(12, dt, true); z.setUint16(14, dd, true); z.setUint32(16, c, true); z.setUint32(20, body.length, true); z.setUint32(24, data.length, true); z.setUint16(28, name.length, true); z.setUint32(42, off, true);
+      central.push(z.buffer, name); off += 30 + name.length + body.length;
+    }
+    let cl = 0; for (const x of central) cl += x.byteLength;
+    const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cl, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...central, e.buffer], { type: 'application/zip' });
+  }
+  async function saveZip(fn, blob) {
+    const dl = await dlP;
+    if (!dl) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; document.body.appendChild(a); a.click(); a.remove(); return; }
+    await dl.save({ filename: fn, data: blob });
+  }
+  /* alle aangevinkte modellen als losse IFC's, elk op zijn nieuwe plek, samen in één zip */
+  $('exportLoose').addEventListener('click', async () => {
+    const inc = included(); if (!inc.length) { setMsg('Vink eerst bij Modellen aan welke modellen mee moeten.', 'bad'); return; }
+    const b = $('exportLoose'); b.disabled = true;
+    try {
+      const files = [], used = new Set();
+      for (const [k, md] of inc.entries()) {
+        setMsg(`Losse IFC's maken: ${md.name} (${k + 1} van ${inc.length})…`); await paint();
+        const blob = await rpc(md.m, 'single', { T: fileMatrix(md), salt: md.salt, moves: elMoves(md.m) });
+        let nm = stem(md.name) + (fileMatrix(md) ? (zeroSet() ? '_nieuw_nulpunt' : '_verplaatst') : ''), n = 2; while (used.has(nm)) nm = stem(md.name) + '_' + n++; used.add(nm);
+        files.push({ name: nm + '.ifc', data: blob });
+      }
+      setMsg(`Zip maken met ${files.length} IFC's…`); await paint();
+      const base = exportBase(), fn = stem(base ? base.name : 'modellen') + '_losse_modellen.zip', zb = await zipMany(files);
+      await saveZip(fn, zb);
+      setMsg(`Opgeslagen: ${fn} (${fmtSize(zb.size)}) met ${files.length} losse IFC's, elk op zijn nieuwe plek${zeroSet() ? ' ten opzichte van het nieuwe nulpunt' : ''}. De IFC-versie van elk model blijft zoals hij was.${boxExp() || fCut() ? ' Let op: de box of het filter geldt niet voor losse IFC’s; elk model gaat er helemaal in.' : ''}`, 'good');
+    } catch (e) { setMsg(e && e.code === 'declined' ? 'Opslaan geannuleerd.' : 'Exporteren lukte niet: ' + (e && e.message || e), 'bad'); }
+    finally { b.disabled = false; }
+  });
   $('exportAll').addEventListener('click', async () => {
     const base = exportBase(); if (!base || renderIssues().length) return;
     let groups = versionGroups();
@@ -5057,11 +5140,28 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       const list = groups.map(g => `${g.schema}: ${[g.base, ...g.others].map(m => m.name).join(', ')}`).join('\n');
       const pick = await choose('IFC-versies verschillen',
         `De aangevinkte modellen hebben verschillende IFC-versies en kunnen niet in één bestand:\n${list}\n\nWat wil je doen? Bij aparte IFC's komt elk bestand op dezelfde coördinaten (ten opzichte van het klantmodel en het gekozen nulpunt), zodat ze in een viewer precies op elkaar passen.`,
-        [{ label: `${groups.length} aparte IFC's maken (één per versie)`, value: 'split', primary: true, title: 'Per IFC-versie één samengevoegd bestand, allemaal op dezelfde plek' },
+        [...(groups.some(g => g.schema === 'IFC2X3') && groups.every(g => /^IFC(2X3|4|4X3.*)$/.test(g.schema)) ? [{ label: 'Samenvoegen als IFC2x3 (IFC4 eerst omzetten)', value: 'conv', primary: true, title: 'Zet de IFC4-/IFC4.3-modellen om naar IFC2x3 (zoals de app IFC4 naar IFC2x3) en voeg alles samen tot één IFC2x3-bestand' }] : []),
+         { label: `${groups.length} aparte IFC's maken (één per versie)`, value: 'split', title: 'Per IFC-versie één samengevoegd bestand, allemaal op dezelfde plek' },
          { label: `Alleen ${groups[0].schema} exporteren`, value: 'first', title: `Exporteer alleen de ${groups[0].schema}-modellen als één IFC; de andere blijven buiten de export` },
          { label: 'Annuleren', value: null, title: 'Niets exporteren' }]);
       if (!pick) return;
       if (pick === 'first') groups = groups.slice(0, 1);
+      if (pick === 'conv') {
+        if (cutting && included().some(o => !o.m.geomDone)) { setMsg('De vormen worden nog ingelezen. Wacht tot de melding onder de tekening weg is en exporteer dan opnieuw.', 'bad'); return; }
+        const all = included(), base0 = exportBase(), todo = all.filter(md => md.m.schema !== 'IFC2X3');
+        let C = null;
+        try {
+          C = await toIfc2x3(todo);
+          const name = stem(base0.name) + '_samengevoegd_IFC2X3' + (zeroSet() ? '_nieuw_nulpunt' : '') + (cutting ? (boxExp() ? '_uitsnede' : '_gefilterd') : '');
+          setMsg(`Bezig met samenvoegen (${all.length} modellen, als IFC2x3)…`); await paint();
+          const hit = await exportGroup(base0, all.filter(m => m !== base0), name, cutting, md => C.out.get(md));
+          if (hit < 0) { setMsg('De box of het filter laat niets over om te exporteren.', 'bad'); return; }
+          const warn = C.reps.reduce((t, r) => t + r.rep.messages.filter(m => m.level === 'warn').length, 0), maps = C.reps.reduce((t, r) => t + r.rep.mappings.reduce((a, x) => a + x.count, 0), 0);
+          setMsg(`Klaar: ${name} als IFC2x3. Omgezet: ${C.reps.map(r => `${r.md.name} (${r.rep.sourceSchema})`).join(', ')}${maps ? `; ${maps.toLocaleString('nl-NL')} objecten kregen een andere, passende IFC2x3-entiteit` : ''}${warn ? `, ${warn} aandachtspunten bij het omzetten (zie de app IFC4 naar IFC2x3 voor het volledige rapport)` : ''}. Het klantmodel en de IFC2x3-modellen zijn niet veranderd.`, 'good');
+        } catch (e) { setMsg('Omzetten of samenvoegen lukte niet: ' + (e && e.message || e), 'bad'); }
+        finally { if (C) for (const tm of C.out.values()) try { tm.worker.terminate(); } catch (e) {} }
+        return;
+      }
     }
     if (cutting && included().some(o => !o.m.geomDone)) { setMsg('De vormen worden nog ingelezen. Wacht tot de melding onder de tekening weg is en exporteer dan opnieuw.', 'bad'); return; }
     const split = groups.length > 1, done = [], empty = [];
