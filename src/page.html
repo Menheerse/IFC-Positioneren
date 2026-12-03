@@ -435,7 +435,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.62, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.62</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.63, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.63</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -708,7 +708,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.62 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.63 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -1150,7 +1150,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     ctx.font = '500 11px "IBM Plex Mono", ui-monospace, monospace';
     const order = S.models.filter(m => m.visible).sort((p, q) => (isBase(q) ? 1 : 0) - (isBase(p) ? 1 : 0) || (p.id === S.selId ? 1 : 0) - (q.id === S.selId ? 1 : 0));
     for (const md of order) {
-      const col = isBase(md) ? C.ref : md.color, t = tf(md), isSel = md.id === S.selId;
+      const col = isBase(md) ? C.ref : md.color, t = tf(md), isSel = md.id === S.selId && !boxLock();
       // draadmodel
       const gp = useGL ? null : geomPath(md, lite), hasGeo = md.m.nseg > 0;
       if (gp) {
