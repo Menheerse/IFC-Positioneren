@@ -400,6 +400,14 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 .tabs button.on { color: var(--navy); font-weight: 700; background: var(--tint); border-bottom-color: var(--accent); }
 /* kopjes van de panelen met een oranje streep */
 .side > section > .head h2 { color: var(--navy); padding-left: 8px; border-left: 3px solid var(--accent); }
+.sub2{font-size:13px;margin:14px 0 4px;font-weight:600}
+.bxl{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}
+.bxl li{border:1px solid var(--line,#ccd);border-radius:8px;padding:6px 8px;display:grid;gap:4px}
+.bxl li{min-width:0;max-width:100%;box-sizing:border-box}
+.bxl .bxh{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bxl .bxh input[type=text]{flex:1 1 7em;min-width:0;font-weight:600}
+.bxl .bxs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.bxl .bxs label{font-size:11px;min-width:0}.bxl .bxs input{width:100%;min-width:0;box-sizing:border-box}
+.bxl .bxi{overflow-wrap:anywhere}
+.bxl .bxi{font-size:11px;opacity:.8}
 </style>
 </head>
 <body>
@@ -421,7 +429,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.53, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.53</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.54, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.54</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -635,6 +643,11 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
           <p class="sub" id="boxinfo" aria-live="polite"></p>
         </div>
         <p class="sub">Zo maak je van een zwaar model een lichter deel. Laad de uitsnede daarna als nieuw project om er vlot mee te werken.</p>
+        <h3 class="sub2">Vastgezette boxen</h3>
+        <p class="sub">Zet de 3D-box vast onder een naam (bijvoorbeeld per toren). Elke vastgezette box kan een eigen verschuiving krijgen. Met <b>Exporteer per box</b> bij Exporteren krijg je per box de elementen die erin of erdoor vallen, met de naam van de box vooraan in de bestandsnaam.</p>
+        <div class="row"><input type="text" id="b-name" placeholder="Naam, bijv. Toren A" aria-label="Naam van de box" maxlength="60" style="flex:1;min-width:8em"><button type="button" class="small primary" id="boxPin" title="Zet de huidige 3D-box vast onder deze naam">Box vastzetten</button></div>
+        <div id="boxList"></div>
+        <label class="check" for="b-once"><input type="checkbox" id="b-once">Element in meer boxen: alleen in de eerste box (anders in elke box waar het in of door valt)</label>
       </section>
 
       <section>
@@ -649,7 +662,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <div class="row"><button type="button" class="small" id="zeroPick" title="Tik een punt in de tekening dat het nieuwe nulpunt van de export wordt">Kies nulpunt in tekening</button><button type="button" class="small" id="zeroModel" title="Zet het nulpunt op de linksonderhoek van het klantmodel (afgerond op hele meters omlaag). Handig om een model in RD-coördinaten naar 0,0,0 te halen. Hoogtes blijven gelijk.">Model naar 0,0,0</button><button type="button" class="small" id="zeroReset" title="Gebruik weer het nulpunt van het klantmodel">Nulpunt terugzetten</button></div>
         <p class="sub">Het nieuwe nulpunt geef je op in de coördinaten van het klantmodel. In de export ligt dat punt op 0,0,0.</p>
         <ul id="issues"></ul>
-        <div class="row"><button type="button" class="primary" id="exportAll" title="Voeg alle modellen samen tot één IFC-bestand en download het">Exporteer als één IFC</button><button type="button" id="exportLoose" title="Exporteer elk aangevinkt model als een eigen IFC, op zijn nieuwe plek (verplaatsing, draaiing en nieuw nulpunt verwerkt), samen in één zip">Exporteer als losse IFC's</button></div>
+        <div class="row"><button type="button" class="primary" id="exportAll" title="Voeg alle modellen samen tot één IFC-bestand en download het">Exporteer als één IFC</button><button type="button" id="exportBoxes" title="Exporteer per vastgezette box wat erin of erdoor valt, met de verschuiving van die box. De bestandsnaam begint met de naam van de box.">Exporteer per box</button><button type="button" id="exportLoose" title="Exporteer elk aangevinkt model als een eigen IFC, op zijn nieuwe plek (verplaatsing, draaiing en nieuw nulpunt verwerkt), samen in één zip">Exporteer als losse IFC's</button></div>
         <p class="sub">Je krijgt een zip met daarin het nieuwe .ifc-bestand. Laad je dat bestand later weer in deze app, dan staan de onderdelen weer los in de lijst en kun je ze opnieuw verplaatsen. Met <b>Exporteer als losse IFC's</b> krijg je elk model als eigen IFC op zijn nieuwe plek, samen in één zip.</p>
       </section>
       <section id="qtobox">
@@ -689,7 +702,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.53 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.54 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -906,6 +919,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>Systeemkleuren werken alleen voor installaties die in het IFC aan een systeem (IfcSystem) gekoppeld zijn en waarvan het systeemtype in de ingebouwde kleurtabel staat.</li>
         <li>De app kan niet zelf in je mappen kijken; bij Project openen wijs je de IFC's één keer aan. Pas dan ziet de app of een bestand nieuwer of ouder is.</li>
         <li>Is het klantmodel (of een van de modellen) IFC2X3 en zijn er IFC4- of IFC4.3-modellen bij, dan kun je bij het exporteren kiezen voor <b>Samenvoegen als IFC2x3 (IFC4 eerst omzetten)</b>: de IFC4-modellen worden eerst omgezet naar IFC2x3 (met dezelfde omzetting als de app <i>IFC4 naar IFC2x3</i>: entiteiten die in IFC2x3 niet bestaan krijgen de dichtstbijzijnde IFC2x3-entiteit, IFC4-geometrie wordt vertaald) en daarna samengevoegd tot één IFC2x3-bestand. De IFC2x3-modellen zelf blijven ongewijzigd. Omzetten naar IFC4 kan niet.</li>
+        <li><b>Vastgezette boxen en Exporteer per box</b>: zet de 3D-box op een deel van het project (bijvoorbeeld een toren), geef een naam en tik <b>Box vastzetten</b>. Herhaal dat voor elk deel. Per vastgezette box kun je een verschuiving X/Y/Z opgeven; die geldt voor alle elementen in die box. <b>Exporteer per box</b> maakt per box één samengevoegd bestand, elk model apart, of allebei, samen in één zip. De bestandsnaam begint met de naam van de box en een _, bijvoorbeeld <i>Toren A_samengevoegd.ifc</i> of <i>Toren A_Constructie.ifc</i>. Een element dat in of door meer boxen valt, gaat standaard in elke box mee; vink <i>alleen in de eerste box</i> aan als je dat niet wilt. Het filter (verborgen elementen weglaten) telt mee.</li>
         <li><b>Exporteer als losse IFC's</b> maakt van elk aangevinkt model een eigen IFC op zijn nieuwe plek (verplaatsing, draaiing en het nieuwe nulpunt zijn verwerkt) en zet ze samen in één zip. Elk model houdt zijn eigen IFC-versie; de box en het filter gelden hier niet.</li>
         <li>De 3D-box kiest op het rechthoekige blok om elk object, niet op de exacte vorm.</li>
         <li>Een element verplaatsen verschuift zijn eigen plaatsing. Deelt een element zijn plaatsing met een ander object (zeldzaam), dan schuift dat object mee.</li>
@@ -952,7 +966,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   const PAL = ['#2f6fde', '#e0672a', '#1e9e77', '#b0499e', '#8a7a1c', '#d0445a'];
   const AX = { top: [0, 1], front: [0, 2], side: [1, 2] };
   const AXN = { top: 'X en Y', front: 'X en Z', side: 'Y en Z', '3d': '3D' };
-  const S = { models: [], baseId: null, selId: null, view: 'top', mode: 'move', tgt: [0, 0, 0], az: -0.6, el: 0.5, touched: false, fastUntil: 0, scale: 0.02, snap: null, mark: null, meas: null, align: null, hover: null, zw: false, shadeAll: false, ifcCol: true, selEl: null, sels: [], elHidden: 0, fTab: 'type', typeOff: new Set(), classOff: new Set(), sysOff: new Set(), uc: [], ucVer: 1, fVer: 0, fExp: false, shade: false, shadeNote: '', cut: { on: false, set: false, k: 2, pos: 0, flip: false }, box: { on: false, set: false, clip: true, exp: true, min: [0, 0, 0], max: [0, 0, 0] }, kinds: { end: true, mid: true, int: true, ins: true, near: true, perp: false }, zero: { p: [0, 0, 0], rot: 0 }, seq: 0, colors: 0 };
+  const S = { models: [], baseId: null, selId: null, view: 'top', mode: 'move', tgt: [0, 0, 0], az: -0.6, el: 0.5, touched: false, fastUntil: 0, scale: 0.02, snap: null, mark: null, meas: null, align: null, hover: null, zw: false, shadeAll: false, ifcCol: true, selEl: null, sels: [], elHidden: 0, fTab: 'type', typeOff: new Set(), classOff: new Set(), sysOff: new Set(), uc: [], ucVer: 1, fVer: 0, fExp: false, shade: false, shadeNote: '', cut: { on: false, set: false, k: 2, pos: 0, flip: false }, box: { on: false, set: false, clip: true, exp: true, min: [0, 0, 0], max: [0, 0, 0] }, boxes: [], boxOnce: false, kinds: { end: true, mid: true, int: true, ins: true, near: true, perp: false }, zero: { p: [0, 0, 0], rot: 0 }, seq: 0, colors: 0 };
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   function basis() {
     if (S.view === 'top') return [[1, 0, 0], [0, 1, 0]];
@@ -995,6 +1009,13 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   const zeroSet = () => S.zero.p.some(v => Math.abs(v) > 1e-9) || Math.abs(S.zero.rot % 360) > 1e-9;
   /* Exportmatrix: eerst het model op zijn plek, daarna alles terugrekenen naar het nieuwe nulpunt. */
   function fileMatrix(md) {
+    const T = fileMatrix0(md), sh = EXPBOX && EXPBOX.B.sh;
+    if (!sh || !(Math.abs(sh[0]) + Math.abs(sh[1]) + Math.abs(sh[2]) > 1e-9)) return T;
+    // verschuiving van de vastgezette box: in klantmodelcoördinaten, dus mee draaien met de assen van het nulpunt
+    const f = md.m.f, zr = -S.zero.rot * Math.PI / 180, zc = Math.cos(zr), zs = Math.sin(zr), R = T ? T.slice() : [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
+    R[9] += (zc * sh[0] - zs * sh[1]) / f; R[10] += (zs * sh[0] + zc * sh[1]) / f; R[11] += sh[2] / f; return R;
+  }
+  function fileMatrix0(md) {
     if (!moved(md) && !zeroSet()) return null;
     const f = md.m.f, zr = -S.zero.rot * Math.PI / 180, zc = Math.cos(zr), zs = Math.sin(zr);
     const a = (md.rot - S.zero.rot) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
@@ -1270,6 +1291,20 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         ctx.moveTo(fx + 7, fy + 3); ctx.lineTo(fx - 7, fy + 3); ctx.lineTo(fx - 3, fy + 7);
         ctx.stroke(); ctx.fillStyle = C.accent;
       }
+    }
+    // vastgezette boxen: dun gestippeld met naam
+    for (const [j, B] of S.boxes.entries()) {
+      if (!B.on) continue;
+      ctx.save(); ctx.strokeStyle = C.accent; ctx.globalAlpha = .75; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.fillStyle = C.accent; ctx.font = '600 12px system-ui, sans-serif';
+      if (S.view === '3d') {
+        const c8 = []; for (const z of [B.min[2], B.max[2]]) for (const [x, y] of [[B.min[0], B.min[1]], [B.max[0], B.min[1]], [B.max[0], B.max[1]], [B.min[0], B.max[1]]]) c8.push(toScreen([x, y, z]));
+        ctx.beginPath(); for (let k = 0; k < 4; k++) for (const [a, b] of [[k, (k + 1) % 4], [k + 4, (k + 1) % 4 + 4], [k, k + 4]]) { ctx.moveTo(c8[a][0], c8[a][1]); ctx.lineTo(c8[b][0], c8[b][1]); } ctx.stroke();
+        const top = c8.slice(4).reduce((a, p) => p[1] < a[1] ? p : a); ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(B.name, top[0] + 4, top[1] - 4);
+      } else {
+        const a = AX[S.view], p = [0, 0, 0], q = [0, 0, 0]; p[a[0]] = B.min[a[0]]; p[a[1]] = B.max[a[1]]; q[a[0]] = B.max[a[0]]; q[a[1]] = B.min[a[1]];
+        const s0 = toScreen(p), s1 = toScreen(q); ctx.strokeRect(s0[0], s0[1], s1[0] - s0[0], s1[1] - s0[1]); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(B.name, Math.min(s0[0], s1[0]) + 4, Math.min(s0[1], s1[1]) + 4);
+      }
+      ctx.restore();
     }
     // 3D-box van de uitsnede
     if (S.box.on) {
@@ -1831,7 +1866,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   function newProject() {
     for (const md of [...S.models]) freeModel(md); S.models = []; S.shade = false; S.shadeNote = ''; S.typeOff.clear(); S.classOff.clear(); S.sysOff.clear(); S.legSel = null; S.uc = []; S.ucVer++; S.fExp = false; S.fVer++; S.selEl = null; S.elHidden = 0; S.shadeAll = !!(shadeDefault() && gl2()); $('shadeBtn').setAttribute('aria-pressed', S.shadeAll);
     S.models = []; S.baseId = null; S.selId = null; S.colors = 0; S.snap = null; S.mark = null; S.meas = null;
-    S.zero = { p: [0, 0, 0], rot: 0 }; S.coords = []; renderCoords(); S.view = 'top'; S.mode = 'move'; S.touched = false; S.zw = false; S.cut = { on: false, set: false, k: 2, pos: 0, flip: false }; S.box = { on: false, set: false, clip: true, exp: true, min: [0, 0, 0], max: [0, 0, 0] }; syncBox();
+    S.zero = { p: [0, 0, 0], rot: 0 }; S.coords = []; renderCoords(); S.view = 'top'; S.mode = 'move'; S.touched = false; S.zw = false; S.cut = { on: false, set: false, k: 2, pos: 0, flip: false }; S.box = { on: false, set: false, clip: true, exp: true, min: [0, 0, 0], max: [0, 0, 0] }; S.boxes = []; S.boxOnce = false; syncBox(); renderBoxes();
     askNew(false); syncZero(); renderList(); fit();
     setMsg('Nieuw project gestart. Laad eerst het klantmodel en daarna je losse IFC\u2019s.');
   }
@@ -3237,19 +3272,22 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   /* Welke objecten van een model raakt de box? Geeft de id's die NIET meegaan en het aantal dat wel meegaat. */
   /* Wat gaat er mee in de export: box en/of filter. */
   const fCut = () => S.fExp && fActive();
+  let EXPBOX = null;   // bij exporteren per vastgezette box: { B, prev } (prev = eerdere boxen, bij 'alleen in de eerste box')
   function exportSelect(md) {
+    if (EXPBOX) return boxSelect(md, EXPBOX.B, EXPBOX.prev);
     if (boxExp()) return boxSelect(md);
     const m = md.m, f = fMask(m), drop = []; let hit = 0;
     for (let i = 0; i < m.prodIds.length; i++) if (f && f.prod[i]) drop.push(m.prodIds[i]); else hit++;
     return { drop, hit, total: m.prodIds.length };
   }
-  function boxSelect(md) {
-    const m = md.m, t = tf(md), B = S.box, P = m.prodBB, drop = [], fx = S.fExp ? fMask(m) : null; let hit = 0;
+  function boxSelect(md, B = S.box, prev) {
+    const m = md.m, t = tf(md), P = m.prodBB, drop = [], fx = S.fExp ? fMask(m) : null; let hit = 0;
+    const inB = (Q, x0, x1, y0, y1, z0, z1) => x0 <= Q.max[0] && x1 >= Q.min[0] && y0 <= Q.max[1] && y1 >= Q.min[1] && z0 <= Q.max[2] && z1 >= Q.min[2];
     for (let i = 0; i < m.prodIds.length; i++) {
       const o = i * 6; let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (const x of [P[o], P[o + 3]]) for (const y of [P[o + 1], P[o + 4]]) { const wx = t.c * x - t.s * y + t.o[0], wy = t.s * x + t.c * y + t.o[1]; if (wx < x0) x0 = wx; if (wx > x1) x1 = wx; if (wy < y0) y0 = wy; if (wy > y1) y1 = wy; }
       const z0 = P[o + 2] + t.o[2], z1 = P[o + 5] + t.o[2];
-      if (x0 <= B.max[0] && x1 >= B.min[0] && y0 <= B.max[1] && y1 >= B.min[1] && z0 <= B.max[2] && z1 >= B.min[2] && !(fx && fx.prod[i])) hit++; else drop.push(m.prodIds[i]);
+      if (inB(B, x0, x1, y0, y1, z0, z1) && !(fx && fx.prod[i]) && !(prev && prev.some(Q => inB(Q, x0, x1, y0, y1, z0, z1)))) hit++; else drop.push(m.prodIds[i]);
     }
     return { drop, hit, total: m.prodIds.length };
   }
@@ -3644,7 +3682,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       if (moves.length || hidden.length) state.push({ file: fileIdx(m.src), part: m.src.part, moves, hidden });
     }
     return { app: 'IFC Positioneren', kind: 'project', version: 1, saved: new Date().toISOString(), name: meta.name, folder: meta.folder, note: meta.note, files, models, state,
-      zero: S.zero, box: S.box, cut: S.cut, filter: { typeOff: [...S.typeOff], classOff: [...S.classOff], sysOff: [...S.sysOff], fExp: S.fExp }, colors: S.uc.map(r => ({ label: r.label, rgb: r.rgb, sel: JSON.parse(JSON.stringify(r.sel, (k, v) => v instanceof Set ? [...v] : v)) })),
+      zero: S.zero, box: S.box, boxes: S.boxes, boxOnce: S.boxOnce, cut: S.cut, filter: { typeOff: [...S.typeOff], classOff: [...S.classOff], sysOff: [...S.sysOff], fExp: S.fExp }, colors: S.uc.map(r => ({ label: r.label, rgb: r.rgb, sel: JSON.parse(JSON.stringify(r.sel, (k, v) => v instanceof Set ? [...v] : v)) })),
       report: { on: RP.on, cols: RP.cols, items: RP.items },
       view: { view: S.view, az: S.az, el: S.el, scale: S.scale, tgt: S.tgt, shadeAll: S.shadeAll, ifcCol: S.ifcCol, kinds: S.kinds } };
   }
@@ -3771,6 +3809,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     // instellingen
     if (P.zero) { S.zero = { p: (P.zero.p || [0, 0, 0]).slice(), rot: P.zero.rot || 0 }; syncZero(); }
     if (P.box) { S.box = { on: !!P.box.on, set: !!P.box.set, clip: P.box.clip !== false, exp: P.box.exp !== false, min: (P.box.min || [0, 0, 0]).slice(), max: (P.box.max || [0, 0, 0]).slice() }; syncBox(); }
+    S.boxes = Array.isArray(P.boxes) ? P.boxes.filter(b => b && Array.isArray(b.min) && Array.isArray(b.max)).map(b => ({ name: String(b.name || 'Box'), min: b.min.slice(0, 3), max: b.max.slice(0, 3), sh: Array.isArray(b.sh) ? b.sh.slice(0, 3).map(v => +v || 0) : [0, 0, 0], on: b.on !== false })) : []; S.boxOnce = !!P.boxOnce; renderBoxes();
     if (P.cut) { S.cut = Object.assign({ on: false, set: false, k: 2, pos: 0, flip: false }, P.cut); }
     S.uc = Array.isArray(P.colors) ? P.colors.filter(r => r && r.sel && typeof r.rgb === 'number').map(r => ({ label: r.label || 'eigen kleur', rgb: r.rgb, sel: r.sel.guid ? { ...r.sel, guid: new Set(r.sel.guid) } : r.sel })) : []; S.ucVer++;
     if (P.report && Array.isArray(P.report.cols)) { RP.on = !!P.report.on; RP.cols = rpCols(P.report.cols); RP.items = !!P.report.items; RP.sort = null; rpStore(); rpModeSync(); }
@@ -5032,7 +5071,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     catch (e) { setMsg('Exporteren lukte niet: ' + e.message, 'bad'); }
   }
   /* Eén groep modellen (zelfde IFC-versie) samenvoegen tot één bestand. Geeft het aantal objecten in de uitsnede terug, of -1 als er niets te exporteren viel. */
-  async function exportGroup(base, others, name, cutting, mOf) {
+  async function exportGroup(base, others, name, cutting, mOf, sink) {
     const MM = md => (mOf && mOf(md)) || md.m;   // bij omzetten naar IFC2x3: het omgezette model, met de plek en verplaatsingen van het origineel
     let hit = 0;
     const items = [];
@@ -5050,7 +5089,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       const offs = items.slice(1).map((it, j) => { const o = running; running += after(j + 1)(it); return o; });
       const outs = await Promise.all(items.slice(1).map((it, j) => rpc(MM(it.md), 'other', { key: it.key, T: it.T, salt: it.md.salt, name: it.md.name, offset: offs[j], baseProj: info[0].projectId })));
       const B = await rpc(MM(base), 'base', { key: items[0].key, T: items[0].T, ctx: outs.flatMap(o => o.ctx), hasOthers: outs.length > 0 });
-      await save(name, new Blob([B.head, ...(B.marker ? [B.marker] : []), ...outs.map(o => o.blob), B.tail]));
+      const blob = new Blob([B.head, ...(B.marker ? [B.marker] : []), ...outs.map(o => o.blob), B.tail]);
+      if (sink) sink(name, blob); else await save(name, blob);
     } finally { for (const it of items) rpc(MM(it.md), 'unprep', { key: it.key }).catch(() => {}); }
     return hit;
   }
@@ -5131,6 +5171,95 @@ self.onmessage = ev => { const d = ev.data;
       setMsg(`Opgeslagen: ${fn} (${fmtSize(zb.size)}) met ${files.length} losse IFC's, elk op zijn nieuwe plek${zeroSet() ? ' ten opzichte van het nieuwe nulpunt' : ''}. De IFC-versie van elk model blijft zoals hij was.${boxExp() || fCut() ? ' Let op: de box of het filter geldt niet voor losse IFC’s; elk model gaat er helemaal in.' : ''}`, 'good');
     } catch (e) { setMsg(e && e.code === 'declined' ? 'Opslaan geannuleerd.' : 'Exporteren lukte niet: ' + (e && e.message || e), 'bad'); }
     finally { b.disabled = false; }
+  });
+
+  /* --- vastgezette boxen (bijv. per toren) --- */
+  const boxName = n => String(n || '').replace(/[\\/:*?"<>|]+/g, '-').trim() || 'Box';
+  function renderBoxes() {
+    const L = $('boxList'); if (!L) return; $('b-once').checked = !!S.boxOnce;
+    if (!S.boxes.length) { L.innerHTML = '<p class="sub">Nog geen vastgezette boxen.</p>'; return; }
+    L.innerHTML = '<ul class="bxl">' + S.boxes.map((B, j) => `<li data-bx="${j}">
+      <div class="bxh"><input type="checkbox" data-bxon ${B.on ? 'checked' : ''} title="Box tonen in de tekening en meenemen bij Exporteer per box" aria-label="Box ${esc(B.name)} meenemen"><input type="text" data-bxname value="${esc(B.name)}" maxlength="60" aria-label="Naam van de box">
+        <button type="button" class="small" data-bxload title="Zet de 3D-box op deze vastgezette box, om hem te bekijken of aan te passen">Toon</button>
+        <button type="button" class="small" data-bxupd title="Neem de maat en plek van de huidige 3D-box over in deze vastgezette box">Bijwerken</button>
+        <button type="button" class="small" data-bxdel title="Verwijder deze vastgezette box" aria-label="Verwijder ${esc(B.name)}">✕</button></div>
+      <div class="bxs">${['X', 'Y', 'Z'].map((a, k) => `<label>Verschuiving ${a}<input type="number" step="100" inputmode="decimal" data-bxsh="${k}" value="${B.sh[k] || 0}"></label>`).join('')}</div>
+      <div class="bxi">midden ${[0, 1, 2].map(k => Math.round((B.min[k] + B.max[k]) / 2).toLocaleString('nl-NL')).join(' / ')} · maat ${[0, 1, 2].map(k => Math.round(B.max[k] - B.min[k]).toLocaleString('nl-NL')).join(' × ')} mm</div></li>`).join('') + '</ul>';
+  }
+  $('boxPin').addEventListener('click', () => {
+    if (!S.box.set && !S.box.on) { setMsg('Zet eerst de 3D-box aan en sleep of typ hem op de juiste plek; zet hem daarna vast.', 'bad'); return; }
+    let name = boxName($('b-name').value || `Box ${S.boxes.length + 1}`);
+    if (S.boxes.some(b => b.name === name)) { setMsg(`Er is al een box met de naam ${name}. Kies een andere naam.`, 'bad'); return; }
+    S.boxes.push({ name, min: S.box.min.slice(), max: S.box.max.slice(), sh: [0, 0, 0], on: true }); $('b-name').value = '';
+    renderBoxes(); requestDraw(); setMsg(`Box ${name} vastgezet. Zet de 3D-box nu op de volgende plek en zet die ook vast.`, 'good');
+  });
+  $('b-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('boxPin').click(); } });
+  $('b-once').addEventListener('change', e => { S.boxOnce = e.target.checked; });
+  $('boxList').addEventListener('click', e => {
+    const li = e.target.closest('[data-bx]'); if (!li) return; const j = +li.dataset.bx, B = S.boxes[j];
+    if (e.target.closest('[data-bxdel]')) { S.boxes.splice(j, 1); renderBoxes(); requestDraw(); setMsg(`Box ${B.name} verwijderd.`); }
+    else if (e.target.closest('[data-bxload]')) { S.box.min = B.min.slice(); S.box.max = B.max.slice(); S.box.set = true; if (!S.box.on) boxOn(true); else syncBox(); setTimeout(() => fitCorners([B.min, B.max]), 30); requestDraw(); setMsg(`3D-box staat op ${B.name}. Pas hem aan en tik dan Bijwerken om de wijziging vast te leggen.`); }
+    else if (e.target.closest('[data-bxupd]')) { if (!S.box.on) { setMsg('Zet eerst de 3D-box aan (tik Toon).', 'bad'); return; } B.min = S.box.min.slice(); B.max = S.box.max.slice(); renderBoxes(); requestDraw(); setMsg(`Box ${B.name} bijgewerkt.`, 'good'); }
+  });
+  $('boxList').addEventListener('change', e => {
+    const li = e.target.closest('[data-bx]'); if (!li) return; const B = S.boxes[+li.dataset.bx];
+    if (e.target.matches('[data-bxon]')) { B.on = e.target.checked; requestDraw(); }
+    else if (e.target.matches('[data-bxname]')) { const n = boxName(e.target.value); if (S.boxes.some(b => b !== B && b.name === n)) { setMsg(`Er is al een box met de naam ${n}.`, 'bad'); e.target.value = B.name; return; } B.name = n; e.target.value = n; requestDraw(); }
+    else if (e.target.matches('[data-bxsh]')) { const v = parseFloat(e.target.value); B.sh[+e.target.dataset.bxsh] = isFinite(v) ? v : 0; }
+  });
+  renderBoxes();
+
+  /* exporteren per vastgezette box: per box één samengevoegd bestand en/of per box elk model apart, alles in één zip */
+  $('exportBoxes').addEventListener('click', async () => {
+    const boxes = S.boxes.filter(b => b.on), inc = included();
+    if (!boxes.length) { setMsg('Er zijn nog geen vastgezette boxen (aangevinkt). Zet ze vast bij Uitsnede met 3D-box.', 'bad'); return; }
+    if (!inc.length) { setMsg('Vink eerst bij Modellen aan welke modellen mee moeten.', 'bad'); return; }
+    if (inc.some(o => !o.m.geomDone)) { setMsg('De vormen worden nog ingelezen. Wacht tot de melding onder de tekening weg is en exporteer dan opnieuw.', 'bad'); return; }
+    const how = await choose('Exporteer per box', `${boxes.length} ${boxes.length === 1 ? 'box' : 'boxen'}: ${boxes.map(b => b.name).join(', ')}.\nPer box gaat alles mee wat in of door de box valt${S.boxOnce ? ' (een element dat in meer boxen valt alleen in de eerste)' : ''}, met de verschuiving van die box. De bestandsnaam begint met de naam van de box. Alles komt in één zip.`,
+      [{ label: 'Per box één samengevoegd bestand', value: 'merge', primary: true, title: 'Bijv. Toren A_samengevoegd.ifc met alle modellen samen' },
+       { label: 'Per box elk model apart', value: 'loose', title: 'Bijv. Toren A_Constructie.ifc, Toren A_Installaties.ifc' },
+       { label: 'Allebei', value: 'both', title: 'Zowel het samengevoegde bestand als elk model apart, per box' },
+       { label: 'Annuleren', value: null, title: 'Niets exporteren' }]);
+    if (!how) return;
+    let groups = versionGroups(), conv = null;
+    if ((how === 'merge' || how === 'both') && groups.length > 1) {
+      const canConv = groups.some(g => g.schema === 'IFC2X3') && groups.every(g => /^IFC(2X3|4|4X3.*)$/.test(g.schema));
+      const pick = await choose('IFC-versies verschillen', `De modellen hebben verschillende IFC-versies (${groups.map(g => g.schema).join(', ')}). Hoe wil je per box samenvoegen?`,
+        [...(canConv ? [{ label: 'Als IFC2x3 (IFC4 eerst omzetten)', value: 'conv', primary: true }] : []), { label: 'Per versie een bestand', value: 'split', primary: !canConv }, { label: 'Annuleren', value: null }]);
+      if (!pick) return;
+      if (pick === 'conv') conv = true;
+    }
+    const b = $('exportBoxes'); b.disabled = true;
+    const files = [], used = new Set(), sink = (nm, blob) => { let n = nm, k = 2; while (used.has(n)) n = nm + '_' + k++; used.add(n); files.push({ name: n + '.ifc', data: blob }); };
+    const empty = []; let C = null;
+    try {
+      if (conv) C = await toIfc2x3(inc.filter(md => md.m.schema !== 'IFC2X3'));
+      for (const [j, B] of boxes.entries()) {
+        EXPBOX = { B, prev: S.boxOnce ? boxes.slice(0, j) : null };
+        const nb = boxName(B.name); let any = false;
+        if (how === 'merge' || how === 'both') {
+          const gs = conv ? [{ base: exportBase(), others: inc.filter(m => m !== exportBase()), schema: 'IFC2X3' }] : groups;
+          for (const g of gs) {
+            setMsg(`${B.name}: samenvoegen${gs.length > 1 ? ' (' + g.schema + ')' : ''}…`); await paint();
+            const hit = await exportGroup(g.base, g.others, nb + '_samengevoegd' + (conv ? '_IFC2X3' : gs.length > 1 ? '_' + g.schema : ''), true, conv ? (md => C.out.get(md)) : null, sink);
+            if (hit > 0) any = true;
+          }
+        }
+        if (how === 'loose' || how === 'both') for (const md of inc) {
+          if (!exportSelect(md).hit) continue;
+          setMsg(`${B.name}: ${md.name}…`); await paint();
+          if (await exportGroup(md, [], nb + '_' + stem(md.name), true, null, sink) > 0) any = true;
+        }
+        if (!any) empty.push(B.name);
+      }
+      EXPBOX = null;
+      if (!files.length) { setMsg('Geen enkele box raakt een element van de aangevinkte modellen.', 'bad'); return; }
+      setMsg(`Zip maken met ${files.length} IFC's…`); await paint();
+      const base = exportBase(), fn = stem(base ? base.name : 'modellen') + '_per_box.zip', zb = await zipMany(files);
+      await saveZip(fn, zb);
+      setMsg(`Opgeslagen: ${fn} (${fmtSize(zb.size)}) met ${files.length} IFC's: ${files.map(f => f.name).join(', ')}.${empty.length ? ` In ${empty.join(', ')} viel niets.` : ''}`, 'good');
+    } catch (e) { setMsg(e && e.code === 'declined' ? 'Opslaan geannuleerd.' : 'Exporteren per box lukte niet: ' + (e && e.message || e), 'bad'); }
+    finally { EXPBOX = null; b.disabled = false; if (C) for (const tm of C.out.values()) try { tm.worker.terminate(); } catch (e) {} }
   });
   $('exportAll').addEventListener('click', async () => {
     const base = exportBase(); if (!base || renderIssues().length) return;
