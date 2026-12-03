@@ -21,3 +21,11 @@ const out = page.replace(MARK, () => core).replace('/*__CONV__*/', () => conv).r
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist', 'index.html'), out);
 console.log(`dist/index.html gebouwd (${(out.length / 1024).toFixed(0)} kB)`);
+
+// testversie: dezelfde app met een duidelijk TEST-label, voor de aparte test-artifact. Eerst daar testen, dan pas live.
+const test = out
+  .replace('<title>IFC Positioneren</title>', '<title>TEST · IFC Positioneren</title>')
+  .replace('<span class="ver" ', '<span class="ver" style="background:#e8601c;color:#fff;border-color:#e8601c;margin-right:6px" title="Testversie: nog niet live gezet">TEST</span><span class="ver" ');
+if (test === out) { console.error('Testlabel kon niet worden geplaatst.'); process.exit(1); }
+fs.writeFileSync(path.join(root, 'dist', 'test.html'), test);
+console.log('dist/test.html gebouwd (testversie)');

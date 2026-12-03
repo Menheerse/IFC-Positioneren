@@ -67,3 +67,10 @@ npm run build    # bouwt dist/index.html (één zelfstandig bestand)
 IFC Positioneren is door B-IM Menheerse ontwikkeld voor eigen gebruik. De app wordt aangeboden zoals hij is, zonder garantie. Controleer exports altijd in je eigen BIM-software voordat je ze gebruikt.
 
 Alle rechten voorbehouden, tenzij in een LICENSE-bestand anders is aangegeven.
+
+## Testen en live zetten
+
+Er zijn twee versies van de app:
+
+- **Test** (`dist/test.html`, artifact *TEST · IFC Positioneren*): elke wijziging komt eerst hier, met een oranje TEST-label.
+- **Live** (`dist/index.html`, artifact *IFC Positioneren* en GitHub Pages): alleen bijgewerkt na akkoord. Elke live-versie krijgt een git-tag `live-vX.YY`.
