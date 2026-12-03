@@ -431,7 +431,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.57, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.57</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.58, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.58</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -704,7 +704,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.57 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.58 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -2666,7 +2666,10 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   let drawTimer = 0;
   const lazyDraw = () => { if (!drawTimer) drawTimer = setTimeout(() => { drawTimer = 0; requestDraw(); }, S.models.some(md => md.m.meshProg !== null && md.m.meshProg !== undefined) ? 1000 : 300); };   // tijdens laden niet vaker dan ~3 keer per seconde tekenen
   let rpcSeq = 0; const rpcWait = new Map();
-  function rpc(m, fn, args) { return new Promise((res, rej) => { const rid = ++rpcSeq; rpcWait.set(rid, { res, rej }); m.worker.postMessage(Object.assign({ cmd: 'call', fn, rid }, args)); }); }
+  function rpc(m, fn, args) { return new Promise((res, rej) => { const rid = ++rpcSeq; rpcWait.set(rid, { res, rej, w: m.worker, fn });
+    if (!m.worker.local && !m.worker._guard) { m.worker._guard = true; m.worker.addEventListener('error', ev => { if (ev && ev.preventDefault) ev.preventDefault(); rpcFail(m.worker, `Het inleesproces van ${m.name} is gestopt (meestal te weinig geheugen in de browser). Sluit andere tabbladen of maak het model kleiner met de 3D-box, en probeer het opnieuw.`); }); }
+    m.worker.postMessage(Object.assign({ cmd: 'call', fn, rid }, args)); }); }
+  function rpcFail(w, msg) { for (const [rid, x] of rpcWait) if (x.w === w) { rpcWait.delete(rid); x.rej(new Error(msg)); } }
   function onWorkerMsg(m, d) {
     if (d.type === 'reply') { const w = rpcWait.get(d.rid); if (w) { rpcWait.delete(d.rid); d.err ? w.rej(new Error(d.err)) : w.res(d.res); } return; }
     if (d.type === 'geo') {
@@ -5198,6 +5201,7 @@ self.onmessage = ev => { const d = ev.data;
     convW = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
     convW.onmessage = ev => { const m = ev.data, w = convWait.get(m.id); if (!w) return;
       if (m.error) { convWait.delete(m.id); w.rej(new Error(m.error)); } else if (m.done) { convWait.delete(m.id); w.res(m); } else if (w.prog) w.prog(m); };
+    convW.onerror = ev => { if (ev && ev.preventDefault) ev.preventDefault(); const err = new Error('Het omzetten naar IFC2x3 is gestopt (meestal te weinig geheugen in de browser). Probeer het met een kleiner model of een 3D-box.'); for (const w of convWait.values()) w.rej(err); convWait.clear(); try { convW.terminate(); } catch (e) {} convW = null; };
     convW.postMessage({ schemas: $('convSchemas').textContent });
     return convW;
   }
