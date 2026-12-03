@@ -403,6 +403,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 .sub2{font-size:13px;margin:14px 0 4px;font-weight:600}
 .bxl{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}
 .bxl li{border:1px solid var(--line,#ccd);border-radius:8px;padding:6px 8px;display:grid;gap:4px}
+#pdlgBody .plist .pact{display:flex;gap:6px;flex-wrap:wrap;width:100%;justify-content:flex-end}
+#pdlgBody .plist li{flex-wrap:wrap}#pdlgBody .plist li>.st{white-space:normal;text-align:right}
 .bxl li{min-width:0;max-width:100%;box-sizing:border-box}
 .bxl .bxh{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bxl .bxh input[type=text]{flex:1 1 7em;min-width:0;font-weight:600}
 .bxl .bxs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.bxl .bxs label{font-size:11px;min-width:0}.bxl .bxs input{width:100%;min-width:0;box-sizing:border-box}
@@ -429,7 +431,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.55, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.55</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.56, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.56</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -702,7 +704,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.55 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.56 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -719,7 +721,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       </ol>
       <p>De app opent met twee voorbeeldmodellen om mee te oefenen. Ze verdwijnen zodra je eigen bestanden laadt. Met <b>Nieuw project</b> begin je leeg. Je bestanden blijven op je eigen apparaat; de app stuurt niets door.</p>
       <p><b>Het scherm</b>: bovenin het logo, de titel en rechts de menu’s <b>Project</b> (Nieuw project, Project openen, Project opslaan) en <b>Help</b>. Links de tekening met daarboven één werkbalk: IFC’s laden, de bewerkfuncties (Selecteren, Verplaatsen, Punt op punt, Uitlijnen, Meten), 3D-box en Doorsnedebox, Gevuld, Kleuren, Doorsnede en het menu <b>Snap</b>. Rechtsboven in de tekening kies je het aanzicht (Boven, Voor, Zij, 3D), Zoom venster, Alles in beeld (icoon met vier hoeken) en Pan (icoon met vier pijlen). Onder de tekening staat één statusregel met uitleg bij de gekozen functie; meldingen verschijnen kort rechtsonder in de tekening (tik op de statusregel om de laatste melding nog eens te zien). Rechts staan de panelen als tabbladen: <b>Modellen</b> (met de positie van het gekozen model), <b>Boom</b>, <b>Element</b>, <b>Filter</b>, <b>Box</b> (uitsnede met 3D-box) en <b>Export</b>; de app onthoudt welk tabblad open was en springt vanzelf naar het juiste tabblad als je bijvoorbeeld een element kiest. Op een smal scherm loopt de werkbalk door over meer regels.</p>
-      <p><b>Project opslaan en openen</b>: met <b>Project opslaan</b> (menu Project, rechtsboven) bewaar je je werk als klein bestand (.ifcpos). Daarin staan welke IFC's erbij horen (naam, grootte en een vingerafdruk van de inhoud), welk het klantmodel is, de posities, draaiingen en kopieën, de verplaatste en verborgen elementen, het nulpunt, de 3D-box, de doorsnede, de filters en het aanzicht. Je kunt er de Windows-map met de IFC's bij zetten en een opmerking. De IFC's zelf zitten er niet in. Met <b>Project openen</b> kies je het .ifcpos-bestand; daarna zie je welke IFC's nodig zijn en in welke map ze stonden (met <b>Kopieer pad</b> plak je die map in het bestandsvenster). Selecteer de IFC's, gerust de hele map: de app herkent ze aan de vingerafdruk, of anders aan de naam, en zet alles terug. Is een IFC sinds het opslaan gewijzigd, dan meldt de app dat, met de wijzigingsdatum: een <b>nieuwere versie</b> (met de oude en nieuwe datum) of, als waarschuwing in rood, een <b>oudere versie</b> dan bij het opslaan (bijvoorbeeld als je per ongeluk een oud bestand kiest). Bij projecten die vóór versie 4.9 zijn opgeslagen is de oude datum niet bekend; dan staat er alleen 'gewijzigd'; ontbreekt er een, dan wordt dat model overgeslagen. De browser kan bestanden niet zelf via een pad openen, daarom wijs je ze één keer aan.</p>
+      <p><b>Project opslaan en openen</b>: met <b>Project opslaan</b> (menu Project, rechtsboven) bewaar je je werk als klein bestand (.ifcpos). Daarin staan welke IFC's erbij horen (naam, grootte en een vingerafdruk van de inhoud), welk het klantmodel is, de posities, draaiingen en kopieën, de verplaatste en verborgen elementen, het nulpunt, de 3D-box, de doorsnede, de filters en het aanzicht. Je kunt er de Windows-map met de IFC's bij zetten en een opmerking. De IFC's zelf zitten er niet in. Met <b>Project openen</b> kies je het .ifcpos-bestand; daarna zie je welke IFC's nodig zijn en in welke map ze stonden (met <b>Kopieer pad</b> plak je die map in het bestandsvenster). Selecteer de IFC's, gerust de hele map: de app herkent ze aan de vingerafdruk, of anders aan de naam, en zet alles terug. Is een IFC sinds het opslaan gewijzigd, dan meldt de app dat, met de wijzigingsdatum: een <b>nieuwere versie</b> (met de oude en nieuwe datum) of, als waarschuwing in rood, een <b>oudere versie</b> dan bij het opslaan (bijvoorbeeld als je per ongeluk een oud bestand kiest). Bij projecten die vóór versie 4.9 zijn opgeslagen is de oude datum niet bekend; dan staat er alleen 'gewijzigd'; ontbreekt er een, dan wordt dat model overgeslagen. Een browser mag geen bestanden openen via een getypt pad. Daarom kun je in Chrome of Edge de <b>map koppelen</b> (bij Project opslaan, of met <b>Map kiezen</b> bij openen): de app onthoudt die map in deze browser en laadt de IFC's bij het openen van het project automatisch (de browser vraagt soms één klik toestemming). Submappen tot drie niveaus diep worden doorzocht. Staat een IFC er niet meer, dan meldt de app dat in rood en kun je per bestand een <b>Nieuwe locatie…</b> aanwijzen of het <b>Uit project halen</b>; bij de volgende keer opslaan hoort het er dan niet meer bij. Map koppelen werkt alleen als je de app los opent (GitHub Pages), niet in het ingesloten venster van claude.ai; daar wijs je de IFC's aan zoals hierboven.</p>
       <p><b>Uitleg bij de knoppen</b>: ga met de muis op een knop staan; na een korte pauze verschijnt wat hij doet.</p>
       <p><b>Grootte</b>: samen mag je tot 2,5 GB aan IFC's laden. Is een bestand groter dan 500 MB, dan meldt de app dat het eigenlijk te zwaar is: het laden duurt dan lang en niet alles past gevuld. Lever dan liever een lichtere versie aan (per bouwdeel of discipline) of maak een uitsnede met de 3D-box. Is het maximum bereikt, dan staat dat op de knop <b>IFC's laden</b>; je kunt pas weer laden als je een model verwijdert.</p>
       <p><b>IFC-versie</b>: heeft een bestand een andere IFC-versie dan het klantmodel (bijvoorbeeld IFC4 naast IFC2X3), dan vraagt de app of je het toch wilt laden. Laad je meerdere bestanden tegelijk, dan laadt <b>Alle laden</b> dit en alle volgende bestanden met een andere versie zonder het steeds opnieuw te vragen. Je kunt het gewoon positioneren en meten; bij exporteren kies je wat er gebeurt (zie Exporteren).</p>
@@ -3686,6 +3688,28 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     try { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', buf)); return [...h.slice(0, 12)].map(x => x.toString(16).padStart(2, '0')).join(''); }
     catch (e) { let h1 = 0x811c9dc5, h2 = 0x01000193; for (let i = 0; i < buf.length; i++) { h1 = Math.imul(h1 ^ buf[i], 16777619); h2 = Math.imul(h2 + buf[i], 2246822519) ^ (h2 >>> 13); } return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0'); }
   }
+  /* Gekoppelde projectmap (File System Access, Chrome/Edge): de browser geeft geen pad, wel een 'handle' die we in IndexedDB bewaren.
+     Werkt alleen als de pagina zelf bovenaan staat (bijv. GitHub Pages), niet in een ingesloten venster zoals claude.ai. */
+  const fsOK = typeof window.showDirectoryPicker === 'function' && (() => { try { return window.top === window.self; } catch (e) { return false; } })();
+  const idb = (mode, fn) => new Promise((res, rej) => {
+    let rq; try { rq = indexedDB.open('ifcpos', 1); } catch (e) { rej(e); return; }
+    rq.onupgradeneeded = () => rq.result.createObjectStore('dirs');
+    rq.onerror = () => rej(rq.error);
+    rq.onsuccess = () => { let db, tx, r; try { db = rq.result; tx = db.transaction('dirs', mode); r = fn(tx.objectStore('dirs')); } catch (e) { try { db.close(); } catch (er) {} rej(e); return; } tx.oncomplete = () => { db.close(); res(r && 'result' in r ? r.result : undefined); }; tx.onerror = () => { db.close(); rej(tx.error); }; };
+  });
+  const dirKeys = P => [P.id ? 'id:' + P.id : null, P.name ? 'name:' + P.name : null].filter(Boolean);
+  async function dirGet(P) { for (const k of dirKeys(P)) { try { const h = await idb('readonly', st => st.get(k)); if (h) return h; } catch (e) {} } return null; }
+  async function dirPut(P, h) { for (const k of dirKeys(P)) try { await idb('readwrite', st => st.put(h, k)); } catch (e) {} }
+  async function dirPerm(h, ask) { try { const o = { mode: 'read' }; if (await h.queryPermission(o) === 'granted') return true; return ask ? (await h.requestPermission(o)) === 'granted' : false; } catch (e) { return false; } }
+  async function dirIfcs(h, depth = 3, path = '') {   // alle .ifc in de map (en submappen tot 3 diep)
+    const out = [];
+    for await (const [name, e] of h.entries()) {
+      if (e.kind === 'file' && /\.ifc$/i.test(name)) { const f = await e.getFile(); out.push(f); }
+      else if (e.kind === 'directory' && depth > 0 && !name.startsWith('.')) out.push(...await dirIfcs(e, depth - 1, path + name + '/'));
+    }
+    return out;
+  }
+  let curDir = null;   // map die bij dit project hoort (gekozen bij opslaan of openen)
   let lastProj = { name: '', folder: '', note: '' };
   try { lastProj = Object.assign(lastProj, JSON.parse(localStorage.getItem('ifcpos.proj') || '{}')); } catch (e) {}
   function projData(meta) {
@@ -3699,7 +3723,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       const hidden = m.elOff ? [...m.elOff].map(i => m.prodIds[i]) : [];
       if (moves.length || hidden.length) state.push({ file: fileIdx(m.src), part: m.src.part, moves, hidden });
     }
-    return { app: 'IFC Positioneren', kind: 'project', version: 1, saved: new Date().toISOString(), name: meta.name, folder: meta.folder, note: meta.note, files, models, state,
+    return { app: 'IFC Positioneren', kind: 'project', version: 1, id: meta.id, saved: new Date().toISOString(), name: meta.name, folder: meta.folder, note: meta.note, files, models, state,
       zero: S.zero, box: S.box, boxes: S.boxes, boxOnce: S.boxOnce, cut: S.cut, filter: { typeOff: [...S.typeOff], classOff: [...S.classOff], sysOff: [...S.sysOff], fExp: S.fExp }, colors: S.uc.map(r => ({ label: r.label, rgb: r.rgb, sel: JSON.parse(JSON.stringify(r.sel, (k, v) => v instanceof Set ? [...v] : v)) })),
       report: { on: RP.on, cols: RP.cols, items: RP.items },
       view: { view: S.view, az: S.az, el: S.el, scale: S.scale, tgt: S.tgt, shadeAll: S.shadeAll, ifcCol: S.ifcCol, kinds: S.kinds } };
@@ -3709,9 +3733,9 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     if (dl) { await dl.save({ filename, data: blob }); return true; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); return true;
   }
-  function pdlg(title, html, btns) {
+  function pdlg(title, html, btns, after) {
     return new Promise(res => {
-      const d = $('pdlg'), back = document.activeElement; $('pdlgTitle').textContent = title; $('pdlgBody').innerHTML = html;
+      const d = $('pdlg'), back = document.activeElement; $('pdlgTitle').textContent = title; $('pdlgBody').innerHTML = html; if (after) after();
       $('pdlgBtns').innerHTML = btns.map((b, k) => `<button type="button" data-k="${k}"${b.primary ? ' class="primary"' : ''}${b.id ? ` id="${b.id}"` : ''}>${esc(b.label)}</button>`).join('');
       d.hidden = false; (d.querySelector('input,textarea,button.primary') || d.querySelector('button')).focus();
       const done = v => { d.hidden = true; d.onkeydown = null; if (back && back.focus) back.focus(); res(v); };
@@ -3728,11 +3752,16 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     const v = await pdlg('Project opslaan', `
       <label>Projectnaam<input type="text" id="pj-name" value="${esc(defName)}"></label>
       <label>Map met de IFC's (Windows-pad, ter herinnering)<input type="text" id="pj-folder" placeholder="Bijvoorbeeld D:\\Projecten\\2026-014\\IFC" value="${esc(lastProj.folder)}"></label>
+      ${fsOK ? `<div class="row"><button type="button" class="small" id="pj-link">${curDir ? 'Andere map koppelen' : 'Map koppelen'}</button><span class="sub" id="pj-linkst">${curDir ? `Gekoppeld: <b>${esc(curDir.name)}</b>. Bij openen worden de IFC's hier automatisch uit geladen.` : 'Koppel de map met de IFC\u2019s, dan laadt de app ze bij het openen van het project automatisch.'}</span></div>`
+        : `<p class="sub">Automatisch laden uit een gekoppelde map kan in Chrome of Edge als je de app los opent (GitHub Pages). In dit ingesloten venster staat de browser dat niet toe.</p>`}
       <label>Opmerking (optioneel)<textarea id="pj-note">${esc(lastProj.note)}</textarea></label>
-      <p class="sub">Het projectbestand bevat geen IFC's, alleen welke bestanden erbij horen en alle instellingen: posities, kopieën, verplaatste en verborgen elementen, nulpunt, 3D-box, doorsnede, filters en aanzicht. De browser kan bestanden niet zelf via een pad openen; bij openen wijs je de IFC's in deze map aan.</p>`,
-      [{ label: 'Opslaan', primary: true, value: 'ok' }, { label: 'Annuleren', value: null }]);
+      <p class="sub">Het projectbestand bevat geen IFC's, alleen welke bestanden erbij horen en alle instellingen: posities, kopieën, verplaatste en verborgen elementen, nulpunt, 3D-box, doorsnede, filters en aanzicht. Een browser mag geen bestanden openen via een getypt pad; met een gekoppelde map lukt het wel (op deze computer, in deze browser).</p>`,
+      [{ label: 'Opslaan', primary: true, value: 'ok' }, { label: 'Annuleren', value: null }], () => {
+        const b = $('pj-link'); if (b) b.onclick = async () => { try { curDir = await window.showDirectoryPicker({ id: 'ifcpos', mode: 'read' }); $('pj-linkst').innerHTML = `Gekoppeld: <b>${esc(curDir.name)}</b>. Bij openen worden de IFC's hier automatisch uit geladen.`; if (!$('pj-folder').value.trim()) $('pj-folder').value = curDir.name; b.textContent = 'Andere map koppelen'; } catch (e) {} };
+      });
     if (!v) return;
-    const meta = { name: $('pj-name').value.trim() || defName, folder: $('pj-folder').value.trim(), note: $('pj-note').value.trim() };
+    const nm0 = $('pj-name').value.trim() || defName, meta = { id: (lastProj.id && (!lastProj.name || lastProj.name === nm0) && lastProj.id) || (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)), name: nm0, folder: $('pj-folder').value.trim(), note: $('pj-note').value.trim() };
+    if (curDir) await dirPut(meta, curDir);
     lastProj = meta; try { localStorage.setItem('ifcpos.proj', JSON.stringify(meta)); } catch (e) {}
     const data = projData(meta), fn = (meta.name.replace(/[^\w\-. ]+/g, '_').trim() || 'project') + '.ifcpos';
     try { await saveFile(fn, new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' })); setMsg(`Project opgeslagen als ${fn}: ${data.models.length} ${data.models.length === 1 ? 'model' : 'modellen'} uit ${data.files.length} ${data.files.length === 1 ? 'bestand' : 'bestanden'}.`, 'good'); }
@@ -3753,22 +3782,48 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     return age > 0 ? `nieuwere versie (gewijzigd op ${now}, was ${was})` : age < 0 ? `OUDERE versie dan bij het opslaan (${now}, was ${was})` : `gewijzigd, zelfde datum (${now})`;
   }
   async function openProject(P, fname) {
-    let picked = new Map();   // index in P.files -> { file, status }
+    let picked = new Map();   // index in P.files -> { file, status } of { removed: true }
+    let scanned = '';         // naam van de map waarin gezocht is
+    const live = () => [...picked.values()].filter(x => !x.removed).length;
     const render = () => {
-      const rows = P.files.map((x, k) => { const pk = picked.get(k); const st = !pk ? '<span class="st bad">nog niet gekozen</span>' : pk.status === 'ok' ? '<span class="st ok">gevonden</span>' : `<span class="st ${pk.age < 0 ? 'bad' : 'warn'}">${esc(verText(x, pk.file, pk.age))}</span>`;
-        return `<li><span>${esc(x.name)} <span class="st">(${fmtSize(x.size)})</span></span>${st}</li>`; }).join('');
-      const miss = P.files.length - picked.size;
+      const rows = P.files.map((x, k) => { const pk = picked.get(k);
+        const st = !pk ? `<span class="st bad">${scanned ? `niet gevonden in ${esc(scanned)}` : 'nog niet gekozen'}</span>`
+          : pk.removed ? '<span class="st">wordt uit het project gehaald</span>'
+          : pk.status === 'ok' ? `<span class="st ok">gevonden${pk.file.name !== x.name ? ` als ${esc(pk.file.name)}` : ''}</span>` : `<span class="st ${pk.age < 0 ? 'bad' : 'warn'}">${esc(verText(x, pk.file, pk.age))}${pk.file.name !== x.name ? ` (als ${esc(pk.file.name)})` : ''}</span>`;
+        const act = !pk ? `<span class="pact"><label class="btn small" title="Wijs de nieuwe plek van ${esc(x.name)} aan"><input class="vh" type="file" data-pf="${k}" accept=".ifc,.IFC">Nieuwe locatie…</label><button type="button" class="small" data-prm="${k}" title="Open het project zonder dit bestand; bij de volgende keer opslaan hoort het er niet meer bij">Uit project halen</button></span>`
+          : pk.removed ? `<span class="pact"><button type="button" class="small" data-pun="${k}" title="Toch weer meenemen">Terugzetten</button></span>`
+          : pk.status !== 'ok' ? `<span class="pact"><label class="btn small" title="Kies een ander bestand voor ${esc(x.name)}"><input class="vh" type="file" data-pf="${k}" accept=".ifc,.IFC">Ander bestand…</label></span>` : '';
+        return `<li><span>${esc(x.name)} <span class="st">(${fmtSize(x.size)})</span></span>${st}${act}</li>`; }).join('');
+      const miss = P.files.length - picked.size, gone = [...picked.values()].filter(x => x.removed).length;
       $('pdlgBody').innerHTML = `
         <p><b>${esc(P.name || fname)}</b>${P.saved ? ` <span class="sub">opgeslagen ${new Date(P.saved).toLocaleString('nl-NL')}</span>` : ''}</p>
         ${P.note ? `<p class="sub">${esc(P.note)}</p>` : ''}
         ${P.folder ? `<div class="path"><code>${esc(P.folder)}</code><button type="button" class="small" id="pj-copy" title="Kopieer het pad; plak het in het bestandsvenster om direct in de map te staan">Kopieer pad</button></div>` : ''}
         <p class="sub">Kies hieronder de IFC's van dit project (je mag de hele map selecteren; overbodige bestanden worden overgeslagen). ${P.folder ? 'Plak het gekopieerde pad bovenin het bestandsvenster om direct in de juiste map te staan.' : ''}</p>
         <ul class="plist">${rows}</ul>
-        <label class="btn small" style="display:inline-flex"><input class="vh" type="file" id="pj-files" multiple accept=".ifc,.IFC">IFC's kiezen</label>
-        <p class="sub" id="pj-status">${miss ? `${miss} van ${P.files.length} ${P.files.length === 1 ? 'bestand' : 'bestanden'} nog niet gekozen.${picked.size ? ' Je kunt ook openen zonder de ontbrekende; die modellen worden dan overgeslagen.' : ''}` : 'Alle bestanden gevonden.'}</p>`;
+        <div class="row">${fsOK ? `<button type="button" class="small primary" id="pj-dir" title="Kies de map met de IFC's; de app zoekt de bestanden zelf op en onthoudt de map voor de volgende keer">Map kiezen</button>` : ''}<label class="btn small" style="display:inline-flex"><input class="vh" type="file" id="pj-files" multiple accept=".ifc,.IFC">IFC's kiezen</label></div>
+        <p class="sub" id="pj-status">${miss ? `<b class="bad">${miss} van ${P.files.length} ${P.files.length === 1 ? 'bestand' : 'bestanden'} ${scanned ? `niet gevonden in ${esc(scanned)}` : 'nog niet gekozen'}.</b> Wijs per bestand de nieuwe locatie aan, of haal het uit het project.${live() ? ' Je kunt ook openen zonder de ontbrekende; die modellen worden dan overgeslagen.' : ''}` : gone ? `Alle bestanden gevonden of gekozen; ${gone} ${gone === 1 ? 'wordt' : 'worden'} uit het project gehaald.` : 'Alle bestanden gevonden.'}</p>`;
       const cp = $('pj-copy'); if (cp) cp.onclick = () => navigator.clipboard && navigator.clipboard.writeText(P.folder).then(() => { cp.textContent = 'Gekopieerd'; });
+      const lb = $('pj-dir'); if (lb) lb.onclick = async () => { try { const h = await window.showDirectoryPicker({ id: 'ifcpos', mode: 'read' }); await fromDir(h, true); } catch (e) {} };
+      const pl = $('pdlgBody').querySelector('.plist');
+      pl.onclick = e => { const r = e.target.closest('[data-prm]'), u = e.target.closest('[data-pun]');
+        if (r) { picked.set(+r.dataset.prm, { removed: true }); render(); upd(); } else if (u) { picked.delete(+u.dataset.pun); render(); upd(); } };
+      pl.onchange = async e => { const i = e.target.closest('[data-pf]'); if (!i || !i.files[0]) return; const k = +i.dataset.pf, x = P.files[k], file = i.files[0];
+        const ok = file.size === x.size && await fileFP(file) === x.fp; picked.set(k, ok ? { file, status: 'ok' } : { file, status: 'changed', age: verAge(x, file) }); render(); upd(); };
       $('pj-files').onchange = async ev => {
-        const fs = [...ev.target.files]; ev.target.value = ''; $('pj-status').textContent = 'Bestanden worden herkend…';
+        const fs = [...ev.target.files]; ev.target.value = ''; await match(fs);
+      };
+    };
+    const upd = () => { const b = $('pdlgBtns').querySelector('#pj-open'); if (b) b.disabled = !live(); };
+    async function fromDir(h, remember) {
+      $('pj-status').textContent = `Map ${h.name} wordt doorzocht…`; scanned = h.name;
+      let fs; try { fs = await dirIfcs(h); } catch (e) { $('pj-status').textContent = 'De map kon niet worden gelezen: ' + (e && e.message || e); return false; }
+      const before = picked.size; await match(fs);
+      if (picked.size > before || picked.size) { curDir = h; if (remember) await dirPut(P, h); }
+      return picked.size === P.files.length && [...picked.values()].every(x => x.status === 'ok');
+    }
+    async function match(fs) {
+        $('pj-status').textContent = 'Bestanden worden herkend…';
         for (const file of fs) {
           // eerst op vingerafdruk, anders op naam (en grootte)
           const cand = P.files.map((x, k) => [x, k]).filter(([x, k]) => !picked.has(k) || picked.get(k).status !== 'ok');
@@ -3778,23 +3833,34 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
           hit = cand.find(([x]) => x.name.toLowerCase() === file.name.toLowerCase());
           if (hit && !picked.has(hit[1])) picked.set(hit[1], { file, status: 'changed', age: verAge(hit[0], file) });
         }
-        render(); $('pdlgBtns').querySelector('#pj-open').disabled = !picked.size;
-      };
-    };
+        render(); upd();
+    }
+    curDir = null;
     const go = pdlg('Project openen', '', [{ label: 'Project openen', primary: true, value: 'ok', id: 'pj-open' }, { label: 'Annuleren', value: null }]);
     render(); $('pdlgBtns').querySelector('#pj-open').disabled = true;
+    // gekoppelde map: als de browser de toestemming nog heeft direct laden, anders één klik om toestemming te geven
+    const H = fsOK ? await dirGet(P) : null;
+    if (H) {
+      const auto = async ask => { if (!(await dirPerm(H, ask))) return false; const all = await fromDir(H, false); if (all) $('pdlg')._done('ok'); else if (P.files.length > picked.size) setMsg(`Niet alle IFC's staan nog in de gekoppelde map ${H.name}. Wijs de nieuwe locatie aan of haal het bestand uit het project.`, 'bad'); return true; };
+      if (!(await auto(false))) {
+        const box = document.createElement('div'); box.className = 'row';
+        box.innerHTML = `<button type="button" class="small primary" id="pj-auto">IFC's laden uit ${esc(H.name)}</button><span class="sub">Gekoppelde map; de browser vraagt één keer toestemming.</span>`;
+        $('pdlgBody').prepend(box); $('pj-auto').onclick = () => auto(true).then(ok => { if (!ok) $('pj-status').textContent = 'Geen toestemming voor de map. Kies de IFC\u2019s handmatig of kies de map opnieuw.'; });
+      }
+    }
     if (!(await go)) return;
     await restoreProject(P, picked);
   }
   async function restoreProject(P, picked) {
     newProject();
-    lastProj = { name: P.name || '', folder: P.folder || '', note: P.note || '' }; try { localStorage.setItem('ifcpos.proj', JSON.stringify(lastProj)); } catch (e) {}
+    lastProj = { id: P.id || '', name: P.name || '', folder: P.folder || '', note: P.note || '' }; try { localStorage.setItem('ifcpos.proj', JSON.stringify(lastProj)); } catch (e) {}
     const warn = [], byFile = new Map();   // bestand -> modellen die eruit gemaakt worden
     // laad de bestanden in de volgorde van het project, het klantmodel eerst
     const order = [...new Set([...P.models].sort((a, b) => b.base - a.base).map(x => x.file))];
     const loaded = new Map();   // file|part -> m
     for (const fi of order) {
       const pk = picked.get(fi), F = P.files[fi];
+      if (pk && pk.removed) continue;   // bewust uit het project gehaald
       if (!pk) { warn.push(`${F.name} is niet gekozen; de modellen daaruit zijn overgeslagen.`); continue; }
       if (pk.status !== 'ok') warn.push(pk.age < 0 ? `Let op: ${F.name} is een OUDERE versie dan bij het opslaan (${fmtDT(pk.file.lastModified)}, was ${fmtDT(F.mod)}). Kies de nieuwste versie als dat niet de bedoeling was.`
         : `${F.name} is ${pk.age > 0 ? `een nieuwere versie (gewijzigd op ${fmtDT(pk.file.lastModified)}, was ${fmtDT(F.mod)})` : 'gewijzigd sinds het project is opgeslagen'}; controleer de posities en de verplaatste elementen.`);
