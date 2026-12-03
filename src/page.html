@@ -407,6 +407,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 #pdlgBody #pj-linkst{font-size:12px;color:var(--muted)}#pdlgBody .ppaths{display:grid;gap:6px;max-height:220px;overflow:auto}#pdlgBody .ppaths label{font-size:12px}#pdlgBody .ppaths input{font-family:var(--font-mono,monospace);font-size:12px}
 #pdlgBody .plist .pact{display:flex;gap:6px;flex-wrap:wrap;width:100%;justify-content:flex-end}
 #pdlgBody .plist li{flex-wrap:wrap}#pdlgBody .plist li>.st{white-space:normal;text-align:right}
+.bxl li.edit{border-color:var(--accent,#e8601c);box-shadow:0 0 0 2px rgba(232,96,28,.25)}
 .bxl li{min-width:0;max-width:100%;box-sizing:border-box}
 .bxl .bxh{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bxl .bxh input[type=text]{flex:1 1 7em;min-width:0;font-weight:600}
 .bxl .bxs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.bxl .bxs label{font-size:11px;min-width:0}.bxl .bxs input{width:100%;min-width:0;box-sizing:border-box}
@@ -433,7 +434,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.60, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.60</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.61, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.61</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -706,7 +707,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.60 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.61 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -923,7 +924,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>Systeemkleuren werken alleen voor installaties die in het IFC aan een systeem (IfcSystem) gekoppeld zijn en waarvan het systeemtype in de ingebouwde kleurtabel staat.</li>
         <li>De app kan niet zelf in je mappen kijken; bij Project openen wijs je de IFC's één keer aan. Pas dan ziet de app of een bestand nieuwer of ouder is.</li>
         <li>Is het klantmodel (of een van de modellen) IFC2X3 en zijn er IFC4- of IFC4.3-modellen bij, dan kun je bij het exporteren kiezen voor <b>Samenvoegen als IFC2x3 (IFC4 eerst omzetten)</b>: de IFC4-modellen worden eerst omgezet naar IFC2x3 (met dezelfde omzetting als de app <i>IFC4 naar IFC2x3</i>: entiteiten die in IFC2x3 niet bestaan krijgen de dichtstbijzijnde IFC2x3-entiteit, IFC4-geometrie wordt vertaald) en daarna samengevoegd tot één IFC2x3-bestand. De IFC2x3-modellen zelf blijven ongewijzigd. Omzetten naar IFC4 kan niet.</li>
-        <li><b>Vastgezette boxen en Exporteer per box</b>: zet de 3D-box op een deel van het project (bijvoorbeeld een toren), geef een naam en tik <b>Box vastzetten</b>. Herhaal dat voor elk deel. Per vastgezette box kun je een verschuiving X/Y/Z (mm) opgeven; die geldt voor alle elementen in die box. In de tekening zie je dan de box ook op zijn nieuwe plek (streep-stippellijn, "… na verschuiving") met een pijl van de oude naar de nieuwe plek, zodat je vóór het exporteren kunt controleren waar hij terechtkomt. <b>Exporteer per box</b> maakt per box één samengevoegd bestand, elk model apart, of allebei, samen in één zip. De bestandsnaam begint met de naam van de box en een _, bijvoorbeeld <i>Toren A_samengevoegd.ifc</i> of <i>Toren A_Constructie.ifc</i>. Een element dat in of door meer boxen valt, gaat standaard in elke box mee; vink <i>alleen in de eerste box</i> aan als je dat niet wilt. Het filter (verborgen elementen weglaten) telt mee.</li>
+        <li><b>Vastgezette boxen en Exporteer per box</b>: zet de 3D-box op een deel van het project (bijvoorbeeld een toren), geef een naam en tik <b>Box vastzetten</b>. Herhaal dat voor elk deel. Om een vastgezette box te wijzigen tik je <b>Bewerk</b> in de lijst, of tik je op de naam van de box in de tekening: de 3D-box springt erop en alles wat je dan sleept of typt wordt direct in die box vastgelegd. Tik <b>Klaar</b> als je klaar bent. Per vastgezette box kun je een verschuiving X/Y/Z (mm) opgeven; die geldt voor alle elementen in die box. In de tekening zie je dan de box ook op zijn nieuwe plek (streep-stippellijn, "… na verschuiving") met een pijl van de oude naar de nieuwe plek, zodat je vóór het exporteren kunt controleren waar hij terechtkomt. <b>Exporteer per box</b> maakt per box één samengevoegd bestand, elk model apart, of allebei, samen in één zip. De bestandsnaam begint met de naam van de box en een _, bijvoorbeeld <i>Toren A_samengevoegd.ifc</i> of <i>Toren A_Constructie.ifc</i>. Een element dat in of door meer boxen valt, gaat standaard in elke box mee; vink <i>alleen in de eerste box</i> aan als je dat niet wilt. Het filter (verborgen elementen weglaten) telt mee.</li>
         <li><b>Exporteer als losse IFC's</b> maakt van elk aangevinkt model een eigen IFC op zijn nieuwe plek (verplaatsing, draaiing en het nieuwe nulpunt zijn verwerkt) en zet ze samen in één zip. Elk model houdt zijn eigen IFC-versie; de box en het filter gelden hier niet.</li>
         <li>De 3D-box kiest op het rechthoekige blok om elk object, niet op de exacte vorm.</li>
         <li>Een element verplaatsen verschuift zijn eigen plaatsing. Deelt een element zijn plaatsing met een ander object (zeldzaam), dan schuift dat object mee.</li>
@@ -970,7 +971,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   const PAL = ['#2f6fde', '#e0672a', '#1e9e77', '#b0499e', '#8a7a1c', '#d0445a'];
   const AX = { top: [0, 1], front: [0, 2], side: [1, 2] };
   const AXN = { top: 'X en Y', front: 'X en Z', side: 'Y en Z', '3d': '3D' };
-  const S = { models: [], baseId: null, selId: null, view: 'top', mode: 'move', tgt: [0, 0, 0], az: -0.6, el: 0.5, touched: false, fastUntil: 0, scale: 0.02, snap: null, mark: null, meas: null, align: null, hover: null, zw: false, shadeAll: false, ifcCol: true, selEl: null, sels: [], elHidden: 0, fTab: 'type', typeOff: new Set(), classOff: new Set(), sysOff: new Set(), uc: [], ucVer: 1, fVer: 0, fExp: false, shade: false, shadeNote: '', cut: { on: false, set: false, k: 2, pos: 0, flip: false }, box: { on: false, set: false, clip: true, exp: true, min: [0, 0, 0], max: [0, 0, 0] }, boxes: [], boxOnce: false, kinds: { end: true, mid: true, int: true, ins: true, near: true, perp: false }, zero: { p: [0, 0, 0], rot: 0 }, seq: 0, colors: 0 };
+  const S = { models: [], baseId: null, selId: null, view: 'top', mode: 'move', tgt: [0, 0, 0], az: -0.6, el: 0.5, touched: false, fastUntil: 0, scale: 0.02, snap: null, mark: null, meas: null, align: null, hover: null, zw: false, shadeAll: false, ifcCol: true, selEl: null, sels: [], elHidden: 0, fTab: 'type', typeOff: new Set(), classOff: new Set(), sysOff: new Set(), uc: [], ucVer: 1, fVer: 0, fExp: false, shade: false, shadeNote: '', cut: { on: false, set: false, k: 2, pos: 0, flip: false }, box: { on: false, set: false, clip: true, exp: true, min: [0, 0, 0], max: [0, 0, 0] }, boxes: [], boxEdit: -1, boxOnce: false, kinds: { end: true, mid: true, int: true, ins: true, near: true, perp: false }, zero: { p: [0, 0, 0], rot: 0 }, seq: 0, colors: 0 };
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   function basis() {
     if (S.view === 'top') return [[1, 0, 0], [0, 1, 0]];
@@ -1315,16 +1316,24 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(`${B.name} na verschuiving`, lp[0] + 4, lp[1] - 4);
       ctx.restore();
     }
+    S.boxLabels = [];
     for (const [j, B] of S.boxes.entries()) {
       if (!B.on) continue;
+      if (j === S.boxEdit && S.box.on) {   // wordt bewerkt: de 3D-box zelf is de box; alleen de naam erbij (klikbaar)
+        const e = boxEdges(B), lp = e.length === 8 ? e.slice(4).reduce((a, p) => p[1] < a[1] ? p : a) : [Math.min(e[0][0], e[1][0]), Math.min(e[0][1], e[1][1]) + 18];
+        ctx.save(); ctx.font = '700 12px system-ui, sans-serif'; ctx.fillStyle = C.accent; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; const t = `${B.name} (bewerken)`; ctx.fillText(t, lp[0] + 4, lp[1] - 4);
+        S.boxLabels.push({ j, x0: lp[0], x1: lp[0] + 8 + ctx.measureText(t).width, y0: lp[1] - 20, y1: lp[1] }); ctx.restore(); continue;
+      }
       ctx.save(); ctx.strokeStyle = C.accent; ctx.globalAlpha = .75; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.fillStyle = C.accent; ctx.font = '600 12px system-ui, sans-serif';
       if (S.view === '3d') {
         const c8 = []; for (const z of [B.min[2], B.max[2]]) for (const [x, y] of [[B.min[0], B.min[1]], [B.max[0], B.min[1]], [B.max[0], B.max[1]], [B.min[0], B.max[1]]]) c8.push(toScreen([x, y, z]));
         ctx.beginPath(); for (let k = 0; k < 4; k++) for (const [a, b] of [[k, (k + 1) % 4], [k + 4, (k + 1) % 4 + 4], [k, k + 4]]) { ctx.moveTo(c8[a][0], c8[a][1]); ctx.lineTo(c8[b][0], c8[b][1]); } ctx.stroke();
         const top = c8.slice(4).reduce((a, p) => p[1] < a[1] ? p : a); ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(B.name, top[0] + 4, top[1] - 4);
+        S.boxLabels.push({ j, x0: top[0], x1: top[0] + 8 + ctx.measureText(B.name).width, y0: top[1] - 20, y1: top[1] });
       } else {
         const a = AX[S.view], p = [0, 0, 0], q = [0, 0, 0]; p[a[0]] = B.min[a[0]]; p[a[1]] = B.max[a[1]]; q[a[0]] = B.max[a[0]]; q[a[1]] = B.min[a[1]];
         const s0 = toScreen(p), s1 = toScreen(q); ctx.strokeRect(s0[0], s0[1], s1[0] - s0[0], s1[1] - s0[1]); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(B.name, Math.min(s0[0], s1[0]) + 4, Math.min(s0[1], s1[1]) + 4);
+        S.boxLabels.push({ j, x0: Math.min(s0[0], s1[0]), x1: Math.min(s0[0], s1[0]) + 8 + ctx.measureText(B.name).width, y0: Math.min(s0[1], s1[1]), y1: Math.min(s0[1], s1[1]) + 20 });
       }
       ctx.restore();
     }
@@ -1888,7 +1897,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   function newProject() {
     for (const md of [...S.models]) freeModel(md); S.models = []; S.shade = false; S.shadeNote = ''; S.typeOff.clear(); S.classOff.clear(); S.sysOff.clear(); S.legSel = null; S.uc = []; S.ucVer++; S.fExp = false; S.fVer++; S.selEl = null; S.elHidden = 0; S.shadeAll = !!(shadeDefault() && gl2()); $('shadeBtn').setAttribute('aria-pressed', S.shadeAll);
     S.models = []; S.baseId = null; S.selId = null; S.colors = 0; S.snap = null; S.mark = null; S.meas = null;
-    S.zero = { p: [0, 0, 0], rot: 0 }; S.coords = []; renderCoords(); S.view = 'top'; S.mode = 'move'; S.touched = false; S.zw = false; S.cut = { on: false, set: false, k: 2, pos: 0, flip: false }; S.box = { on: false, set: false, clip: true, exp: true, min: [0, 0, 0], max: [0, 0, 0] }; S.boxes = []; S.boxOnce = false; syncBox(); renderBoxes();
+    S.zero = { p: [0, 0, 0], rot: 0 }; S.coords = []; renderCoords(); S.view = 'top'; S.mode = 'move'; S.touched = false; S.zw = false; S.cut = { on: false, set: false, k: 2, pos: 0, flip: false }; S.box = { on: false, set: false, clip: true, exp: true, min: [0, 0, 0], max: [0, 0, 0] }; S.boxes = []; S.boxEdit = -1; S.boxOnce = false; syncBox(); renderBoxes();
     askNew(false); syncZero(); renderList(); fit();
     setMsg('Nieuw project gestart. Laad eerst het klantmodel en daarna je losse IFC\u2019s.');
   }
@@ -3293,6 +3302,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     if (B.on) ['x', 'y', 'z'].forEach((n, k) => { const c = $('b-c' + n), l = $('b-l' + n);
       if (document.activeElement !== c) c.value = r1((B.min[k] + B.max[k]) / 2); if (document.activeElement !== l) l.value = r1(B.max[k] - B.min[k]); });
     boxInfo(); renderIssues();
+    if (!B.on && S.boxEdit >= 0) { S.boxEdit = -1; renderBoxes(); }
   }
   /* Welke objecten van een model raakt de box? Geeft de id's die NIET meegaan en het aantal dat wel meegaat. */
   /* Wat gaat er mee in de export: box en/of filter. */
@@ -3318,6 +3328,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   }
   let boxTimer = 0;
   function boxInfo() {
+    { const E = S.boxes[S.boxEdit]; if (E && S.box.on) { E.min = S.box.min.slice(); E.max = S.box.max.slice(); boxRowInfo(S.boxEdit); } }   // vastgezette box in bewerking volgt de 3D-box
     clearTimeout(boxTimer); if (typeof qtoSoon === 'function') qtoSoon();
     if (!S.box.on) { $('boxinfo').textContent = ''; return; }
     boxTimer = setTimeout(() => {
@@ -3911,7 +3922,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     // instellingen
     if (P.zero) { S.zero = { p: (P.zero.p || [0, 0, 0]).slice(), rot: P.zero.rot || 0 }; syncZero(); }
     if (P.box) { S.box = { on: !!P.box.on, set: !!P.box.set, clip: P.box.clip !== false, exp: P.box.exp !== false, min: (P.box.min || [0, 0, 0]).slice(), max: (P.box.max || [0, 0, 0]).slice() }; syncBox(); }
-    S.boxes = Array.isArray(P.boxes) ? P.boxes.filter(b => b && Array.isArray(b.min) && Array.isArray(b.max)).map(b => ({ name: String(b.name || 'Box'), min: b.min.slice(0, 3), max: b.max.slice(0, 3), sh: Array.isArray(b.sh) ? b.sh.slice(0, 3).map(v => +v || 0) : [0, 0, 0], on: b.on !== false })) : []; S.boxOnce = !!P.boxOnce; renderBoxes();
+    S.boxes = Array.isArray(P.boxes) ? P.boxes.filter(b => b && Array.isArray(b.min) && Array.isArray(b.max)).map(b => ({ name: String(b.name || 'Box'), min: b.min.slice(0, 3), max: b.max.slice(0, 3), sh: Array.isArray(b.sh) ? b.sh.slice(0, 3).map(v => +v || 0) : [0, 0, 0], on: b.on !== false })) : []; S.boxOnce = !!P.boxOnce; S.boxEdit = -1; renderBoxes();
     if (P.cut) { S.cut = Object.assign({ on: false, set: false, k: 2, pos: 0, flip: false }, P.cut); }
     S.uc = Array.isArray(P.colors) ? P.colors.filter(r => r && r.sel && typeof r.rgb === 'number').map(r => ({ label: r.label || 'eigen kleur', rgb: r.rgb, sel: r.sel.guid ? { ...r.sel, guid: new Set(r.sel.guid) } : r.sel })) : []; S.ucVer++;
     if (P.report && Array.isArray(P.report.cols)) { RP.on = !!P.report.on; RP.cols = rpCols(P.report.cols); RP.items = !!P.report.items; RP.sort = null; rpStore(); rpModeSync(); }
@@ -5281,28 +5292,44 @@ self.onmessage = ev => { const d = ev.data;
   function renderBoxes() {
     const L = $('boxList'); if (!L) return; $('b-once').checked = !!S.boxOnce;
     if (!S.boxes.length) { L.innerHTML = '<p class="sub">Nog geen vastgezette boxen.</p>'; return; }
-    L.innerHTML = '<ul class="bxl">' + S.boxes.map((B, j) => `<li data-bx="${j}">
+    L.innerHTML = '<ul class="bxl">' + S.boxes.map((B, j) => `<li data-bx="${j}"${j === S.boxEdit ? ' class="edit"' : ''}>
       <div class="bxh"><input type="checkbox" data-bxon ${B.on ? 'checked' : ''} title="Box tonen in de tekening en meenemen bij Exporteer per box" aria-label="Box ${esc(B.name)} meenemen"><input type="text" data-bxname value="${esc(B.name)}" maxlength="60" aria-label="Naam van de box">
-        <button type="button" class="small" data-bxload title="Zet de 3D-box op deze vastgezette box, om hem te bekijken of aan te passen">Toon</button>
-        <button type="button" class="small" data-bxupd title="Neem de maat en plek van de huidige 3D-box over in deze vastgezette box">Bijwerken</button>
+        <button type="button" class="small${j === S.boxEdit ? ' primary' : ''}" data-bxload title="${j === S.boxEdit ? 'Klaar met bewerken' : 'Selecteer deze box om hem aan te passen: sleep de pijlen in de tekening of typ midden en maat; de wijziging wordt direct vastgelegd'}">${j === S.boxEdit ? 'Klaar' : 'Bewerk'}</button>
         <button type="button" class="small" data-bxdel title="Verwijder deze vastgezette box" aria-label="Verwijder ${esc(B.name)}">✕</button></div>
       <div class="bxs">${['X', 'Y', 'Z'].map((a, k) => `<label title="Verschuiving in ${a}-richting in mm (coördinaten van het klantmodel)">Verschuiving ${a}<input type="number" step="100" inputmode="decimal" data-bxsh="${k}" value="${B.sh[k] || 0}"></label>`).join('')}</div>
-      <div class="bxi">midden ${[0, 1, 2].map(k => Math.round((B.min[k] + B.max[k]) / 2).toLocaleString('nl-NL')).join(' / ')} · maat ${[0, 1, 2].map(k => Math.round(B.max[k] - B.min[k]).toLocaleString('nl-NL')).join(' × ')} mm</div></li>`).join('') + '</ul>';
+      ${j === S.boxEdit ? '<div class="bxi"><b>Wordt bewerkt</b>: sleep de oranje pijlen in de tekening of pas midden en maat aan bij Uitsnede met 3D-box.</div>' : ''}<div class="bxi" data-bxinfo>midden ${[0, 1, 2].map(k => Math.round((B.min[k] + B.max[k]) / 2).toLocaleString('nl-NL')).join(' / ')} · maat ${[0, 1, 2].map(k => Math.round(B.max[k] - B.min[k]).toLocaleString('nl-NL')).join(' × ')} mm</div></li>`).join('') + '</ul>';
   }
+  function boxRowInfo(j) {
+    const B = S.boxes[j], el = document.querySelector(`[data-bx="${j}"] [data-bxinfo]`); if (!B || !el) return;
+    el.textContent = `midden ${[0, 1, 2].map(k => Math.round((B.min[k] + B.max[k]) / 2).toLocaleString('nl-NL')).join(' / ')} · maat ${[0, 1, 2].map(k => Math.round(B.max[k] - B.min[k]).toLocaleString('nl-NL')).join(' × ')} mm`;
+  }
+  function boxEdit(j) {   // vastgezette box selecteren om te bewerken (j = -1: stoppen)
+    if (j === S.boxEdit || j < 0) { const was = S.boxes[S.boxEdit]; S.boxEdit = -1; renderBoxes(); requestDraw(); if (was) setMsg(`Box ${was.name} is aangepast en vastgelegd.`, 'good'); return; }
+    const B = S.boxes[j]; S.boxEdit = j; B.on = true;
+    S.box.min = B.min.slice(); S.box.max = B.max.slice(); S.box.set = true;
+    if (!S.box.on) boxOn(true); else syncBox();
+    renderBoxes(); openSec($('boxList')); setTimeout(() => fitCorners([B.min, B.max]), 30); requestDraw();
+    setMsg(`Box ${B.name} geselecteerd. Sleep de oranje pijlen of typ midden en maat; de wijziging wordt direct vastgelegd. Tik Klaar als je klaar bent.`);
+  }
+  // klik op de naam van een vastgezette box in de tekening: selecteren om te bewerken
+  cv.addEventListener('pointerdown', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const h = (S.boxLabels || []).find(L => x >= L.x0 && x <= L.x1 && y >= L.y0 && y <= L.y1); if (!h) return;
+    e.stopImmediatePropagation(); e.preventDefault(); boxEdit(h.j);
+  }, true);
   $('boxPin').addEventListener('click', () => {
     if (!S.box.set && !S.box.on) { setMsg('Zet eerst de 3D-box aan en sleep of typ hem op de juiste plek; zet hem daarna vast.', 'bad'); return; }
     let name = boxName($('b-name').value || `Box ${S.boxes.length + 1}`);
     if (S.boxes.some(b => b.name === name)) { setMsg(`Er is al een box met de naam ${name}. Kies een andere naam.`, 'bad'); return; }
-    S.boxes.push({ name, min: S.box.min.slice(), max: S.box.max.slice(), sh: [0, 0, 0], on: true }); $('b-name').value = '';
+    S.boxEdit = -1; S.boxes.push({ name, min: S.box.min.slice(), max: S.box.max.slice(), sh: [0, 0, 0], on: true }); $('b-name').value = '';
     renderBoxes(); requestDraw(); setMsg(`Box ${name} vastgezet. Zet de 3D-box nu op de volgende plek en zet die ook vast.`, 'good');
   });
   $('b-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('boxPin').click(); } });
   $('b-once').addEventListener('change', e => { S.boxOnce = e.target.checked; });
   $('boxList').addEventListener('click', e => {
     const li = e.target.closest('[data-bx]'); if (!li) return; const j = +li.dataset.bx, B = S.boxes[j];
-    if (e.target.closest('[data-bxdel]')) { S.boxes.splice(j, 1); renderBoxes(); requestDraw(); setMsg(`Box ${B.name} verwijderd.`); }
-    else if (e.target.closest('[data-bxload]')) { S.box.min = B.min.slice(); S.box.max = B.max.slice(); S.box.set = true; if (!S.box.on) boxOn(true); else syncBox(); setTimeout(() => fitCorners([B.min, B.max]), 30); requestDraw(); setMsg(`3D-box staat op ${B.name}. Pas hem aan en tik dan Bijwerken om de wijziging vast te leggen.`); }
-    else if (e.target.closest('[data-bxupd]')) { if (!S.box.on) { setMsg('Zet eerst de 3D-box aan (tik Toon).', 'bad'); return; } B.min = S.box.min.slice(); B.max = S.box.max.slice(); renderBoxes(); requestDraw(); setMsg(`Box ${B.name} bijgewerkt.`, 'good'); }
+    if (e.target.closest('[data-bxdel]')) { if (S.boxEdit === j) S.boxEdit = -1; else if (S.boxEdit > j) S.boxEdit--; S.boxes.splice(j, 1); renderBoxes(); requestDraw(); setMsg(`Box ${B.name} verwijderd.`); }
+    else if (e.target.closest('[data-bxload]')) boxEdit(j);
   });
   $('boxList').addEventListener('input', e => {
     if (!e.target.matches('[data-bxsh]')) return; const li = e.target.closest('[data-bx]'), B = S.boxes[+li.dataset.bx], v = parseFloat(e.target.value);
