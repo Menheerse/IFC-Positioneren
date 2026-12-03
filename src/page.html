@@ -429,7 +429,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.54, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.54</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.55, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.55</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -702,7 +702,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.54 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.55 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -919,7 +919,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>Systeemkleuren werken alleen voor installaties die in het IFC aan een systeem (IfcSystem) gekoppeld zijn en waarvan het systeemtype in de ingebouwde kleurtabel staat.</li>
         <li>De app kan niet zelf in je mappen kijken; bij Project openen wijs je de IFC's één keer aan. Pas dan ziet de app of een bestand nieuwer of ouder is.</li>
         <li>Is het klantmodel (of een van de modellen) IFC2X3 en zijn er IFC4- of IFC4.3-modellen bij, dan kun je bij het exporteren kiezen voor <b>Samenvoegen als IFC2x3 (IFC4 eerst omzetten)</b>: de IFC4-modellen worden eerst omgezet naar IFC2x3 (met dezelfde omzetting als de app <i>IFC4 naar IFC2x3</i>: entiteiten die in IFC2x3 niet bestaan krijgen de dichtstbijzijnde IFC2x3-entiteit, IFC4-geometrie wordt vertaald) en daarna samengevoegd tot één IFC2x3-bestand. De IFC2x3-modellen zelf blijven ongewijzigd. Omzetten naar IFC4 kan niet.</li>
-        <li><b>Vastgezette boxen en Exporteer per box</b>: zet de 3D-box op een deel van het project (bijvoorbeeld een toren), geef een naam en tik <b>Box vastzetten</b>. Herhaal dat voor elk deel. Per vastgezette box kun je een verschuiving X/Y/Z opgeven; die geldt voor alle elementen in die box. <b>Exporteer per box</b> maakt per box één samengevoegd bestand, elk model apart, of allebei, samen in één zip. De bestandsnaam begint met de naam van de box en een _, bijvoorbeeld <i>Toren A_samengevoegd.ifc</i> of <i>Toren A_Constructie.ifc</i>. Een element dat in of door meer boxen valt, gaat standaard in elke box mee; vink <i>alleen in de eerste box</i> aan als je dat niet wilt. Het filter (verborgen elementen weglaten) telt mee.</li>
+        <li><b>Vastgezette boxen en Exporteer per box</b>: zet de 3D-box op een deel van het project (bijvoorbeeld een toren), geef een naam en tik <b>Box vastzetten</b>. Herhaal dat voor elk deel. Per vastgezette box kun je een verschuiving X/Y/Z (mm) opgeven; die geldt voor alle elementen in die box. In de tekening zie je dan de box ook op zijn nieuwe plek (streep-stippellijn, "… na verschuiving") met een pijl van de oude naar de nieuwe plek, zodat je vóór het exporteren kunt controleren waar hij terechtkomt. <b>Exporteer per box</b> maakt per box één samengevoegd bestand, elk model apart, of allebei, samen in één zip. De bestandsnaam begint met de naam van de box en een _, bijvoorbeeld <i>Toren A_samengevoegd.ifc</i> of <i>Toren A_Constructie.ifc</i>. Een element dat in of door meer boxen valt, gaat standaard in elke box mee; vink <i>alleen in de eerste box</i> aan als je dat niet wilt. Het filter (verborgen elementen weglaten) telt mee.</li>
         <li><b>Exporteer als losse IFC's</b> maakt van elk aangevinkt model een eigen IFC op zijn nieuwe plek (verplaatsing, draaiing en het nieuwe nulpunt zijn verwerkt) en zet ze samen in één zip. Elk model houdt zijn eigen IFC-versie; de box en het filter gelden hier niet.</li>
         <li>De 3D-box kiest op het rechthoekige blok om elk object, niet op de exacte vorm.</li>
         <li>Een element verplaatsen verschuift zijn eigen plaatsing. Deelt een element zijn plaatsing met een ander object (zeldzaam), dan schuift dat object mee.</li>
@@ -1293,6 +1293,24 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       }
     }
     // vastgezette boxen: dun gestippeld met naam
+    const boxEdges = (B, z) => {   // 8 hoekpunten op het scherm (3D) of de rechthoek (aanzicht)
+      if (S.view === '3d') { const c8 = []; for (const zz of [B.min[2], B.max[2]]) for (const [x, y] of [[B.min[0], B.min[1]], [B.max[0], B.min[1]], [B.max[0], B.max[1]], [B.min[0], B.max[1]]]) c8.push(toScreen([x, y, zz])); return c8; }
+      const a = AX[S.view], p = [0, 0, 0], q = [0, 0, 0]; p[a[0]] = B.min[a[0]]; p[a[1]] = B.max[a[1]]; q[a[0]] = B.max[a[0]]; q[a[1]] = B.min[a[1]]; return [toScreen(p), toScreen(q)];
+    };
+    const strokeBox = e => { if (e.length === 8) { ctx.beginPath(); for (let k = 0; k < 4; k++) for (const [a, b] of [[k, (k + 1) % 4], [k + 4, (k + 1) % 4 + 4], [k, k + 4]]) { ctx.moveTo(e[a][0], e[a][1]); ctx.lineTo(e[b][0], e[b][1]); } ctx.stroke(); } else ctx.strokeRect(e[0][0], e[0][1], e[1][0] - e[0][0], e[1][1] - e[0][1]); };
+    // voorbeeld van de verschuiving: de box op zijn nieuwe plek, met een pijl van midden naar midden
+    for (const B of S.boxes) {
+      const sh = B.sh || [0, 0, 0]; if (!B.on || !(Math.abs(sh[0]) + Math.abs(sh[1]) + Math.abs(sh[2]) > 1e-9)) continue;
+      const N = { min: B.min.map((v, k) => v + sh[k]), max: B.max.map((v, k) => v + sh[k]) }, e = boxEdges(N);
+      ctx.save(); ctx.strokeStyle = C.accent; ctx.fillStyle = C.accent; ctx.lineWidth = 1.5; ctx.setLineDash([8, 3, 2, 3]); ctx.globalAlpha = .9; strokeBox(e);
+      if (e.length === 2) { ctx.globalAlpha = .08; ctx.fillRect(e[0][0], e[0][1], e[1][0] - e[0][0], e[1][1] - e[0][1]); ctx.globalAlpha = .9; }
+      const c0 = toScreen([0, 1, 2].map(k => (B.min[k] + B.max[k]) / 2)), c1 = toScreen([0, 1, 2].map(k => (N.min[k] + N.max[k]) / 2)), L = Math.hypot(c1[0] - c0[0], c1[1] - c0[1]);
+      if (L > 12) { const ux = (c1[0] - c0[0]) / L, uy = (c1[1] - c0[1]) / L; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(c0[0], c0[1]); ctx.lineTo(c1[0], c1[1]); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(c1[0], c1[1]); ctx.lineTo(c1[0] - ux * 12 - uy * 6, c1[1] - uy * 12 + ux * 6); ctx.lineTo(c1[0] - ux * 12 + uy * 6, c1[1] - uy * 12 - ux * 6); ctx.closePath(); ctx.fill(); }
+      const lp = e.length === 8 ? e.slice(4).reduce((a, p) => p[1] < a[1] ? p : a) : [Math.min(e[0][0], e[1][0]), Math.min(e[0][1], e[1][1]) + 16];
+      ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(`${B.name} na verschuiving`, lp[0] + 4, lp[1] - 4);
+      ctx.restore();
+    }
     for (const [j, B] of S.boxes.entries()) {
       if (!B.on) continue;
       ctx.save(); ctx.strokeStyle = C.accent; ctx.globalAlpha = .75; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.fillStyle = C.accent; ctx.font = '600 12px system-ui, sans-serif';
@@ -5183,7 +5201,7 @@ self.onmessage = ev => { const d = ev.data;
         <button type="button" class="small" data-bxload title="Zet de 3D-box op deze vastgezette box, om hem te bekijken of aan te passen">Toon</button>
         <button type="button" class="small" data-bxupd title="Neem de maat en plek van de huidige 3D-box over in deze vastgezette box">Bijwerken</button>
         <button type="button" class="small" data-bxdel title="Verwijder deze vastgezette box" aria-label="Verwijder ${esc(B.name)}">✕</button></div>
-      <div class="bxs">${['X', 'Y', 'Z'].map((a, k) => `<label>Verschuiving ${a}<input type="number" step="100" inputmode="decimal" data-bxsh="${k}" value="${B.sh[k] || 0}"></label>`).join('')}</div>
+      <div class="bxs">${['X', 'Y', 'Z'].map((a, k) => `<label title="Verschuiving in ${a}-richting in mm (coördinaten van het klantmodel)">Verschuiving ${a}<input type="number" step="100" inputmode="decimal" data-bxsh="${k}" value="${B.sh[k] || 0}"></label>`).join('')}</div>
       <div class="bxi">midden ${[0, 1, 2].map(k => Math.round((B.min[k] + B.max[k]) / 2).toLocaleString('nl-NL')).join(' / ')} · maat ${[0, 1, 2].map(k => Math.round(B.max[k] - B.min[k]).toLocaleString('nl-NL')).join(' × ')} mm</div></li>`).join('') + '</ul>';
   }
   $('boxPin').addEventListener('click', () => {
@@ -5201,11 +5219,15 @@ self.onmessage = ev => { const d = ev.data;
     else if (e.target.closest('[data-bxload]')) { S.box.min = B.min.slice(); S.box.max = B.max.slice(); S.box.set = true; if (!S.box.on) boxOn(true); else syncBox(); setTimeout(() => fitCorners([B.min, B.max]), 30); requestDraw(); setMsg(`3D-box staat op ${B.name}. Pas hem aan en tik dan Bijwerken om de wijziging vast te leggen.`); }
     else if (e.target.closest('[data-bxupd]')) { if (!S.box.on) { setMsg('Zet eerst de 3D-box aan (tik Toon).', 'bad'); return; } B.min = S.box.min.slice(); B.max = S.box.max.slice(); renderBoxes(); requestDraw(); setMsg(`Box ${B.name} bijgewerkt.`, 'good'); }
   });
+  $('boxList').addEventListener('input', e => {
+    if (!e.target.matches('[data-bxsh]')) return; const li = e.target.closest('[data-bx]'), B = S.boxes[+li.dataset.bx], v = parseFloat(e.target.value);
+    B.sh[+e.target.dataset.bxsh] = isFinite(v) ? v : 0; requestDraw();
+  });
   $('boxList').addEventListener('change', e => {
     const li = e.target.closest('[data-bx]'); if (!li) return; const B = S.boxes[+li.dataset.bx];
     if (e.target.matches('[data-bxon]')) { B.on = e.target.checked; requestDraw(); }
     else if (e.target.matches('[data-bxname]')) { const n = boxName(e.target.value); if (S.boxes.some(b => b !== B && b.name === n)) { setMsg(`Er is al een box met de naam ${n}.`, 'bad'); e.target.value = B.name; return; } B.name = n; e.target.value = n; requestDraw(); }
-    else if (e.target.matches('[data-bxsh]')) { const v = parseFloat(e.target.value); B.sh[+e.target.dataset.bxsh] = isFinite(v) ? v : 0; }
+    else if (e.target.matches('[data-bxsh]')) { const v = parseFloat(e.target.value); B.sh[+e.target.dataset.bxsh] = isFinite(v) ? v : 0; requestDraw(); }
   });
   renderBoxes();
 
