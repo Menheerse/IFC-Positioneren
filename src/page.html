@@ -421,7 +421,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.51, 2 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.51</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.52, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.52</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -689,7 +689,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.51 · 02-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.52 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -709,7 +709,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <p><b>Project opslaan en openen</b>: met <b>Project opslaan</b> (menu Project, rechtsboven) bewaar je je werk als klein bestand (.ifcpos). Daarin staan welke IFC's erbij horen (naam, grootte en een vingerafdruk van de inhoud), welk het klantmodel is, de posities, draaiingen en kopieën, de verplaatste en verborgen elementen, het nulpunt, de 3D-box, de doorsnede, de filters en het aanzicht. Je kunt er de Windows-map met de IFC's bij zetten en een opmerking. De IFC's zelf zitten er niet in. Met <b>Project openen</b> kies je het .ifcpos-bestand; daarna zie je welke IFC's nodig zijn en in welke map ze stonden (met <b>Kopieer pad</b> plak je die map in het bestandsvenster). Selecteer de IFC's, gerust de hele map: de app herkent ze aan de vingerafdruk, of anders aan de naam, en zet alles terug. Is een IFC sinds het opslaan gewijzigd, dan meldt de app dat, met de wijzigingsdatum: een <b>nieuwere versie</b> (met de oude en nieuwe datum) of, als waarschuwing in rood, een <b>oudere versie</b> dan bij het opslaan (bijvoorbeeld als je per ongeluk een oud bestand kiest). Bij projecten die vóór versie 4.9 zijn opgeslagen is de oude datum niet bekend; dan staat er alleen 'gewijzigd'; ontbreekt er een, dan wordt dat model overgeslagen. De browser kan bestanden niet zelf via een pad openen, daarom wijs je ze één keer aan.</p>
       <p><b>Uitleg bij de knoppen</b>: ga met de muis op een knop staan; na een korte pauze verschijnt wat hij doet.</p>
       <p><b>Grootte</b>: samen mag je tot 2,5 GB aan IFC's laden. Is een bestand groter dan 500 MB, dan meldt de app dat het eigenlijk te zwaar is: het laden duurt dan lang en niet alles past gevuld. Lever dan liever een lichtere versie aan (per bouwdeel of discipline) of maak een uitsnede met de 3D-box. Is het maximum bereikt, dan staat dat op de knop <b>IFC's laden</b>; je kunt pas weer laden als je een model verwijdert.</p>
-      <p><b>IFC-versie</b>: heeft een bestand een andere IFC-versie dan het klantmodel (bijvoorbeeld IFC4 naast IFC2X3), dan vraagt de app of je het toch wilt laden. Je kunt het gewoon positioneren en meten; bij exporteren kies je wat er gebeurt (zie Exporteren).</p>
+      <p><b>IFC-versie</b>: heeft een bestand een andere IFC-versie dan het klantmodel (bijvoorbeeld IFC4 naast IFC2X3), dan vraagt de app of je het toch wilt laden. Laad je meerdere bestanden tegelijk, dan laadt <b>Alle laden</b> dit en alle volgende bestanden met een andere versie zonder het steeds opnieuw te vragen. Je kunt het gewoon positioneren en meten; bij exporteren kies je wat er gebeurt (zie Exporteren).</p>
       <p>Bestanden worden op de achtergrond ingelezen: je kunt ondertussen doorwerken en het model verschijnt stap voor stap. Onder de tekening staat hoe ver dat is.</p>
 
       <h3 id="h-kijken">2. Kijken</h3>
@@ -4929,8 +4929,9 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       };
     });
   }
-  const ask = text => choose('IFC-versie wijkt af', text, [
+  const ask = (text, more) => choose('IFC-versie wijkt af', text, [
     { label: 'Toch laden', value: true, primary: true, title: 'Laad het bestand toch, ook al is de IFC-versie anders' },
+    ...(more ? [{ label: 'Alle laden', value: 'all', title: 'Laad dit en alle volgende bestanden met een andere IFC-versie, zonder het nog te vragen' }] : []),
     { label: 'Annuleren', value: false, title: 'Laad dit bestand niet' }]);
 
   /* --- laden --- */
@@ -4947,7 +4948,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   async function addFiles(files, opts) {
     const errs = [], notes = [], skipped = []; let ok = 0;
     // wat nog geladen gaat worden telt al mee voor 'zwaar', zodat het gevuld opbouwen niet al begint voordat alles binnen is
-    const FL = [...files];
+    const FL = [...files]; let allOk = false;   // 'Alle laden': niet meer vragen bij een andere IFC-versie
     for (const [fi, f] of FL.entries()) {
       S.pendingBytes = FL.slice(fi).reduce((t, x) => t + (x.size || 0), 0);
       const used = usedBytes();
@@ -4970,7 +4971,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
           const bs = byId(S.baseId);
           if (bs && !bs.demo && m.schema !== bs.m.schema && !(opts && opts.quiet)) {
             setMsg('');
-            const go = await ask(`${part.name} is ${m.schema}. Het klantmodel (${bs.name}) is ${bs.m.schema}. Je kunt het model gewoon laden, positioneren en meten. Bij het exporteren kies je dan: aparte IFC's per versie maken, of alleen de modellen van één versie samenvoegen.`);
+            const go = allOk || await ask(`${part.name} is ${m.schema}. Het klantmodel (${bs.name}) is ${bs.m.schema}. Je kunt het model gewoon laden, positioneren en meten. Bij het exporteren kies je dan: aparte IFC's per versie maken, of alleen de modellen van één versie samenvoegen.`, fi < FL.length - 1 || pk < parts.length - 1);
+            if (go === 'all') allOk = true;
             if (!go) { skipped.push(part.name); try { m.worker.terminate(); } catch (e) {} continue; }
             notes.push(`${part.name} is geladen als ${m.schema}; het klantmodel is ${bs.m.schema}. Bij exporteren krijg je de keuze om per versie een aparte IFC te maken.`);
           }
