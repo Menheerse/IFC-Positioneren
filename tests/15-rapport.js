@@ -20,3 +20,17 @@ const D = IFC.ilsData(m);
 assert(D.flags.length === m.prodIds.length && D.storeys.length > 0, 'ILS-gegevens per element en bouwlagen (' + D.storeys.length + ')');
 assert(D.st.every(k => k >= -1 && k < D.storeys.length), 'bouwlaag per element verwijst naar een bestaande bouwlaag');
 assert(typeof D.project === 'string' && D.counts.building >= 1, 'project en gebouw gevonden');
+
+// randen voor snappen in 3D: een balk/kolom (12 driehoeken) geeft 12 randen, zonder diagonalen
+{
+  const IFC = require('../src/core.js');
+  const P = (x, y, z) => [x, y, z];
+  const box = [P(0,0,0),P(1,0,0),P(1,1,0),P(0,1,0),P(0,0,1),P(1,0,1),P(1,1,1),P(0,1,1)];
+  const F = [[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]];
+  const g = new Float32Array(F.length * 18);
+  F.forEach((f, t) => { const [a, b, c] = f.map(i => box[i]); const u = [b[0]-a[0],b[1]-a[1],b[2]-a[2]], v = [c[0]-a[0],c[1]-a[1],c[2]-a[2]]; const n = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]]; const l = Math.hypot(...n);
+    [a, b, c].forEach((p, j) => { g.set([p[0]*1000, p[1]*1000, p[2]*1000, n[0]/l, n[1]/l, n[2]/l], t * 18 + j * 6); }); });
+  const r = IFC.featureEdges(g, [0, 0, 0]);
+  if (r.seg.length / 6 !== 12) throw new Error('featureEdges: verwacht 12 randen, kreeg ' + r.seg.length / 6);
+  console.log('  ok  randen voor 3D-snappen (kubus: 12 randen, geen diagonalen)');
+}

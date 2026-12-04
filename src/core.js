@@ -942,6 +942,25 @@ const IFC = (() => {
     };
   }
 
+  /* Randen van één element voor snappen in 3D: uit de driehoeken (stride 6: positie + normaal) de buitenranden en de
+     knikken (hoek > ~8°) halen; diagonalen binnen een plat vlak vallen weg. Uitvoer: lijnstukken t.o.v. O (mm). */
+  function featureEdges(g, O) {
+    const n = g ? g.length / 18 : 0, E = new Map(), q = v => Math.round(v * 2);
+    if (!n || n > 200000) return { O, seg: new Float32Array(0) };
+    const key = (a, b) => { const ka = q(g[a]) + ',' + q(g[a + 1]) + ',' + q(g[a + 2]), kb = q(g[b]) + ',' + q(g[b + 1]) + ',' + q(g[b + 2]); return ka === kb ? null : ka < kb ? ka + '|' + kb : kb + '|' + ka; };
+    for (let t = 0; t < n; t++) {
+      const o = t * 18, nx = g[o + 3], ny = g[o + 4], nz = g[o + 5];
+      for (const [a, b] of [[o, o + 6], [o + 6, o + 12], [o + 12, o]]) {
+        const k = key(a, b); if (!k) continue;
+        const e = E.get(k);
+        if (!e) E.set(k, { a, b, nx, ny, nz, c: 1, f: false });
+        else { e.c++; if (e.nx * nx + e.ny * ny + e.nz * nz < 0.99) e.f = true; }
+      }
+    }
+    const out = [];
+    for (const e of E.values()) if (e.c === 1 || e.f) out.push(g[e.a], g[e.a + 1], g[e.a + 2], g[e.b], g[e.b + 1], g[e.b + 2]);
+    return { O, seg: new Float32Array(out) };
+  }
   function packMesh(t, O) {
     const n = t.length / 9, out = new Float32Array(n * 18);
     for (let k = 0; k < n; k++) {
@@ -2524,6 +2543,6 @@ const IFC = (() => {
     memo.set(C.name, res); return res;
   }
 
-  return { load, split, geometry, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, propPresence, colourExport, idsCheck, sameType, discInfo, quantities, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
+  return { load, split, geometry, featureEdges, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, propPresence, colourExport, idsCheck, sameType, discInfo, quantities, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
 })();
 if (typeof module !== 'undefined') module.exports = IFC;

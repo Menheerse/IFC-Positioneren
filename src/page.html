@@ -436,7 +436,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.64, 3 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.64</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.65, 4 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.65</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -710,7 +710,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.64 · 03-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.65 · 04-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -1410,6 +1410,48 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   }
   /* Coördinaat aflezen: punt tikken (met snap), X/Y/Z tonen in klantmodel, export en RD. */
   /* Punt in 3D: een hoek-, eind- of randpunt als dat zichtbaar is (niet achter een vlak), anders het punt op het vlak. */
+  /* Snappen in 3D op de echte randen van het aangewezen element: hoekpunt, midden van een rand of op de rand.
+     De randen komen uit de vorm van het element (worker), per element bewaard; alleen zichtbare punten tellen. */
+  const edgeCache = new Map();
+  let edgeRetry = null;
+  function elEdges(md, i, wait) {
+    const k = md.id + ':' + i, c = edgeCache.get(k);
+    if (c && !c.then) return c;
+    if (c) return wait ? c : null;
+    const pr = rpc(md.m, 'elmesh', { i }).then(r => { edgeCache.set(k, r); if (edgeCache.size > 300) edgeCache.delete(edgeCache.keys().next().value); if (edgeRetry) edgeRetry(); return r; }, () => { edgeCache.delete(k); return null; });
+    edgeCache.set(k, pr); return wait ? pr : null;
+  }
+  function edgeSnap(surf, E, sx, sy) {
+    const md = surf.md, i = surf.i, t = tf(md), od = md.m.offData, ox = od ? od[i * 4] : 0, oy = od ? od[i * 4 + 1] : 0, oz = od ? od[i * 4 + 2] : 0;
+    const O = E.O, sg = E.seg, K = S.kinds, cands = [];
+    const W3 = (a) => ap(t, O[0] + sg[a] + ox, O[1] + sg[a + 1] + oy, O[2] + sg[a + 2] + oz);
+    for (let a = 0; a < sg.length; a += 6) {
+      const p = W3(a), q = W3(a + 3), P = toScreen(p), Q = toScreen(q);
+      const dx = Q[0] - P[0], dy = Q[1] - P[1], L2 = dx * dx + dy * dy;
+      if (K.end) { for (const [w, s2] of [[p, P], [q, Q]]) { const d = Math.hypot(s2[0] - sx, s2[1] - sy); if (d <= 16) cands.push({ w, kind: 'end', d, pr: 0 }); } }
+      if (K.mid) { const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2], d = Math.hypot((P[0] + Q[0]) / 2 - sx, (P[1] + Q[1]) / 2 - sy); if (d <= 13) cands.push({ w: m, kind: 'mid', d, pr: 1 }); }
+      if (K.near && L2 > 1) { const u = Math.max(0, Math.min(1, ((sx - P[0]) * dx + (sy - P[1]) * dy) / L2)), d = Math.hypot(P[0] + u * dx - sx, P[1] + u * dy - sy); if (d <= 9) cands.push({ w: [p[0] + u * (q[0] - p[0]), p[1] + u * (q[1] - p[1]), p[2] + u * (q[2] - p[2])], kind: 'near', d, pr: 2 }); }
+    }
+    cands.sort((a, b) => a.pr - b.pr || a.d - b.d);
+    const tol = 3 / S.scale + 5;
+    for (const c of cands.slice(0, 6)) {   // verborgen punten (achter een vlak) overslaan
+      const cs = toScreen(c.w); let s2 = null; try { s2 = pickSurf(cs[0], cs[1]); } catch (e) {}
+      if (!s2 || dot(c.w, s2.N) >= s2.nw - tol) return { w: c.w, kind: c.kind };
+    }
+    return null;
+  }
+  function snap3d(sx, sy, opts, wait) {
+    let surf = null; try { surf = pickSurf(sx, sy); } catch (e) { surf = null; }
+    const fin = () => {
+      if (surf) { const E = elEdges(surf.md, surf.i); if (E && E.seg.length) { const c = edgeSnap(surf, E, sx, sy); if (c) return c; } }
+      const snap = pickAll(sx, sy, 14, opts || null);
+      if (snap && (!surf || dot(snap.w, surf.N) >= surf.nw - 50)) return { w: snap.w.slice(), kind: snap.kind };
+      if (surf) return { w: surf.w, kind: 'surf' };
+      return null;
+    };
+    if (wait && surf) { const E = elEdges(surf.md, surf.i, true); if (E && E.then) return Promise.race([E, new Promise(r => setTimeout(r, 1500))]).then(fin); }
+    return wait ? Promise.resolve(fin()) : fin();
+  }
   function pick3d(sx, sy, opts) {
     let surf = null; try { surf = pickSurf(sx, sy); } catch (e) { surf = null; }
     const snap = pickAll(sx, sy, 14, opts || null);
@@ -1420,11 +1462,17 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   }
   function tapCoord(sx, sy) {
     let pt;
-    if (S.view === '3d') { const q = pick3d(sx, sy); if (!q) return; pt = { ...q, third: -1 }; }
+    if (S.view === '3d') {
+      snap3d(sx, sy, null, true).then(q => { if (!q) { setMsg('Geen element geraakt. Tik op een gevuld element.', 'bad'); return; } coordAdd({ ...q, third: -1 }); });
+      return;
+    }
     const best = pt ? null : pickAll(sx, sy, 30), a = AX[S.view];
     if (pt) { /* al bepaald (3D) */ }
     else if (best) pt = { w: best.w.slice(), kind: best.kind, third: -1 };
     else { const w = [0, 0, 0]; w[a[0]] = S.cx + (sx - W / 2) / S.scale; w[a[1]] = S.cy - (sy - H / 2) / S.scale; pt = { w, kind: 'free', third: [0, 1, 2].find(k => k !== a[0] && k !== a[1]) }; }
+    coordAdd(pt);
+  }
+  function coordAdd(pt) {
     if (!S.coords) S.coords = [];
     S.coords.push(pt); if (S.coords.length > 9) S.coords.shift();
     S.hover = null;
@@ -1470,11 +1518,14 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     const second = S.meas && !S.meas.b;
     if (second) cam();
     if (S.view === '3d') {
-      const q = pick3d(sx, sy, second ? { ref: toScreen(S.meas.a.w) } : null); if (!q) return;
-      const pt = { w: q.w, snapped: true, kind: q.kind };
-      S.hover = null;
-      if (!S.meas || S.meas.b) S.meas = { a: pt, b: null }; else { S.meas.b = pt; setMsg(''); }
-      renderMeas(); renderHint(); requestDraw(); return;
+      snap3d(sx, sy, second ? { ref: toScreen(S.meas.a.w) } : null, true).then(q => {
+        if (!q) { setMsg(S.shadeAll || boxClipOn() ? 'Geen element geraakt. Tik op een gevuld element.' : 'In 3D tik je op een gevuld element: zet Gevuld aan of tik dicht bij een hoekpunt.', 'bad'); return; }
+        const pt = { w: q.w, snapped: true, kind: q.kind };
+        S.hover = null;
+        if (!S.meas || S.meas.b) S.meas = { a: pt, b: null }; else { S.meas.b = pt; setMsg(''); }
+        renderMeas(); renderHint(); requestDraw();
+      });
+      return;
     }
     const best = pickAll(sx, sy, 30, second ? { ref: toScreen(S.meas.a.w) } : null);
     const a = AX[S.view];
@@ -1606,7 +1657,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     if (S.zw) t = 'Zoom venster: sleep een kader om het deel dat je groot in beeld wilt.';
     else if (S.mode === 'box' && S.view !== '3d') t = '3D-box: sleep het oranje knopje in het midden (of ergens binnen de box) om hem te verplaatsen, sleep een rand of hoek om de grootte aan te passen. Wissel naar Voor of Zij voor de hoogte.';
     else if (S.mode === 'box' && S.view === '3d') t = '3D-box: sleep een oranje pijl op een vlak om die kant te verschuiven; het ronde knopje in het midden verplaatst de box over de vloer, het knopje erboven in hoogte. Slepen ernaast draait het beeld; knijp of scrol om te zoomen.';
-    else if (S.view === '3d' && S.mode === 'measure') t = (!S.meas || S.meas.b) ? 'Meten in 3D: tik het eerste punt op een element (op het vlak, of op een hoek of rand als je daar dichtbij tikt).' : 'Meten in 3D: tik het tweede punt. Sleep tussendoor gerust om te draaien.';
+    else if (S.view === '3d' && S.mode === 'measure') t = (!S.meas || S.meas.b) ? 'Meten in 3D: tik het eerste punt op een element. De app snapt op hoekpunten, het midden van randen en op randen van het element (volgens Snap op); verder van een rand meet je op het vlak.' : 'Meten in 3D: tik het tweede punt. Sleep tussendoor gerust om te draaien.';
     else if (S.view === '3d' && S.mode === 'coord') t = 'Coördinaat in 3D: tik op een element om X, Y en Z van dat punt af te lezen (op het vlak, of op een hoekpunt als je daar dichtbij tikt). Sleep om te draaien.';
     else if (S.view === '3d') t = 'Sleep om het model te draaien, knijp of scrol om te zoomen, schuif met de middelste muisknop, twee vingers of Shift + slepen. ' + (S.mode === 'select' ? 'Tik een model aan om het te selecteren. ' : '') + 'Verplaatsen doe je in Boven, Voor of Zij; meten en coördinaten aflezen kan ook in 3D.';
     else if (S.mode === 'pan') t = 'Pan: sleep om het beeld te schuiven (of gebruik altijd de middelste muisknop). Knijp of scrol om te zoomen.';
@@ -1806,11 +1857,17 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   });
   let hoverBusy = false;
   cv.addEventListener('pointermove', e => {
-    if (g || e.pointerType !== 'mouse' || S.view === '3d' || !['snap', 'measure', 'zero', 'align', 'coord'].includes(S.mode)) return;
+    if (g || e.pointerType !== 'mouse' || !['snap', 'measure', 'zero', 'align', 'coord'].includes(S.mode)) return;
+    if (S.view === '3d' && !['measure', 'coord'].includes(S.mode)) return;
     if (hoverBusy) return; hoverBusy = true;
     const p = pos(e);
     requestAnimationFrame(() => {
       hoverBusy = false;
+      if (S.view === '3d') {   // snappen in 3D: voorbeeld van het punt onder de muis
+        const run = () => { const q = snap3d(p.x, p.y, S.mode === 'measure' && S.meas && !S.meas.b ? { ref: toScreen(S.meas.a.w) } : null); const had = S.hover; S.hover = q ? { w: q.w, kind: q.kind } : null; if (had || S.hover) requestDraw(); };
+        edgeRetry = () => { if (S.view === '3d' && ['measure', 'coord'].includes(S.mode)) run(); };
+        run(); return;
+      }
       const md = sel(); let b = null;
       if (S.mode === 'snap') { if (md && !isBase(md)) b = S.snap ? pickAll(p.x, p.y, 30, null, md) : pickAll(p.x, p.y, 30, null, null, md); }
       else if (S.mode === 'align') { if (md && !isBase(md)) { const st = S.align ? S.align.step : 0; b = (st === 1 || st === 3) ? pickAll(p.x, p.y, 30, null, md) : pickAll(p.x, p.y, 30, null, null, md); } }
@@ -1820,7 +1877,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       if (had || S.hover) requestDraw();
     });
   });
-  cv.addEventListener('pointerleave', () => { if (S.hover) { S.hover = null; requestDraw(); } });
+  cv.addEventListener('pointerleave', () => { edgeRetry = null; if (S.hover) { S.hover = null; requestDraw(); } });
   cv.addEventListener('pointermove', e => {
     if (!ptrs.has(e.pointerId) || !g) return;
     const p = pos(e); ptrs.set(e.pointerId, p);
@@ -2597,6 +2654,13 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         else if (d.fn === 'prep') { const X = d.drop ? IFC.load(IFC.filter(M, d.drop).bytes, M.name) : M; X.elMove = new Map((d.moves || []).map(([id, x, y, z]) => [id, [x / X.f, y / X.f, z / X.f]])); EM.set(d.key, X); res = { maxId: X.maxId + 4 * X.elMove.size, roots: X.roots.length, projectId: X.projectId }; }
         else if (d.fn === 'other') { const r = IFC.mergeOther(EM.get(d.key), d.T, d.salt, d.name, d.offset, d.baseProj); res = { blob: new Blob(r.parts), ctx: r.ctx }; }
         else if (d.fn === 'base') { const B = IFC.mergeBase(EM.get(d.key), d.T, d.ctx, d.hasOthers); res = { head: new Blob(B.head), marker: B.marker ? new Blob([B.marker]) : null, tail: new Blob(B.tail) }; }
+        else if (d.fn === 'elmesh') {   // randen van één element (voor snappen in 3D)
+          const id = M.prodIds[d.i], had = !!(M.mesh && M.mesh.has(id));
+          const job = IFC.geometry(M, { mesh: true, ids: [id] }); let guard = 0; while (!job.step(500) && guard++ < 40);
+          const g = M.mesh && M.mesh.get(id), r = IFC.featureEdges(g, M.meshOrigin || [0, 0, 0]);
+          if (!had && M.mesh) { M.mesh.delete(id); if (M.meshCol) M.meshCol.delete(id); }
+          post({ type: 'reply', rid: d.rid, res: r }, [r.seg.buffer]); return;
+        }
         else if (d.fn === 'raw') { const b = M.bytes.slice(); post({ type: 'reply', rid: d.rid, res: b }, [b.buffer]); return; }
         else if (d.fn === 'single') { M.elMove = new Map((d.moves || []).map(([id, x, y, z]) => [id, [x / M.f, y / M.f, z / M.f]])); res = new Blob(IFC.exportSingle(M, d.T, d.salt)); M.elMove = null; }
         else if (d.fn === 'unprep') { EM.delete(d.key); res = true; }
