@@ -436,7 +436,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.65, 4 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.65</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.66, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.66</span></h1>
     <span class="hsp"></span>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
@@ -710,7 +710,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.65 · 04-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.66 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -826,8 +826,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>Kies <b>Meten</b> en tik het eerste punt.</li>
         <li>Tik het tweede punt.</li>
       </ol>
-      <p>Je ziet de afstand, het verschil in X, Y en Z en in het bovenaanzicht de richting. Ligt een meetpunt niet op een snappunt, dan geldt de maat alleen in dat aanzicht.</p>
-      <p><b>Meten in 3D</b>: kies Meten in het 3D-aanzicht en tik twee punten op gevulde elementen. Je krijgt het punt op het vlak dat je ziet, of een hoek, rand of eindpunt als je daar dichtbij tikt en dat punt zichtbaar is. Tussen de twee tikken mag je draaien en zoomen. De maat is altijd de echte afstand in X, Y en Z. Een volledige meting blijft staan als je wisselt tussen 3D en Boven, Voor of Zij.</p>
+      <p>Je ziet de afstand, het verschil in X, Y en Z, de afstanden in de vlakken XY (horizontaal), XZ en YZ, en in het bovenaanzicht de richting. Ligt een meetpunt niet op een snappunt, dan geldt de maat alleen in dat aanzicht.</p>
+      <p><b>Meten in 3D</b>: kies Meten in het 3D-aanzicht en tik twee punten op gevulde elementen. De app snapt op hoekpunten, randmiddens en randen van het element; met de muis zie je het snappunt al vóór je klikt. <b>Loodrecht op een vlak</b>: tik je het tweede punt midden op een vlak (niet bij een rand), dan meet de app loodrecht vanaf het eerste punt op dat vlak, handig voor wanddiktes en vrije hoogtes. Tik je eerst op een vlak en dan op een hoek of rand, dan meet hij loodrecht vanaf dat punt op het eerste vlak. Je krijgt het punt op het vlak dat je ziet, of een hoek, rand of eindpunt als je daar dichtbij tikt en dat punt zichtbaar is. Tussen de twee tikken mag je draaien en zoomen. De maat is altijd de echte afstand in X, Y en Z. Een volledige meting blijft staan als je wisselt tussen 3D en Boven, Voor of Zij.</p>
       <p><b>Model verplaatsen met de meting</b>: onder de meting kies je welk los model je wilt verplaatsen. X, Y en Z staan al ingevuld en kun je aanpassen; <b>Terug naar meting</b> zet ze weer op de gemeten maat. Tik op <b>Verplaats model met deze waarden</b>. Wil je juist losse elementen met de gemeten maat verplaatsen, gebruik dan <b>Maat van meting</b> bij Element verplaatsen.</p>
       <p><b>Coördinaat aflezen</b>: kies <b>Coördinaat</b> in de werkbalk en tik een punt (de app snapt zoals bij Meten). X, Y en Z staan bij het punt in de tekening en onder de tekening in een tabel: in het <b>klantmodel</b> (de coördinaten zoals in de IFC), <b>in export</b> (t.o.v. het nieuwe nulpunt, als je dat bij Exporteren hebt ingesteld) en in <b>RD</b> (in meters, als het klantmodel een georeferentie heeft). Tik tot 9 punten; met <b>Kopieer</b> gaan ze als tabel naar het klembord (te plakken in Excel), met <b>Wis punten</b> begin je opnieuw. Werkt in Boven, Voor en Zij (een vrij punt naast het model heeft daar geen derde coördinaat) én in <b>3D</b>: tik op een gevuld element en je krijgt het punt op het vlak dat je ziet; tik je dicht bij een hoek, rand of eindpunt dat zichtbaar is, dan snapt de app daarop. In de tabel staat bij elk punt waarop gesnapt is (bijv. <i>op vlak</i>, <i>eindpunt</i>).</p>
 
@@ -1224,7 +1224,11 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       ctx.stroke(); ctx.beginPath(); ctx.arc(q[0], q[1], 2, 0, 7); ctx.stroke();
       if (kind && KIND[kind]) { ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(KIND[kind], q[0] + 12, q[1] - 8); }
     };
-    if (S.hover) ring(S.hover.w, C.accent, S.hover.kind, true);
+    if (S.hover) {
+      ring(S.hover.w, C.accent, S.hover.kind, true);
+      if (S.hover.from && S.mode === 'measure') { const A = toScreen(S.hover.from), B = toScreen(S.hover.w); ctx.save(); ctx.strokeStyle = C.accent; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); ctx.restore();
+        const dd = Math.hypot(...[0, 1, 2].map(k => S.hover.w[k] - S.hover.from[k])), lab = fmtMM(dd); ctx.fillStyle = C.accent; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(lab, B[0] + 12, B[1] + 8); }
+    }
     if (S.snap) { const md = sel(); if (md) ring(ap(tf(md), ...S.snap.l), C.accent, S.snap.kind); }
     if (S.mark) ring(S.mark, C.accent);
     if (S.align) { const md = sel(); if (md) {
@@ -1396,6 +1400,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     const md = sel(), N = ['X', 'Y', 'Z'];
     let h = `<div><dt>Afstand${r.full ? '' : ' in dit aanzicht'}</dt><dd class="big">${fmtMM(r.dist)}</dd></div>`;
     for (let k = 0; k < 3; k++) if (r.full || k !== r.third) h += `<div><dt>Verschil ${N[k]}</dt><dd>${fmtMM(r.d[k])}</dd></div>`;
+    if (r.full) for (const [i, j] of [[0, 1], [0, 2], [1, 2]]) h += `<div><dt>Afstand ${N[i]}${N[j]}${i === 0 && j === 1 ? ' (horizontaal)' : ''}</dt><dd>${fmtMM(Math.hypot(r.d[i], r.d[j]))}</dd></div>`;
+    if (S.meas.a.kind === 'perp' || S.meas.b.kind === 'perp') h += `<div><dt>Methode</dt><dd>loodrecht op het vlak</dd></div>`;
     h += `<div><dt>Gemeten van → naar</dt><dd>${KIND[S.meas.a.kind]} → ${KIND[S.meas.b.kind]}</dd></div>`;
     const ang = Math.atan2(r.d[1], r.d[0]) * 180 / Math.PI;
     if (S.view === 'top' && r.dist > 0) h += `<div><dt>Richting t.o.v. X-as</dt><dd>${(Math.round(ang * 100) / 100).toLocaleString('nl-NL')}°</dd></div>`;
@@ -1412,6 +1418,29 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   /* Punt in 3D: een hoek-, eind- of randpunt als dat zichtbaar is (niet achter een vlak), anders het punt op het vlak. */
   /* Snappen in 3D op de echte randen van het aangewezen element: hoekpunt, midden van een rand of op de rand.
      De randen komen uit de vorm van het element (worker), per element bewaard; alleen zichtbare punten tellen. */
+  /* Normaal van het vlak onder de cursor (3D): drie diepte-punten vlak naast elkaar op hetzelfde element. */
+  function surfNormal(sx, sy, surf) {
+    for (const r of [4, 2, 7]) {
+      let p1 = null, p2 = null, p3 = null;
+      try { p1 = pickSurf(sx + r, sy); p2 = pickSurf(sx, sy + r); p3 = pickSurf(sx - r, sy - r); } catch (e) { return null; }
+      if (!p1 || !p2 || ![p1, p2].every(q => q.md === surf.md && q.i === surf.i)) continue;
+      const u = [0, 1, 2].map(k => p1.w[k] - surf.w[k]), v = [0, 1, 2].map(k => p2.w[k] - surf.w[k]);
+      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n); if (!(l > 1e-9)) continue;
+      for (let k = 0; k < 3; k++) n[k] /= l;
+      // controle: het derde punt moet in hetzelfde vlak liggen (anders zit je op een rand of een gebogen vlak)
+      if (p3 && p3.md === surf.md && p3.i === surf.i && Math.abs(dot([0, 1, 2].map(k => p3.w[k] - surf.w[k]), n)) > 2 + 1.5 / S.scale) continue;
+      for (let k = 0; k < 3; k++) if (Math.abs(n[k]) < 1e-4) n[k] = 0;
+      const ax = n.map(Math.abs), mx = Math.max(...ax); if (mx > 0.9995) { const k = ax.indexOf(mx); n.fill(0); n[k] = 1; }   // bijna recht: echt recht
+      return n;
+    }
+    return null;
+  }
+  // loodrecht op een vlak meten: voetpunt van P op het vlak door Q met normaal n
+  const footOn = (P, Q, n) => { const t = dot([P[0] - Q[0], P[1] - Q[1], P[2] - Q[2]], n); return [P[0] - t * n[0], P[1] - t * n[1], P[2] - t * n[2]]; };
+  function perpPoint(A, q) {   // tweede punt op een vlak: loodrecht vanaf A op dat vlak
+    if (!A || !q || q.kind !== 'surf' || !q.n) return q;
+    return { w: footOn(A.w, q.w, q.n), kind: 'perp', n: q.n, onFace: q.w };
+  }
   const edgeCache = new Map();
   let edgeRetry = null;
   function elEdges(md, i, wait) {
@@ -1446,7 +1475,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       if (surf) { const E = elEdges(surf.md, surf.i); if (E && E.seg.length) { const c = edgeSnap(surf, E, sx, sy); if (c) return c; } }
       const snap = pickAll(sx, sy, 14, opts || null);
       if (snap && (!surf || dot(snap.w, surf.N) >= surf.nw - 50)) return { w: snap.w.slice(), kind: snap.kind };
-      if (surf) return { w: surf.w, kind: 'surf' };
+      if (surf) return { w: surf.w, kind: 'surf', n: surfNormal(sx, sy, surf) };
       return null;
     };
     if (wait && surf) { const E = elEdges(surf.md, surf.i, true); if (E && E.then) return Promise.race([E, new Promise(r => setTimeout(r, 1500))]).then(fin); }
@@ -1520,9 +1549,15 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     if (S.view === '3d') {
       snap3d(sx, sy, second ? { ref: toScreen(S.meas.a.w) } : null, true).then(q => {
         if (!q) { setMsg(S.shadeAll || boxClipOn() ? 'Geen element geraakt. Tik op een gevuld element.' : 'In 3D tik je op een gevuld element: zet Gevuld aan of tik dicht bij een hoekpunt.', 'bad'); return; }
-        const pt = { w: q.w, snapped: true, kind: q.kind };
+        let pt = { w: q.w, snapped: true, kind: q.kind, n: q.n };
         S.hover = null;
-        if (!S.meas || S.meas.b) S.meas = { a: pt, b: null }; else { S.meas.b = pt; setMsg(''); }
+        if (!S.meas || S.meas.b) S.meas = { a: pt, b: null };
+        else {
+          if (pt.kind === 'surf' && pt.n) { pt = { ...perpPoint(S.meas.a, pt), snapped: true }; setMsg('Gemeten loodrecht op het aangeklikte vlak.', 'good'); }
+          else if (S.meas.a.kind === 'surf' && S.meas.a.n) { S.meas.a = { w: footOn(pt.w, S.meas.a.w, S.meas.a.n), snapped: true, kind: 'perp', n: S.meas.a.n }; setMsg('Gemeten loodrecht op het eerst aangeklikte vlak.', 'good'); }
+          else setMsg('');
+          S.meas.b = pt;
+        }
         renderMeas(); renderHint(); requestDraw();
       });
       return;
@@ -1657,7 +1692,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     if (S.zw) t = 'Zoom venster: sleep een kader om het deel dat je groot in beeld wilt.';
     else if (S.mode === 'box' && S.view !== '3d') t = '3D-box: sleep het oranje knopje in het midden (of ergens binnen de box) om hem te verplaatsen, sleep een rand of hoek om de grootte aan te passen. Wissel naar Voor of Zij voor de hoogte.';
     else if (S.mode === 'box' && S.view === '3d') t = '3D-box: sleep een oranje pijl op een vlak om die kant te verschuiven; het ronde knopje in het midden verplaatst de box over de vloer, het knopje erboven in hoogte. Slepen ernaast draait het beeld; knijp of scrol om te zoomen.';
-    else if (S.view === '3d' && S.mode === 'measure') t = (!S.meas || S.meas.b) ? 'Meten in 3D: tik het eerste punt op een element. De app snapt op hoekpunten, het midden van randen en op randen van het element (volgens Snap op); verder van een rand meet je op het vlak.' : 'Meten in 3D: tik het tweede punt. Sleep tussendoor gerust om te draaien.';
+    else if (S.view === '3d' && S.mode === 'measure') t = (!S.meas || S.meas.b) ? 'Meten in 3D: tik het eerste punt op een element. De app snapt op hoekpunten, het midden van randen en op randen van het element (volgens Snap op). Tik je midden op een vlak, dan meet de app loodrecht op dat vlak.' : 'Meten in 3D: tik het tweede punt. Sleep tussendoor gerust om te draaien.';
     else if (S.view === '3d' && S.mode === 'coord') t = 'Coördinaat in 3D: tik op een element om X, Y en Z van dat punt af te lezen (op het vlak, of op een hoekpunt als je daar dichtbij tikt). Sleep om te draaien.';
     else if (S.view === '3d') t = 'Sleep om het model te draaien, knijp of scrol om te zoomen, schuif met de middelste muisknop, twee vingers of Shift + slepen. ' + (S.mode === 'select' ? 'Tik een model aan om het te selecteren. ' : '') + 'Verplaatsen doe je in Boven, Voor of Zij; meten en coördinaten aflezen kan ook in 3D.';
     else if (S.mode === 'pan') t = 'Pan: sleep om het beeld te schuiven (of gebruik altijd de middelste muisknop). Knijp of scrol om te zoomen.';
@@ -1864,7 +1899,12 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     requestAnimationFrame(() => {
       hoverBusy = false;
       if (S.view === '3d') {   // snappen in 3D: voorbeeld van het punt onder de muis
-        const run = () => { const q = snap3d(p.x, p.y, S.mode === 'measure' && S.meas && !S.meas.b ? { ref: toScreen(S.meas.a.w) } : null); const had = S.hover; S.hover = q ? { w: q.w, kind: q.kind } : null; if (had || S.hover) requestDraw(); };
+        const run = () => {
+          const two = S.mode === 'measure' && S.meas && !S.meas.b;
+          let q = snap3d(p.x, p.y, two ? { ref: toScreen(S.meas.a.w) } : null);
+          if (two && q && q.kind === 'surf' && q.n) q = perpPoint(S.meas.a, q);
+          const had = S.hover; S.hover = q ? { w: q.w, kind: q.kind, from: two ? S.meas.a.w : null } : null; if (had || S.hover) requestDraw();
+        };
         edgeRetry = () => { if (S.view === '3d' && ['measure', 'coord'].includes(S.mode)) run(); };
         run(); return;
       }
