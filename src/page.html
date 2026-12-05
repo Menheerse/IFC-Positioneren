@@ -435,6 +435,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 .ilsr .why .wy[style*="--wc"]::before{content:'';display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--wc);margin-right:5px;vertical-align:0}
 .ilsr .why .wy.more{background:transparent;text-decoration:underline;color:var(--muted)}
 .ilswhy{margin:6px 0;padding:6px 8px;border-left:3px solid var(--accent);background:var(--faint);font-size:12px}
+#tree .tn.iso{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 3px 0 0 var(--accent)}#tree .tn.iso .lb{font-weight:600}
 </style>
 </head>
 <body>
@@ -456,7 +457,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.82, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.82</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.83, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.83</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -734,7 +735,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.82 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.83 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -784,7 +785,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <p>Kopieer, Maak klantmodel, Los exporteren en Verwijder staan onder de knop <b>⋯</b> op de modelkaart. Bij elk model staan de IFC-versie, de eenheid, het aantal objecten en de bestandsgrootte.</p>
 
       <h3 id="h-boom">4. Boomstructuur</h3>
-      <p>De boomstructuur zit in het tabblad <b>Modellen</b>: klik op het pijltje links op een modelkaart om de boom van dat model open te klappen. Het zoekveld bovenaan zoekt in de modelnamen én in de elementen; waar iets gevonden wordt klapt de boom vanzelf open. Daaronder kies je de indeling (bouwlaag, systeem of NL-SfB). In de boom zie je per model de bouwlagen (IfcBuildingStorey, op hoogte gesorteerd, met peil), daaronder de elementtypes en daaronder de elementen zelf. Elementen zonder bouwlaag staan onder <b>Zonder bouwlaag</b>.</p>
+      <p>De boomstructuur zit in het tabblad <b>Modellen</b>: klik op het pijltje links op een modelkaart om de boom van dat model open te klappen. Klik op een groep in de boom (bijv. een bouwlaag of <i>Ruimte (IfcSpace)</i>) om in 3D alleen die elementen te tonen en te selecteren; klik nogmaals om alles weer te tonen en de selectie op te heffen. Het pijltje voor de groep klapt alleen open en dicht. Het zoekveld bovenaan zoekt in de modelnamen én in de elementen; waar iets gevonden wordt klapt de boom vanzelf open. Daaronder kies je de indeling (bouwlaag, systeem of NL-SfB). In de boom zie je per model de bouwlagen (IfcBuildingStorey, op hoogte gesorteerd, met peil), daaronder de elementtypes en daaronder de elementen zelf. Elementen zonder bouwlaag staan onder <b>Zonder bouwlaag</b>.</p>
       <p>Indelen op <b>Systeem</b> of <b>NL-SfB › systeem</b> kan alleen bij installatiemodellen (de discipline op de modelkaart is Installaties W, E of Installaties); die keuzes verschijnen pas als er zo'n model geladen is. Bouwkundige en constructieve modellen blijven op bouwlaag ingedeeld. Klopt de discipline niet, tik dan op het discipline-label van de kaart en kies zelf.</p>
       <p><b>Isolatie</b> (IfcCovering) die in de IFC geen eigen systeem heeft (Revit exporteert leidingisolatie zo), krijgt het systeem van de leiding, het kanaal of het hulpstuk waar hij omheen zit: via de koppeling IfcRelCoversBldgElements als die er is, anders op ligging (het systeemelement dat het meest binnen de isolatie valt). Bij het element staat dan ‘afgeleid’. Klopt een systeem niet, kies dan het element (of meer elementen) en tik bij Element op <b>Systeem…</b>: kies een systeem uit de lijst (met zoekveld), <i>Geen systeem</i>, of <i>Automatisch</i> om de eigen keuze weg te halen. Dit telt mee in de boom, het filter en de systeemkleuren en wordt bewaard in het projectbestand. Bij het exporteren vraagt de app of deze <b>systeemcodering</b> mee moet: dan worden de elementen in de IFC aan het systeem gekoppeld (bij een handmatige wijziging uit het oude systeem gehaald) en krijgen ze een eigenschappenset <b>Edited by B-IM</b> met de aangepaste parameters (System Name, System Type, het oorspronkelijke systeem en hoe het is bepaald). Kies je nee, dan blijft de IFC zoals het origineel.</p>
       <p>Met <b>Indelen op Systeem</b> zie je de installaties per systeem: model › systeemtype (bijvoorbeeld <i>55.01 Gekoeld water</i>) › systeem (bijvoorbeeld <i>gkw 973</i>) › element. Dat zijn de systemen die het tekenpakket als IfcSystem meegeeft (bij Revit: de systeemtypes van leidingen en kanalen). Elementen die bij geen systeem horen staan onder <b>Zonder systeem</b>, per IFC-type. De systemen worden eenmalig gelezen na het laden; bij een zwaar model duurt dat enkele seconden.</p>
@@ -3770,6 +3771,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     }
     T.acts = acts;
     if (q && typeof mFilter === 'function') mFilter();   // boomgegevens kwamen later binnen: lijst opnieuw filteren
+    if (T.iso) { const r = document.querySelector(`.tn[data-key="${T.iso.key}"]`); if (r) r.classList.add('iso'); }
     function renderModelTree(md, mk) {
       const tr = treeData(md);
       if (!tr) { h.push(`<div class="ld" style="--d:1">${md.m.treeErr ? 'Kon de structuur niet lezen: ' + esc(md.m.treeErr) : md.m.geomDone ? 'Structuur wordt gelezen…' : 'Wacht tot het model is ingelezen…'}</div>`); return; }
@@ -3896,6 +3898,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       if (!it.list) { it.md.visible = !it.md.visible; renderList(); renderTree(); requestDraw(); return; }
       const allOff = it.list.every(i => isOff(it.md.m, i)); setOff(it.md.m, it.list, !allOff); return;
     }
+    // klik op een groep (bijv. 'Ruimte (IfcSpace)'): alleen die elementen tonen en selecteren; nogmaals klikken: alles weer
+    if (!tg && row && !row.dataset.el && !row.dataset.gen && treeItems(row.dataset.key) && treeItems(row.dataset.key).list) { treeIso(row.dataset.key); return; }
     if (tg || (row && !row.dataset.el)) {
       const k = (tg || row).dataset.tg || row.dataset.key;
       if ((tg || row).dataset.gen) { if (!T.closedG) T.closedG = new Set(); if (T.closedG.has(k)) T.closedG.delete(k); else T.closedG.add(k); renderTree(); return; }
@@ -3922,6 +3926,30 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       }
     }
   });
+  function treeIsoOff(quiet) {
+    const I = T.iso; if (!I) return false; T.iso = null;
+    for (const o of I.models) if (S.models.includes(o)) o.visible = true;
+    if (S.models.includes(I.md)) { I.md.m.elOff = new Set(I.off); S.elHidden = S.models.reduce((t, x) => t + (x.m.elOff ? x.m.elOff.size : 0), 0); }
+    S.sels = []; S.selEl = null;
+    if (!quiet) { renderList(); fChanged(); renderEl(); renderTree(); fit(); requestDraw(); setMsg('Alles is weer zichtbaar; de selectie is opgeheven.'); }
+    return true;
+  }
+  function treeIso(key) {
+    if (T.iso && T.iso.key === key) { treeIsoOff(); return; }
+    treeIsoOff(true);
+    const it = treeItems(key); if (!it || !it.list || !it.list.length) return;
+    const md = it.md, m = md.m, keep = new Set(it.list), hidden = [];
+    for (const o of S.models) if (o !== md && o.visible) { o.visible = false; hidden.push(o); }
+    T.iso = { key, md, models: hidden, off: [...(m.elOff || [])] };
+    md.visible = true; m.elOff = new Set(); for (let i = 0; i < m.prodIds.length; i++) if (!keep.has(i)) m.elOff.add(i); S.elHidden = m.elOff.size;
+    if (!T.open.has(key)) T.open.add(key);
+    const L = it.list.slice(0, 20000).map(i => ({ md, i })); S.sels = L; S.selEl = L[L.length - 1] || null; S.selId = md.id;
+    renderList(); fChanged(); renderEl(); renderTree();
+    try { const cs = L.flatMap(x => elCorners(x)); if (cs.length) fitCorners(cs); } catch (e) {}
+    requestDraw();
+    const row = document.querySelector(`.tn[data-key="${key}"] .lb`);
+    setMsg(`${it.list.length.toLocaleString('nl-NL')} elementen zichtbaar en geselecteerd${row ? ': ' + row.textContent : ''}. Klik nogmaals om alles weer te tonen.`, 'good');
+  }
   $('tree').addEventListener('dblclick', e => { if (!e.target.closest('.mtree')) return; const row = e.target.closest('.tn'); if (!row || row.dataset.el) return; const it = treeItems(row.dataset.key); if (!it) return;
     const list = it.list || it.md.m.prodIds.map((_, i) => i); const cs = list.slice(0, 20000).flatMap(i => elCorners({ md: it.md, i })); if (cs.length) fitCorners(cs); });
   try { $('treeOne').checked = localStorage.getItem('ifcpos.treeOne') !== '0'; T.by = ['sys', 'sfb'].includes(localStorage.getItem('ifcpos.treeBy')) ? localStorage.getItem('ifcpos.treeBy') : 'storey'; $('treeBy').value = T.by; } catch (e) {}
