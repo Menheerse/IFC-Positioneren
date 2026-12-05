@@ -450,7 +450,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.76, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.76</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.77, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.77</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -705,6 +705,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
           <div class="rpcols" id="rpCols"></div>
           <div class="row"><button type="button" class="small" id="rpAdd" title="Kies eigenschappen uit de IFC als kolom">+ Kolommen kiezen…</button><label class="check" id="rpItemsRow" title="Aan: elk element op een eigen regel, met kop en subtotaal per groep. Uit: één regel per groep."><input type="checkbox" id="rpItems"> Elke regel tonen</label></div>
           <div class="rptpl"><select id="rpTpl" title="Laad een bewaard sjabloon met kolommen"><option value="">Sjabloon laden…</option></select><button type="button" class="small" id="rpDel" title="Verwijder het gekozen sjabloon">Verwijder</button><input type="text" id="rpName" placeholder="Naam sjabloon" aria-label="Naam sjabloon"><button type="button" class="small" id="rpSave" title="Bewaar deze kolommen als sjabloon (in deze browser), om ze bij een ander project te gebruiken">Bewaar</button></div>
+          <div class="rptpl"><button type="button" class="small" id="rpExp" title="Sla je sjablonen op als bestand, om ze te delen of op een andere computer te gebruiken">Exporteer sjablonen</button><label class="btn small" style="display:inline-flex" title="Lees sjablonen uit een eerder geëxporteerd bestand; bestaande sjablonen met dezelfde naam worden vervangen"><input class="vh" type="file" id="rpImp" accept=".json,application/json">Importeer sjablonen</label></div>
         </div>
         <p class="sub" id="qInfo" aria-live="polite"></p>
         <div class="qtools"><button type="button" class="small" id="qBig" title="Toon de tabel groot over de tekening, zodat alle kolommen leesbaar zijn">⤢ Tabel vergroten</button><input type="range" id="qSwipe" min="0" max="1000" value="0" aria-label="Schuif de tabel van links naar rechts" title="Schuif de tabel van links naar rechts" hidden></div>
@@ -727,7 +728,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.76 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.77 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -880,7 +881,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>Per kolom: <b>Groeperen</b> deelt de staat in op die kolom (meer kolommen = groepen in groepen, in de volgorde van de kolommen). <b>Totaal</b> berekent per groep een subtotaal en onderaan het totaal; kies de soort: som, gemiddelde, minimum, maximum, aantal ingevuld of aantal verschillende waarden. Met ↑ ↓ zet je de kolommen in volgorde, met × haal je er een weg.</li>
         <li><b>Elke regel tonen</b> (bij groeperen): aan = elk element op een eigen regel, met een kop en een subtotaal per groep; uit = één regel per groep. Zonder groeperen staat elk element op een eigen regel; tik op een kolomkop om daarop te sorteren.</li>
         <li>Het bereik (box, selectie, zichtbaar, alles) werkt zoals bij de gewone staat en loopt live mee. Tik een regel om die elementen te kiezen. In beeld staan maximaal 1.500 regels; het Excel-bestand bevat alles, opgemaakt zoals in de app (koppen en subtotalen vet en grijs, in en uit te klappen met + en −, totaalregel onderaan, filter per kolom).</li>
-        <li><b>Sjablonen</b>: geef je kolommen een naam en tik <b>Bewaar</b>; met <i>Sjabloon laden</i> gebruik je ze opnieuw, ook bij een ander project (bewaard in deze browser). De gekozen kolommen gaan ook mee in het projectbestand.</li>
+        <li><b>Sjablonen</b>: geef je kolommen een naam en tik <b>Bewaar</b>; met <i>Sjabloon laden</i> gebruik je ze opnieuw, ook bij een ander project (bewaard in deze browser). De gekozen kolommen, de groepering en al je sjablonen gaan ook mee in het projectbestand; bij openen komen de sjablonen er weer bij. Met <b>Exporteer sjablonen</b> sla je ze op als bestand (staat-sjablonen.json) om te delen of op een andere computer te gebruiken; <b>Importeer sjablonen</b> leest zo'n bestand (of de staat uit een projectbestand) weer in. Sjablonen met dezelfde naam worden dan vervangen.</li>
         <li>De lijst met eigenschappen wordt de eerste keer op de achtergrond opgebouwd; bij een zwaar model duurt dat even. Daarna gaat het direct.</li>
       </ul>
 
@@ -3969,7 +3970,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     }
     return { app: 'IFC Positioneren', kind: 'project', version: 1, id: meta.id, saved: new Date().toISOString(), name: meta.name, folder: meta.folder, note: meta.note, files, models, state,
       zero: S.zero, box: S.box, boxes: S.boxes, boxOnce: S.boxOnce, cut: S.cut, filter: { typeOff: [...S.typeOff], classOff: [...S.classOff], sysOff: [...S.sysOff], fExp: S.fExp }, colors: S.uc.map(r => ({ label: r.label, rgb: r.rgb, sel: JSON.parse(JSON.stringify(r.sel, (k, v) => v instanceof Set ? [...v] : v)) })),
-      report: { on: RP.on, cols: RP.cols, items: RP.items },
+      report: { on: RP.on, cols: RP.cols, items: RP.items, sort: RP.sort, name: ($('rpName') && $('rpName').value) || '', tpls: rpTpls(), scope: $('qScope').value, group: $('qGroup').value, sub: $('qSub').value },
       view: { view: S.view, az: S.az, el: S.el, scale: S.scale, tgt: S.tgt, shadeAll: S.shadeAll, ifcCol: S.ifcCol, kinds: S.kinds } };
   }
   async function saveFile(filename, blob) {
@@ -4002,7 +4003,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <label>Opmerking (optioneel)<textarea id="pj-note">${esc(lastProj.note)}</textarea></label>
       <p class="sub" style="margin:10px 0 2px"><b>Pad per model</b> (volledig pad naar het IFC-bestand; de browser kan dat zelf niet uitlezen, dus plak het hier, bijv. via Verkenner: Shift + rechtsklik op het bestand › Kopiëren als pad)</p>
       <div class="ppaths">${srcs.map((x, k) => `<label>${esc(x.file)}<input type="text" data-ppath="${k}" value="${esc(x.path || '')}" placeholder="${esc((lastProj.folder ? lastProj.folder.replace(/[\\/]+$/, '') + '\\' : 'C:\\…\\') + x.file)}" spellcheck="false"></label>`).join('')}</div>
-      <p class="sub">Het projectbestand bevat geen IFC's, alleen welke bestanden erbij horen en alle instellingen: posities, kopieën, verplaatste en verborgen elementen, nulpunt, 3D-box, doorsnede, filters en aanzicht. Een browser mag geen bestanden openen via een getypt pad; met een gekoppelde map lukt het wel (op deze computer, in deze browser).</p>`,
+      <p class="sub">Het projectbestand bevat geen IFC's, alleen welke bestanden erbij horen en alle instellingen: posities, kopieën, verplaatste en verborgen elementen, nulpunt, 3D-box, doorsnede, filters, aanzicht en de Staat (groepering, eigen kolommen en je kolomsjablonen). Een browser mag geen bestanden openen via een getypt pad; met een gekoppelde map lukt het wel (op deze computer, in deze browser).</p>`,
       [{ label: 'Opslaan', primary: true, value: 'ok' }, { label: 'Annuleren', value: null }], () => {
         const b = $('pj-link'); if (b) b.onclick = async () => { try { curDir = await window.showDirectoryPicker({ id: 'ifcpos', mode: 'read' }); $('pj-linkst').innerHTML = `Gekoppeld: <b>${esc(curDir.name)}</b>. Bij openen worden de IFC's hier automatisch uit geladen.`; if (!$('pj-folder').value.trim()) $('pj-folder').value = curDir.name; b.textContent = 'Andere map koppelen'; } catch (e) {} };
       });
@@ -4154,7 +4155,14 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     S.boxes = Array.isArray(P.boxes) ? P.boxes.filter(b => b && Array.isArray(b.min) && Array.isArray(b.max)).map(b => ({ name: String(b.name || 'Box'), min: b.min.slice(0, 3), max: b.max.slice(0, 3), sh: Array.isArray(b.sh) ? b.sh.slice(0, 3).map(v => +v || 0) : [0, 0, 0], on: b.on !== false })) : []; S.boxOnce = !!P.boxOnce; S.boxEdit = -1; renderBoxes();
     if (P.cut) { S.cut = Object.assign({ on: false, set: false, k: 2, pos: 0, flip: false }, P.cut); }
     S.uc = Array.isArray(P.colors) ? P.colors.filter(r => r && r.sel && typeof r.rgb === 'number').map(r => ({ label: r.label || 'eigen kleur', rgb: r.rgb, sel: r.sel.guid ? { ...r.sel, guid: new Set(r.sel.guid) } : r.sel })) : []; S.ucVer++;
-    if (P.report && Array.isArray(P.report.cols)) { RP.on = !!P.report.on; RP.cols = rpCols(P.report.cols); RP.items = !!P.report.items; RP.sort = null; rpStore(); rpModeSync(); }
+    if (P.report && Array.isArray(P.report.cols)) {
+      const Q = P.report; RP.on = !!Q.on; RP.cols = rpCols(Q.cols); RP.items = !!Q.items; RP.sort = Q.sort && typeof Q.sort.c === 'number' ? Q.sort : null;
+      // sjablonen uit het project erbij zetten (bij dezelfde naam wint het project)
+      if (Q.tpls && typeof Q.tpls === 'object') { const L = rpTpls(); for (const [n, t] of Object.entries(Q.tpls)) L[n] = t; try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {} }
+      for (const [id, v] of [['qScope', Q.scope], ['qGroup', Q.group], ['qSub', Q.sub]]) if (v != null && [...$(id).options].some(o => o.value === v)) { $(id).value = v; try { localStorage.setItem('ifcpos.' + id, v); } catch (e) {} }
+      if ($('rpName') && Q.name) $('rpName').value = Q.name;
+      rpStore(); rpModeSync(); if (typeof rpColsRender === 'function') rpColsRender(); qtoSoon();
+    }
     if (P.filter) { S.typeOff = new Set(P.filter.typeOff || []); S.classOff = new Set(P.filter.classOff || []); S.sysOff = new Set(P.filter.sysOff || []); S.fExp = !!P.filter.fExp; S.fVer++; }
     if (P.view) {
       const V = P.view; S.view = V.view || 'top'; if (isFinite(V.az)) S.az = V.az; if (isFinite(V.el)) S.el = V.el; if (isFinite(V.scale)) S.scale = V.scale; if (V.tgt) S.tgt = V.tgt.slice();
@@ -4564,6 +4572,25 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     const mv = e.target.closest('[data-rmv]'), dl = e.target.closest('[data-rdel]');
     if (mv) { const [j, d] = mv.dataset.rmv.split(',').map(Number), c = RP.cols.splice(j, 1)[0]; RP.cols.splice(j + d, 0, c); rpChanged(); }
     if (dl) { RP.cols.splice(+dl.dataset.rdel, 1); rpChanged(); }
+  });
+  // sjablonen exporteren en importeren (json)
+  $('rpExp').addEventListener('click', async () => {
+    const L = rpTpls(); if (RP.cols.length && !Object.keys(L).length) { const n = ($('rpName').value || '').trim() || 'Mijn staat'; L[n] = { cols: RP.cols.map(c => ({ ...c })), items: RP.items }; }
+    if (!Object.keys(L).length) { setMsg('Er zijn nog geen sjablonen. Stel kolommen in, geef een naam en tik Bewaar.', 'bad'); return; }
+    const data = { app: 'IFC Positioneren', kind: 'staat-sjablonen', version: 1, saved: new Date().toISOString(), tpls: L };
+    try { await saveFile('staat-sjablonen.json', new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); setMsg(`${Object.keys(L).length} sjabloon/sjablonen opgeslagen (staat-sjablonen.json).`, 'good'); } catch (e) { setMsg(e && e.code === 'declined' ? 'Opslaan geannuleerd.' : 'Opslaan lukte niet: ' + (e && e.message || e), 'bad'); }
+  });
+  $('rpImp').addEventListener('change', async ev => {
+    const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+    try {
+      const J = JSON.parse(await f.text()), T = J && (J.tpls || (J.report && J.report.tpls));
+      const add = T && typeof T === 'object' ? Object.entries(T).filter(([n, t]) => n && t && Array.isArray(t.cols || t)) : [];
+      if (!add.length && J && J.report && Array.isArray(J.report.cols)) add.push([J.report.name || f.name.replace(/\.(ifcpos\.json|ifcpos|json)$/i, ''), { cols: J.report.cols, items: !!J.report.items }]);   // ook uit een projectbestand
+      if (!add.length) { setMsg('Geen sjablonen gevonden in dit bestand.', 'bad'); return; }
+      const L = rpTpls(), had = add.filter(([n]) => L[n]).length; for (const [n, t] of add) L[n] = { cols: rpCols(t.cols || t), items: !!t.items };
+      try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {}
+      rpColsRender(); setMsg(`${add.length} sjabloon/sjablonen geïmporteerd${had ? ` (${had} vervangen)` : ''}: ${add.map(a => a[0]).join(', ')}. Kies ze bij Sjabloon laden.`, 'good');
+    } catch (e) { setMsg('Dit bestand kon niet worden gelezen als sjablonen: ' + (e && e.message || e), 'bad'); }
   });
   $('rpTpl').addEventListener('change', () => { const n = $('rpTpl').value, c = rpTpls()[n]; if (!c) return; RP.cols = rpCols(c.cols || c); if (c.cols) RP.items = !!c.items; $('rpName').value = n; rpChanged(); $('rpTpl').value = n; setMsg(`Sjabloon ${n} geladen.`, 'good'); });
   $('rpSave').addEventListener('click', () => {
