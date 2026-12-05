@@ -429,7 +429,10 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 .syslist{display:grid;gap:2px;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:3px}
 .syslist .sysit{display:flex;justify-content:space-between;gap:10px;text-align:left;border:0;background:transparent;padding:6px 8px;border-radius:4px;min-height:0;font-weight:400}
 .syslist .sysit:hover{background:var(--faint)}.syslist .sysit.on{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:600}.syslist .sysit .sub{margin:0;white-space:nowrap}
-.ilsr .why{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:11.5px;color:var(--ink)}.ilsr .why span{background:var(--faint);border-radius:4px;padding:1px 6px}
+.ilsr .why{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:5px;font-size:11.5px;color:var(--ink)}
+.ilsr .why .wy{background:var(--faint);border:1px solid transparent;border-radius:4px;padding:2px 7px;min-height:0;font:inherit;font-weight:400;color:inherit;text-align:left;cursor:pointer;line-height:1.35}
+.ilsr .why .wy:hover{border-color:var(--accent)}.ilsr .why .wy.on{background:color-mix(in srgb,var(--accent) 18%,transparent);border-color:var(--accent);font-weight:600}
+.ilsr .why .wy.more{background:transparent;text-decoration:underline;color:var(--muted)}
 .ilswhy{margin:6px 0;padding:6px 8px;border-left:3px solid var(--accent);background:var(--faint);font-size:12px}
 </style>
 </head>
@@ -452,7 +455,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.78, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.78</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.79, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.79</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -730,7 +733,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.78 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.79 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -901,7 +904,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       </ul>
       <p><b>Toetsen op ILS De Nijs bouw en ontwikkeling</b>: kies bij <i>Toetsen op</i> de ILS De Nijs (organisatiebrede template op basis van ILS Ontwerp en Engineering, IFC2x3 TC1) en de fase <b>VO</b>, <b>DO</b>, <b>TO</b> of <b>UO</b>. Per fase gelden precies de eisen die in het document bij die fase zijn aangevinkt. De app deelt elk element in bij een objectgroep op zijn NL-SfB-code (bijv. 21.12 → 21.1* Buitenwanden; niet constructief; ook een code uit Uniformat of de typenaam telt hiervoor) en toetst per groep de gevraagde aspecten. Eigenschappen worden gezocht op de IFC-naam uit de ILS (bijv. FireRating, LoadBearing, IsExternal, ThermalTransmittance, AcousticRating) of de Nederlandse naam (bijv. Brandwerendheid, Milieuklasse, Kozijnmerk), in welke eigenschappenset dan ook, van het element of zijn type; aspecten die in de ILS een attribuut zijn (Ruimtenummer = Name, Ruimtenaam = LongName, Ruimtefunctie = ObjectType, Deurnummer = Tag) worden op dat attribuut getoetst. Elementen met een andere entiteit dan de ILS noemt, krijgen een aandachtspunt. Eisen voor onderdelen (isolatie, sparing, kozijn, vlakvulling, wapening) zijn geen losse elementen en worden niet getoetst.</p>
       <p><b>IDS inladen</b>: kies bij <i>Toetsen op</i> de optie <b>IDS inladen…</b> en selecteer een IDS-bestand (.ids of .xml, de buildingSMART Information Delivery Specification, versie 1.0 of 0.9). De app onthoudt het laatst geladen IDS. Per specificatie zie je op hoeveel elementen hij van toepassing is (applicability) en per eis (requirement) welke elementen niet voldoen. Getoetst worden entiteit (met PredefinedType), attributen (Name, Description, ObjectType, Tag, LongName, GlobalId, PredefinedType), eigenschappen (set, naam en waarde, ook van het type), classificatie (systeem en code) en materiaal, met vaste waarden, keuzelijsten, patronen en grenzen. Verplicht, optioneel en niet-toegestaan worden meegenomen, ook voor de specificatie als geheel. Relaties (partOf) worden niet getoetst.</p>
-      <p><b>Waarom voldoet een element niet?</b> Onder elke regel die niet voldoet staat de reden met het aantal, bijvoorbeeld ‘IsExternal ontbreekt (12)’ of ‘NL-SfB verkeerd ingevuld (3)’. Klik je op de regel, dan staat de reden ook in de melding, en tik je daarna een element aan, dan zie je bij Element precies waarom dat element niet voldoet (ontbreekt de parameter, of is hij verkeerd ingevuld, en met welke waarde). In het Excel-rapport staat de reden per element in de kolom Reden. Bij de eigenschappen Dragend, Uitwendig en Brandwerendheid (4.3 t/m 4.5) toetst de BIM basis ILS alleen óf er een waarde is, niet welke: een trap midden in het gebouw zonder IsExternal ‘voldoet niet’ omdat de waarde ontbreekt; vul daar FALSE (binnen) in.</p>
+      <p><b>Waarom voldoet een element niet?</b> Onder elke regel die niet voldoet staat de reden met het aantal, bijvoorbeeld ‘IsExternal ontbreekt (12)’ of ‘NL-SfB verkeerd ingevuld (3)’. Klik op zo’n reden om in 3D alleen die elementen te tonen en te selecteren (nogmaals klikken toont alles weer); ‘en nog … andere redenen’ klapt de hele lijst open. Klik je op de regel, dan staat de reden ook in de melding, en tik je daarna een element aan, dan zie je bij Element precies waarom dat element niet voldoet (ontbreekt de parameter, of is hij verkeerd ingevuld, en met welke waarde). In het Excel-rapport staat de reden per element in de kolom Reden. Bij de eigenschappen Dragend, Uitwendig en Brandwerendheid (4.3 t/m 4.5) toetst de BIM basis ILS alleen óf er een waarde is, niet welke: een trap midden in het gebouw zonder IsExternal ‘voldoet niet’ omdat de waarde ontbreekt; vul daar FALSE (binnen) in.</p>
       <p><b>IFC afwijkingen</b> maakt van het getoetste model een IFC (in een zip, net als de gewone export) met alleen de elementen die niet voldoen of aandacht vragen. Zo kun je de modelleur precies laten zien wat er moet gebeuren. Welke regels meegaan, bepaal je door blokken in de lijst te kiezen (klik, Shift+klik); zonder keuze gaan alle regels die niet voldoen of aandacht vragen mee. Kies je bijvoorbeeld alleen 3.3, dan bevat de export alleen de elementen die op de verkeerde bouwlaaghoogte liggen. Dat geldt ook voor het Excel-rapport: op het blad <i>Elementen</i> en in de <i>Legenda</i> staan alleen de gekozen regels. Het blad <i>Overzicht</i> toont altijd de hele toets; bij regels die niet gekozen zijn staat in de kolom <i>Kleur in IFC</i> "niet in export". <b>Excel + IFC compleet</b> zet het Excel-rapport en de IFC afwijkingen samen in één zip (met dezelfde gekozen regels).</p>
       <ul>
         <li><b>Elke toetsregel een eigen kleur.</b> In de lijst staat bij elke regel die niet voldoet of aandacht vraagt een gekleurd vlakje; in die kleur staan de elementen in de IFC. In Excel zie je dezelfde kleuren in de kolom <i>Kleur in IFC</i> en op het blad <i>Legenda</i>.</li>
@@ -5077,15 +5080,21 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   const ilsRuleCol = X => { const c = new Map(); let k = 0; X.R.forEach((r, j) => { if ((r.st === 'fail' || r.st === 'warn') && r.items.length) c.set(j, ILS_PAL[k++ % ILS_PAL.length]); }); return c; };
   const ilsRuleLabel = r => (r.grp && r.grp !== 'Algemeen' ? r.grp + ' › ' : r.id + ' ') + r.title;
   // samenvatting van de redenen per regel (de meest voorkomende eerst), bijv. 'IsExternal ontbreekt (12)'
-  function ilsWhyCount(r, L) { const c = new Map(); for (const i of (L || r.items)) { let t = r.why(i); if (!t) continue; t = t.replace(/: ".*?"/, ''); c.set(t, (c.get(t) || 0) + 1); } return [...c].sort((a, b) => b[1] - a[1]); }
-  function ilsWhyHtml(r) { const W = ilsWhyCount(r); if (!W.length) return ''; return `<div class="why">${W.slice(0, 3).map(([t, c]) => `<span>${esc(t.replace(/\. Vul .*$/, ''))} <b>(${c.toLocaleString('nl-NL')})</b></span>`).join('')}${W.length > 3 ? `<span>en nog ${W.length - 3} andere redenen</span>` : ''}</div>`; }
+  const whyNorm = t => t.replace(/: ".*?"/, '');
+  function ilsWhyCount(r, L) { const c = new Map(); for (const i of (L || r.items)) { let t = r.why(i); if (!t) continue; t = whyNorm(t); c.set(t, (c.get(t) || 0) + 1); } return [...c].sort((a, b) => b[1] - a[1]); }
+  // redenen als klikbare blokjes: klik = alleen die elementen tonen en selecteren
+  function ilsWhyHtml(r, k) {
+    const W = ilsWhyCount(r); if (!W.length) return ''; (ILS.whyL || (ILS.whyL = {}))[k] = W;
+    const all = ILS.whyAll && ILS.whyAll.has(k), on = ILS.iso && ILS.iso.why && ILS.iso.why.k === k ? ILS.iso.why.t : null;
+    return `<div class="why">${W.slice(0, all ? 200 : 3).map(([t, c], j) => `<button type="button" class="wy${on === t ? ' on' : ''}" data-why="${k}:${j}" title="Klik: toon en selecteer alleen deze ${c.toLocaleString('nl-NL')} elementen. Nogmaals klikken: alles weer tonen.">${esc(t.replace(/\. Vul .*$/, ''))} <b>(${c.toLocaleString('nl-NL')})</b></button>`).join('')}${W.length > 3 ? `<button type="button" class="wy more" data-whymore="${k}">${all ? 'minder tonen' : `en nog ${W.length - 3} andere redenen`}</button>` : ''}</div>`;
+  }
   function ilsWhyOf(i) { const X = ILS.res; if (!X || !ILS.iso) return []; const out = []; for (const k of ILS.iso.keys) { const r = X.R[k]; if (r.items.includes(i)) out.push(`${r.id} ${r.title}: ${r.why ? r.why(i) || 'voldoet niet' : r.text}`); } return out; }
   function ilsRender() {
     const X = ILS.res; if (!X) return;
     const c = { ok: 0, warn: 0, fail: 0, info: 0 }; for (const r of X.R) c[r.st]++;
     $('ilsInfo').innerHTML = `<b>${esc(X.md.name)}</b> · ${X.meth === 'oe' ? `ILS De Nijs fase ${X.phase}` : X.meth === 'ids' ? `IDS ${esc(X.ids || '')}` : 'BIM basis ILS'} · ${X.schema} · ${X.E.toLocaleString('nl-NL')} elementen · ${X.when.toLocaleString('nl-NL')}<div class="ilssum">${[['ok', '#2e8b57', 'voldoet'], ['warn', '#d98c00', 'aandacht'], ['fail', '#c62828', 'voldoet niet'], ['info', '', 'info']].map(([st, col, t]) => `<button type="button" data-ilsf="${st}" aria-pressed="${ILS.only === st}"${col ? ` style="color:${col}"` : ''} title="${ILS.only === st ? 'Toon weer alle punten' : 'Toon alleen deze punten'}">${ILS_IC[st]} ${c[st]} ${t}</button>`).join('')}${ILS.only ? '<button type="button" data-ilsf="" title="Toon alle punten">alles tonen</button>' : ''}</div>${ILS.iso ? `<div class="row" style="align-items:center"><span class="sub">${ILS.iso.keys.size} ${ILS.iso.keys.size === 1 ? 'blok' : 'blokken'} gekozen; alleen die elementen zijn zichtbaar en gaan mee in de export.</span><button type="button" class="small" data-ilsclear="1">Hele model tonen</button></div>` : '<p class="sub">Klik een blok om precies die elementen te zien en te selecteren; Shift+klik voegt blokken toe. De gekozen blokken bepalen ook de export.</p>'}`;
     let lastG = ''; const RC = ilsRuleCol(X);
-    $('ilsList').innerHTML = X.R.map((r, k) => ILS.only && r.st !== ILS.only ? '' : (r.grp && r.grp !== lastG ? `<div class="ilsg">${esc(lastG = r.grp)}</div>` : '') + `<div class="ilsr ${r.st}${r.items.length ? ' click' : ''}${ILS.iso && ILS.iso.keys.has(k) ? ' on' : ''}"${r.items.length ? ` data-ilsrow="${k}" title="Klik: toon en selecteer alleen deze ${r.items.length} elementen (en exporteer alleen deze regel). Shift+klik: voeg toe of haal weg."` : ''}><span class="ic" aria-label="${r.st}">${ILS_IC[r.st]}</span><div><b>${RC.has(k) ? `<span class="ilssw" style="background:${RC.get(k)}" title="Kleur van deze regel in de IFC-export"></span>` : ''}${r.id} ${esc(r.title)}</b><div class="tx">${esc(r.text)}</div>${r.why && r.items.length && r.st !== 'ok' && r.st !== 'info' ? ilsWhyHtml(r) : ''}</div><span></span></div>`).join('');
+    $('ilsList').innerHTML = X.R.map((r, k) => ILS.only && r.st !== ILS.only ? '' : (r.grp && r.grp !== lastG ? `<div class="ilsg">${esc(lastG = r.grp)}</div>` : '') + `<div class="ilsr ${r.st}${r.items.length ? ' click' : ''}${ILS.iso && ILS.iso.keys.has(k) ? ' on' : ''}"${r.items.length ? ` data-ilsrow="${k}" title="Klik: toon en selecteer alleen deze ${r.items.length} elementen (en exporteer alleen deze regel). Shift+klik: voeg toe of haal weg."` : ''}><span class="ic" aria-label="${r.st}">${ILS_IC[r.st]}</span><div><b>${RC.has(k) ? `<span class="ilssw" style="background:${RC.get(k)}" title="Kleur van deze regel in de IFC-export"></span>` : ''}${r.id} ${esc(r.title)}</b><div class="tx">${esc(r.text)}</div>${r.why && r.items.length && r.st !== 'ok' && r.st !== 'info' ? ilsWhyHtml(r, k) : ''}</div><span></span></div>`).join('');
   }
 
   /* IFC met alleen de afwijkende elementen: rood = voldoet niet, oranje = aandacht */
@@ -5141,19 +5150,19 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     else if (cur.size === 1 && cur.has(k)) cur.clear(); else { cur.clear(); cur.add(k); }
     ilsApply(cur);
   }
-  function ilsApply(keys) {
+  function ilsApply(keys, why) {
     const X = ILS.res; if (!X) return;
     ilsIsoOff(true);
     const RC = ilsRuleCol(X);
     if (!keys.size) { ILS.noExp = new Set(); S.sels = []; S.selEl = null; renderEl(); fit(); requestDraw(); ilsRender(); setMsg('Het hele model is weer zichtbaar; de export neemt weer alle regels mee.'); return; }
     const md = X.md, m = md.m; if (!S.models.includes(md)) { setMsg('Dit model is niet meer geladen.', 'bad'); return; }
-    const keep = new Set(); for (const k of keys) for (const i of X.R[k].items) keep.add(i);
+    const keep = new Set(); for (const k of keys) for (const i of X.R[k].items) if (!why || (X.R[k].why && whyNorm(X.R[k].why(i) || '') === why.t)) keep.add(i);
     const hidden = [];
     for (const o of S.models) if (o !== md && o.visible) { o.visible = false; hidden.push(o); }
     md.visible = true; showAllEls();
     S.typeOff.clear(); S.classOff.clear(); S.sysOff.clear(); S.legSel = null;   // filters uit, zodat alles van de gekozen blokken te zien is
     m.elOff = new Set(); for (let i = 0; i < m.prodIds.length; i++) if (!keep.has(i)) m.elOff.add(i); S.elHidden = m.elOff.size;
-    ILS.iso = { keys, models: hidden };
+    ILS.iso = { keys, models: hidden, why: why || null };
     // export = de gekozen blokken (alleen regels met een kleur gaan mee in de IFC)
     ILS.noExp = new Set([...RC.keys()].filter(j => !keys.has(j)));
     const L = [...keep].slice(0, 20000).map(i => ({ md, i })); S.sels = L; S.selEl = L[L.length - 1] || null; S.selId = md.id;
@@ -5164,10 +5173,16 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       fitCorners((near.length ? near : C).flat()); } catch (e) {}
     requestDraw();
     const names = [...keys].map(k => X.R[k].id + ' ' + X.R[k].title);
-    const why = []; for (const k of keys) if (X.R[k].why) for (const [t, c] of ilsWhyCount(X.R[k])) why.push(`${t.replace(/\. Vul .*$/, '')} (${c.toLocaleString('nl-NL')})`);
-    setMsg(`${keep.size.toLocaleString('nl-NL')} elementen zichtbaar en geselecteerd: ${names.slice(0, 3).join('; ')}${names.length > 3 ? ` en nog ${names.length - 3}` : ''}.${why.length ? ' Reden: ' + why.slice(0, 3).join('; ') + (why.length > 3 ? ` en nog ${why.length - 3}` : '') + '.' : ''} Tik een element voor de reden per element. Shift+klik voegt blokken toe; klik nogmaals om alles te tonen.`, 'good');
+    const whyL = []; for (const k of keys) if (X.R[k].why) for (const [t, c] of ilsWhyCount(X.R[k], why ? [...keep] : null)) whyL.push(`${t.replace(/\. Vul .*$/, '')} (${c.toLocaleString('nl-NL')})`);
+    setMsg(`${keep.size.toLocaleString('nl-NL')} elementen zichtbaar en geselecteerd: ${names.slice(0, 3).join('; ')}${names.length > 3 ? ` en nog ${names.length - 3}` : ''}.${whyL.length ? ' Reden: ' + whyL.slice(0, 3).join('; ') + (whyL.length > 3 ? ` en nog ${whyL.length - 3}` : '') + '.' : ''} Tik een element voor de reden per element. Shift+klik voegt blokken toe; klik nogmaals om alles te tonen.`, 'good');
   }
   $('ilsList').addEventListener('click', e => {
+    const mo = e.target.closest('[data-whymore]');
+    if (mo) { const k = +mo.dataset.whymore; if (!ILS.whyAll) ILS.whyAll = new Set(); if (ILS.whyAll.has(k)) ILS.whyAll.delete(k); else ILS.whyAll.add(k); ilsRender(); return; }
+    const wb = e.target.closest('[data-why]');
+    if (wb && ILS.res) { const [k, j] = wb.dataset.why.split(':').map(Number), W = ILS.whyL && ILS.whyL[k], t = W && W[j] && W[j][0]; if (!t) return;
+      if (ILS.iso && ILS.iso.why && ILS.iso.why.k === k && ILS.iso.why.t === t) { ilsApply(new Set()); return; }
+      ilsApply(new Set([k]), { k, t }); return; }
     if (e.target.closest('input, label, button')) return;
     const row = e.target.closest('[data-ilsrow]'); if (!row || !ILS.res) return;
     ilsPick(+row.dataset.ilsrow, e.shiftKey || e.ctrlKey || e.metaKey);
