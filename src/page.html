@@ -421,6 +421,11 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 .ribtabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent,#e8601c);background:color-mix(in srgb,var(--accent,#e8601c) 8%,transparent)}
 .bar [data-ribg]:not(.ribon){display:none}
 @media (max-width:700px){.ribtabs{order:5;flex-basis:100%;margin-left:0}.ribtabs button{flex:1;padding:6px 8px 5px}}
+.card .chead{display:flex;align-items:stretch}.card .chead .pick{flex:1;min-width:0}
+.card .mtg{flex:none;width:30px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer}
+.card .mtg svg{transition:transform .12s}.card .mtg[aria-expanded="true"] svg{transform:rotate(90deg)}
+.card .mtree{border-top:1px solid var(--line);padding:4px 4px 6px 0;margin-left:-14px;max-height:none}
+.mtools{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 8px;font-size:12px}.mtools .check{margin:0}
 </style>
 </head>
 <body>
@@ -442,7 +447,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.68, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.68</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.69, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.69</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -546,17 +551,11 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <nav class="tabs" id="tabs" role="tablist" aria-label="Panelen"></nav>
       <section>
         <div class="head"><h2>Modellen</h2></div>
-        <div class="msearch" id="msearch" hidden><input type="search" id="mq" placeholder="Zoek model, bijv. blok H of installatie" aria-label="Zoek in de modellen" autocomplete="off" spellcheck="false"><span class="sub" id="mqn"></span></div>
-        <ul class="models" id="models"></ul>
-      </section>
-      <section id="treebox">
-        <div class="head"><h2>Boomstructuur</h2></div>
-        <p class="sub">Model, bouwlaag (IfcBuildingStorey), elementtype, element en zijn eigenschappen. Tik een element om het te kiezen (Shift of Ctrl voor meer); met het pijltje ervoor klap je de eigenschappen open. Tik een waarde om die te kopiëren; met het doelwitje kies je alle elementen met dezelfde waarde.</p>
-        <label class="vh" for="treeQ">Zoek in de boomstructuur</label><input type="search" id="treeQ" placeholder="Zoek op naam of type…" title="Zoek elementen op naam of type; de boom klapt open waar iets gevonden wordt">
-        <div class="row tby"><label>Indelen op <select id="treeBy" title="Bouwlaag: model › bouwlaag › IFC-type › element. Systeem: model › systeemtype › systeem › element (installaties). NL-SfB › systeem: model › NL-SfB-code › systeemafkorting (System Abbreviation, bijv. TL, RL, DWA) › element">
-          <option value="storey">Bouwlaag</option><option value="sys">Systeem</option><option value="sfb">NL-SfB › systeem</option></select></label></div>
-        <label class="check"><input type="checkbox" id="treeOne" checked> Eén element tegelijk openklappen</label>
-        <div id="tree" role="tree" aria-label="Boomstructuur van de modellen"></div>
+        <div class="msearch" id="msearch" hidden><input type="search" id="mq" placeholder="Zoek model of element, bijv. blok H of kolom" aria-label="Zoek in de modellen en hun elementen" title="Zoekt in de modelnamen en in de boomstructuur (naam of type van elementen); waar iets gevonden wordt klapt de boom open" autocomplete="off" spellcheck="false"><span class="sub" id="mqn"></span></div>
+        <div class="mtools"><div class="tby"><label>Indelen op <select id="treeBy" title="Bouwlaag: model › bouwlaag › IFC-type › element. Systeem: model › systeemtype › systeem › element (installaties). NL-SfB › systeem: model › NL-SfB-code › systeemafkorting (System Abbreviation, bijv. TL, RL, DWA) › element">
+          <option value="storey">Bouwlaag</option><option value="sys">Systeem</option><option value="sfb">NL-SfB › systeem</option></select></label></div><label class="check"><input type="checkbox" id="treeOne" checked> Eén element tegelijk openklappen</label></div>
+        <input type="hidden" id="treeQ">
+        <div id="tree" role="tree" aria-label="Modellen met hun boomstructuur"><ul class="models" id="models"></ul></div>
       </section>
 
       <section id="posbox">
@@ -724,7 +723,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.68 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.69 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -774,7 +773,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <p>Kopieer, Maak klantmodel, Los exporteren en Verwijder staan onder de knop <b>⋯</b> op de modelkaart. Bij elk model staan de IFC-versie, de eenheid, het aantal objecten en de bestandsgrootte.</p>
 
       <h3 id="h-boom">4. Boomstructuur</h3>
-      <p>In het vak <b>Boomstructuur</b> zie je per model de bouwlagen (IfcBuildingStorey, op hoogte gesorteerd, met peil), daaronder de elementtypes en daaronder de elementen zelf. Elementen zonder bouwlaag staan onder <b>Zonder bouwlaag</b>.</p>
+      <p>De boomstructuur zit in het tabblad <b>Modellen</b>: klik op het pijltje links op een modelkaart om de boom van dat model open te klappen. Het zoekveld bovenaan zoekt in de modelnamen én in de elementen; waar iets gevonden wordt klapt de boom vanzelf open. Daaronder kies je de indeling (bouwlaag, systeem of NL-SfB). In de boom zie je per model de bouwlagen (IfcBuildingStorey, op hoogte gesorteerd, met peil), daaronder de elementtypes en daaronder de elementen zelf. Elementen zonder bouwlaag staan onder <b>Zonder bouwlaag</b>.</p>
       <p>Met <b>Indelen op Systeem</b> zie je de installaties per systeem: model › systeemtype (bijvoorbeeld <i>55.01 Gekoeld water</i>) › systeem (bijvoorbeeld <i>gkw 973</i>) › element. Dat zijn de systemen die het tekenpakket als IfcSystem meegeeft (bij Revit: de systeemtypes van leidingen en kanalen). Elementen die bij geen systeem horen staan onder <b>Zonder systeem</b>, per IFC-type. De systemen worden eenmalig gelezen na het laden; bij een zwaar model duurt dat enkele seconden.</p>
       <p>Met <b>Indelen op NL-SfB › systeem</b> zie je model › NL-SfB-code (bijvoorbeeld <i>57.00</i>) › systeemafkorting (bijvoorbeeld <i>TL · Luchtbehandeling toevoer</i>) › element. De NL-SfB-code komt uit de classificatie van het element of zijn type (ook als Revit die als 'Default Classification' exporteert); de afkorting uit de eigenschap <b>System Abbreviation</b> (Revit, set Mechanical/Plumbing), en anders uit de letters van de systeemnaam (TL 6 → TL). Elementen zonder afkorting staan onder <i>Zonder systeemafkorting</i>, zonder code onder <i>Zonder NL-SfB</i>. Bij de eigenschappen van een element staat de <b>Systeemafkorting</b>; met het doelwitje kies je alle elementen met dezelfde afkorting.</p>
       <p><b>Systeemkleuren</b> (standaard aan, in het menu Project): installaties krijgen de kleur van hun systeemtype volgens de ingebouwde kleurtabel, bijvoorbeeld gekoeld water aanvoer magenta en retour cyaan, CV aanvoer rood en retour blauw, luchttoevoer groen. De app koppelt eerst op code (W5501 in het model = M5501 in de tabel), dan op het NL-SfB-nummer en bij meer regels met hetzelfde nummer op de omschrijving (aanvoer/retour). Deze kleuren gaan boven de kleuren uit de IFC en zijn te zien als <b>Kleuren</b> aan staat. In de boom (Indelen op Systeem) staat een kleurvlakje voor elk systeemtype en systeem; bij de eigenschappen van een element zie je onder <b>Systeemkleur</b> welke regel uit de tabel is gebruikt. Hulpstukken zonder eigen systeem (bochten, koppelingen) nemen de afkorting over van de leiding waarop ze in de IFC aansluiten (via de aansluitpunten). Vindt de app geen passende regel via het systeem, dan kijkt hij naar de <b>systeemafkorting</b>: TL toevoerlucht, RL retourlucht, AL afvoerlucht, VL/BL buitenlucht, DWA vuilwater, HWA hemelwater, DBL droge blusleiding, NBL natte blusleiding, SPR sprinkler, KW/DW drinkwater, WW warm water, CVT/CVA en CVR cv aanvoer/retour, VKT/VKA en VKR koeling aanvoer/retour, WKO bronwater, CLL condens, GAS aardgas. Elementen zonder systeem of zonder passende regel houden hun eigen kleur.</p>
@@ -1625,11 +1624,13 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     if (typeof syncLoadBtn === 'function') try { syncLoadBtn(); } catch (e) {}
     $('models').innerHTML = S.models.map(md => {
       const m = md.m, base = isBase(md);
+      const tOpen = T.open.has('m' + md.id) || (T.q && md._qhit);
       return `<li class="card${md.id === S.selId ? ' sel' : ''}${md.visible ? '' : ' off'}" data-mid="${md.id}" style="${base ? '' : '--c:' + md.color}">
+        <div class="chead"><button type="button" class="mtg" data-mtg="${md.id}" aria-expanded="${!!tOpen}" title="${tOpen ? 'Boomstructuur inklappen' : 'Boomstructuur openklappen: bouwlagen, types en elementen'}" aria-label="Boomstructuur van ${esc(md.name)}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" class="pick" data-act="select" title="Kies dit model om het te verplaatsen of te bewerken" data-id="${md.id}" aria-pressed="${md.id === S.selId}">
           <span class="name">${esc(md.name)}${base ? '<span class="pill base">Klantmodel</span>' : ''}${md.demo ? '<span class="pill">Voorbeeld</span>' : ''}</span>
           <span class="meta">${esc(m.schema)} · ${esc(IFC.unitName(m.unit))} · ${m.placementIds.length.toLocaleString('nl-NL')} objecten · ${fmtSize(m.size || 0)}</span>
-        </button>
+        </button></div>
         ${discChip(md)}
         <div class="acts">
           <label class="inc"><input type="checkbox" data-inc="${md.id}" id="inc-${md.id}" ${md.inc ? 'checked' : ''}>In export</label>
@@ -1640,7 +1641,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
           <button type="button" data-act="base" title="Maak dit model het klantmodel (het vaste model waarin de rest wordt geplaatst)" data-id="${md.id}">Maak klantmodel</button>
           <button type="button" data-act="one" title="Exporteer alleen dit model op zijn nieuwe positie als los IFC-bestand" data-id="${md.id}">Los exporteren</button>`}
           <button type="button" data-act="del" title="Haal dit model uit het project" data-id="${md.id}" aria-label="Verwijder ${esc(md.name)}">Verwijder</button></div></details>
-        </div></li>`;
+        </div><div class="mtree" data-mt="${md.id}" role="group"${tOpen ? '' : ' hidden'}></div></li>`;
     }).join('') || '<li class="sub">Nog geen modellen geladen.</li>';
     renderPos(); renderIssues(); renderHint(); renderMeas(); boxInfo(); syncCut(); renderFilter(); renderEl();
     if (typeof renderTree === 'function') try { renderTree(); } catch (e) {}
@@ -1653,14 +1654,16 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     let n = 0;
     for (const li of $('models').querySelectorAll('li[data-mid]')) {
       const md = byId(+li.dataset.mid), txt = md ? [md.name, md.m.schema, li.textContent].join(' ').toLowerCase() : '';
-      const ok = !words.length || words.every(w => txt.includes(w)); li.hidden = !ok; if (ok) n++;
+      const ok = !words.length || words.every(w => txt.includes(w)) || !!(md && md._qhit); li.hidden = !ok; if (ok) n++;
     }
     $('mqn').textContent = words.length ? `${n} van ${S.models.length}` : '';
     let none = $('models').querySelector('.mnone');
     if (words.length && !n) { if (!none) { none = document.createElement('li'); none.className = 'sub mnone'; $('models').appendChild(none); } none.textContent = `Geen model gevonden met "${q}".`; } else if (none) none.remove();
   }
-  $('mq').addEventListener('input', mFilter);
-  $('mq').addEventListener('keydown', e => { if (e.key === 'Escape') { $('mq').value = ''; mFilter(); } });
+  let mqT = 0;
+  const mqRun = () => { T.q = $('mq').value; renderTree(); mFilter(); };
+  $('mq').addEventListener('input', () => { clearTimeout(mqT); mqT = setTimeout(mqRun, 200); });
+  $('mq').addEventListener('keydown', e => { if (e.key === 'Escape') { $('mq').value = ''; mqRun(); } });
   function renderPos() {
     const md = sel(), form = $('posform'), note = $('posnote');
     if (!md) { $('postitle').textContent = 'Positie'; note.textContent = 'Kies een model om het te verplaatsen.'; form.hidden = true; return; }
@@ -2097,6 +2100,9 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     renderMeas(); renderHint(); syncFields(); requestDraw();
   });
   $('models').addEventListener('click', e => {
+    if (e.target.closest('.mtree')) return;   // klik in de boomstructuur: die heeft een eigen afhandeling
+    const tg = e.target.closest('[data-mtg]');
+    if (tg) { const k = 'm' + tg.dataset.mtg; if (T.open.has(k)) T.open.delete(k); else T.open.add(k); const o = T.open.has(k), c = document.querySelector(`[data-mt="${tg.dataset.mtg}"]`); tg.setAttribute('aria-expanded', o); tg.title = o ? 'Boomstructuur inklappen' : 'Boomstructuur openklappen: bouwlagen, types en elementen'; if (c) c.hidden = !o; renderTree(); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const md = byId(+b.dataset.id); if (!md) return;
     const act = b.dataset.act;
@@ -3583,7 +3589,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
   /* --- zijpaneel met tabbladen: één paneel tegelijk (Positie hoort bij Modellen) --- */
   const sections = [...document.querySelectorAll('.side > section')];
-  const TABS = [['Modellen', [0, 2]], ['Boom', [1]], ['Element', [3]], ['Filter', [4]], ['Box', [5]], ['Staat', [7]], ['Toets', [8]], ['Export', [6]]];
+  const TABS = [['Modellen', [0, 1]], ['Element', [2]], ['Filter', [3]], ['Box', [4]], ['Staat', [6]], ['Toets', [7]], ['Export', [5]]];
   const tabOf = sec => TABS.findIndex(([, l]) => l.includes(sections.indexOf(sec)));
   let curTab = 0; try { curTab = Math.max(0, Math.min(TABS.length - 1, +(localStorage.getItem('ifcpos.tab') || 0))); } catch (e) {}
   const tabBtns = TABS.map(([name], k) => {
@@ -3685,7 +3691,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   const elLabel = (m, i) => { const n = m.tree.names[i], t = typeName(m.prodType[i]); return n || `${t[1] || t[0]} #${m.prodIds[i]}`; };
   let ucNodes = [];
   function renderTree() {
-    const box = $('tree'); if (!box || $('treebox').classList.contains('closed')) return;
+    if (!$('models')) return;
     const q = T.q.trim().toLowerCase(), selKeys = new Set(sels().map(E => E.md.id + ':' + E.i));
     const h = []; acts = []; ucNodes = [];
     const node = (d, key, label, count, opts) => {
@@ -3698,14 +3704,21 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         (opts.eye ? `<button type="button" class="eye" data-eye="${opts.eye}" title="${opts.off ? 'Tonen' : 'Verbergen'}" aria-label="${opts.off ? 'Tonen' : 'Verbergen'}: ${esc(label)}">${EYE(!opts.off)}</button>` : '') + '</div>');
       return open;
     };
+    const flush = md => { const c = document.querySelector(`[data-mt="${md.id}"]`); if (!c) return; const on = T.open.has('m' + md.id) || (q && md._qhit); c.hidden = !on; c.innerHTML = on ? h.join('') : ''; const tg = document.querySelector(`[data-mtg="${md.id}"]`); if (tg) tg.setAttribute('aria-expanded', !!on); };
     for (const md of S.models) {
+      if (h.length) h.length = 0;
       const mk = 'm' + md.id;
-      const mOpen = node(0, mk, md.name, md.m.prodIds.length, { eye: mk, off: !md.visible, tip: `${md.name} (${md.m.schema})` });
-      if (!mOpen) continue;
+      md._qhit = false;
+      if (!(T.open.has(mk) || q)) { flush(md); continue; }
+      try { renderModelTree(md, mk); } finally { if (q) md._qhit = h.some(x => x.includes('data-el=')) || h.some(x => x.includes('class="tn')); flush(md); }
+    }
+    T.acts = acts;
+    if (q && typeof mFilter === 'function') mFilter();   // boomgegevens kwamen later binnen: lijst opnieuw filteren
+    function renderModelTree(md, mk) {
       const tr = treeData(md);
-      if (!tr) { h.push(`<div class="ld" style="--d:1">${md.m.treeErr ? 'Kon de structuur niet lezen: ' + esc(md.m.treeErr) : md.m.geomDone ? 'Structuur wordt gelezen…' : 'Wacht tot het model is ingelezen…'}</div>`); continue; }
+      if (!tr) { h.push(`<div class="ld" style="--d:1">${md.m.treeErr ? 'Kon de structuur niet lezen: ' + esc(md.m.treeErr) : md.m.geomDone ? 'Structuur wordt gelezen…' : 'Wacht tot het model is ingelezen…'}</div>`); return; }
       const m = md.m, bySys = T.by === 'sys', bySfb = T.by === 'sfb', st = bySys ? sysTree(md) : bySfb ? sfbTree(md) : tr;
-      if (!st) { h.push(`<div class="ld" style="--d:1">${bySfb ? 'NL-SfB en systemen worden gelezen…' : 'Systemen worden gelezen…'}</div>`); continue; }
+      if (!st) { h.push(`<div class="ld" style="--d:1">${bySfb ? 'NL-SfB en systemen worden gelezen…' : 'Systemen worden gelezen…'}</div>`); return; }
       if (bySys && st.groups.length === 1 && st.groups[0].k === -1) h.push('<div class="ld" style="--d:1">Dit model bevat geen systemen (IfcSystem).</div>');
       const swOf = l => { if (!(bySys || bySfb) || !S.sysCol || !m.sysRGB || !l.length) return null; const c = m.sysRGB[l[0]]; return c ? hex6(c) : null; };
       for (const g of st.groups) {
@@ -3735,7 +3748,6 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         }
       }
     }
-    T.acts = acts; box.innerHTML = h.join('') || '<p class="sub">Nog geen modellen geladen.</p>';
   }
   /* Eigenschappen van één element in de boom: Algemeen, eigen sets, hoeveelheden en de sets van het elementtype. */
   let acts = [];
@@ -3812,6 +3824,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     return { md, list: [...g.types.values()].flat() };
   }
   $('tree').addEventListener('click', e => {
+    if (!e.target.closest('.mtree')) return;
     const uc = e.target.closest('[data-ucn]'); if (uc) { const n = ucNodes[+uc.dataset.ucn]; if (n) ucPick(n.sel, n.label); return; }
     const cp = e.target.closest('[data-copy]'), pk = e.target.closest('.pick[data-act]');
     if (pk) { const a = T.acts && T.acts[+pk.dataset.act]; if (a) pickSame(a); return; }
@@ -3849,14 +3862,13 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       }
     }
   });
-  $('tree').addEventListener('dblclick', e => { const row = e.target.closest('.tn'); if (!row || row.dataset.el) return; const it = treeItems(row.dataset.key); if (!it) return;
+  $('tree').addEventListener('dblclick', e => { if (!e.target.closest('.mtree')) return; const row = e.target.closest('.tn'); if (!row || row.dataset.el) return; const it = treeItems(row.dataset.key); if (!it) return;
     const list = it.list || it.md.m.prodIds.map((_, i) => i); const cs = list.slice(0, 20000).flatMap(i => elCorners({ md: it.md, i })); if (cs.length) fitCorners(cs); });
   try { $('treeOne').checked = localStorage.getItem('ifcpos.treeOne') !== '0'; T.by = ['sys', 'sfb'].includes(localStorage.getItem('ifcpos.treeBy')) ? localStorage.getItem('ifcpos.treeBy') : 'storey'; $('treeBy').value = T.by; } catch (e) {}
   $('treeBy').addEventListener('change', () => { T.by = $('treeBy').value; try { localStorage.setItem('ifcpos.treeBy', T.by); } catch (e) {} renderTree(); });
   $('treeOne').addEventListener('change', () => { try { localStorage.setItem('ifcpos.treeOne', $('treeOne').checked ? '1' : '0'); } catch (e) {} });
   let tqT = 0;
   $('treeQ').addEventListener('input', () => { clearTimeout(tqT); tqT = setTimeout(() => { T.q = $('treeQ').value; renderTree(); }, 200); });
-  new MutationObserver(() => renderTree()).observe($('treebox'), { attributes: true, attributeFilter: ['class'] });
 
 
   /* --- project opslaan en openen ---
