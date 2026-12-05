@@ -16,8 +16,10 @@ if (page.split(MARK).length !== 2) {
 // IFC4 -> IFC2x3 converter (uit de app 'IFC4 naar IFC2x3') en de schemadata, als tekst in de pagina; pas bij gebruik ingelezen
 const conv = fs.readFileSync(path.join(root, 'src', 'convert.js'), 'utf8');
 const schemas = fs.readFileSync(path.join(root, 'src', 'ifc-schemas.json'), 'utf8');
-for (const mk of ['/*__CONV__*/', '/*__SCHEMAS__*/']) if (page.split(mk).length !== 2) { console.error(`src/page.html moet precies één keer ${mk} bevatten.`); process.exit(1); }
-const out = page.replace(MARK, () => core).replace('/*__CONV__*/', () => conv).replace('/*__SCHEMAS__*/', () => schemas);
+// standaard Solibri-classificaties en uittrekstaten (ITO's) van B-IM
+const solStd = fs.readFileSync(path.join(root, 'src', 'solibri-std.json'), 'utf8');
+for (const mk of ['/*__CONV__*/', '/*__SCHEMAS__*/', '/*__SOLSTD__*/']) if (page.split(mk).length !== 2) { console.error(`src/page.html moet precies één keer ${mk} bevatten.`); process.exit(1); }
+const out = page.replace(MARK, () => core).replace('/*__CONV__*/', () => conv).replace('/*__SCHEMAS__*/', () => schemas).replace('/*__SOLSTD__*/', () => solStd.replace(/<\//g, '<\\/'));
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist', 'index.html'), out);
 console.log(`dist/index.html gebouwd (${(out.length / 1024).toFixed(0)} kB)`);

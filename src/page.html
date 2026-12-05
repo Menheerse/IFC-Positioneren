@@ -366,6 +366,13 @@ header h1 { font-size: 20px; white-space: nowrap; }
 .qt tr.st td { font-weight: 600; border-top: 1px solid var(--line); } .qt tr.st { cursor: pointer; } .qt tr.st:hover td { background: color-mix(in srgb, var(--accent) 12%, transparent); } .rpc button { min-height: 26px; padding: 2px 7px; font-size: 12px; } .rpc select[hidden] { display: none; }
 .rptpl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .rptpl select, .rptpl input { font-size: 12.5px; min-height: 30px; } .rptpl input { width: 130px; }
 #rpdlg .dlgbox { max-width: 640px; max-height: calc(100vh - 32px); }
+.rpfil { display: grid; gap: 4px; margin: 0 0 8px; } .rpfil > button { justify-self: start; }
+.rpf { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: 12.5px; border: 1px solid var(--faint); border-left: 3px solid var(--accent); border-radius: 5px; padding: 3px 4px 3px 8px; }
+.rpf select { font-size: 12px; min-height: 28px; } .rpf select[data-fc] { flex: 1 1 0; min-width: 0; width: 0; } .rpf select[data-fx] { flex: 0 0 auto; width: auto; } .rpf button { min-height: 26px; padding: 2px 7px; font-size: 12px; }
+.rpf details { flex: 1 0 100%; min-width: 0; max-width: 100%; } .rpf { min-width: 0; overflow: hidden; } .rpf summary { cursor: pointer; color: var(--muted); padding: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rpf input[type=search] { width: 100%; font-size: 12.5px; min-height: 28px; margin: 3px 0; } .rpfl { max-height: 200px; overflow: auto; display: grid; gap: 1px; } .rpfl label { display: flex; gap: 5px; align-items: center; font-size: 12.5px; } .rpfl label[hidden] { display: none; }
+.rpfl .tag { font-size: 10.5px; border: 1px solid var(--line); border-radius: 3px; padding: 0 3px; } .rpfl .tag.bad { color: var(--bad, #b42318); border-color: currentColor; }
+.solbox { font-size: 12.5px; margin-top: 6px; } .solbox summary { cursor: pointer; color: var(--muted); } .solc { display: flex; gap: 6px; align-items: center; padding: 1px 0; } .solc .n { color: var(--muted); font-size: 11.5px; } .solc button { min-height: 22px; padding: 0 6px; }
 .rplist { overflow: auto; max-height: 58vh; border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 13px; }
 .rplist details { border-bottom: 1px solid var(--faint); } .rplist summary { cursor: pointer; padding: 6px 0; font-weight: 600; } .rplist summary .n { color: var(--muted); font-weight: 400; }
 .rplist label { display: flex; gap: 6px; align-items: baseline; padding: 3px 0 3px 14px; cursor: pointer; } .rplist label .n { color: var(--muted); font-size: 11.5px; margin-left: auto; white-space: nowrap; }
@@ -457,7 +464,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.85, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.85</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.86, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.86</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -711,9 +718,11 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         </div>
         <div id="rpBox" hidden>
           <div class="rpcols" id="rpCols"></div>
-          <div class="row"><button type="button" class="small" id="rpAdd" title="Kies eigenschappen uit de IFC als kolom">+ Kolommen kiezen…</button><label class="check" id="rpItemsRow" title="Aan: elk element op een eigen regel, met kop en subtotaal per groep. Uit: één regel per groep."><input type="checkbox" id="rpItems"> Elke regel tonen</label></div>
+          <div class="row"><button type="button" class="small" id="rpAdd" title="Kies eigenschappen uit de IFC als kolom">+ Kolommen kiezen…</button><label class="check" id="rpItemsRow" title="Aan: elk element op een eigen regel, met kop en subtotaal per groep. Uit: één regel per groep."><input type="checkbox" id="rpItems"> Elke regel tonen</label><label class="check" id="rpFlatRow" title="Eén regel per combinatie van alle groepeerkolommen, zonder tussenkoppen en subtotalen (zoals een uittrekstaat in Solibri)"><input type="checkbox" id="rpFlat"> Platte lijst</label></div>
           <div class="rptpl"><select id="rpTpl" title="Laad een bewaard sjabloon met kolommen"><option value="">Sjabloon laden…</option></select><button type="button" class="small" id="rpDel" title="Verwijder het gekozen sjabloon">Verwijder</button><input type="text" id="rpName" placeholder="Naam sjabloon" aria-label="Naam sjabloon"><button type="button" class="small" id="rpSave" title="Bewaar deze kolommen als sjabloon (in deze browser), om ze bij een ander project te gebruiken">Bewaar</button></div>
-          <div class="rptpl"><button type="button" class="small" id="rpExp" title="Sla je sjablonen op als bestand, om ze te delen of op een andere computer te gebruiken">Exporteer sjablonen</button><label class="btn small" style="display:inline-flex" title="Lees sjablonen uit een eerder geëxporteerd bestand; bestaande sjablonen met dezelfde naam worden vervangen"><input class="vh" type="file" id="rpImp" accept=".json,application/json">Importeer sjablonen</label></div>
+          <div class="rpfil" id="rpFil"></div>
+          <div class="rptpl"><button type="button" class="small" id="rpExp" title="Sla je sjablonen op als bestand, om ze te delen of op een andere computer te gebruiken">Exporteer sjablonen</button><label class="btn small" style="display:inline-flex" title="Lees sjablonen uit een eerder geëxporteerd bestand; bestaande sjablonen met dezelfde naam worden vervangen"><input class="vh" type="file" id="rpImp" accept=".json,application/json">Importeer sjablonen</label><label class="btn small" style="display:inline-flex" title="Lees Solibri-uittrekstaten (.ito) en -classificaties (.classification) in; je mag er meerdere tegelijk kiezen. Een ITO wordt een sjabloon met dezelfde kolommen, groepering en selectie."><input class="vh" type="file" id="solImp" multiple accept=".ito,.classification">Solibri importeren…</label></div>
+          <details class="solbox" id="solBox"><summary>Solibri-classificaties</summary><div id="solList"></div></details>
         </div>
         <p class="sub" id="qInfo" aria-live="polite"></p>
         <div class="qtools"><button type="button" class="small" id="qBig" title="Toon de tabel groot over de tekening, zodat alle kolommen leesbaar zijn">⤢ Tabel vergroten</button><input type="range" id="qSwipe" min="0" max="1000" value="0" aria-label="Schuif de tabel van links naar rechts" title="Schuif de tabel van links naar rechts" hidden></div>
@@ -736,7 +745,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.85 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.86 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -891,6 +900,10 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li><b>Elke regel tonen</b> (bij groeperen): aan = elk element op een eigen regel, met een kop en een subtotaal per groep; uit = één regel per groep. Zonder groeperen staat elk element op een eigen regel; tik op een kolomkop om daarop te sorteren.</li>
         <li>Het bereik (box, selectie, zichtbaar, alles) werkt zoals bij de gewone staat en loopt live mee. Tik een regel om die elementen te kiezen. In beeld staan maximaal 1.500 regels; het Excel-bestand bevat alles, opgemaakt zoals in de app (koppen en subtotalen vet en grijs, in en uit te klappen met + en −, totaalregel onderaan, filter per kolom).</li>
         <li><b>Sjablonen</b>: geef je kolommen een naam en tik <b>Bewaar</b>; met <i>Sjabloon laden</i> gebruik je ze opnieuw, ook bij een ander project (bewaard in deze browser). De gekozen kolommen, de groepering en al je sjablonen gaan ook mee in het projectbestand; bij openen komen de sjablonen er weer bij. Met <b>Exporteer sjablonen</b> sla je ze op als bestand (staat-sjablonen.json) om te delen of op een andere computer te gebruiken; <b>Importeer sjablonen</b> leest zo'n bestand (of de staat uit een projectbestand) weer in. Sjablonen met dezelfde naam worden dan vervangen.</li>
+        <li><b>Standaard uittrekstaten (B-IM)</b>: bij <i>Sjabloon laden</i> staan onder <i>Standaard uittrekstaten</i> kant-en-klare staten zoals in Solibri: <i>Wanden, Vloeren, Balken en Poeren – beton ihwg</i>, <i>Fundering – heipalen</i> en <i>Fundering – beton prefab</i>. Ze gebruiken de B-IM-classificaties die in de app zitten (<i>00 leverancier prestatie</i>, <i>3.3 bouwlaagindeling</i>, <i>4.4 milieuklasse beton</i> en <i>4.4 sterkteklasse beton/staal</i>). Pas je er een aan, bewaar hem dan onder een eigen naam.</li>
+        <li><b>Solibri importeren…</b>: kies Solibri-uittrekstaten (<i>.ito</i>) en/of -classificaties (<i>.classification</i>), gerust meerdere tegelijk. Een ITO wordt een sjabloon met dezelfde kolommen, groepering en selectie; een classificatie wordt per model toegepast met dezelfde regels als in Solibri (componentsoort, naam, type, model, bouwlaag, materiaal, eigenschappen, en verwijzingen naar andere classificaties). Een classificatie die naar NL-SfB kijkt en niet is ingelezen, gebruikt de NL-SfB-code die de app zelf vindt (ook uit Uniformat of de typenaam). De ingelezen classificaties staan onder <i>Solibri-classificaties</i>, worden in deze browser bewaard en gaan mee in het projectbestand en bij <i>Exporteer sjablonen</i>. Wat de app niet overneemt: de kleurkolom, de aantalkolom (het aantal staat al in de staat) en formules; dat meldt de app bij het inlezen, net als namen in de selectie die niet in de classificatie voorkomen.</li>
+        <li><b>Selectie op classificatie</b>: met <b>+ Selectie op classificatie</b> neem je alleen elementen mee met een bepaalde uitkomst van een classificatie (<i>is</i>) of juist niet (<i>is niet</i>), zoals het filter in een Solibri-ITO. Kies de classificatie en vink de namen aan (met zoeken). Boven de staat staat welke selectie actief is; in Excel op het blad Info.</li>
+        <li><b>Platte lijst</b> (bij groeperen, zonder Elke regel tonen): één regel per combinatie van alle groepeerkolommen, zonder tussenkoppen en subtotalen, zoals een uittrekstaat in Solibri. Extra kolommen onder <i>Hoeveelheden en maten</i>: hoogte, dikte, breedte, profielbreedte en -hoogte, diameter, onderoppervlak, de maten van de omhullende box en onder- en bovenkant (peil). Ze komen uit de BaseQuantities; ontbreken die, dan uit de vorm (profiel of omhullende box).</li>
         <li>De lijst met eigenschappen wordt de eerste keer op de achtergrond opgebouwd; bij een zwaar model duurt dat even. Daarna gaat het direct.</li>
       </ul>
 
@@ -998,6 +1011,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 </script>
 <script type="text/plain" id="convEngine">/*__CONV__*/</script>
 <script type="application/json" id="convSchemas">/*__SCHEMAS__*/</script>
+<script type="application/json" id="solStd">/*__SOLSTD__*/</script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -2796,6 +2810,20 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         else if (d.fn === 'classes') res = IFC.classes(M);
         else if (d.fn === 'tree') res = IFC.tree(M);
         else if (d.fn === 'qto') res = IFC.quantities(M, d.pids);
+        else if (d.fn === 'dims') { const r = IFC.dims(M, d.pids); post({ type: 'reply', rid: d.rid, res: r }, [r.buffer]); return; }
+        else if (d.fn === 'solCls') {
+          // Solibri-classificaties toepassen; een niet-geladen 'NL-SfB'-classificatie krijgt de NL-SfB-code van de app
+          const L = new Map(d.cls.map(c => [c.name, c])), memo = new Map(), N = M.prodIds.length;
+          if (d.sfb) { const sf = d.sfb.map(v => v || null); for (const c of d.cls) for (const col of c.cols) if (col.k === 'ps' && !L.has(col.pset) && /nl[-\s/]?sfb/i.test(col.pset)) memo.set(col.pset, sf); }
+          const out = {}, bufs = [];
+          for (const n of d.want) {
+            const C = L.get(n); if (!C) continue;
+            const r = IFC.solibriClassify(M, C, d.model, x => L.get(x), memo), names = [], ix = new Map(), idx = new Int32Array(N).fill(-1);
+            for (let i = 0; i < N; i++) { let v = r[i]; if (v == null) continue; if (Array.isArray(v)) v = v.join(', '); let k = ix.get(v); if (k === undefined) { ix.set(v, k = names.length); names.push(v); } idx[i] = k; }
+            out[n] = { names, idx }; bufs.push(idx.buffer);
+          }
+          post({ type: 'reply', rid: d.rid, res: out }, bufs); return;
+        }
         else if (d.fn === 'systems') { if (d.bb && !M.prodBB.length) { M.prodBB = d.bb; try { res = IFC.systems(M); } finally { M.prodBB = []; } } else res = IFC.systems(M); }
         else if (d.fn === 'sysAbbr') { const a = IFC.sysAbbr(M); res = { list: a.list, of: a.of, fromProp: a.fromProp }; }
         else if (d.fn === 'georef') res = IFC.georef(M);
@@ -4025,7 +4053,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     }
     return { app: 'IFC Positioneren', kind: 'project', version: 1, id: meta.id, saved: new Date().toISOString(), name: meta.name, folder: meta.folder, note: meta.note, files, models, state,
       zero: S.zero, box: S.box, boxes: S.boxes, boxOnce: S.boxOnce, cut: S.cut, filter: { typeOff: [...S.typeOff], classOff: [...S.classOff], sysOff: [...S.sysOff], fExp: S.fExp }, colors: S.uc.map(r => ({ label: r.label, rgb: r.rgb, sel: JSON.parse(JSON.stringify(r.sel, (k, v) => v instanceof Set ? [...v] : v)) })),
-      report: { on: RP.on, cols: RP.cols, items: RP.items, sort: RP.sort, name: ($('rpName') && $('rpName').value) || '', tpls: rpTpls(), scope: $('qScope').value, group: $('qGroup').value, sub: $('qSub').value },
+      report: { on: RP.on, cols: RP.cols, items: RP.items, flat: RP.flat, fil: RP.fil, solCls: SOL.user, sort: RP.sort, name: ($('rpName') && $('rpName').value) || '', tpls: rpTpls(), scope: $('qScope').value, group: $('qGroup').value, sub: $('qSub').value },
       view: { view: S.view, az: S.az, el: S.el, scale: S.scale, tgt: S.tgt, shadeAll: S.shadeAll, ifcCol: S.ifcCol, kinds: S.kinds } };
   }
   async function saveFile(filename, blob) {
@@ -4211,7 +4239,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     if (P.cut) { S.cut = Object.assign({ on: false, set: false, k: 2, pos: 0, flip: false }, P.cut); }
     S.uc = Array.isArray(P.colors) ? P.colors.filter(r => r && r.sel && typeof r.rgb === 'number').map(r => ({ label: r.label || 'eigen kleur', rgb: r.rgb, sel: r.sel.guid ? { ...r.sel, guid: new Set(r.sel.guid) } : r.sel })) : []; S.ucVer++;
     if (P.report && Array.isArray(P.report.cols)) {
-      const Q = P.report; RP.on = !!Q.on; RP.cols = rpCols(Q.cols); RP.items = !!Q.items; RP.sort = Q.sort && typeof Q.sort.c === 'number' ? Q.sort : null;
+      const Q = P.report; RP.on = !!Q.on; RP.cols = rpCols(Q.cols); RP.items = !!Q.items; RP.flat = !!Q.flat; RP.fil = rpFil(Q.fil);
+      if (Array.isArray(Q.solCls) && Q.solCls.length) { for (const c of Q.solCls) if (c && c.name && Array.isArray(c.rows)) { SOL.user = SOL.user.filter(x => x.name !== c.name); SOL.user.push(c); } solStore(); } RP.sort = Q.sort && typeof Q.sort.c === 'number' ? Q.sort : null;
       // sjablonen uit het project erbij zetten (bij dezelfde naam wint het project)
       if (Q.tpls && typeof Q.tpls === 'object') { const L = rpTpls(); for (const [n, t] of Object.entries(Q.tpls)) L[n] = t; try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {} }
       for (const [id, v] of [['qScope', Q.scope], ['qGroup', Q.group], ['qSub', Q.sub]]) if (v != null && [...$(id).options].some(o => o.value === v)) { $(id).value = v; try { localStorage.setItem('ifcpos.' + id, v); } catch (e) {} }
@@ -4586,19 +4615,143 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   }
 
   /* --- eigen kolommen (rapport): per kolom een IFC-veld en wat ermee gebeurt --- */
-  const RP_BASIC = [['@model', 'Model'], ['@ifc', 'IFC-type'], ['@typename', 'Elementtype'], ['@name', 'Naam'], ['@guid', 'GlobalId'], ['@tag', 'Tag'], ['@desc', 'Omschrijving'], ['@objtype', 'ObjectType'], ['@storey', 'Bouwlaag'], ['@sfb', 'NL-SfB'], ['@sys', 'Systeem'], ['@systype', 'Systeemtype'], ['@abbr', 'Systeemafkorting']];
-  const RP_QTY = [['@len', 'Lengte', 'm'], ['@area', 'Oppervlak', 'm²'], ['@vol', 'Inhoud', 'm³'], ['@kg', 'Gewicht', 'kg']];
-  const RP_LOCAL = new Set(['@model', '@ifc', '@storey', '@sfb', '@sys', '@systype', '@abbr', '@len', '@area', '@vol', '@kg']);
+  const RP_BASIC = [['@model', 'Model'], ['@ifc', 'IFC-type'], ['@typename', 'Elementtype'], ['@name', 'Naam'], ['@mat', 'Materiaal'], ['@guid', 'GlobalId'], ['@tag', 'Tag'], ['@desc', 'Omschrijving'], ['@objtype', 'ObjectType'], ['@storey', 'Bouwlaag'], ['@sfb', 'NL-SfB'], ['@sys', 'Systeem'], ['@systype', 'Systeemtype'], ['@abbr', 'Systeemafkorting']];
+  const RP_QTY = [['@len', 'Lengte', 'm'], ['@area', 'Oppervlak', 'm²'], ['@vol', 'Inhoud', 'm³'], ['@kg', 'Gewicht', 'kg'],
+    ['@h', 'Hoogte', 'm'], ['@t', 'Dikte', 'mm'], ['@w', 'Breedte', 'mm'], ['@pw', 'Profielbreedte', 'mm'], ['@ph', 'Profielhoogte', 'mm'], ['@dia', 'Diameter', 'mm'], ['@fa', 'Onderoppervlak', 'm²'],
+    ['@bbl', 'Lengte omhullende box', 'm'], ['@bbw', 'Breedte omhullende box', 'm'], ['@bbh', 'Hoogte omhullende box', 'm'], ['@zb', 'Onderkant (peil)', 'm'], ['@zt', 'Bovenkant (peil)', 'm']];
+  const RP_DIMS = ['@h', '@t', '@w', '@pw', '@ph', '@dia', '@fa'], RP_BB = ['@bbl', '@bbw', '@bbh', '@zb', '@zt'];
+  const RP_LOCAL = new Set(['@model', '@ifc', '@storey', '@sfb', '@sys', '@systype', '@abbr', '@len', '@area', '@vol', '@kg', ...RP_DIMS, ...RP_BB]);
   const RP_FN = [['sum', 'Som'], ['avg', 'Gemiddelde'], ['min', 'Minimum'], ['max', 'Maximum'], ['cnt', 'Aantal ingevuld'], ['uniq', 'Aantal verschillend']];
   const RP_NUMFN = new Set(['sum', 'avg', 'min', 'max']);
-  const RP = { on: false, cols: [], items: false, sort: null, lastTot: 'sum' };
+  const RP = { on: false, cols: [], items: false, flat: false, sort: null, lastTot: 'sum', fil: [] };
   // kolom: { k: veld, grp: groeperen, tot: '' of soort totaal }
   const rpCol = c => c && c.k ? { k: c.k, grp: !!(c.grp || c.fn === 'group'), tot: RP_FN.some(f => f[0] === c.tot) ? c.tot : RP_FN.some(f => f[0] === c.fn) ? c.fn : '' } : null;
   const rpCols = L => (Array.isArray(L) ? L : []).map(rpCol).filter(Boolean);
-  try { const v = JSON.parse(localStorage.getItem('ifcpos.rp') || 'null'); if (v) { RP.on = !!v.on; RP.cols = rpCols(v.cols); RP.items = !!v.items; } } catch (e) {}
+  try { const v = JSON.parse(localStorage.getItem('ifcpos.rp') || 'null'); if (v) { RP.on = !!v.on; RP.cols = rpCols(v.cols); RP.items = !!v.items; RP.flat = !!v.flat; RP.fil = Array.isArray(v.fil) ? v.fil : []; } } catch (e) {}
   if (!RP.cols.length) RP.cols = [{ k: '@ifc', grp: true, tot: '' }, { k: '@typename', grp: true, tot: '' }, { k: '@vol', grp: false, tot: 'sum' }];
-  const rpStore = () => { try { localStorage.setItem('ifcpos.rp', JSON.stringify({ on: RP.on, cols: RP.cols, items: RP.items })); } catch (e) {} };
-  const rpSplit = k => k[0] === '@' ? ['', (RP_BASIC.find(x => x[0] === k) || RP_QTY.find(x => x[0] === k) || [k, k])[1]] : k.split('\u0001');
+  const rpStore = () => { try { localStorage.setItem('ifcpos.rp', JSON.stringify({ on: RP.on, cols: RP.cols, items: RP.items, flat: RP.flat, fil: RP.fil })); } catch (e) {} };
+  const rpSplit = k => k.startsWith('@sol:') ? ['Solibri', k.slice(5)] : k[0] === '@' ? ['', (RP_BASIC.find(x => x[0] === k) || RP_QTY.find(x => x[0] === k) || [k, k])[1]] : k.split('\u0001');
+  const isSolK = k => k.startsWith('@sol:');
+
+  /* --- Solibri: classificaties (.classification) en uittrekstaten (.ito) ---
+     Standaard zitten de B-IM-classificaties en -uittrekstaten in de app; zelf ingelezen classificaties staan in deze browser en in het projectbestand.
+     Een classificatie wordt per model in de achtergrond toegepast (dezelfde regels als Solibri); een staat kan filteren op de uitkomst. */
+  let SOL_STD = { cls: [], itos: [] }; try { SOL_STD = JSON.parse($('solStd').textContent) || SOL_STD; } catch (e) {}
+  const SOL = { user: [], ver: 1 };
+  try { const v = JSON.parse(localStorage.getItem('ifcpos.solCls') || '[]'); if (Array.isArray(v)) SOL.user = v.filter(c => c && c.name && Array.isArray(c.rows)); } catch (e) {}
+  const solAll = () => { const M = new Map(); for (const c of SOL_STD.cls) M.set(c.name, c); for (const c of SOL.user) M.set(c.name, c); return M; };
+  const solStore = () => { SOL.ver++; try { localStorage.setItem('ifcpos.solCls', JSON.stringify(SOL.user)); } catch (e) { setMsg('De classificaties zijn te groot om in deze browser te bewaren; ze gelden alleen tot je de pagina sluit (of sla het project op).', 'bad'); } };
+  const solNames = c => [...new Set(c.rows.map(r => r.name).filter(n => n && n[0] !== '='))];
+  // ITO-kolom → staatkolom
+  const SOL_IDK = { 0: '@model', 1: '@typename', 2: '@storey', 3: '@desc', 4: '@name', 6: '@guid', 13: '@zt', 14: '@zb', 27: '@sys', 35: '@mat', 69: '@ifc' };
+  const SOL_QK = { length: '@len', height: '@h', thickness: '@t', width: '@w', area: '@area', volume: '@vol', bottomArea: '@fa', profWidth: '@pw', profHeight: '@ph', diameter: '@dia', weight: '@kg',
+    BOUNDING_BOX_LENGTH: '@bbl', BOUNDING_BOX_WIDTH: '@bbw', BOUNDING_BOX_HEIGHT: '@bbh' };
+  const RP_NUMK = new Set(RP_QTY.map(x => x[0]));
+  function itoToTpl(it) {
+    const cols = [], skip = [];
+    for (const c of it.cols) {
+      if (c.t === 'count' || c.t === 'colour') continue;   // aantal staat al in de staat; kleur niet
+      const k = c.t === 'comp' ? '@ifc' : c.t === 'cls' ? '@sol:' + c.cls : c.t === 'mat' ? '@mat' : c.t === 'id' ? SOL_IDK[c.id] : c.t === 'q' ? SOL_QK[c.q] : c.t === 'ps' && c.pset && c.prop ? c.pset + '\u0001' + c.prop : null;
+      if (!k) { skip.push(c.name + (c.t === 'formula' ? ' (formule)' : '')); continue; }
+      if (cols.some(x => x.k === k)) continue;
+      cols.push({ k, grp: !!c.grp, tot: !c.grp && c.sum && (RP_NUMK.has(k) || c.t === 'ps') ? 'sum' : '' });
+    }
+    return { tpl: { cols, items: !!it.items, flat: !it.items, fil: it.filters.filter(f => f.cls && f.vals.length).map(f => ({ c: f.cls, v: f.vals.slice(), ex: !!f.ex })), solibri: true }, skip };
+  }
+  const SOL_TPL = {}; for (const it of SOL_STD.itos) SOL_TPL[it.name] = itoToTpl(it).tpl;
+  // per model: uitkomst per classificatie { names, idx } (opnieuw na wijzigen van de classificaties)
+  async function solEnsure(md, names) {
+    const m = md.m; if (m.solVer !== SOL.ver) { m.solRes = new Map(); m.solVer = SOL.ver; }
+    const A = solAll(), miss = names.filter(n => A.has(n) && !m.solRes.has(n)); if (!miss.length) return;
+    const send = new Map(), add = n => { const c = A.get(n); if (!c || send.has(n)) return; send.set(n, c); for (const col of c.cols) if (col.k === 'ps') add(col.pset); };
+    miss.forEach(add);
+    let sfb = null;
+    if ([...send.values()].some(c => c.cols.some(col => col.k === 'ps' && !send.has(col.pset) && /nl[-\s/]?sfb/i.test(col.pset)))) {
+      if (!m.prodClass) { ensureClasses(m); await (m.classReq || Promise.resolve()); }
+      if (!m.sysData) { ensureSystems(m); await (m.sysReq || Promise.resolve()); }
+      sfb = m.prodIds.map((_, i) => { const kk = sfbKeyOf((m.prodClass || [])[i]); if (kk) return kk.split('\u0001')[1] || ''; const sy = sysOf(m, i); return sy && sy.code ? sy.code : ''; });
+    }
+    const r = await rpc(m, 'solCls', { cls: [...send.values()].map(c => ({ name: c.name, method: c.method, cols: c.cols, rows: c.rows, filters: c.filters || [] })), want: miss, model: md.name, sfb });
+    for (const n of miss) m.solRes.set(n, r[n] || { names: [], idx: new Int32Array(m.prodIds.length).fill(-1) });
+  }
+  const solVal = (m, n, i) => { const r = m.solRes && m.solRes.get(n); const x = r ? r.idx[i] : -1; return x >= 0 ? r.names[x] : ''; };
+  // filter van de staat: element doet mee als het in een 'bevat'-filter valt (als die er zijn) en in geen 'niet'-filter
+  function solPass(m, i, fil) {
+    let inc = false, hasInc = false;
+    for (const f of fil) {
+      const v = solVal(m, f.c, i), hit = !!v && f.v.some(x => x === v || v.split(', ').includes(x));
+      if (f.ex) { if (hit) return false; } else { hasInc = true; if (hit) inc = true; }
+    }
+    return !hasInc || inc;
+  }
+  async function unzipFirst(buf) {   // eerste bestand uit een zip (Solibri .ito)
+    const b = new Uint8Array(buf), dv = new DataView(buf);
+    if (dv.getUint32(0, true) !== 0x04034b50) return b;
+    let e = b.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('kapot zipbestand');
+    const cd = dv.getUint32(e + 16, true), meth = dv.getUint16(cd + 10, true), csz = dv.getUint32(cd + 20, true), lho = dv.getUint32(cd + 42, true);
+    const st = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true), data = b.subarray(st, st + csz);
+    if (meth === 0) return data;
+    if (meth !== 8 || typeof DecompressionStream === 'undefined') throw new Error('deze browser kan het bestand niet uitpakken');
+    return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  }
+  async function solImport(files) {
+    const cls = [], itos = [], bad = [];
+    for (const f of files) {
+      try {
+        const buf = await f.arrayBuffer();
+        if (/\.classification$/i.test(f.name)) { const c = IFC.solibriClassification(new Uint8Array(buf)); cls.push({ name: c.name, method: c.method, cols: c.cols, rows: c.rows.map(r => ({ p: r.p, name: r.name })), filters: c.filters }); }
+        else if (/\.ito$/i.test(f.name)) itos.push(IFC.solibriIto(await unzipFirst(buf)));
+        else bad.push(f.name + ' (geen .ito of .classification)');
+      } catch (e) { bad.push(f.name + ': ' + (e && e.message || e)); }
+    }
+    for (const c of cls) { SOL.user = SOL.user.filter(x => x.name !== c.name); SOL.user.push(c); }
+    if (cls.length) solStore();
+    const A = solAll(), L = rpTpls(), notes = [], done = [];
+    for (const it of itos) {
+      const { tpl, skip } = itoToTpl(it), n = it.name.replace(/^ITO\s*-\s*/i, '').trim() || 'Solibri-staat';
+      L[n] = tpl; done.push(n);
+      if (skip.length) notes.push(`${n}: kolom${skip.length > 1 ? 'men' : ''} ${skip.join(', ')} overgeslagen`);
+      for (const f of tpl.fil) { const c = A.get(f.c); if (!c) notes.push(`${n}: classificatie '${f.c}' ontbreekt (lees die ook in)`); else { const nm = new Set(solNames(c)), x = f.v.filter(v => !nm.has(v)); if (x.length) notes.push(`${n}: ${x.map(v => `'${v}'`).join(', ')} ${x.length === 1 ? 'staat' : 'staan'} niet in '${f.c}' (staat blijft leeg tot je de selectie aanpast)`); } }
+      for (const k of tpl.cols.filter(c => isSolK(c.k)).map(c => c.k.slice(5))) if (!A.has(k)) notes.push(`${n}: classificatie '${k}' ontbreekt (kolom blijft leeg)`);
+    }
+    if (itos.length) { try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {} }
+    rpColsRender(); if (RP.on) qtoSoon();
+    if (done.length === 1) { const t = L[done[0]]; RP.cols = rpCols(t.cols); RP.items = !!t.items; RP.flat = !!t.flat; RP.fil = rpFil(t.fil); $('rpName').value = done[0]; rpChanged(); $('rpTpl').value = done[0]; }
+    const parts = [];
+    if (cls.length) parts.push(`${cls.length} classificatie${cls.length > 1 ? 's' : ''} (${cls.map(c => c.name).join(', ')})`);
+    if (done.length) parts.push(`${done.length} uittrekstaat/-staten als sjabloon (${done.join(', ')})`);
+    setMsg((parts.length ? 'Ingelezen: ' + parts.join(' en ') + '.' : 'Niets ingelezen.') + (notes.length ? ' Let op: ' + notes.slice(0, 6).join('; ') + (notes.length > 6 ? ` (en ${notes.length - 6} meer)` : '') + '.' : '') + (bad.length ? ' Niet gelukt: ' + bad.join('; ') + '.' : ''), bad.length || notes.length ? 'bad' : 'good');
+  }
+  function rpFilRender() {
+    const A = solAll(), all = [...A.keys()].sort((a, b) => a.localeCompare(b, 'nl', { numeric: true }));
+    $('rpFil').innerHTML = RP.fil.map((f, j) => {
+      const c = A.get(f.c), nm = c ? solNames(c) : [], extra = f.v.filter(v => !nm.includes(v)), opts = (A.has(f.c) ? all : [f.c, ...all]);
+      return `<div class="rpf" data-j="${j}"><select data-fc="${j}" aria-label="Classificatie" title="Classificatie waarop geselecteerd wordt">${opts.map(n => `<option${n === f.c ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select><select data-fx="${j}" aria-label="Soort selectie"><option value="0"${f.ex ? '' : ' selected'}>is</option><option value="1"${f.ex ? ' selected' : ''}>is niet</option></select><button type="button" data-fdel="${j}" title="Selectie weghalen">×</button>
+        <details><summary data-fsum="${j}">${f.v.length ? esc(f.v.length > 2 ? f.v.slice(0, 2).join(', ') + ` +${f.v.length - 2}` : f.v.join(', ')) : 'Kies namen…'}</summary><input type="search" data-fq placeholder="Zoek naam" aria-label="Zoek naam"><div class="rpfl">${[...extra, ...nm.filter(n => f.v.includes(n)), ...nm.filter(n => !f.v.includes(n))].map(n => `<label data-q="${esc(n.toLowerCase())}"><input type="checkbox" data-fv="${j}" value="${esc(n)}"${f.v.includes(n) ? ' checked' : ''}> ${esc(n)}${extra.includes(n) ? ' <span class="tag bad">niet in classificatie</span>' : ''}</label>`).join('') || '<p class="sub">Deze classificatie is niet geladen.</p>'}</div></details></div>`;
+    }).join('') + `<button type="button" class="small" id="rpFilAdd" title="Neem alleen elementen mee met een bepaalde uitkomst van een Solibri-classificatie (zoals het filter in een Solibri-ITO)">+ Selectie op classificatie</button>`;
+  }
+  function solBoxRender() {
+    const own = new Set(SOL.user.map(c => c.name)), A = solAll();
+    $('solBox').querySelector('summary').textContent = `Solibri-classificaties (${A.size})`;
+    $('solList').innerHTML = [...A.values()].sort((a, b) => a.name.localeCompare(b.name, 'nl', { numeric: true })).map(c => `<div class="solc"><span title="${c.rows.length} regels">${esc(c.name)}</span> <span class="n">${own.has(c.name) ? 'ingelezen' : 'standaard'} · ${c.rows.length} regels</span>${own.has(c.name) ? ` <button type="button" class="small" data-soldel="${esc(c.name)}" title="Haal deze ingelezen classificatie weg${SOL_STD.cls.some(x => x.name === c.name) ? ' (de standaardversie komt dan terug)' : ''}">×</button>` : ''}</div>`).join('')
+      + '<p class="sub">Classificaties waar de staat naar verwijst, worden per model toegepast met de regels uit Solibri. Een classificatie die naar <i>NL-SfB</i> kijkt en niet is ingelezen, gebruikt de NL-SfB-code die de app zelf vindt.</p>';
+  }
+  $('rpFil').addEventListener('click', e => {
+    if (e.target.id === 'rpFilAdd') { const A = solAll(), c = A.has('00 leverancier prestatie') ? '00 leverancier prestatie' : [...A.keys()][0]; if (!c) { setMsg('Er zijn geen classificaties. Lees er eerst een in met Solibri importeren.', 'bad'); return; } RP.fil.push({ c, v: [], ex: false }); rpStore(); rpFilRender(); const d = $('rpFil').querySelectorAll('details'); if (d.length) d[d.length - 1].open = true; return; }
+    const dl = e.target.closest('[data-fdel]'); if (dl) { RP.fil.splice(+dl.dataset.fdel, 1); rpStore(); rpFilRender(); qtoSoon(); }
+  });
+  $('rpFil').addEventListener('change', e => {
+    const d = e.target.dataset;
+    if (d.fc != null) { RP.fil[+d.fc].c = e.target.value; RP.fil[+d.fc].v = []; rpStore(); rpFilRender(); $('rpFil').querySelectorAll('details')[+d.fc].open = true; qtoSoon(); }
+    else if (d.fx != null) { RP.fil[+d.fx].ex = e.target.value === '1'; rpStore(); qtoSoon(); }
+    else if (d.fv != null) { const f = RP.fil[+d.fv], v = e.target.value; f.v = e.target.checked ? [...new Set([...f.v, v])] : f.v.filter(x => x !== v); rpStore(); const sm = $('rpFil').querySelector(`[data-fsum="${d.fv}"]`); if (sm) sm.textContent = f.v.length ? (f.v.length > 2 ? f.v.slice(0, 2).join(', ') + ` +${f.v.length - 2}` : f.v.join(', ')) : 'Kies namen…'; qtoSoon(); }
+  });
+  $('rpFil').addEventListener('input', e => { if (e.target.dataset.fq == null) return; const q = e.target.value.trim().toLowerCase(); for (const l of e.target.parentNode.querySelectorAll('label[data-q]')) l.hidden = !!q && !l.dataset.q.includes(q); });
+  $('solList').addEventListener('click', e => { const b = e.target.closest('[data-soldel]'); if (!b) return; SOL.user = SOL.user.filter(c => c.name !== b.dataset.soldel); solStore(); rpColsRender(); qtoSoon(); setMsg(`Classificatie ${b.dataset.soldel} weggehaald.`); });
+  $('solImp').addEventListener('change', async ev => { const fs = [...ev.target.files]; ev.target.value = ''; if (fs.length) await solImport(fs.sort((a, b) => /\.classification$/i.test(b.name) - /\.classification$/i.test(a.name))); });
+  const rpFilText = () => RP.fil.map(f => `${f.c} ${f.ex ? 'niet' : 'is'} ${f.v.length > 3 ? f.v.slice(0, 3).join(', ') + ` (+${f.v.length - 3})` : f.v.join(', ')}`).join('; ');
+  const rpFil = L => (Array.isArray(L) ? L : []).filter(f => f && f.c && Array.isArray(f.v)).map(f => ({ c: String(f.c), v: f.v.map(String), ex: !!f.ex }));
   function rpModeSync() {
     document.querySelectorAll('[data-qm]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.qm === 'rp') === RP.on));
     document.querySelectorAll('#qtobox .qstd').forEach(l => { l.hidden = RP.on; });
@@ -4608,8 +4761,11 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     $('rpCols').innerHTML = RP.cols.length ? RP.cols.map((c, j) => { const [ps, pr] = rpSplit(c.k);
       return `<div class="rpc" data-j="${j}"><span class="nm" title="${esc(ps ? ps + ' › ' + pr : pr)}">${ps ? `<span class="ps">${esc(ps)} › </span>` : ''}${esc(pr)}</span><button type="button" data-rmv="${j},-1" title="Kolom naar links"${j ? '' : ' disabled'}>↑</button><button type="button" data-rmv="${j},1" title="Kolom naar rechts"${j < RP.cols.length - 1 ? '' : ' disabled'}>↓</button><button type="button" data-rdel="${j}" title="Kolom weghalen">×</button><span class="ctl"><label class="ck" title="Groepeer op deze kolom (in de volgorde van de kolommen)"><input type="checkbox" data-rgrp="${j}"${c.grp ? ' checked' : ''}> Groeperen</label><label class="ck" title="Bereken een (sub)totaal voor deze kolom"><input type="checkbox" data-rtot="${j}"${c.tot ? ' checked' : ''}> Totaal</label><select data-rfn="${j}" aria-label="Soort totaal voor ${esc(pr)}"${c.tot ? '' : ' hidden'}>${RP_FN.map(([v, t]) => `<option value="${v}"${v === (c.tot || 'sum') ? ' selected' : ''}>${t}</option>`).join('')}</select></span></div>`; }).join('')
       : '<p class="sub">Nog geen kolommen. Tik op <b>+ Kolommen kiezen…</b></p>';
-    $('rpItems').checked = RP.items; $('rpItemsRow').hidden = !RP.cols.some(c => c.grp);
-    const L = rpTpls(); $('rpTpl').innerHTML = '<option value="">Sjabloon laden…</option>' + Object.keys(L).sort((a, b) => a.localeCompare(b, 'nl')).map(n => `<option>${esc(n)}</option>`).join('');
+    $('rpItems').checked = RP.items; $('rpItemsRow').hidden = !RP.cols.some(c => c.grp); $('rpFlat').checked = RP.flat; $('rpFlatRow').hidden = !RP.cols.some(c => c.grp) || RP.items;
+    const L = rpTpls(), cur = $('rpTpl').value, srt = (a, b) => a.localeCompare(b, 'nl', { numeric: true }), own = Object.keys(L).sort(srt), std = Object.keys(SOL_TPL).sort(srt);
+    $('rpTpl').innerHTML = '<option value="">Sjabloon laden…</option>' + (own.length ? `<optgroup label="Eigen sjablonen">${own.map(n => `<option value="${esc(n)}">${esc(n)}${L[n].solibri ? ' (Solibri)' : ''}</option>`).join('')}</optgroup>` : '') + (std.length ? `<optgroup label="Standaard uittrekstaten (B-IM)">${std.map(n => `<option value="std:${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>` : '');
+    if (cur && [...$('rpTpl').options].some(o => o.value === cur)) $('rpTpl').value = cur;
+    rpFilRender(); solBoxRender();
   }
   const rpTpls = () => { try { return JSON.parse(localStorage.getItem('ifcpos.rpTpl') || '{}') || {}; } catch (e) { return {}; } };
   const rpChanged = () => { RP.sort = null; rpStore(); rpColsRender(); qtoSoon(); };
@@ -4623,6 +4779,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     rpChanged();
   });
   $('rpItems').addEventListener('change', () => { RP.items = $('rpItems').checked; rpChanged(); });
+  $('rpFlat').addEventListener('change', () => { RP.flat = $('rpFlat').checked; rpChanged(); });
   $('rpCols').addEventListener('click', e => {
     const mv = e.target.closest('[data-rmv]'), dl = e.target.closest('[data-rdel]');
     if (mv) { const [j, d] = mv.dataset.rmv.split(',').map(Number), c = RP.cols.splice(j, 1)[0]; RP.cols.splice(j + d, 0, c); rpChanged(); }
@@ -4630,9 +4787,10 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   });
   // sjablonen exporteren en importeren (json)
   $('rpExp').addEventListener('click', async () => {
-    const L = rpTpls(); if (RP.cols.length && !Object.keys(L).length) { const n = ($('rpName').value || '').trim() || 'Mijn staat'; L[n] = { cols: RP.cols.map(c => ({ ...c })), items: RP.items }; }
+    const L = rpTpls(); if (RP.cols.length && !Object.keys(L).length) { const n = ($('rpName').value || '').trim() || 'Mijn staat'; L[n] = { cols: RP.cols.map(c => ({ ...c })), items: RP.items, flat: RP.flat, fil: RP.fil }; }
     if (!Object.keys(L).length) { setMsg('Er zijn nog geen sjablonen. Stel kolommen in, geef een naam en tik Bewaar.', 'bad'); return; }
-    const data = { app: 'IFC Positioneren', kind: 'staat-sjablonen', version: 1, saved: new Date().toISOString(), tpls: L };
+    const used = new Set(); for (const t of Object.values(L)) { for (const f of t.fil || []) used.add(f.c); for (const c of t.cols || []) if (c.k && isSolK(c.k)) used.add(c.k.slice(5)); }
+    const data = { app: 'IFC Positioneren', kind: 'staat-sjablonen', version: 1, saved: new Date().toISOString(), tpls: L, cls: SOL.user.filter(c => used.has(c.name)) };
     try { await saveFile('staat-sjablonen.json', new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); setMsg(`${Object.keys(L).length} sjabloon/sjablonen opgeslagen (staat-sjablonen.json).`, 'good'); } catch (e) { setMsg(e && e.code === 'declined' ? 'Opslaan geannuleerd.' : 'Opslaan lukte niet: ' + (e && e.message || e), 'bad'); }
   });
   $('rpImp').addEventListener('change', async ev => {
@@ -4642,19 +4800,20 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       const add = T && typeof T === 'object' ? Object.entries(T).filter(([n, t]) => n && t && Array.isArray(t.cols || t)) : [];
       if (!add.length && J && J.report && Array.isArray(J.report.cols)) add.push([J.report.name || f.name.replace(/\.(ifcpos\.json|ifcpos|json)$/i, ''), { cols: J.report.cols, items: !!J.report.items }]);   // ook uit een projectbestand
       if (!add.length) { setMsg('Geen sjablonen gevonden in dit bestand.', 'bad'); return; }
-      const L = rpTpls(), had = add.filter(([n]) => L[n]).length; for (const [n, t] of add) L[n] = { cols: rpCols(t.cols || t), items: !!t.items };
+      if (Array.isArray(J.cls) && J.cls.length) { for (const c of J.cls) if (c && c.name && Array.isArray(c.rows)) { SOL.user = SOL.user.filter(x => x.name !== c.name); SOL.user.push(c); } solStore(); }
+      const L = rpTpls(), had = add.filter(([n]) => L[n]).length; for (const [n, t] of add) L[n] = { cols: rpCols(t.cols || t), items: !!t.items, flat: !!t.flat, fil: rpFil(t.fil) };
       try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {}
       rpColsRender(); setMsg(`${add.length} sjabloon/sjablonen geïmporteerd${had ? ` (${had} vervangen)` : ''}: ${add.map(a => a[0]).join(', ')}. Kies ze bij Sjabloon laden.`, 'good');
     } catch (e) { setMsg('Dit bestand kon niet worden gelezen als sjablonen: ' + (e && e.message || e), 'bad'); }
   });
-  $('rpTpl').addEventListener('change', () => { const n = $('rpTpl').value, c = rpTpls()[n]; if (!c) return; RP.cols = rpCols(c.cols || c); if (c.cols) RP.items = !!c.items; $('rpName').value = n; rpChanged(); $('rpTpl').value = n; setMsg(`Sjabloon ${n} geladen.`, 'good'); });
+  $('rpTpl').addEventListener('change', () => { const v = $('rpTpl').value, std = v.startsWith('std:'), n = std ? v.slice(4) : v, c = std ? SOL_TPL[n] : rpTpls()[n]; if (!c) return; RP.cols = rpCols(c.cols || c); if (c.cols) RP.items = !!c.items; RP.flat = !!c.flat; RP.fil = rpFil(c.fil); $('rpName').value = n; rpChanged(); $('rpTpl').value = v; setMsg(`${std ? 'Standaard uittrekstaat' : 'Sjabloon'} ${n} geladen${RP.fil.length ? ' (met selectie op ' + [...new Set(RP.fil.map(f => f.c))].join(', ') + ')' : ''}.`, 'good'); });
   $('rpSave').addEventListener('click', () => {
     const n = $('rpName').value.trim(); if (!n) { setMsg('Geef het sjabloon eerst een naam.', 'bad'); $('rpName').focus(); return; }
     if (!RP.cols.length) { setMsg('Er zijn nog geen kolommen om te bewaren.', 'bad'); return; }
-    const L = rpTpls(); L[n] = { cols: RP.cols.map(c => ({ ...c })), items: RP.items }; try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {}
+    const L = rpTpls(); L[n] = { cols: RP.cols.map(c => ({ ...c })), items: RP.items, flat: RP.flat, fil: RP.fil.map(f => ({ ...f, v: f.v.slice() })) }; try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {}
     rpColsRender(); $('rpTpl').value = n; setMsg(`Sjabloon ${n} bewaard (in deze browser).`, 'good');
   });
-  $('rpDel').addEventListener('click', () => { const n = $('rpTpl').value || $('rpName').value.trim(), L = rpTpls(); if (!n || !L[n]) { setMsg('Kies eerst het sjabloon dat weg moet.', 'bad'); return; } delete L[n]; try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {} rpColsRender(); setMsg(`Sjabloon ${n} verwijderd.`); });
+  $('rpDel').addEventListener('click', () => { if ($('rpTpl').value.startsWith('std:')) { setMsg('Een standaard uittrekstaat kun je niet verwijderen. Wil je hem aanpassen, bewaar hem dan onder een eigen naam.', 'bad'); return; } const n = $('rpTpl').value || $('rpName').value.trim(), L = rpTpls(); if (!n || !L[n]) { setMsg('Kies eerst het sjabloon dat weg moet.', 'bad'); return; } delete L[n]; try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {} rpColsRender(); setMsg(`Sjabloon ${n} verwijderd.`); });
 
   /* kolommen kiezen: lijst van alle eigenschappen in de zichtbare modellen (eenmalig per model uit de achtergrond) */
   let rpPick = null;
@@ -4676,7 +4835,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     for (const c of cat.values()) { let l = sets.get(c.pset); if (!l) sets.set(c.pset, l = []); l.push(c); }
     const item = (k, label, note, tag) => `<label data-q="${esc((k + ' ' + label).toLowerCase())}"><input type="checkbox" data-rk="${esc(k)}"${rpPick.has(k) ? ' checked' : ''}> <span>${esc(label)}</span>${tag ? ` <span class="tag">${tag}</span>` : ''}<span class="n">${note}</span></label>`;
     let h = `<details open><summary>Algemeen</summary>${RP_BASIC.map(([k, t]) => item(k, t, '')).join('')}</details>`;
-    h += `<details open><summary>Hoeveelheden <span class="n">(uit BaseQuantities/Qto, lengte zo nodig uit de vorm)</span></summary>${RP_QTY.map(([k, t, u]) => item(k, t + ' (' + u + ')', '')).join('')}</details>`;
+    h += `<details open><summary>Hoeveelheden en maten <span class="n">(uit BaseQuantities/Qto; ontbreken die, dan uit de vorm)</span></summary>${RP_QTY.map(([k, t, u]) => item(k, t + ' (' + u + ')', '')).join('')}</details>`;
+    const SA = solAll(); if (SA.size) h += `<details${[...rpPick].some(isSolK) ? ' open' : ''}><summary>Solibri-classificaties <span class="n">(${SA.size})</span></summary>${[...SA.keys()].sort((a, b) => a.localeCompare(b, 'nl', { numeric: true })).map(n => item('@sol:' + n, n, '')).join('')}</details>`;
     for (const [ps, l] of [...sets].sort((a, b) => a[0].localeCompare(b[0], 'nl'))) {
       l.sort((a, b) => a.prop.localeCompare(b.prop, 'nl', { numeric: true }));
       const open = l.some(c => rpPick.has(c.pset + '\u0001' + c.prop));
@@ -4704,7 +4864,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     for (const md of S.models) if (md.m.propCat) cats.push(md.m.propCat);
     for (const k of rpPick) if (!have.has(k)) {
       let tot = '';
-      if (RP_QTY.some(x => x[0] === k)) tot = 'sum';
+      if (['@len', '@area', '@vol', '@kg', '@fa'].includes(k)) tot = 'sum';
       else if (k[0] !== '@') { for (const C of cats) { const c = C.find(x => x.pset + '\u0001' + x.prop === k); if (c) { if (c.q && c.num >= c.n / 2) tot = 'sum'; break; } } }
       keep.push({ k, grp: false, tot });
     }
@@ -4713,7 +4873,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
   /* waarden ophalen (per model en sleutel eenmalig per element) en de tabel opbouwen */
   async function rpFetch(md, l, keys) {
-    const m = md.m, N = m.prodIds.length, ks = keys.filter(k => !RP_LOCAL.has(k));
+    const m = md.m, N = m.prodIds.length, ks = keys.filter(k => !RP_LOCAL.has(k) && !isSolK(k));
     if (!m.rpV) m.rpV = new Map();
     for (const k of ks) if (!m.rpV.has(k)) m.rpV.set(k, { t: new Array(N).fill(''), n: new Float64Array(N).fill(NaN), ok: new Uint8Array(N), u: '' });
     const V = ks.map(k => m.rpV.get(k)), miss = ks.length ? l.filter(i => V.some(v => !v.ok[i])) : [];
@@ -4735,9 +4895,15 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     return u.size === 1 ? [[...u][0], vals.find(v => v[0])[1]] : u.size ? [`(${u.size} waarden)`, NaN] : ['', NaN];
   }
   async function rpRun() {
-    const scope = qtoScope(), cols = RP.cols, keys = cols.map(c => c.k);
+    let scope = qtoScope(); const cols = RP.cols, keys = cols.map(c => c.k);
     if (S.box.on === false && $('qScope').value === 'box') { $('qInfo').textContent = 'De 3D-box staat uit. Zet de box aan (Doorsnedebox of tabblad Box), of kies een ander bereik.'; $('qTable').innerHTML = ''; return; }
     if (!cols.length) { $('qInfo').textContent = 'Kies eerst kolommen.'; $('qTable').innerHTML = ''; QT.rp = null; return; }
+    // Solibri-classificaties (kolommen en selectie)
+    const solN = [...new Set([...keys.filter(isSolK).map(k => k.slice(5)), ...RP.fil.map(f => f.c)])], solA = solAll(), solMiss = solN.filter(n => !solA.has(n));
+    if (solN.length > solMiss.length) { $('qInfo').textContent = 'Solibri-classificaties worden toegepast…'; try { for (const [md] of scope) await solEnsure(md, solN); } catch (e) { $('qInfo').textContent = 'Classificatie toepassen lukte niet: ' + (e && e.message || e); return; } }
+    let before = 0; for (const [, l] of scope) before += l.length;
+    if (RP.fil.length) scope = scope.map(([md, l]) => [md, l.filter(i => solPass(md.m, i, RP.fil))]).filter(([, l]) => l.length);
+    const filNote = RP.fil.length ? ` Selectie: ${rpFilText()}${solMiss.some(n => RP.fil.some(f => f.c === n)) ? ' (classificatie ontbreekt: lees hem in via Solibri importeren)' : ''}; ${before.toLocaleString('nl-NL')} elementen in het bereik.` : '';
     let total = 0; for (const [, l] of scope) total += l.length;
     $('qInfo').textContent = total ? `${total.toLocaleString('nl-NL')} elementen worden gelezen…` : 'Geen elementen in dit bereik.';
     const need = new Set(keys), qty = RP_QTY.some(x => need.has(x[0]));
@@ -4745,6 +4911,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       const m = md.m;
       if (qty) { if (!m.qMain) m.qMain = new Map(); const miss = l.filter(i => !m.qMain.has(i));
         for (let a = 0; a < miss.length; a += 20000) { const part = miss.slice(a, a + 20000), r = await rpc(m, 'qto', { pids: part.map(i => m.prodIds[i]) }); part.forEach((i, j) => m.qMain.set(i, { q: [r.q[j * 4], r.q[j * 4 + 1], r.q[j * 4 + 2], r.q[j * 4 + 3]], t: r.tn[j] })); } }
+      if (RP_DIMS.some(k => need.has(k))) { if (!m.dMain) m.dMain = new Map(); const miss = l.filter(i => !m.dMain.has(i));
+        for (let a = 0; a < miss.length; a += 20000) { const part = miss.slice(a, a + 20000), r = await rpc(m, 'dims', { pids: part.map(i => m.prodIds[i]) }); part.forEach((i, j) => m.dMain.set(i, r.slice(j * 7, j * 7 + 7))); } }
       if (need.has('@sfb') && !m.prodClass) { ensureClasses(m); await (m.classReq || Promise.resolve()); }
       if (need.has('@storey') && !m.tree) { treeData(md); await (m.treeReq || Promise.resolve()); }
       if (['@sfb', '@sys', '@systype', '@abbr'].some(k => need.has(k)) && !m.sysData) { ensureSystems(m); await (m.sysReq || Promise.resolve()); }
@@ -4755,7 +4923,22 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     const stIdx = new Map(); if (need.has('@storey')) for (const [md] of scope) if (md.m.tree && !stIdx.has(md.m)) { const a = new Map(); for (const gg of md.m.tree.groups) for (const l of gg.types.values()) for (const i of l) a.set(i, gg.name); stIdx.set(md.m, a); }
     const val = (k, md, i) => {
       const m = md.m;
+      if (isSolK(k)) return [solVal(m, k.slice(5), i), NaN];
       if (!RP_LOCAL.has(k)) { const v = m.rpV.get(k); return [v.t[i] || '', v.n[i]]; }
+      const di = RP_DIMS.indexOf(k), bi = RP_BB.indexOf(k);
+      if (di >= 0 || bi >= 0) {
+        const P = m.prodBB, o = i * 6, bb = P && P.length > o + 5, dx = bb ? P[o + 3] - P[o] : NaN, dy = bb ? P[o + 4] - P[o + 1] : NaN, dz = bb ? P[o + 5] - P[o + 2] : NaN;
+        let x = NaN;
+        if (bi >= 0) x = [Math.max(dx, dy), Math.min(dx, dy), dz, bb ? P[o + 2] : NaN, bb ? P[o + 5] : NaN][bi] / 1000;
+        else {
+          const d = m.dMain && m.dMain.get(i), t = m.prodType[i]; x = d ? d[di] : NaN;
+          // ontbreekt de hoeveelheid, dan uit de vorm (omhullende box of profiel)
+          if (isNaN(x) && k === '@h') x = dz / 1000;
+          else if (isNaN(x) && k === '@t') x = /^IFC(SLAB|ROOF|COVERING|PLATE)/.test(t) ? dz : /^IFCWALL/.test(t) && d && isFinite(d[3]) && isFinite(d[4]) ? Math.min(d[3], d[4]) : NaN;
+          else if (isNaN(x) && k === '@fa') x = d && isFinite(d[3]) && isFinite(d[4]) && !LINEAR.test(t) ? d[3] * d[4] / 1e6 : dx * dy / 1e6;
+        }
+        return isFinite(x) ? [rpNum(x), x] : ['', NaN];
+      }
       if (k === '@model') return [md.name, NaN];
       if (k === '@ifc') { const t = typeName(m.prodType[i]); return [t[1] ? `${t[1]} (${t[0]})` : t[0], NaN]; }
       if (k === '@storey') return [(stIdx.get(m) || new Map()).get(i) || '', NaN];
@@ -4794,7 +4977,11 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         rows.push({ cls: 'st', label: 'Subtotaal ' + (k || '(leeg)'), cells: aggRow(l, lvl), items, lvl });
       }
     };
-    walk(all, 0);
+    if (grouped && !itemize && RP.flat) {   // platte lijst: één regel per combinatie van de groepeerkolommen (zoals een Solibri-ITO)
+      const P = new Map(); for (const e of all) { const k = G.map(j => e.v[j][0]).join('\u0001'); let l = P.get(k); if (!l) P.set(k, l = []); l.push(e); }
+      const grp = [...P.values()].sort((x, y) => { for (const j of G) { const c = cmp(x[0].v[j], y[0].v[j]); if (c) return c; } return 0; });
+      for (const l of grp) rows.push({ cls: 'a', cells: aggRow(l, G.length - 1), items: l.map(e => [e.md, e.i]), lvl: 0 });
+    } else walk(all, 0);
     const totC = cols.map((c, j) => c.tot ? rpAgg(c.tot, all.map(e => e.v[j])) : ['', NaN]);
     QT.rp = { head, rows, tot: totC, grouped, isTx, n: all.length, blank };
     const MAX = 1500, NC = cols.length + (grouped ? 1 : 0);
@@ -4811,7 +4998,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     $('qTable').innerHTML = rows.length ? h.join('') : '';
     const B = S.box, scp = $('qScope').value;
     QT.meta = scp === 'box' && S.box.on ? `3D-box: midden ${[0, 1, 2].map(k => Math.round((B.min[k] + B.max[k]) / 2)).join(' / ')} mm, maat ${[0, 1, 2].map(k => Math.round(B.max[k] - B.min[k])).join(' × ')} mm` : $('qScope').selectedOptions[0].text;
-    $('qInfo').textContent = total ? `${total.toLocaleString('nl-NL')} elementen · ${rows.length.toLocaleString('nl-NL')} regels · ${QT.meta}.${rows.length > MAX ? ` Hier de eerste ${MAX}; het Excel-bestand bevat alles.` : ''}` : 'Geen elementen in dit bereik.';
+    $('qInfo').textContent = (total ? `${total.toLocaleString('nl-NL')} elementen · ${rows.length.toLocaleString('nl-NL')} regels · ${QT.meta}.${rows.length > MAX ? ` Hier de eerste ${MAX}; het Excel-bestand bevat alles.` : ''}` : RP.fil.length ? 'Geen elementen die aan de selectie voldoen.' : 'Geen elementen in dit bereik.') + filNote;
   }
 
   /* tabel van de staat: groot tonen en een schuifbalk om van links naar rechts te schuiven */
@@ -4842,7 +5029,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     if (!R.tot[0] || !R.tot[0][0]) rows[rows.length - 1].c[0] = { v: 'Totaal', s: 't:txt' };
     const kol = RP.cols.map(c => { const [ps, pr] = rpSplit(c.k); return (ps ? ps + ' › ' : '') + pr + (c.grp ? ' [groeperen]' : '') + (c.tot ? ' [' + RP_FN.find(f => f[0] === c.tot)[1].toLowerCase() + ']' : ''); }).join('; ');
     const widths = R.head.map((h, j) => Math.min(60, Math.max(10, h.length + 2, ...R.rows.slice(0, 500).map(r => r.cells && r.cells[j] ? String(r.cells[j][0] || '').length + 2 : r.cls === 'h' && j === 0 ? Math.min(50, (r.label || '').length) : 0))));
-    await saveXlsx('rapport.xlsx', bookXlsx([{ name: 'Rapport', rows, widths: [...widths, ...(R.grouped ? [10] : [])], headRow: 1, filter: true, outline: R.grouped && maxL >= 0 }, { name: 'Info', rows: staatInfo('Rapport', [['Kolommen', kol]]), widths: [22, 90] }]), 'Rapport');
+    await saveXlsx((($('rpName').value || '').trim().replace(/[\\/:*?"<>|]+/g, '_') || 'rapport') + '.xlsx', bookXlsx([{ name: 'Rapport', rows, widths: [...widths, ...(R.grouped ? [10] : [])], headRow: 1, filter: true, outline: R.grouped && maxL >= 0 }, { name: 'Info', rows: staatInfo(($('rpName').value || '').trim() || 'Rapport', [['Kolommen', kol], ...(RP.fil.length ? [['Selectie', rpFilText()]] : [])]), widths: [22, 90] }]), 'Rapport');
   }
   rpModeSync();
 

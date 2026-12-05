@@ -473,6 +473,7 @@ const IFC = (() => {
   }
 
   /* ---------- Kleuren en sparingen: één keer per model alles verzamelen ---------- */
+  function lookOf(m) { return look(m); }   // voor functies met een eigen 'look'
   function look(m) {
     if (m.look) return m.look;
     const N = m.maxId + 1, b = m.bytes, styleOf = new Map(), voidsOf = new Map(), matOf = new Map(), matRep = new Map(), typeOf = new Map();
@@ -1632,6 +1633,7 @@ const IFC = (() => {
           if (k === '@guid') v = unq(a[0]); else if (k === '@name') v = unq(a[2]); else if (k === '@desc') v = unq(a[3]); else if (k === '@objtype') v = unq(a[4]);
           else if (k === '@tag') v = a.length >= 8 ? unq(a[7]) : '';
           else if (k === '@typename') { const te = tid && entity(m, tid); v = te ? unq(te.args[2]) : ''; }
+          else if (k === '@mat') { const L = lookOf(m), mm = m.matMemo || (m.matMemo = new Map()), one = mid => { if (!mid) return ''; let s = mm.get(mid); if (s === undefined) { const o = []; matNames(m, mid, o, 0); mm.set(mid, s = o.join(', ')); } return s; }; v = one(L.matOf.get(pid)) || (tid ? one(L.matOf.get(tid)) : ''); }
           T[o + j] = v || '';
         }
       }
@@ -2187,6 +2189,67 @@ const IFC = (() => {
     return { q, tn };
   }
 
+  /* Maten per object (Solibri-ITO-kolommen): [hoogte m, dikte mm, breedte mm, profielbreedte mm, profielhoogte mm, diameter mm, onderoppervlak m²].
+     Uit de hoeveelheden (eerst het object, dan zijn type); profielmaten uit de vorm (geëxtrudeerd profiel). NaN = onbekend. */
+  const D_H = /^(height|hoogte|nominalheight|overallheight)$/i, D_W = /^(width|breedte|nominalwidth|overallwidth)$/i, D_T = /^(thickness|dikte|nominalthickness|depth)$/i,
+    D_FA = /^(grossfootprintarea|netfootprintarea|footprintarea|crosssectionarea|grosscrosssectionarea|netcrosssectionarea)$/i;
+  function dimsOfSet(m, ps, o) {
+    const e = entity(m, ps); if (!e || e.type !== 'IFCELEMENTQUANTITY') return;
+    const f = qFactors(m);
+    for (const qid of refs(e.args[5])) {
+      const q = entity(m, qid); if (!q) continue;
+      const name = unq(q.args[0]), v = parseFloat(q.args[3]); if (!isFinite(v)) continue;
+      if (q.type === 'IFCQUANTITYLENGTH') {
+        if (D_H.test(name) && isNaN(o[0])) o[0] = v * f.L;
+        else if (D_W.test(name) && isNaN(o[2])) o[2] = v * f.L * 1000;
+        else if (D_T.test(name) && isNaN(o[1])) o[1] = v * f.L * 1000;
+      } else if (q.type === 'IFCQUANTITYAREA' && D_FA.test(name) && isNaN(o[6])) o[6] = v * f.A;
+    }
+  }
+  function profileOf(m, rep, depth) {
+    if (!rep || depth > 4) return null;
+    const pe = entity(m, rep); if (!pe) return null;
+    let reps = [];
+    if (pe.type === 'IFCPRODUCTDEFINITIONSHAPE') reps = refs(pe.args[2]);
+    else if (pe.type === 'IFCSHAPEREPRESENTATION') reps = [rep];
+    for (const r of reps) {
+      const re = entity(m, r); if (!re || re.type !== 'IFCSHAPEREPRESENTATION') continue;
+      if (/^'(Axis|FootPrint|Box|BoundingBox|Annotation|Reference)'$/i.test(re.args[1] || '')) continue;
+      for (const it of refs(re.args[3])) {
+        const ie = entity(m, it); if (!ie) continue;
+        if (ie.type === 'IFCMAPPEDITEM') { const map = entity(m, ref(ie.args[0])); const x = map && profileOf(m, ref(map.args[1]), depth + 1); if (x) return x; continue; }
+        if (ie.type !== 'IFCEXTRUDEDAREASOLID' && ie.type !== 'IFCEXTRUDEDAREASOLIDTAPERED') continue;
+        const pr = entity(m, ref(ie.args[0])); if (!pr) continue;
+        const a = pr.args, F = m.f;
+        if (/^IFC(RECTANGLE|ROUNDEDRECTANGLE|RECTANGLEHOLLOW)PROFILEDEF$/.test(pr.type)) return [parseFloat(a[3]) * F, parseFloat(a[4]) * F, NaN];
+        if (/^IFCCIRCLE(HOLLOW)?PROFILEDEF$/.test(pr.type)) { const d = 2 * parseFloat(a[3]) * F; return [d, d, d]; }
+        if (/^IFC(I|T|U|L|Z|C)SHAPEPROFILEDEF$|^IFCASYMMETRICISHAPEPROFILEDEF$/.test(pr.type)) { const w = parseFloat(a[3]) * F, h = parseFloat(a[4]) * F; return pr.type === 'IFCLSHAPEPROFILEDEF' || pr.type === 'IFCZSHAPEPROFILEDEF' ? [h, w, NaN] : [w, h, NaN]; }
+        return null;
+      }
+    }
+    return null;
+  }
+  function dims(m, pids) {
+    const R = relIndex(m), cache = m.dCache || (m.dCache = new Map()), out = new Float64Array(pids.length * 7);
+    for (let j = 0; j < pids.length; j++) {
+      const pid = pids[j]; let c = cache.get(pid);
+      if (!c) {
+        c = [NaN, NaN, NaN, NaN, NaN, NaN, NaN];
+        for (const ps of R.props.get(pid) || []) dimsOfSet(m, ps, c);
+        const t = R.typeOf.get(pid), te = t && entity(m, t);
+        if (te) for (const ps of refs(te.args[5])) dimsOfSet(m, ps, c);
+        const e = entity(m, pid);
+        // wanden en vloeren: de 'breedte' in de hoeveelheden is de dikte
+        if (e && /^IFC(WALL|SLAB|ROOF|COVERING|PLATE|CURTAINWALL)/.test(e.type) && isNaN(c[1]) && !isNaN(c[2])) { c[1] = c[2]; c[2] = NaN; }
+        const pr = e && e.args.length > 6 ? profileOf(m, ref(e.args[6]), 0) : null;
+        if (pr) { if (isFinite(pr[0])) c[3] = pr[0]; if (isFinite(pr[1])) c[4] = pr[1]; if (isFinite(pr[2])) c[5] = pr[2]; }
+        cache.set(pid, c);
+      }
+      out.set(c, j * 7);
+    }
+    return out;
+  }
+
   function check(base, others) {
     const issues = [];
     if (!base.projectId) issues.push(`${base.name}: geen IfcProject gevonden.`);
@@ -2499,6 +2562,33 @@ const IFC = (() => {
     return { kind: 'classification', name: F.name || 'Classificatie', method, cols, rows, filters, colour, names: [...colour.keys()] };
   }
 
+  /* .ito (het bestand in de zip) → { name, filters: [{ cls: classificatie, vals: [namen], ex: uitsluiten }], cols: [{ t, name, grp, sum, ... }] }
+     t: 'comp' componentsoort, 'cls' classificatie (cls), 'id' identificatie (id: Solibri-nummer), 'mat' materiaal, 'q' hoeveelheid (q: Solibri-veldnaam),
+     'ps' eigenschap (pset, prop), 'formula' Excel-formule, 'count' aantal, 'colour' kleur. */
+  function solibriIto(bytes) {
+    const o = javaRead(bytes);
+    if (!o || jShort(o.cls) !== 'ItoSettings') throw new Error('Geen Solibri-ITO');
+    const F = o.f, cols = [], filters = [];
+    for (const c of ((F.columns && F.columns.ann) || []).filter(x => x && x.cls)) {
+      const t = jShort(c.cls), f = c.f, b = { name: f.name || '', grp: !!f.isGrouping, sum: !!(f.operator && f.operator.enum === 'SUM') };
+      if (t === 'ComponentTypeColumn') cols.push({ ...b, t: 'comp' });
+      else if (t === 'ClassificationColumn') cols.push({ ...b, t: 'cls', cls: f.classification || f.name });
+      else if (t === 'IdentificationTypeColumn') cols.push({ ...b, t: 'id', id: f.identificationType && f.identificationType.f ? f.identificationType.f.ordinal : -1 });
+      else if (t === 'MaterialColumn') cols.push({ ...b, t: 'mat' });
+      else if (t === 'PropertyColumn') cols.push({ ...b, t: 'q', q: String(f.fieldName || '').replace(/^IdentificationType\./, '') });
+      else if (t === 'PropertySetColumn') cols.push(/^__FORMULA/.test(f.propertySetName || '') ? { ...b, t: 'formula', f: f.propertyName } : { ...b, t: 'ps', pset: f.propertySetName || '', prop: f.propertyName || '' });
+      else if (t === 'CountColumn') cols.push({ ...b, t: 'count' });
+      else if (t === 'CustomColorColumn') cols.push({ ...b, t: 'colour' });
+      else cols.push({ ...b, t: '?', c: t });
+    }
+    for (const fl of jVec(F.filters)) {
+      const r = fl && fl.f && fl.f.propertyReference; if (!r || !r.f) continue;
+      const lst = (fl.ann || []).find(x => x && x.ann), vals = lst ? lst.ann.filter(v => typeof v === 'string') : [];
+      filters.push({ cls: r.f.name || r.f.classificationName || r.f.propertySet || '', vals, ex: !!(fl.f.filterState && fl.f.filterState.enum === 'exclude'), ref: jShort(r.cls) });
+    }
+    return { kind: 'ito', name: F.name || 'ITO', items: !F.isPlainReport && !F.useGrouping, cols, filters };
+  }
+
   /* Solibri-componentsoort per IFC-klasse: [klassenaam, weergavenaam]. Algemene installatieklassen (IFC2x3) krijgen de soort van hun type. */
   const SOL_COMP = {
     WALL: ['SWall', 'Wall'], WALLSTANDARDCASE: ['SWall', 'Wall'], WALLELEMENTEDCASE: ['SWall', 'Wall'], CURTAINWALL: ['SCurtainWall', 'Curtain Wall'],
@@ -2621,7 +2711,7 @@ const IFC = (() => {
     const D = solData(m), N = D.length, res = new Array(N).fill(null);
     // uitkomsten van classificaties waar deze naar verwijst
     const deps = new Map();
-    for (const col of C.cols) if (col.k === 'ps' && lookup) { const o = lookup(col.pset); if (o && o !== C) deps.set(col.pset, solibriClassify(m, o, model, lookup, memo)); }
+    for (const col of C.cols) if (col.k === 'ps') { const o = lookup && lookup(col.pset); if (o && o !== C) deps.set(col.pset, solibriClassify(m, o, model, lookup, memo)); else if (memo.get(col.pset)) deps.set(col.pset, memo.get(col.pset)); }
     const excl = new Set(C.filters.filter(f => f.state !== 'include' && !f.rel).map(f => f.cls)), noWhole = C.filters.some(f => f.state === 'exclude' && f.rel);
     const cache = new Map(), rowRx = C.rows.map(r => r.p.map((p, c) => p === '*' || (C.cols[c].k === 'comp' && /^S?Entity$/.test(p)) ? null : glob(p)));
     // methode 1: de meest specifieke passende regel (meeste voorwaarden, dan de langste); bij gelijkspel de bovenste
@@ -2653,6 +2743,6 @@ const IFC = (() => {
     memo.set(C.name, res); return res;
   }
 
-  return { load, split, geometry, featureEdges, coverByBox, setCoding, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, propPresence, colourExport, idsCheck, sameType, discInfo, quantities, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
+  return { load, split, geometry, featureEdges, coverByBox, setCoding, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, propPresence, colourExport, idsCheck, sameType, discInfo, quantities, dims, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriIto, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
 })();
 if (typeof module !== 'undefined') module.exports = IFC;

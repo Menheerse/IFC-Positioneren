@@ -11,7 +11,8 @@ Ontwikkeld door B-IM Menheerse voor eigen gebruik. Zie [Disclaimer](#disclaimer)
 - **Project opslaan/openen**: met gekoppelde projectmap (Chrome/Edge, File System Access) laadt de app de IFC's automatisch; ontbrekende bestanden opnieuw aanwijzen of uit het project halen.
 - **Exporteren**: één samengevoegde IFC, of alle modellen als losse IFC's op hun nieuwe plek in één zip, met nieuw nulpunt; de oorspronkelijke bytes blijven behouden en de georeferentie schuift mee. Vastgezette 3D-boxen met naam en eigen verschuiving (bijv. per toren); exporteer per box één samengevoegd bestand en/of elk model apart, met de boxnaam vooraan in de bestandsnaam. IFC2X3 en IFC4 samen: de IFC4-modellen worden eerst omgezet naar IFC2x3 (engine uit de app IFC4 naar IFC2x3) en daarna samengevoegd.
 - **Toets ILS**: controle van een model op de BIM basis ILS (versie 2) of de ILS De Nijs bouw en ontwikkeling (fase VO/DO/TO/UO) of een eigen IDS-bestand, met selectie van de elementen die niet voldoen, een toetsrapport in Excel en een IFC met alleen de afwijkende elementen (rood/oranje).
-- **Staat**: hoeveelhedenstaat of eigen kolommen uit de IFC, met groeperen en (sub)totalen; export naar Excel (CSV).
+- **Staat**: hoeveelhedenstaat of eigen kolommen uit de IFC, met groeperen en (sub)totalen; export naar Excel (.xlsx).
+- **Solibri**: standaard uittrekstaten (B-IM) en import van Solibri-ITO's (`.ito`) en -classificaties (`.classification`); classificaties worden per model toegepast met de Solibri-regels (`src/solibri-std.json` bevat de standaardset).
 - **Bekijken**: boven, voor, zij en 3D; gevulde weergave of lijnen; doorsnede en Doorsnedebox met arcering op het snijvlak.
 - **Ordenen**: boom per bouwlaag, systeem of NL-SfB › systeemafkorting; filter op IFC-type, classificatie en systeem; eigenschappen per element.
 - **Kleuren**: kleuren uit de IFC, systeemkleuren (via systeemcode of System Abbreviation), eigen kleuren per element of groep, met legenda.
