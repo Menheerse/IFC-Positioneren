@@ -450,7 +450,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.73, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.73</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.74, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.74</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -709,7 +709,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <p class="sub" id="qInfo" aria-live="polite"></p>
         <div class="qtools"><button type="button" class="small" id="qBig" title="Toon de tabel groot over de tekening, zodat alle kolommen leesbaar zijn">⤢ Tabel vergroten</button><input type="range" id="qSwipe" min="0" max="1000" value="0" aria-label="Schuif de tabel van links naar rechts" title="Schuif de tabel van links naar rechts" hidden></div>
         <div class="qwrap" id="qWrap"><button type="button" class="small qclose" id="qBigX" hidden>✕ Sluiten</button><table class="qt" id="qTable"></table></div>
-        <div class="row"><button type="button" class="small" id="qCsv" title="Sla de staat op als CSV-bestand voor Excel (puntkomma, komma als decimaalteken)">Exporteer naar Excel (CSV)</button></div>
+        <div class="row"><button type="button" class="small" id="qCsv" title="Sla de staat op als opgemaakt Excel-bestand (.xlsx): groepen, subtotalen, totaal, getalnotatie, filter en afdrukinstelling">Exporteer naar Excel</button></div>
         <p class="sub">Waarden uit de IFC (BaseQuantities / Qto) staan gewoon; <i>≈ cursief</i> is berekend uit de vorm (alleen lengte). Bij Revit komen de hoeveelheden alleen mee als bij het exporteren 'Export base quantities' aan stond. Tik een regel om die elementen te kiezen.</p>
       </section>
       <section id="ilsbox">
@@ -727,7 +727,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.73 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.74 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -872,14 +872,14 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li><b>NL-SfB via het systeem</b>: heeft een element geen NL-SfB-classificatie maar hoort het bij een systeem waarvan het type met een code begint (bijvoorbeeld <i>W5501_Gekoeld water</i>), dan telt het mee onder die code (<i>55.01 Gekoeld water (via systeem)</i>). Boven de staat staat hoeveel elementen zo een code kregen. Een echte classificatie gaat altijd voor.</li>
         <li>De waarden komen uit de IFC (BaseQuantities / Qto). Ontbreken die, dan schat de app alleen de lengte van leidingen, kanalen, balken en kolommen uit de vorm; die staan <i>cursief met ≈</i>. Bij Revit komen de hoeveelheden alleen mee als bij het exporteren 'Export base quantities' aan stond.</li>
         <li>Tik op een regel om die elementen te kiezen; daarna kun je ze bijvoorbeeld verbergen, verplaatsen of de box eromheen zetten.</li>
-        <li><b>Exporteer naar Excel (CSV)</b> slaat de staat op met datum, bereik (en boxmaten) en modellen erbij.</li>
+        <li><b>Exporteer naar Excel</b> slaat de staat op als opgemaakt .xlsx-bestand: vette kopregel die blijft staan, groepen en subtotalen vet en grijs (in Excel in en uit te klappen met + en −), een totaalregel, echte getallen met duizendtallen (≈ voor berekende waarden), een filter per kolom, afdrukken liggend op één paginabreedte met de kop op elke pagina, en bij groeperen op systeem of NL-SfB een kleurvlakje met de systeemkleur. Op het blad Info staan datum, project, bereik (en boxmaten), modellen en filter.</li>
       </ul>
       <p><b>Eigen kolommen</b> (bovenin het tabblad Staat; met <b>⤢ Tabel vergroten</b> zie je de tabel groot over de tekening, en met de schuifbalk boven de tabel schuif je van links naar rechts): stel zelf een staat samen uit de gegevens in de IFC, zoals een staat in Revit.</p>
       <ul>
         <li><b>+ Kolommen kiezen…</b> toont alle eigenschappen die in de zichtbare modellen voorkomen, per eigenschappenset, met het aantal elementen. Zoek op naam (bijv. <i>FireRating</i>) of set en vink aan wat je wilt. Onder <i>Algemeen</i> staan onder meer model, IFC-type, elementtype, naam, GlobalId, bouwlaag, NL-SfB, systeem en systeemafkorting; onder <i>Hoeveelheden</i> lengte, oppervlak, inhoud en gewicht. 'type' betekent dat de eigenschap alleen op het elementtype staat; 'getal' dat je ermee kunt rekenen. Heeft een element de eigenschap zelf én via zijn type, dan telt die van het element.</li>
         <li>Per kolom: <b>Groeperen</b> deelt de staat in op die kolom (meer kolommen = groepen in groepen, in de volgorde van de kolommen). <b>Totaal</b> berekent per groep een subtotaal en onderaan het totaal; kies de soort: som, gemiddelde, minimum, maximum, aantal ingevuld of aantal verschillende waarden. Met ↑ ↓ zet je de kolommen in volgorde, met × haal je er een weg.</li>
         <li><b>Elke regel tonen</b> (bij groeperen): aan = elk element op een eigen regel, met een kop en een subtotaal per groep; uit = één regel per groep. Zonder groeperen staat elk element op een eigen regel; tik op een kolomkop om daarop te sorteren.</li>
-        <li>Het bereik (box, selectie, zichtbaar, alles) werkt zoals bij de gewone staat en loopt live mee. Tik een regel om die elementen te kiezen. In beeld staan maximaal 1.500 regels; de CSV bevat alles, met per regel de soort (kop, regel, groep, subtotaal, totaal), zodat je in Excel kunt filteren.</li>
+        <li>Het bereik (box, selectie, zichtbaar, alles) werkt zoals bij de gewone staat en loopt live mee. Tik een regel om die elementen te kiezen. In beeld staan maximaal 1.500 regels; het Excel-bestand bevat alles, opgemaakt zoals in de app (koppen en subtotalen vet en grijs, in en uit te klappen met + en −, totaalregel onderaan, filter per kolom).</li>
         <li><b>Sjablonen</b>: geef je kolommen een naam en tik <b>Bewaar</b>; met <i>Sjabloon laden</i> gebruik je ze opnieuw, ook bij een ander project (bewaard in deze browser). De gekozen kolommen gaan ook mee in het projectbestand.</li>
         <li>De lijst met eigenschappen wordt de eerste keer op de achtergrond opgebouwd; bij een zwaar model duurt dat even. Daarna gaat het direct.</li>
       </ul>
@@ -4458,15 +4458,69 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   try { for (const id of ['qScope', 'qGroup', 'qSub']) { const v = localStorage.getItem('ifcpos.' + id); if (v != null && [...$(id).options].some(o => o.value === v)) $(id).value = v; } } catch (e) {}
   new MutationObserver(() => qtoSoon()).observe($('qtobox'), { attributes: true, attributeFilter: ['class'] });
   $('qCsv').addEventListener('click', async () => {
-    if (RP.on) return rpCsv();
+    if (RP.on) return rpXlsx();
     if (!QT.flat || !QT.flat.length) { setMsg('Er is nog geen staat om op te slaan.', 'bad'); return; }
-    const CN = ['Lengte (m)', 'Oppervlak (m²)', 'Inhoud (m³)', 'Gewicht (kg)'], n = v => v.toLocaleString('nl-NL', { useGrouping: false, maximumFractionDigits: 3 });
-    const q = s => '"' + String(s).replace(/"/g, '""') + '"';
-    const lines = [q('Hoeveelhedenstaat IFC Positioneren'), q('Datum: ' + new Date().toLocaleString('nl-NL')), q('Bereik: ' + (QT.meta || '')), q('Modellen: ' + S.models.filter(m => m.visible).map(m => m.name).join(', ')), q('≈ = berekend uit de vorm; overige waarden uit de IFC'), '',
-      ['Niveau', q($('qGroup').selectedOptions[0].text + ($('qSub').value ? ' / ' + $('qSub').selectedOptions[0].text : '')), 'Aantal', ...QT.cols.map(c => q(CN[c]))].join(';')];
-    for (const [cls, label, o] of QT.flat) lines.push([cls === 'g' ? 'groep' : cls === 's' ? 'onder' : 'totaal', q(label), o.n, ...QT.cols.map(c => o.has[c] ? (o.est[c] ? '≈' : '') + n(o.v[c]) : '')].join(';'));
-    try { await saveFile('hoeveelhedenstaat.csv', new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' })); setMsg('Hoeveelhedenstaat opgeslagen (hoeveelhedenstaat.csv).', 'good'); } catch (e) { setMsg('Opslaan lukte niet: ' + e.message, 'bad'); }
+    const CN = ['Lengte (m)', 'Oppervlak (m²)', 'Inhoud (m³)', 'Gewicht (kg)'], DEC = [2, 2, 2, 0];
+    const g1 = $('qGroup').value, g2 = $('qSub').value, hasSub = !!g2, swatch = ['sys', 'systype', 'sfb', 'sfb2'].includes(g1);
+    const kind = { g: 'g', s: 's', t: 't', tot: 't' };
+    const rows = [], head = ['', $('qGroup').selectedOptions[0].text + (g2 ? ' / ' + $('qSub').selectedOptions[0].text : ''), 'Aantal', ...QT.cols.map(c => CN[c])];
+    rows.push({ c: head.map(v => ({ v, s: 'h' })) });
+    for (const [cls, label, o] of QT.flat) {
+      const k = kind[cls] || 'e', rgb = swatch && cls === 'g' ? groupRGB(o) : null;
+      rows.push({ lvl: hasSub && cls === 's' ? 1 : 0, c: [rgb ? { v: ' ', sw: rgb } : '', { v: label, s: k + ':txt' }, { v: o.n, s: k + ':int' },
+        ...QT.cols.map(c => o.has[c] ? { v: Math.round(o.v[c] * 1000) / 1000, s: k + (o.est[c] ? ':est' : DEC[c] ? ':dec' : ':int') } : { v: '', s: k + ':txt' })] });
+    }
+    const info = staatInfo('Hoeveelhedenstaat', [['Groeperen op', head[1]]]);
+    await saveXlsx('hoeveelhedenstaat.xlsx', bookXlsx([{ name: 'Staat', rows, widths: [3, 44, 10, ...QT.cols.map(() => 16)], headRow: 1, filter: true, outline: hasSub }, { name: 'Info', rows: info, widths: [22, 90] }]), 'Hoeveelhedenstaat');
   });
+  const groupRGB = o => { const it = o.items && o.items[0]; if (!it) return null; const [md, i] = it, R = md.m.sysRGB, v = R ? R[i] : 0; return v ? (v & 0xFFFFFF).toString(16).padStart(6, '0').toUpperCase() : null; };
+  function staatInfo(title, extra) {
+    const r = (k, v) => ({ c: [{ v: k, s: 'lbl' }, { v, s: 'wrap' }] });
+    return [{ c: [{ v: title + ' · IFC Positioneren', s: 'title' }] }, { c: [] },
+      r('Datum', new Date().toLocaleString('nl-NL')), r('Project', lastProj && lastProj.name || ''), r('Bereik', QT.meta || ''), r('Modellen', S.models.filter(m => m.visible).map(m => m.name).join(', ')),
+      ...extra.map(([k, v]) => r(k, v)), r('Filter', S.fExp && typeof fCut === 'function' && fCut() ? 'Verborgen elementen (Filter) zijn weggelaten.' : 'Geen'),
+      r('Toelichting', '≈ = berekend uit de vorm, omdat het model voor dit element geen hoeveelheid (BaseQuantities) bevat. Groepen zijn in Excel in en uit te klappen met + en − aan de linkerkant.'),
+      { c: [] }, { c: [{ v: DISCLAIMER, s: 'disc' }] }];
+  }
+  async function saveXlsx(fn, blob, what) {
+    try { await saveFile(fn, blob); setMsg(`${what} opgeslagen (${fn}).`, 'good'); } catch (e) { setMsg(e && e.code === 'declined' ? 'Opslaan geannuleerd.' : 'Opslaan lukte niet: ' + (e && e.message || e), 'bad'); }
+  }
+  /* Algemene Excel-schrijver voor de staat: opgemaakte kopregel, groepen/subtotalen/totaal, getalnotatie, filter,
+     vastgezette kopregel, in- en uitklapbare groepen, afdrukinstelling (liggend, één paginabreedte, kop op elke pagina) en kleurvlakjes. */
+  function bookXlsx(sheets) {
+    const col = c => { let s2 = ''; c++; while (c) { const r = (c - 1) % 26; s2 = String.fromCharCode(65 + r) + s2; c = (c - 1 - r) / 26; } return s2; };
+    const SW = [], swIx = new Map(), sw = rgb => { let k = swIx.get(rgb); if (k === undefined) { k = SW.push(rgb) - 1; swIx.set(rgb, k); } return 22 + k; };
+    const BASE = { g: 3, s: 7, e: 11, t: 15 }, NT = { txt: 0, int: 1, dec: 2, est: 3 }, NAMED = { title: 1, h: 2, lbl: 19, disc: 20, wrap: 21 };
+    const sid = o => { if (o.sw) return sw(o.sw); const s2 = o.s; if (!s2) return typeof o.v === 'number' ? 12 : 0; if (NAMED[s2] != null) return NAMED[s2]; const [k, t] = s2.split(':'); return (BASE[k] != null ? BASE[k] : 11) + (NT[t] || 0); };
+    const wsXml = sh => {
+      const maxC = Math.max(1, ...sh.rows.map(r => r.c.length)), last = col(maxC - 1) + sh.rows.length;
+      const xr = sh.rows.map((r, y) => `<row r="${y + 1}"${r.lvl ? ` outlineLevel="${r.lvl}"` : ''}>${r.c.map((v, x) => { if (v == null || v === '') return ''; const o = typeof v === 'object' ? v : { v }, ref = col(x) + (y + 1), st = sid(o), sa = st ? ` s="${st}"` : '';
+        if (o.v === '' || o.v == null) return st ? `<c r="${ref}"${sa}/>` : '';
+        return typeof o.v === 'number' && isFinite(o.v) ? `<c r="${ref}"${sa}><v>${o.v}</v></c>` : `<c r="${ref}"${sa} t="inlineStr"><is><t xml:space="preserve">${xesc(o.v)}</t></is></c>`; }).join('')}</row>`).join('');
+      const hr2 = sh.headRow || 0;
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr>${sh.outline ? '<outlinePr summaryBelow="0"/>' : ''}<pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${last}"/><sheetViews><sheetView workbookViewId="0"${sh.outline ? '' : ''}>${hr2 ? `<pane ySplit="${hr2}" topLeftCell="A${hr2 + 1}" activePane="bottomLeft" state="frozen"/>` : ''}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"${sh.outline ? ' outlineLevelRow="1"' : ''}/><cols>${sh.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${xr}</sheetData>${sh.filter && hr2 ? `<autoFilter ref="A${hr2}:${col(maxC - 1)}${sh.rows.length}"/>` : ''}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;L${xesc(sh.name)}&amp;RPagina &amp;P van &amp;N</oddFooter></headerFooter></worksheet>`;
+    };
+    const xs = sheets.map(wsXml);
+    const fill = rgb => `<fill><patternFill patternType="solid"><fgColor rgb="FF${rgb}"/><bgColor indexed="64"/></patternFill></fill>`;
+    const XF = (num, font, fil, bor, extra) => `<xf numFmtId="${num}" fontId="${font}" fillId="${fil}" borderId="${bor}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"${extra ? ' applyAlignment="1">' + extra + '</xf>' : '/>'}`;
+    const quad = (font, fil, bor, ind) => [XF(0, font, fil, bor, ind ? '<alignment indent="1" vertical="top"/>' : '<alignment vertical="top"/>'), XF(3, font, fil, bor), XF(164, font, fil, bor), XF(165, font, fil, bor)].join('');
+    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00"/><numFmt numFmtId="165" formatCode="&quot;≈ &quot;#,##0.00"/></numFmts>
+<fonts count="4"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="10"/><name val="Calibri"/></font><font><i/><sz val="9"/><color rgb="FFA61B1B"/><name val="Calibri"/></font></fonts>
+<fills count="${6 + SW.length}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill('D9DEE4')}${fill('EEF1F4')}${fill('F7F8FA')}${fill('E3E7EC')}${SW.map(fill).join('')}</fills>
+<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FF8A94A3"/></bottom><diagonal/></border><border><left/><right/><top style="medium"><color rgb="FF16213E"/></top><bottom/><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="${22 + SW.length}">${XF(0, 0, 0, 0)}${XF(0, 1, 0, 0)}${XF(0, 2, 2, 1, '<alignment vertical="center" wrapText="1"/>')}${quad(2, 3, 0)}${quad(0, 4, 0, true)}${quad(0, 0, 0)}${quad(2, 5, 2)}${XF(0, 2, 0, 0, '<alignment vertical="top"/>')}${XF(0, 3, 0, 0, '<alignment vertical="top" wrapText="1"/>')}${XF(0, 0, 0, 0, '<alignment vertical="top" wrapText="1"/>')}${SW.map((x, k) => XF(0, 0, 6 + k, 0)).join('')}</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const names = sheets.map((sh, k) => { const n = []; if (sh.headRow) n.push(`<definedName name="_xlnm.Print_Titles" localSheetId="${k}">'${sh.name}'!$${sh.headRow}:$${sh.headRow}</definedName>`); if (sh.filter && sh.headRow) { const maxC = Math.max(1, ...sh.rows.map(r => r.c.length)); n.push(`<definedName name="_xlnm._FilterDatabase" localSheetId="${k}" hidden="1">'${sh.name}'!$A$${sh.headRow}:$${col(maxC - 1)}$${sh.rows.length}</definedName>`); } return n.join(''); }).join('');
+    return zipStore([
+      { name: '[Content_Types].xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((x, k) => `<Override PartName="/xl/worksheets/sheet${k + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>` },
+      { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((sh, k) => `<sheet name="${xesc(sh.name)}" sheetId="${k + 1}" r:id="rId${k + 1}"/>`).join('')}</sheets>${names ? `<definedNames>${names}</definedNames>` : ''}</workbook>` },
+      { name: 'xl/_rels/workbook.xml.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((x, k) => `<Relationship Id="rId${k + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${k + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+      { name: 'xl/styles.xml', data: styles },
+      ...xs.map((d, k) => ({ name: `xl/worksheets/sheet${k + 1}.xml`, data: d }))
+    ]);
+  }
 
   /* --- eigen kolommen (rapport): per kolom een IFC-veld en wat ermee gebeurt --- */
   const RP_BASIC = [['@model', 'Model'], ['@ifc', 'IFC-type'], ['@typename', 'Elementtype'], ['@name', 'Naam'], ['@guid', 'GlobalId'], ['@tag', 'Tag'], ['@desc', 'Omschrijving'], ['@objtype', 'ObjectType'], ['@storey', 'Bouwlaag'], ['@sfb', 'NL-SfB'], ['@sys', 'Systeem'], ['@systype', 'Systeemtype'], ['@abbr', 'Systeemafkorting']];
@@ -4675,7 +4729,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     $('qTable').innerHTML = rows.length ? h.join('') : '';
     const B = S.box, scp = $('qScope').value;
     QT.meta = scp === 'box' && S.box.on ? `3D-box: midden ${[0, 1, 2].map(k => Math.round((B.min[k] + B.max[k]) / 2)).join(' / ')} mm, maat ${[0, 1, 2].map(k => Math.round(B.max[k] - B.min[k])).join(' × ')} mm` : $('qScope').selectedOptions[0].text;
-    $('qInfo').textContent = total ? `${total.toLocaleString('nl-NL')} elementen · ${rows.length.toLocaleString('nl-NL')} regels · ${QT.meta}.${rows.length > MAX ? ` Hier de eerste ${MAX}; de CSV bevat alles.` : ''}` : 'Geen elementen in dit bereik.';
+    $('qInfo').textContent = total ? `${total.toLocaleString('nl-NL')} elementen · ${rows.length.toLocaleString('nl-NL')} regels · ${QT.meta}.${rows.length > MAX ? ` Hier de eerste ${MAX}; het Excel-bestand bevat alles.` : ''}` : 'Geen elementen in dit bereik.';
   }
 
   /* tabel van de staat: groot tonen en een schuifbalk om van links naar rechts te schuiven */
@@ -4689,17 +4743,24 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   $('qBigX').addEventListener('click', () => qBig(false));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('qWrap').classList.contains('big')) qBig(false); });
   $('qTable').addEventListener('click', e => { const th = e.target.closest('th[data-sc]'); if (!th || !RP.on) return; const c = +th.dataset.sc; RP.sort = RP.sort && RP.sort.c === c ? { c, d: -RP.sort.d } : { c, d: 1 }; qtoSoon(); });
-  async function rpCsv() {
+  async function rpXlsx() {
     const R = QT.rp; if (!R || !R.rows.length) { setMsg('Er is nog geen rapport om op te slaan.', 'bad'); return; }
-    const q = s => '"' + String(s).replace(/"/g, '""') + '"', num = x => x.toLocaleString('nl-NL', { useGrouping: false, maximumFractionDigits: 6 });
-    const cell = (c, j) => R.isTx[j] ? q(c[0]) : isFinite(c[1]) ? num(c[1]) : q(c[0]);
-    const lines = [q('Rapport IFC Positioneren'), q('Datum: ' + new Date().toLocaleString('nl-NL')), q('Bereik: ' + (QT.meta || '')), q('Modellen: ' + S.models.filter(m => m.visible).map(m => m.name).join(', ')),
-      q('Kolommen: ' + RP.cols.map(c => { const [ps, pr] = rpSplit(c.k); return (ps ? ps + ' › ' : '') + pr + (c.grp ? ' [groeperen]' : '') + (c.tot ? ' [' + RP_FN.find(f => f[0] === c.tot)[1].toLowerCase() + ']' : ''); }).join('; ')), '',
-      [q('Soort'), q('Groep'), ...R.head.map(q), ...(R.grouped ? [q('Aantal')] : [])].join(';')];
-    const SO = { h: 'kop', e: 'regel', a: 'groep', st: 'subtotaal' };
-    for (const r of R.rows) lines.push([q(SO[r.cls]), q(r.label || ''), ...(r.cells ? r.cells.map((c, j) => r.cls === 'st' && R.blank(r, j) ? '' : cell(c, j)) : R.head.map(() => '')), ...(R.grouped ? [r.cls === 'e' ? '' : r.items.length] : [])].join(';'));
-    lines.push([q('totaal'), q('Totaal'), ...R.tot.map((c, j) => c[0] ? cell(c, j) : ''), ...(R.grouped ? [R.n] : [])].join(';'));
-    try { await saveFile('rapport.csv', new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' })); setMsg('Rapport opgeslagen (rapport.csv).', 'good'); } catch (e) { setMsg('Opslaan lukte niet: ' + e.message, 'bad'); }
+    const NC = R.head.length, isInt = R.head.map((h, j) => R.isTx[j] ? false : R.rows.concat([{ cells: R.tot }]).every(r => !r.cells || !isFinite(r.cells[j] && r.cells[j][1]) || Number.isInteger(r.cells[j][1])));
+    const K = { h: 'g', e: 'e', a: 'e', st: 's' }, maxL = Math.max(0, ...R.rows.map(r => r.lvl || 0));
+    const cell = (c, j, k) => R.isTx[j] || !c || !isFinite(c[1]) ? { v: c ? c[0] : '', s: k + ':txt' } : { v: Math.round(c[1] * 1e6) / 1e6, s: k + (isInt[j] ? ':int' : ':dec') };
+    const rows = [{ c: [...R.head, ...(R.grouped ? ['Aantal'] : [])].map(v => ({ v, s: 'h' })) }];
+    for (const r of R.rows) {
+      const k = K[r.cls] || 'e', lvl = R.grouped ? Math.min(7, (r.lvl || 0) + (r.cls === 'e' ? 0 : 1)) : 0;
+      if (r.cls === 'h') { rows.push({ lvl: Math.min(7, r.lvl || 0), c: [{ v: r.label || '', s: 'g:txt' }, ...Array(NC - 1 + (R.grouped ? 1 : 0)).fill({ v: '', s: 'g:txt' })] }); continue; }
+      const cs = r.cells ? r.cells.map((c, j) => r.cls === 'st' && R.blank(r, j) ? { v: '', s: k + ':txt' } : cell(c, j, k)) : R.head.map(() => ({ v: '', s: k + ':txt' }));
+      if (r.cls === 'st' && r.label) cs[0] = { v: r.label, s: 's:txt' };
+      rows.push({ lvl, c: [...cs, ...(R.grouped ? [r.cls === 'e' ? { v: '', s: k + ':txt' } : { v: r.items.length, s: k + ':int' }] : [])] });
+    }
+    rows.push({ c: [...R.tot.map((c, j) => c && c[0] ? cell(c, j, 't') : { v: j === 0 ? 'Totaal' : '', s: 't:txt' }), ...(R.grouped ? [{ v: R.n, s: 't:int' }] : [])] });
+    if (!R.tot[0] || !R.tot[0][0]) rows[rows.length - 1].c[0] = { v: 'Totaal', s: 't:txt' };
+    const kol = RP.cols.map(c => { const [ps, pr] = rpSplit(c.k); return (ps ? ps + ' › ' : '') + pr + (c.grp ? ' [groeperen]' : '') + (c.tot ? ' [' + RP_FN.find(f => f[0] === c.tot)[1].toLowerCase() + ']' : ''); }).join('; ');
+    const widths = R.head.map((h, j) => Math.min(60, Math.max(10, h.length + 2, ...R.rows.slice(0, 500).map(r => r.cells && r.cells[j] ? String(r.cells[j][0] || '').length + 2 : r.cls === 'h' && j === 0 ? Math.min(50, (r.label || '').length) : 0))));
+    await saveXlsx('rapport.xlsx', bookXlsx([{ name: 'Rapport', rows, widths: [...widths, ...(R.grouped ? [10] : [])], headRow: 1, filter: true, outline: R.grouped && maxL >= 0 }, { name: 'Info', rows: staatInfo('Rapport', [['Kolommen', kol]]), widths: [22, 90] }]), 'Rapport');
   }
   rpModeSync();
 
