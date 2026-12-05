@@ -1017,7 +1017,7 @@ const IFC = (() => {
       if (!x.parent && !ident) continue;   // wortel én model verplaatst: hieronder in één keer
       reps.push({ start: m.starts[pl], end: m.ends[pl], text: `#${pl}=IFCLOCALPLACEMENT(${x.parent ? '#' + x.parent : '$'},#${n + 3});\n` + axisText(n, x.rel) });
     }
-    if (ident) return { reps, maxId: next - 1 };
+    if (ident) { if (m.coding) next = codingAdd(m, reps, next); return { reps, maxId: next - 1 }; }
     for (const id of m.roots) {
       const e = entity(m, id);
       if (!e) continue;
@@ -1031,6 +1031,7 @@ const IFC = (() => {
         `#${n + 3}=IFCAXIS2PLACEMENT3D(#${n},#${n + 1},#${n + 2});` });
     }
     for (const r of mapConvReps(m, T)) reps.push(r);
+    if (m.coding) next = codingAdd(m, reps, next);
     return { reps, maxId: next - 1 };
   }
   /* Ligging van een model volgens het bestand zelf: plaatsing van site en gebouw, ware noord, lengte-/breedtegraad
@@ -1716,6 +1717,49 @@ const IFC = (() => {
   /* Toets-export: elk afwijkend object krijgt de kleur van zijn (eerste) toetsregel, een eigenschappenset 'Toets ILS' met alle regels
      waaraan het niet voldoet, en per toetsregel een IfcGroup (zo kun je in een viewer per regel filteren).
      cols: [[productId, [regelnummers]]], rules: [{ label, st: 'fail'|'warn', rgb: [r, g, b] (0–1) }]. */
+  /* Systeemcodering meenemen in de export: elementen met een afgeleid of handmatig systeem worden aan dat IfcSystem
+     gekoppeld (IfcRelAssignsToGroup), uit hun oude systeem gehaald (bij handmatig wijzigen) en krijgen een eigenschappenset
+     'Edited by B-IM' met wat er is aangepast. list: [{ pid, sys (entity-id of 0), was (entity-id of 0), how, name, type, wasName }] */
+  function setCoding(m, list) {
+    if (!list || !list.length) { m.coding = null; return 0; }
+    m.coding = { list, n: 0 };
+    m.coding.n = codingBuild(m, 0).n;
+    return m.coding.n;
+  }
+  function codingAdd(m, reps, next) { const c = codingBuild(m, next); reps.push(...c.reps); return next + c.n; }
+  function codingBuild(m, start) {
+    const L = m.coding.list, b = m.bytes, N = m.maxId + 1, reps = [], add = []; let id = start;
+    const S = t => "'" + String(t).replace(/\\/g, '\\\\').replace(/'/g, "''").replace(/[^\x20-\x7e]/g, c => '\\X2\\' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0') + '\\X0\\') + "'";
+    const B64 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$';
+    let seed = 0x2545F491 ^ L.length; const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; };   // vast per export, zelfde aantal regels
+    const G = () => { let g = B64[Math.floor(rnd() * 4)]; for (let k = 1; k < 22; k++) g += B64[Math.floor(rnd() * 64)]; return "'" + g + "'"; };
+    if (m.codingOH === undefined) { m.codingOH = 0; m.codingRels = []; for (let k = 1; k < N; k++) { if (!m.starts[k]) continue; let q = m.starts[k]; const e = m.ends[k]; while (q < e && b[q] !== 61) q++; q++; while (b[q] === 32 || b[q] === 10 || b[q] === 13 || b[q] === 9) q++; if (!m.codingOH && is(b, q, 'IFCOWNERHISTORY(')) m.codingOH = k; else if (is(b, q, 'IFCRELASSIGNSTOGROUP(')) m.codingRels.push(k); } }
+    const OH = m.codingOH ? '#' + m.codingOH : '$';
+    // 1. uit het oude systeem halen (alleen bij handmatig naar een ander systeem of naar geen systeem)
+    const out = new Map(); for (const x of L) if (x.was && x.was !== x.sys) { let s2 = out.get(x.was); if (!s2) out.set(x.was, s2 = new Set()); s2.add(x.pid); }
+    if (out.size) for (const rid of m.codingRels) {
+      const r = entity(m, rid); if (!r) continue; const g = ref(r.args[6]), rm = out.get(g); if (!rm) continue;
+      const mem = refs(r.args[4]); if (!mem.some(o => rm.has(o))) continue;
+      const keep = mem.filter(o => !rm.has(o)); r.args[4] = '(' + keep.map(o => '#' + o).join(',') + ')';
+      if (keep.length) reps.push({ start: m.starts[rid], end: m.ends[rid], text: `#${rid}=IFCRELASSIGNSTOGROUP(${r.args.join(',')});` });
+      else reps.push({ start: m.starts[rid], end: m.ends[rid], text: '' });
+    }
+    // 2. aan het nieuwe systeem koppelen
+    const into = new Map(); for (const x of L) if (x.sys && x.sys !== x.was) { let l = into.get(x.sys); if (!l) into.set(x.sys, l = []); l.push('#' + x.pid); }
+    for (const [g, mem] of into) for (let a = 0; a < mem.length; a += 5000) add.push(`#${id++}=IFCRELASSIGNSTOGROUP(${G()},${OH},${S('Edited by B-IM')},$,(${mem.slice(a, a + 5000).join(',')}),$,#${g});`);
+    // 3. eigenschappenset 'Edited by B-IM' per element, gedeeld per soort wijziging
+    const sets = new Map();
+    for (const x of L) { const k = [x.how, x.name, x.type, x.wasName].join('\u0001'); let l = sets.get(k); if (!l) sets.set(k, l = { x, pids: [] }); l.pids.push('#' + x.pid); }
+    const prop = (nm, v) => { const p = id++; add.push(`#${p}=IFCPROPERTYSINGLEVALUE(${S(nm)},$,IFCLABEL(${S(v)}),$);`); return '#' + p; };
+    for (const { x, pids } of sets.values()) {
+      const ps = [prop('Edited by B-IM', x.how === 'handmatig' ? 'Systeem handmatig aangepast' : 'Systeem afgeleid van het element eronder (isolatie)'), prop('Aangepaste parameters', 'System Name; System Type'),
+        prop('System Name', x.name || '(geen)'), prop('System Type', x.type || ''), prop('Oorspronkelijk systeem', x.wasName || '(geen)')];
+      const pset = id++; add.push(`#${pset}=IFCPROPERTYSET(${G()},${OH},${S('Edited by B-IM')},$,(${ps.join(',')}));`);
+      for (let a = 0; a < pids.length; a += 5000) add.push(`#${id++}=IFCRELDEFINESBYPROPERTIES(${G()},${OH},$,$,(${pids.slice(a, a + 5000).join(',')}),#${pset});`);
+    }
+    if (add.length) reps.push({ start: m.dataEnd, end: m.dataEnd, text: '\n' + add.join('\n') + '\n' });
+    return { reps, n: id - start };
+  }
   function colourExport(m, cols, rules) {
     const ifc4 = /IFC4/i.test(m.schema || ''), N = m.maxId + 1, b = m.bytes, item = new Map(), reps = [];
     const S = t => "'" + String(t).replace(/\\/g, '\\\\').replace(/'/g, "''").replace(/[^\x20-\x7e]/g, c => '\\X2\\' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0') + '\\X0\\') + "'";
@@ -2152,7 +2196,7 @@ const IFC = (() => {
   /* Samenvoegen in delen, zodat elk model (ook in een eigen worker) zijn eigen deel kan maken:
      maxIdAfter geeft het hoogste nummer na verplaatsen; mergeOther maakt het deel van een los model met een gegeven nummerverschuiving;
      mergeBase maakt het klantmodel met de extra representatiecontexten van de anderen. merge() zet ze in elkaar. */
-  const maxIdAfter = (m, T) => m.maxId + 4 * moveCount(m) + (isIdent(T) ? 0 : 4 * m.roots.length);
+  const maxIdAfter = (m, T) => m.maxId + 4 * moveCount(m) + (isIdent(T) ? 0 : 4 * m.roots.length) + (m.coding ? m.coding.n : 0);
   function mergeOther(m, T, salt, name, offset, baseProj) {
     const r = placementReps(m, T), proj = m.projectId, ctx = [], parts = [];
     if (proj) {
@@ -2597,6 +2641,6 @@ const IFC = (() => {
     memo.set(C.name, res); return res;
   }
 
-  return { load, split, geometry, featureEdges, coverByBox, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, propPresence, colourExport, idsCheck, sameType, discInfo, quantities, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
+  return { load, split, geometry, featureEdges, coverByBox, setCoding, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, propPresence, colourExport, idsCheck, sameType, discInfo, quantities, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
 })();
 if (typeof module !== 'undefined') module.exports = IFC;

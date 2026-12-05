@@ -426,6 +426,9 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 .card .mtg svg{transition:transform .12s}.card .mtg[aria-expanded="true"] svg{transform:rotate(90deg)}
 .card .mtree{border-top:1px solid var(--line);padding:4px 4px 6px 0;margin-left:-14px;max-height:none}
 .mtools{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 8px;font-size:12px}.mtools .check{margin:0}
+.syslist{display:grid;gap:2px;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:3px}
+.syslist .sysit{display:flex;justify-content:space-between;gap:10px;text-align:left;border:0;background:transparent;padding:6px 8px;border-radius:4px;min-height:0;font-weight:400}
+.syslist .sysit:hover{background:var(--faint)}.syslist .sysit.on{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:600}.syslist .sysit .sub{margin:0;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -447,7 +450,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.72, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.72</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.73, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.73</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -596,6 +599,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
           <button type="button" class="small" id="elHide" title="Verberg het gekozen element (alleen in beeld, niet in de export)">Verberg element</button>
           <button type="button" class="small" id="elOnly" title="Toon alleen elementen van hetzelfde type als het gekozen element">Alleen dit type</button>
           <button type="button" class="small" id="elCopy" title="Kopieer de GlobalId van het element naar het klembord">Kopieer GlobalId</button>
+          <button type="button" class="small" id="elSys" title="Kies zelf het systeem van de gekozen elementen (net als de discipline); bij het exporteren kies je of dit in de IFC komt">Systeem…</button>
           <button type="button" class="small" id="elClear" title="Haal de selectie weg (of druk op Escape)">Deselecteer</button>
         </div>
         <div class="full" id="elmoveform" hidden>
@@ -723,7 +727,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.72 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.73 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -775,7 +779,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <h3 id="h-boom">4. Boomstructuur</h3>
       <p>De boomstructuur zit in het tabblad <b>Modellen</b>: klik op het pijltje links op een modelkaart om de boom van dat model open te klappen. Het zoekveld bovenaan zoekt in de modelnamen én in de elementen; waar iets gevonden wordt klapt de boom vanzelf open. Daaronder kies je de indeling (bouwlaag, systeem of NL-SfB). In de boom zie je per model de bouwlagen (IfcBuildingStorey, op hoogte gesorteerd, met peil), daaronder de elementtypes en daaronder de elementen zelf. Elementen zonder bouwlaag staan onder <b>Zonder bouwlaag</b>.</p>
       <p>Indelen op <b>Systeem</b> of <b>NL-SfB › systeem</b> kan alleen bij installatiemodellen (de discipline op de modelkaart is Installaties W, E of Installaties); die keuzes verschijnen pas als er zo'n model geladen is. Bouwkundige en constructieve modellen blijven op bouwlaag ingedeeld. Klopt de discipline niet, tik dan op het discipline-label van de kaart en kies zelf.</p>
-      <p><b>Isolatie</b> (IfcCovering) die in de IFC geen eigen systeem heeft (Revit exporteert leidingisolatie zo), krijgt het systeem van de leiding, het kanaal of het hulpstuk waar hij omheen zit: via de koppeling IfcRelCoversBldgElements als die er is, anders op ligging (het systeemelement dat het meest binnen de isolatie valt). Bij het element staat dan ‘afgeleid’. Dit telt mee in de boom, het filter en de systeemkleuren; het IFC-bestand zelf verandert niet.</p>
+      <p><b>Isolatie</b> (IfcCovering) die in de IFC geen eigen systeem heeft (Revit exporteert leidingisolatie zo), krijgt het systeem van de leiding, het kanaal of het hulpstuk waar hij omheen zit: via de koppeling IfcRelCoversBldgElements als die er is, anders op ligging (het systeemelement dat het meest binnen de isolatie valt). Bij het element staat dan ‘afgeleid’. Klopt een systeem niet, kies dan het element (of meer elementen) en tik bij Element op <b>Systeem…</b>: kies een systeem uit de lijst (met zoekveld), <i>Geen systeem</i>, of <i>Automatisch</i> om de eigen keuze weg te halen. Dit telt mee in de boom, het filter en de systeemkleuren en wordt bewaard in het projectbestand. Bij het exporteren vraagt de app of deze <b>systeemcodering</b> mee moet: dan worden de elementen in de IFC aan het systeem gekoppeld (bij een handmatige wijziging uit het oude systeem gehaald) en krijgen ze een eigenschappenset <b>Edited by B-IM</b> met de aangepaste parameters (System Name, System Type, het oorspronkelijke systeem en hoe het is bepaald). Kies je nee, dan blijft de IFC zoals het origineel.</p>
       <p>Met <b>Indelen op Systeem</b> zie je de installaties per systeem: model › systeemtype (bijvoorbeeld <i>55.01 Gekoeld water</i>) › systeem (bijvoorbeeld <i>gkw 973</i>) › element. Dat zijn de systemen die het tekenpakket als IfcSystem meegeeft (bij Revit: de systeemtypes van leidingen en kanalen). Elementen die bij geen systeem horen staan onder <b>Zonder systeem</b>, per IFC-type. De systemen worden eenmalig gelezen na het laden; bij een zwaar model duurt dat enkele seconden.</p>
       <p>Met <b>Indelen op NL-SfB › systeem</b> zie je model › NL-SfB-code (bijvoorbeeld <i>57.00</i>) › systeemafkorting (bijvoorbeeld <i>TL · Luchtbehandeling toevoer</i>) › element. De NL-SfB-code komt uit de classificatie van het element of zijn type (ook als Revit die als 'Default Classification' exporteert); de afkorting uit de eigenschap <b>System Abbreviation</b> (Revit, set Mechanical/Plumbing), en anders uit de letters van de systeemnaam (TL 6 → TL). Elementen zonder afkorting staan onder <i>Zonder systeemafkorting</i>, zonder code onder <i>Zonder NL-SfB</i>. Bij de eigenschappen van een element staat de <b>Systeemafkorting</b>; met het doelwitje kies je alle elementen met dezelfde afkorting.</p>
       <p><b>Systeemkleuren</b> (standaard aan, in het menu Project): installaties krijgen de kleur van hun systeemtype volgens de ingebouwde kleurtabel, bijvoorbeeld gekoeld water aanvoer magenta en retour cyaan, CV aanvoer rood en retour blauw, luchttoevoer groen. De app koppelt eerst op code (W5501 in het model = M5501 in de tabel), dan op het NL-SfB-nummer en bij meer regels met hetzelfde nummer op de omschrijving (aanvoer/retour). Deze kleuren gaan boven de kleuren uit de IFC en zijn te zien als <b>Kleuren</b> aan staat. In de boom (Indelen op Systeem) staat een kleurvlakje voor elk systeemtype en systeem; bij de eigenschappen van een element zie je onder <b>Systeemkleur</b> welke regel uit de tabel is gebruikt. Hulpstukken zonder eigen systeem (bochten, koppelingen) nemen de afkorting over van de leiding waarop ze in de IFC aansluiten (via de aansluitpunten). Vindt de app geen passende regel via het systeem, dan kijkt hij naar de <b>systeemafkorting</b>: TL toevoerlucht, RL retourlucht, AL afvoerlucht, VL/BL buitenlucht, DWA vuilwater, HWA hemelwater, DBL droge blusleiding, NBL natte blusleiding, SPR sprinkler, KW/DW drinkwater, WW warm water, CVT/CVA en CVR cv aanvoer/retour, VKT/VKA en VKR koeling aanvoer/retour, WKO bronwater, CLL condens, GAS aardgas. Elementen zonder systeem of zonder passende regel houden hun eigen kleur.</p>
@@ -2045,6 +2049,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     ribMode = S.mode;
   }));
   ribShow(ribTab);
+  $('elSys').addEventListener('click', () => chooseSys());
   $('locateBar').addEventListener('click', () => { if (boxLock()) { lockMsg(); return; } $('locate').click(); });
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
     if (boxLock() && b.dataset.mode !== 'pan') { lockMsg(); return; }
@@ -2321,8 +2326,46 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   /* Systemen per element (IfcSystem via IfcRelAssignsToGroup), eenmalig uit de worker. */
   function ensureSystems(m) {
     if (m.sysData || !m.geomDone) return m.sysData;
-    if (!m.sysReq) m.sysReq = rpc(m, 'systems', { bb: Float64Array.from(m.prodBB) }).then(async r => { try { m.abbrData = await rpc(m, 'sysAbbr', {}); } catch (e) { m.abbrData = { list: [], of: new Int32Array(m.prodIds.length).fill(-1) }; } m.sysData = r; sysColPrep(m); m.sfbTree = null; m.fc = null; S.fVer++; renderFilter(); m.sysTree = null; m.disc = null; renderList(); renderTree(); requestDraw(); if (typeof qtoSoon === 'function') qtoSoon(); }, () => { m.sysData = { sys: [], of: new Int32Array(m.prodIds.length).fill(-1) }; });
+    if (!m.sysReq) m.sysReq = rpc(m, 'systems', { bb: Float64Array.from(m.prodBB) }).then(async r => { try { m.abbrData = await rpc(m, 'sysAbbr', {}); } catch (e) { m.abbrData = { list: [], of: new Int32Array(m.prodIds.length).fill(-1) }; } m.sysData = r; r.of0 = r.of.slice(); applySysUser(m); sysColPrep(m); m.sfbTree = null; m.fc = null; S.fVer++; renderFilter(); m.sysTree = null; m.disc = null; renderList(); renderTree(); requestDraw(); if (typeof qtoSoon === 'function') qtoSoon(); }, () => { m.sysData = { sys: [], of: new Int32Array(m.prodIds.length).fill(-1) }; });
     return null;
+  }
+  /* Handmatig gekozen systeem per element: m.sysUser (index → systeemindex, -1 = geen systeem).
+     Uit een projectbestand komen ze eerst als [element-id, systeem-id] binnen (m.sysUserP). */
+  function applySysUser(m) {
+    const D = m.sysData; if (!D || !D.of0) return;
+    if (m.sysUserP) {
+      const ix = new Map(m.prodIds.map((p, i) => [p, i])), sk = new Map(D.sys.map((x, k) => [x.id, k]));
+      m.sysUser = new Map(); for (const [pid, sid] of m.sysUserP) { const i = ix.get(pid); if (i === undefined) continue; const k = sid ? sk.get(sid) : -1; if (k !== undefined) m.sysUser.set(i, k); }
+      m.sysUserP = null;
+    }
+    D.of.set(D.of0);
+    if (m.sysUser) for (const [i, k] of m.sysUser) D.of[i] = k;
+  }
+  function sysChanged(m) { applySysUser(m); sysColPrep(m); m.sfbTree = null; m.fc = null; S.fVer++; m.sysTree = null; renderFilter(); renderList(); renderTree(); renderEl(); requestDraw(); if (typeof qtoSoon === 'function') qtoSoon(); }
+  async function chooseSys() {
+    const L = sels(); if (!L.length) { setMsg('Kies eerst een of meer elementen.', 'bad'); return; }
+    const md = L[0].md, m = md.m, D = ensureSystems(m);
+    if (!D) { setMsg(m.geomDone ? 'De systemen worden gelezen; probeer het zo opnieuw.' : 'Wacht tot het model is ingelezen.', 'bad'); return; }
+    if (!D.sys.length) { setMsg('Dit model bevat geen systemen (IfcSystem) om uit te kiezen.', 'bad'); return; }
+    const own = L.filter(E => E.md === md).map(E => E.i), other = L.length - own.length;
+    const cnt = new Int32Array(D.sys.length); for (let i = 0; i < D.of.length; i++) if (D.of[i] >= 0) cnt[D.of[i]]++;
+    const order = D.sys.map((x, k) => k).sort((a, b) => D.sys[a].name.localeCompare(D.sys[b].name, 'nl', { numeric: true }));
+    const cur = new Set(own.map(i => D.of[i])), auto = new Set(own.map(i => D.of0[i]));
+    const curTxt = [...cur].map(k => k >= 0 ? D.sys[k].name : 'geen systeem').slice(0, 3).join(', ');
+    const html = `<p class="sub">${own.length === 1 ? '1 element' : own.length.toLocaleString('nl-NL') + ' elementen'} uit ${esc(md.name)}${other ? ` (${other} uit andere modellen blijven ongewijzigd)` : ''}. Nu: <b>${esc(curTxt)}</b>${[...auto].some(k => !cur.has(k)) ? ' (handmatig)' : ''}.</p>
+      <input type="search" id="sysQ" placeholder="Zoek systeem, bijv. CV aanvoer" style="width:100%;margin:6px 0" autocomplete="off">
+      <div id="sysL" class="syslist" role="listbox" aria-label="Systemen"></div>`;
+    const go = pdlg('Systeem kiezen', html, [{ label: 'Automatisch', value: 'auto', title: 'Haal de handmatige keuze weg: het systeem uit de IFC (of afgeleid van de leiding eronder)' }, { label: 'Geen systeem', value: 'none' }, { label: 'Annuleren', value: null }], () => {
+      const draw = () => { const q = ($('sysQ').value || '').toLowerCase().trim(), hit = order.filter(k => !q || (D.sys[k].name + ' ' + D.sys[k].type).toLowerCase().includes(q));
+        $('sysL').innerHTML = hit.slice(0, 300).map(k => `<button type="button" class="sysit${cur.has(k) ? ' on' : ''}" data-k="${k}"><span>${esc(D.sys[k].name)}</span><span class="sub">${esc(D.sys[k].type !== D.sys[k].name ? D.sys[k].type : '')} · ${cnt[k].toLocaleString('nl-NL')}</span></button>`).join('') + (hit.length > 300 ? `<p class="sub">Nog ${hit.length - 300} systemen; zoek nauwkeuriger.</p>` : hit.length ? '' : '<p class="sub">Geen systeem gevonden.</p>'); };
+      draw(); $('sysQ').addEventListener('input', draw); setTimeout(() => $('sysQ').focus(), 30);
+      $('sysL').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) $('pdlg')._done('k' + b.dataset.k); });
+    });
+    const v = await go; if (!v) return;
+    if (!m.sysUser) m.sysUser = new Map();
+    for (const i of own) { if (v === 'auto') m.sysUser.delete(i); else { const k = v === 'none' ? -1 : +v.slice(1); if (k === D.of0[i]) m.sysUser.delete(i); else m.sysUser.set(i, k); } }
+    sysChanged(m);
+    setMsg(v === 'auto' ? 'Het systeem staat weer automatisch.' : `Systeem aangepast voor ${own.length.toLocaleString('nl-NL')} ${own.length === 1 ? 'element' : 'elementen'}: ${v === 'none' ? 'geen systeem' : D.sys[+v.slice(1)].name}. Bij het exporteren kies je of dit in de IFC komt.`, 'good');
   }
   /* Systeemkleuren (ingebouwde tabel): per systeem een kleur, per element (rgb | 1<<24, 0 = geen). */
   function sysColPrep(m) {
@@ -2737,7 +2780,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         else if (d.fn === 'propPresence') { const r = IFC.propPresence(M, d.ids, d.names); post({ type: 'reply', rid: d.rid, res: r }, [r.buffer]); return; }
         else if (d.fn === 'propCat') res = IFC.propCatalog(M);
         else if (d.fn === 'propVals') { const r = IFC.propValues(M, d.pids, d.keys); post({ type: 'reply', rid: d.rid, res: r }, [r.n.buffer]); return; }
-        else if (d.fn === 'prep') { const X = d.drop ? IFC.load(IFC.filter(M, d.drop).bytes, M.name) : M; X.elMove = new Map((d.moves || []).map(([id, x, y, z]) => [id, [x / X.f, y / X.f, z / X.f]])); EM.set(d.key, X); res = { maxId: X.maxId + 4 * X.elMove.size, roots: X.roots.length, projectId: X.projectId }; }
+        else if (d.fn === 'prep') { const X = d.drop ? IFC.load(IFC.filter(M, d.drop).bytes, M.name) : M; IFC.setCoding(X, d.coding ? d.coding.filter(x => X.starts[x.pid]) : null); X.elMove = new Map((d.moves || []).map(([id, x, y, z]) => [id, [x / X.f, y / X.f, z / X.f]])); EM.set(d.key, X); res = { maxId: X.maxId + 4 * X.elMove.size, roots: X.roots.length, projectId: X.projectId }; }
         else if (d.fn === 'other') { const r = IFC.mergeOther(EM.get(d.key), d.T, d.salt, d.name, d.offset, d.baseProj); res = { blob: new Blob(r.parts), ctx: r.ctx }; }
         else if (d.fn === 'base') { const B = IFC.mergeBase(EM.get(d.key), d.T, d.ctx, d.hasOthers); res = { head: new Blob(B.head), marker: B.marker ? new Blob([B.marker]) : null, tail: new Blob(B.tail) }; }
         else if (d.fn === 'elmesh') {   // randen van één element (voor snappen in 3D)
@@ -2748,8 +2791,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
           post({ type: 'reply', rid: d.rid, res: r }, [r.seg.buffer]); return;
         }
         else if (d.fn === 'raw') { const b = M.bytes.slice(); post({ type: 'reply', rid: d.rid, res: b }, [b.buffer]); return; }
-        else if (d.fn === 'single') { M.elMove = new Map((d.moves || []).map(([id, x, y, z]) => [id, [x / M.f, y / M.f, z / M.f]])); res = new Blob(IFC.exportSingle(M, d.T, d.salt)); M.elMove = null; }
-        else if (d.fn === 'unprep') { EM.delete(d.key); res = true; }
+        else if (d.fn === 'single') { M.elMove = new Map((d.moves || []).map(([id, x, y, z]) => [id, [x / M.f, y / M.f, z / M.f]])); IFC.setCoding(M, d.coding || null); try { res = new Blob(IFC.exportSingle(M, d.T, d.salt)); } finally { M.elMove = null; IFC.setCoding(M, null); } }
+        else if (d.fn === 'unprep') { const X = EM.get(d.key); if (X) IFC.setCoding(X, null); EM.delete(d.key); res = true; }
         post({ type: 'reply', rid: d.rid, res });
       } catch (err) { post({ type: 'reply', rid: d.rid, err: String(err && err.message || err) }); }
     }
@@ -3778,8 +3821,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     const cls = (ensureClasses(m) || [])[i] || [];
     const gen = [['Naam', inf.name], ['Type', nl ? `${nl} (${ifc})` : ifc, { kind: 'ifc', md, t: m.prodType[i] }], ['GlobalId', inf.guid], ['Omschrijving', inf.description], ['Objecttype', inf.objectType], ['Tag', inf.tag],
       ['Bouwlaag', tn(inf.storey), g && g.k >= 0 ? { kind: 'storey', md, k: g.k } : null],
-      (() => { const D = m.sysData, k = D && D.of ? D.of[i] : -1, dv = !inf.system && k >= 0 && D.derived && D.derived[i] ? D.sys[k] : null, sy = inf.system || dv;
-        return ['Systeem', sy ? sy.name + (dv ? ' (afgeleid: isolatie om dit systeem)' : '') : '', sy ? { kind: 'sys', md, id: sy.id, label: sy.name } : null]; })(),
+      (() => { const D = m.sysData, k = D && D.of ? D.of[i] : -1, man = !!(m.sysUser && m.sysUser.has(i)), dv = !man && !inf.system && k >= 0 && D.derived && D.derived[i] ? D.sys[k] : null, sy = man ? (k >= 0 ? D.sys[k] : null) : (inf.system || dv);
+        return ['Systeem', sy ? sy.name + (man ? ' (handmatig)' : dv ? ' (afgeleid: isolatie om dit systeem)' : '') : man ? '(geen, handmatig)' : '', sy ? { kind: 'sys', md, id: sy.id, label: sy.name } : null]; })(),
       ['Systeemtype', inf.system ? inf.system.type : '', inf.system ? { kind: 'systype', md, type: inf.system.type } : null],
       ['Systeemafkorting', abbrOf(m, i), abbrOf(m, i) ? { kind: 'abbr', md, abbr: abbrOf(m, i) } : null],
       ['Systeemkleur', (() => { const A = m.abbrData, ab = A && A.of[i] >= 0 && A.col ? A.col[A.of[i]] : null; if (!inf.system && !abbrOf(m, i)) return ''; const c = (inf.system && IFC.sysColours([inf.system])[0]) || ab; return c ? `${c.code} ${c.desc} (${hex6(c.rgb)})${c === ab ? ' · via afkorting ' + ab.abbr : ''}` : 'geen in kleurtabel'; })()], ['Onderdeel van', tn(inf.partOf)], ['Elementtype', tn(inf.typeObject), inf.typeObject ? { kind: 'type', md, pid: m.prodIds[i], label: tn(inf.typeObject) } : null],
@@ -3915,7 +3958,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   function projData(meta) {
     const files = [], fkey = new Map(), list = S.models.filter(md => !md.demo && md.m.src);
     const fileIdx = src => { const k = src.fp + '|' + src.size + '|' + src.file; if (!fkey.has(k)) { fkey.set(k, files.length); files.push({ name: src.file, size: src.size, fp: src.fp, mod: src.mod || 0, path: src.path || '' }); } return fkey.get(k); };
-    const models = list.map(md => ({ file: fileIdx(md.m.src), part: md.m.src.part, name: md.name, base: isBase(md), o: md.o, rot: md.rot, pin: !!md.pinned, visible: md.visible, inc: md.inc, color: md.color, salt: md.salt || 0, disc: md.m.discUser || null }));
+    const models = list.map(md => ({ file: fileIdx(md.m.src), part: md.m.src.part, name: md.name, base: isBase(md), o: md.o, rot: md.rot, pin: !!md.pinned, visible: md.visible, inc: md.inc, color: md.color, salt: md.salt || 0, disc: md.m.discUser || null,
+      sysUser: md.m.sysUser && md.m.sysUser.size && md.m.sysData ? [...md.m.sysUser].map(([i, k]) => [md.m.prodIds[i], k >= 0 ? md.m.sysData.sys[k].id : 0]) : (md.m.sysUserP || null) }));
     const state = []; const seenM = new Set();
     for (const md of list) {
       const m = md.m; if (seenM.has(m)) continue; seenM.add(m);
@@ -4094,6 +4138,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       if (!used.has(key)) { md = pool[0]; used.set(key, 1); }
       else { const src = pool[0]; md = { id: ++S.seq, m: src.m, name: x.name, demo: false, visible: true, inc: true, o: [0, 0, 0], rot: 0, pivotMode: 'origin', pivotSnap: null, color: x.color || PAL[S.colors++ % PAL.length], snapPts: src.snapPts, fl: null, salt: x.salt || ((Math.floor(Math.random() * 0xfffffffe) + 1) >>> 0) }; S.models.push(md); }
       if (x.disc) md.m.discUser = x.disc;
+      if (Array.isArray(x.sysUser) && x.sysUser.length) { md.m.sysUserP = x.sysUser; if (md.m.sysData) sysChanged(md.m); }
       md.name = x.name || md.name; md.o = (x.o || [0, 0, 0]).slice(); md.rot = x.rot || 0; md.pinned = !!x.pin; md.visible = x.visible !== false; md.inc = x.inc !== false; if (x.color) md.color = x.color; if (x.salt) md.salt = x.salt;
       result.push([x, md]);
     }
@@ -5363,9 +5408,34 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       else setMsg('Opslaan lukte niet' + (e && e.message ? ': ' + e.message : '.') + ' Probeer het opnieuw.', 'bad');
     }
   }
+  /* Systeemcodering (afgeleide isolatie en handmatige keuzes) wel of niet in de export */
+  let CODING = false;
+  function codingOf(md) {
+    if (!CODING) return null;
+    const m = md.m, D = m.sysData; if (!D || !D.of) return null;
+    const out = [], U = m.sysUser, of0 = D.of0 || D.of, nm = k => k >= 0 && D.sys[k] ? D.sys[k] : null;
+    for (let i = 0; i < m.prodIds.length; i++) {
+      const man = U && U.has(i), der = !man && D.derived && D.derived[i];
+      if (!man && !der) continue;
+      const k = D.of[i], w = man ? of0[i] : -1; if (man && k === w) continue;
+      const S2 = nm(k), W = nm(w);
+      out.push({ pid: m.prodIds[i], sys: S2 ? S2.id : 0, was: W ? W.id : 0, how: man ? 'handmatig' : 'afgeleid', name: S2 ? S2.name : '', type: S2 ? S2.type : '', wasName: W ? W.name : '' });
+    }
+    return out.length ? out : null;
+  }
+  function codingCount(list) { let n = 0; for (const md of list) { const D = md.m.sysData; if (!D) continue; n += (D.derivedN || 0) + (md.m.sysUser ? md.m.sysUser.size : 0); } return n; }
+  async function askCoding(list) {   // true/false; null = annuleren
+    CODING = false;
+    const n = codingCount(list); if (!n) return false;
+    const v = await choose('Systeemcodering meenemen?', `${n.toLocaleString('nl-NL')} elementen hebben in de app een ander systeem gekregen (isolatie afgeleid van de leiding eronder, of handmatig gekozen).\n\nMeenemen betekent: in de IFC worden ze aan dat systeem gekoppeld (IfcRelAssignsToGroup), bij een handmatige wijziging uit het oude systeem gehaald, en ze krijgen een eigenschappenset ‘Edited by B-IM’ met de aangepaste parameters (System Name, System Type en het oorspronkelijke systeem).`,
+      [{ label: 'Ja, meenemen', value: 'yes', primary: true }, { label: 'Nee, zoals het origineel', value: 'no' }, { label: 'Annuleren', value: null }]);
+    if (!v) return null;
+    CODING = v === 'yes'; return CODING;
+  }
   async function exportOne(md) {
+    if ((await askCoding([md])) === null) return;
     setMsg(`Bezig met exporteren van ${md.name}…`); await paint();
-    try { await save(stem(md.name) + (fileMatrix(md) ? '_verplaatst' : ''), await rpc(md.m, 'single', { T: fileMatrix(md), salt: md.salt, moves: elMoves(md.m) })); }
+    try { await save(stem(md.name) + (fileMatrix(md) ? '_verplaatst' : ''), await rpc(md.m, 'single', { T: fileMatrix(md), salt: md.salt, moves: elMoves(md.m), coding: codingOf(md) })); }
     catch (e) { setMsg('Exporteren lukte niet: ' + e.message, 'bad'); }
   }
   /* Eén groep modellen (zelfde IFC-versie) samenvoegen tot één bestand. Geeft het aantal objecten in de uitsnede terug, of -1 als er niets te exporteren viel. */
@@ -5381,7 +5451,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     }
     if (cutting && !hit) return -1;
     try {
-      const info = await Promise.all(items.map(it => rpc(MM(it.md), 'prep', { key: it.key, drop: it.drop, moves: elMoves(it.md.m) })));
+      const info = await Promise.all(items.map(it => rpc(MM(it.md), 'prep', { key: it.key, drop: it.drop, moves: elMoves(it.md.m), coding: codingOf(it.md) })));
       const after = (k) => it => info[k].maxId + (it.T ? 4 * info[k].roots : 0);
       let running = after(0)(items[0]);
       const offs = items.slice(1).map((it, j) => { const o = running; running += after(j + 1)(it); return o; });
@@ -5455,12 +5525,13 @@ self.onmessage = ev => { const d = ev.data;
   /* alle aangevinkte modellen als losse IFC's, elk op zijn nieuwe plek, samen in één zip */
   $('exportLoose').addEventListener('click', async () => {
     const inc = included(); if (!inc.length) { setMsg('Vink eerst bij Modellen aan welke modellen mee moeten.', 'bad'); return; }
+    if ((await askCoding(inc)) === null) return;
     const b = $('exportLoose'); b.disabled = true;
     try {
       const files = [], used = new Set();
       for (const [k, md] of inc.entries()) {
         setMsg(`Losse IFC's maken: ${md.name} (${k + 1} van ${inc.length})…`); await paint();
-        const blob = await rpc(md.m, 'single', { T: fileMatrix(md), salt: md.salt, moves: elMoves(md.m) });
+        const blob = await rpc(md.m, 'single', { T: fileMatrix(md), salt: md.salt, moves: elMoves(md.m), coding: codingOf(md) });
         let nm = stem(md.name) + (fileMatrix(md) ? (zeroSet() ? '_nieuw_nulpunt' : '_verplaatst') : ''), n = 2; while (used.has(nm)) nm = stem(md.name) + '_' + n++; used.add(nm);
         files.push({ name: nm + '.ifc', data: blob });
       }
@@ -5542,6 +5613,7 @@ self.onmessage = ev => { const d = ev.data;
        { label: 'Allebei', value: 'both', title: 'Zowel het samengevoegde bestand als elk model apart, per box' },
        { label: 'Annuleren', value: null, title: 'Niets exporteren' }]);
     if (!how) return;
+    if ((await askCoding(inc)) === null) return;
     let groups = versionGroups(), conv = null;
     if ((how === 'merge' || how === 'both') && groups.length > 1) {
       const canConv = groups.some(g => g.schema === 'IFC2X3') && groups.every(g => /^IFC(2X3|4|4X3.*)$/.test(g.schema));
@@ -5584,6 +5656,7 @@ self.onmessage = ev => { const d = ev.data;
   });
   $('exportAll').addEventListener('click', async () => {
     const base = exportBase(); if (!base || renderIssues().length) return;
+    if ((await askCoding(included())) === null) return;
     let groups = versionGroups();
     const cutting = boxExp() || fCut();
     if (groups.length > 1) {
