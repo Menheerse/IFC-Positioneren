@@ -429,6 +429,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 .syslist{display:grid;gap:2px;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:3px}
 .syslist .sysit{display:flex;justify-content:space-between;gap:10px;text-align:left;border:0;background:transparent;padding:6px 8px;border-radius:4px;min-height:0;font-weight:400}
 .syslist .sysit:hover{background:var(--faint)}.syslist .sysit.on{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:600}.syslist .sysit .sub{margin:0;white-space:nowrap}
+.ilsr .why{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:11.5px;color:var(--ink)}.ilsr .why span{background:var(--faint);border-radius:4px;padding:1px 6px}
+.ilswhy{margin:6px 0;padding:6px 8px;border-left:3px solid var(--accent);background:var(--faint);font-size:12px}
 </style>
 </head>
 <body>
@@ -450,7 +452,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.77, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.77</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.78, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.78</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -728,7 +730,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.77 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.78 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -899,6 +901,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       </ul>
       <p><b>Toetsen op ILS De Nijs bouw en ontwikkeling</b>: kies bij <i>Toetsen op</i> de ILS De Nijs (organisatiebrede template op basis van ILS Ontwerp en Engineering, IFC2x3 TC1) en de fase <b>VO</b>, <b>DO</b>, <b>TO</b> of <b>UO</b>. Per fase gelden precies de eisen die in het document bij die fase zijn aangevinkt. De app deelt elk element in bij een objectgroep op zijn NL-SfB-code (bijv. 21.12 → 21.1* Buitenwanden; niet constructief; ook een code uit Uniformat of de typenaam telt hiervoor) en toetst per groep de gevraagde aspecten. Eigenschappen worden gezocht op de IFC-naam uit de ILS (bijv. FireRating, LoadBearing, IsExternal, ThermalTransmittance, AcousticRating) of de Nederlandse naam (bijv. Brandwerendheid, Milieuklasse, Kozijnmerk), in welke eigenschappenset dan ook, van het element of zijn type; aspecten die in de ILS een attribuut zijn (Ruimtenummer = Name, Ruimtenaam = LongName, Ruimtefunctie = ObjectType, Deurnummer = Tag) worden op dat attribuut getoetst. Elementen met een andere entiteit dan de ILS noemt, krijgen een aandachtspunt. Eisen voor onderdelen (isolatie, sparing, kozijn, vlakvulling, wapening) zijn geen losse elementen en worden niet getoetst.</p>
       <p><b>IDS inladen</b>: kies bij <i>Toetsen op</i> de optie <b>IDS inladen…</b> en selecteer een IDS-bestand (.ids of .xml, de buildingSMART Information Delivery Specification, versie 1.0 of 0.9). De app onthoudt het laatst geladen IDS. Per specificatie zie je op hoeveel elementen hij van toepassing is (applicability) en per eis (requirement) welke elementen niet voldoen. Getoetst worden entiteit (met PredefinedType), attributen (Name, Description, ObjectType, Tag, LongName, GlobalId, PredefinedType), eigenschappen (set, naam en waarde, ook van het type), classificatie (systeem en code) en materiaal, met vaste waarden, keuzelijsten, patronen en grenzen. Verplicht, optioneel en niet-toegestaan worden meegenomen, ook voor de specificatie als geheel. Relaties (partOf) worden niet getoetst.</p>
+      <p><b>Waarom voldoet een element niet?</b> Onder elke regel die niet voldoet staat de reden met het aantal, bijvoorbeeld ‘IsExternal ontbreekt (12)’ of ‘NL-SfB verkeerd ingevuld (3)’. Klik je op de regel, dan staat de reden ook in de melding, en tik je daarna een element aan, dan zie je bij Element precies waarom dat element niet voldoet (ontbreekt de parameter, of is hij verkeerd ingevuld, en met welke waarde). In het Excel-rapport staat de reden per element in de kolom Reden. Bij de eigenschappen Dragend, Uitwendig en Brandwerendheid (4.3 t/m 4.5) toetst de BIM basis ILS alleen óf er een waarde is, niet welke: een trap midden in het gebouw zonder IsExternal ‘voldoet niet’ omdat de waarde ontbreekt; vul daar FALSE (binnen) in.</p>
       <p><b>IFC afwijkingen</b> maakt van het getoetste model een IFC (in een zip, net als de gewone export) met alleen de elementen die niet voldoen of aandacht vragen. Zo kun je de modelleur precies laten zien wat er moet gebeuren. Welke regels meegaan, bepaal je door blokken in de lijst te kiezen (klik, Shift+klik); zonder keuze gaan alle regels die niet voldoen of aandacht vragen mee. Kies je bijvoorbeeld alleen 3.3, dan bevat de export alleen de elementen die op de verkeerde bouwlaaghoogte liggen. Dat geldt ook voor het Excel-rapport: op het blad <i>Elementen</i> en in de <i>Legenda</i> staan alleen de gekozen regels. Het blad <i>Overzicht</i> toont altijd de hele toets; bij regels die niet gekozen zijn staat in de kolom <i>Kleur in IFC</i> "niet in export". <b>Excel + IFC compleet</b> zet het Excel-rapport en de IFC afwijkingen samen in één zip (met dezelfde gekozen regels).</p>
       <ul>
         <li><b>Elke toetsregel een eigen kleur.</b> In de lijst staat bij elke regel die niet voldoet of aandacht vraagt een gekleurd vlakje; in die kleur staan de elementen in de IFC. In Excel zie je dezelfde kleuren in de kolom <i>Kleur in IFC</i> en op het blad <i>Legenda</i>.</li>
@@ -2637,6 +2640,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     const row = (k, v, mono) => v ? `<dt title="${esc(k)}">${esc(k)}</dt><dd${mono ? ' class="mono"' : ''}>${esc(v)}</dd>` : '';
     const tn = x => x ? (typeName(x.type)[1] || typeName(x.type)[0]) + (x.name ? ' ‘' + x.name + '’' : '') : '';
     let h = '';
+    { const W = typeof ilsWhyOf === 'function' && ILS.res && ILS.res.md === E.md ? ilsWhyOf(E.i) : []; if (W.length) h += `<div class="ilswhy"><b>Toets</b>${W.map(t => `<div>${esc(t)}</div>`).join('')}</div>`; }
     if (many) {
       const cnt = new Map(); for (const x of L) { const t = typeName(x.md.m.prodType[x.i]); const k = t[1] || t[0]; cnt.set(k, (cnt.get(k) || 0) + 1); }
       h += `<p class="sub"><b>${L.length} elementen geselecteerd</b>: ${[...cnt].map(([k, n]) => `${n} × ${esc(k)}`).join(', ')}. Hieronder de gegevens van het laatst gekozen element.</p>`;
@@ -4815,7 +4819,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       ensureClasses(m); await (m.classReq || Promise.resolve()); ensureSystems(m); await (m.sysReq || Promise.resolve());
       const N = m.prodIds.length, F = D.F, el = []; for (let i = 0; i < N; i++) if (!(D.flags[i] & F.skip)) el.push(i);
       const n = x => x.toLocaleString('nl-NL'), E = el.length, R = [];
-      const add = (id, title, st, text, items, grp) => R.push({ id, title, st, text, items: items || [], grp: grp || '' });
+      // why: per element de reden (functie i → tekst), bijv. 'IsExternal ontbreekt' of 'NL-SfB verkeerd ingevuld: "21"'
+      const add = (id, title, st, text, items, grp, why) => R.push({ id, title, st, text, items: items || [], grp: grp || '', why: typeof why === 'string' ? () => why : why || null });
       const by = bit => el.filter(i => D.flags[i] & bit);
       const share = (bad, of, badT, okT) => bad.length ? `${n(bad.length)} van ${n(of)} ${badT}.` : `Alle ${n(of)} ${okT}.`;
       const meth = $('ilsMethod').value, phase = $('ilsPhase').value;
@@ -4839,7 +4844,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       const numbered = names.filter(x => /^-?\d{1,2}\b/.test(x)).length, mixed = numbered && numbered < names.length;
       if (!SL.length) add('3.3', 'Bouwlagen', 'fail', 'Het model heeft geen bouwlagen (IfcBuildingStorey).');
       else add('3.3', 'Bouwlagen en naamgeving', dup.length || mixed ? 'warn' : empty.length ? 'warn' : 'info', `${SL.length} bouwlagen: ${names.join(' · ')}.${dup.length ? ` Dubbele namen: ${[...new Set(dup)].join(', ')}.` : ''}${mixed ? ' De naamgeving is niet consequent (niet alle namen beginnen met een nummer).' : ''}${empty.length ? ` Zonder elementen: ${empty.join(', ')}.` : ''} Controleer de namen tegen de projectafspraak.`);
-      add('3.3', 'Elk element op een bouwlaag', noSt.length ? 'fail' : 'ok', share(noSt, E, 'elementen zonder bouwlaag', 'elementen staan op een bouwlaag'), noSt);
+      add('3.3', 'Elk element op een bouwlaag', noSt.length ? 'fail' : 'ok', share(noSt, E, 'elementen zonder bouwlaag', 'elementen staan op een bouwlaag'), noSt, '', 'Bouwlaag ontbreekt: het element hangt niet aan een IfcBuildingStorey');
       if (SL.length) {
         const red = [], low = [], orange = [], P = m.prodBB, idx = new Map(SL.map((s, r) => [s.k, r]));
         for (const i of el) {
@@ -4851,20 +4856,20 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         if (red.length) T.push(`${n(red.length)} elementen liggen helemaal boven hun bouwlaag (onderkant boven de vloer van de bouwlaag erboven): waarschijnlijk de verkeerde bouwlaag`);
         if (low.length) T.push(`${n(low.length)} beginnen meer dan 500 mm onder de vloer van hun bouwlaag`);
         if (orange.length) T.push(`${n(orange.length)} steken meer dan 1.500 mm boven de bouwlaag uit`);
-        add('3.3', 'Juiste bouwlaag (hoogte)', red.length ? 'fail' : low.length || orange.length ? 'warn' : 'ok', T.length ? T.join('; ') + '. Doorgaande elementen (schachten, stijgleidingen, kolommen over meer lagen) horen volgens de ILS per bouwlaag te worden opgeknipt.' : 'Alle elementen liggen binnen de hoogte van hun bouwlaag.', red.concat(low, orange));
+        add('3.3', 'Juiste bouwlaag (hoogte)', red.length ? 'fail' : low.length || orange.length ? 'warn' : 'ok', T.length ? T.join('; ') + '. Doorgaande elementen (schachten, stijgleidingen, kolommen over meer lagen) horen volgens de ILS per bouwlaag te worden opgeknipt.' : 'Alle elementen liggen binnen de hoogte van hun bouwlaag.', red.concat(low, orange), '', (() => { const a = new Set(red), b = new Set(low); return i => a.has(i) ? 'Bouwlaag verkeerd: het element ligt boven de bouwlaag erboven' : b.has(i) ? 'Bouwlaag twijfelachtig: begint meer dan 500 mm onder de vloer van de bouwlaag' : 'Steekt meer dan 1.500 mm boven de bouwlaag uit (doorgaand element? per bouwlaag opknippen)'; })());
       }
       // 3.4 entiteiten
       const prox = by(F.proxy), nd = by(F.notDef);
-      add('3.4', 'Juiste entiteit (geen proxy)', prox.length ? 'warn' : 'ok', prox.length ? `${n(prox.length)} van ${n(E)} elementen zijn IfcBuildingElementProxy; geef ze waar mogelijk een specifieke entiteit (bijv. IfcWall, IfcPipeSegment).` : 'Geen IfcBuildingElementProxy gebruikt.', prox);
-      add('3.4', 'Type-indeling (PredefinedType)', nd.length ? 'warn' : 'info', nd.length ? `${n(nd.length)} elementen hebben PredefinedType NOTDEFINED (of USERDEFINED zonder ObjectType).` : 'Geen NOTDEFINED gevonden. Controleer steekproefsgewijs of de entiteiten kloppen.', nd);
+      add('3.4', 'Juiste entiteit (geen proxy)', prox.length ? 'warn' : 'ok', prox.length ? `${n(prox.length)} van ${n(E)} elementen zijn IfcBuildingElementProxy; geef ze waar mogelijk een specifieke entiteit (bijv. IfcWall, IfcPipeSegment).` : 'Geen IfcBuildingElementProxy gebruikt.', prox, '', 'Entiteit niet specifiek: IfcBuildingElementProxy');
+      add('3.4', 'Type-indeling (PredefinedType)', nd.length ? 'warn' : 'info', nd.length ? `${n(nd.length)} elementen hebben PredefinedType NOTDEFINED (of USERDEFINED zonder ObjectType).` : 'Geen NOTDEFINED gevonden. Controleer steekproefsgewijs of de entiteiten kloppen.', nd, '', 'PredefinedType niet ingevuld (NOTDEFINED, of USERDEFINED zonder ObjectType)');
       // 3.5 Name en Type
       const noN = by(F.noName), noT = by(F.noType);
-      add('3.5', 'Name ingevuld', noN.length ? 'fail' : 'ok', share(noN, E, 'elementen zonder Name', 'elementen hebben een Name'), noN);
-      add('3.5', 'Type ingevuld', noT.length ? 'fail' : 'ok', share(noT, E, 'elementen zonder type (IfcTypeObject of ObjectType)', 'elementen hebben een type'), noT);
+      add('3.5', 'Name ingevuld', noN.length ? 'fail' : 'ok', share(noN, E, 'elementen zonder Name', 'elementen hebben een Name'), noN, '', 'Name ontbreekt (attribuut leeg)');
+      add('3.5', 'Type ingevuld', noT.length ? 'fail' : 'ok', share(noT, E, 'elementen zonder type (IfcTypeObject of ObjectType)', 'elementen hebben een type'), noT, '', 'Type ontbreekt: geen IfcTypeObject en geen ObjectType');
       // Revit: BAT-id = Revit Element ID in het IFC-attribuut Tag
       if (D.revit) {
         const noB = el.filter(i => !/^\d+$/.test((D.tags[i] || '').trim()));
-        add('Revit', 'BAT-id (Revit Element ID)', noB.length ? 'fail' : 'ok', (noB.length ? `${n(noB.length)} van ${n(E)} elementen zonder geldig BAT-id (Tag leeg of geen getal).` : `Alle ${n(E)} elementen hebben een BAT-id.`) + ` Het model komt uit Revit (${D.app || 'volgens de bestandskop'}); het BAT-id staat in het attribuut Tag.`, noB);
+        add('Revit', 'BAT-id (Revit Element ID)', noB.length ? 'fail' : 'ok', (noB.length ? `${n(noB.length)} van ${n(E)} elementen zonder geldig BAT-id (Tag leeg of geen getal).` : `Alle ${n(E)} elementen hebben een BAT-id.`) + ` Het model komt uit Revit (${D.app || 'volgens de bestandskop'}); het BAT-id staat in het attribuut Tag.`, noB, '', i => { const t = (D.tags[i] || '').trim(); return t ? `BAT-id verkeerd ingevuld: Tag is "${t.slice(0, 40)}" en geen getal` : 'BAT-id ontbreekt: Tag is leeg'; });
       }
       // 3.6 NL-SfB
       const cls = m.prodClass || [], noS = [], badS = [], wrongS = [], confS = [], wrongBy = { uniformat: 0, name: 0 }, confEx = new Map();
@@ -4889,30 +4894,31 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       if (wrongS.length) T36.push(`${n(wrongS.length)} elementen hebben geen NL-SfB-classificatie, maar de code is wel af te leiden ${wrongBy.uniformat && wrongBy.name ? `uit Uniformat (${n(wrongBy.uniformat)}) of uit de typenaam/naam (${n(wrongBy.name)})` : wrongBy.uniformat ? 'uit Uniformat (Assembly Code / NEN 2699)' : 'uit de typenaam of naam (alleen de hoofdgroep, 2 cijfers)'}: de code staat op de verkeerde plek. De app gebruikt de afgeleide code wel voor boom, filter, staat en de ILS O&E-indeling`);
       if (noS.length) T36.push(`${n(noS.length)} elementen hebben helemaal geen NL-SfB-code`);
       if (badS.length) T36.push(`${n(badS.length)} hebben een NL-SfB-code die niet uit 4 cijfers bestaat (bijv. 21 in plaats van 21.12)`);
-      add('3.6', 'NL-SfB-classificatie', noS.length || wrongS.length ? 'fail' : badS.length ? 'warn' : 'ok', T36.length ? T36.join('; ') + `. ${n(okN)} van ${n(E)} elementen hebben een correcte 4-cijferige NL-SfB-classificatie.` : `Alle ${n(E)} elementen hebben een 4-cijferige NL-SfB-code.`, noS.concat(wrongS, badS));
-      if (confS.length) add('3.6', 'NL-SfB tegenstrijdig', 'warn', `Bij ${n(confS.length)} elementen spreken de NL-SfB-classificatie, Uniformat en de typenaam/naam elkaar tegen. Meest voorkomend: ${[...confEx].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, c]) => `${k} (${n(c)}×)`).join('; ')}. Controleer welke code juist is en pas de andere aan.`, confS);
+      add('3.6', 'NL-SfB-classificatie', noS.length || wrongS.length ? 'fail' : badS.length ? 'warn' : 'ok', T36.length ? T36.join('; ') + `. ${n(okN)} van ${n(E)} elementen hebben een correcte 4-cijferige NL-SfB-classificatie.` : `Alle ${n(E)} elementen hebben een 4-cijferige NL-SfB-code.`, noS.concat(wrongS, badS), '', i => { const r = sfbSrc(cls[i] || []); if (!r) return 'NL-SfB ontbreekt: geen classificatie, ook niet af te leiden'; const c = (r.key.split('\u0001')[1] || '').trim();
+        if (r.kind === 'uniformat') return `NL-SfB ontbreekt als classificatie; staat alleen in Uniformat (${c})`; if (r.kind === 'name') return `NL-SfB ontbreekt als classificatie; alleen af te leiden uit de (type)naam (${c})`; return `NL-SfB verkeerd ingevuld: "${c}" (moet 4 cijfers zijn, bijv. 21.12)`; });
+      if (confS.length) add('3.6', 'NL-SfB tegenstrijdig', 'warn', `Bij ${n(confS.length)} elementen spreken de NL-SfB-classificatie, Uniformat en de typenaam/naam elkaar tegen. Meest voorkomend: ${[...confEx].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, c]) => `${k} (${n(c)}×)`).join('; ')}. Controleer welke code juist is en pas de andere aan.`, confS, '', 'NL-SfB tegenstrijdig: classificatie, Uniformat en/of (type)naam geven een andere code');
       add('3.7', 'PropertySets volgens buildingSMART', 'info', 'Handmatig: controleer of eigenschappen in de standaardsets staan (Pset_WallCommon e.d.). Met Eigen kolommen in de Staat zie je welke sets er zijn.');
       // 3.8 doublures
       const P = m.prodBB, seen = new Map(), dups = [];
       if (P) for (const i of el) { const o = i * 6; if (!(P[o + 3] > P[o])) continue; const k = m.prodType[i] + ':' + [0, 1, 2, 3, 4, 5].map(c => Math.round(P[o + c])).join(','); if (seen.has(k)) dups.push(i); else seen.set(k, i); }
-      add('3.8', 'Doublures', dups.length ? 'fail' : 'ok', dups.length ? `${n(dups.length)} elementen liggen precies op een gelijk element (zelfde entiteit en omhullende).` : 'Geen doublures gevonden (zelfde entiteit op dezelfde plek).', dups);
+      add('3.8', 'Doublures', dups.length ? 'fail' : 'ok', dups.length ? `${n(dups.length)} elementen liggen precies op een gelijk element (zelfde entiteit en omhullende).` : 'Geen doublures gevonden (zelfde entiteit op dezelfde plek).', dups, '', 'Doublure: ligt precies op een gelijk element');
       add('3.8', 'Doorsnijdingen', 'info', 'Niet getoetst: doe een clash-controle in je controlesoftware.');
       // 4.1 ruimten
       const sp = D.spaces, spNo = sp.filter(x => !x.name && !x.long), spZ = sp.filter(x => x.zone).length;
       if (sp.length) add('4.1', 'Ruimten (IfcSpace) en zones', sp.length ? (spNo.length ? 'warn' : 'ok') : 'info', sp.length ? `${n(sp.length)} ruimten${spNo.length ? `, waarvan ${n(spNo.length)} zonder naam of functie` : ''}; ${n(D.zones)} zones (IfcZone), ${n(spZ)} ruimten in een zone.` : 'Geen ruimten in dit model. Dat kan kloppen als een ander aspectmodel (meestal het architectuurmodel) de ruimten levert.');
       // 4.2 systemen
       const mep = by(F.mep), sd = m.sysData, noSys = sd ? mep.filter(i => sd.of[i] < 0) : [];
-      if (mep.length) add('4.2', 'Installaties in een systeem (IfcSystem)', !mep.length ? 'info' : noSys.length ? 'warn' : 'ok', !mep.length ? 'Geen installatie-elementen in dit model.' : noSys.length ? `${n(noSys.length)} van ${n(mep.length)} installatie-elementen horen bij geen enkel systeem (${n(D.counts.system)} systemen in het model).` : `Alle ${n(mep.length)} installatie-elementen horen bij een systeem.`, noSys);
+      if (mep.length) add('4.2', 'Installaties in een systeem (IfcSystem)', !mep.length ? 'info' : noSys.length ? 'warn' : 'ok', !mep.length ? 'Geen installatie-elementen in dit model.' : noSys.length ? `${n(noSys.length)} van ${n(mep.length)} installatie-elementen horen bij geen enkel systeem (${n(D.counts.system)} systemen in het model).` : `Alle ${n(mep.length)} installatie-elementen horen bij een systeem.`, noSys, '', 'Systeem ontbreekt: het element hoort niet bij een IfcSystem');
       // 4.3 – 4.5 eigenschappen
       const ALIAS = { LoadBearing: 'LoadBearing, Dragend', IsExternal: 'IsExternal, Uitwendig, Extern', FireRating: 'FireRating, Brandwerendheid, FireResistance, WBDBO' };
       for (const [id, title, app, miss, prop, ents] of [['4.3', 'Dragend (LoadBearing)', F.lbApp, F.lbMiss, 'LoadBearing', 'wanden, vloeren, liggers, kolommen, staven, platen, funderingen en palen'], ['4.4', 'In-/uitwendig (IsExternal)', F.extApp, F.extMiss, 'IsExternal', 'wanden, vloeren, daken, liggers, kolommen, staven, platen, deuren, ramen, vliesgevels, bekledingen, balustrades, trappen en hellingen'], ['4.5', 'Brandwerendheid (FireRating)', F.frApp, F.frMiss, 'FireRating', 'wanden, vloeren, daken, deuren, ramen en vliesgevels']]) {
         const A = by(app), M = by(miss);
-        if (A.length) add(id, title, M.length ? 'fail' : 'ok', (M.length ? `${n(M.length)} van ${n(A.length)} elementen hebben geen waarde.` : `Alle ${n(A.length)} elementen hebben een waarde.`) + ` Getoetst bij ${ents}. Meegeteld als ${ALIAS[prop]} (in elke eigenschappenset, van het element of zijn type; leeg of 'onbekend' telt niet).`, M);
+        if (A.length) add(id, title, M.length ? 'fail' : 'ok', (M.length ? `${n(M.length)} van ${n(A.length)} elementen hebben geen waarde.` : `Alle ${n(A.length)} elementen hebben een waarde.`) + ` Getoetst bij ${ents}. Meegeteld als ${ALIAS[prop]} (in elke eigenschappenset, van het element of zijn type; leeg of 'onbekend' telt niet).`, M, '', i => `${prop} ontbreekt: geen waarde gevonden (niet bij het element, niet bij het type; leeg of 'onbekend' telt niet)${prop === 'IsExternal' ? '. Vul TRUE in voor buiten (gevel, dak) en FALSE voor binnen' : prop === 'LoadBearing' ? '. Vul TRUE in voor dragend en FALSE voor niet-dragend' : ''}`);
       }
       { const O = by(F.frOther); if (O.length) { const h = O.filter(i => D.flags[i] & F.frOtherHas).length; add('4.5', 'Brandwerendheid overige elementen', 'info', `${n(O.length)} liggers, kolommen, staven, platen, bekledingen, trappen e.d. zijn niet getoetst op brandwerendheid; ${n(h)} daarvan hebben wel een waarde. Is brandwerendheid van de hoofddraagconstructie in het project gevraagd, controleer die dan apart.`); } }
       add('4.6', 'Bouwfysica', 'info', 'Handmatig: controleer de bouwfysische eigenschappen die in het project zijn afgesproken (bijv. ThermalTransmittance, AcousticRating).');
       const noM = by(F.noMat);
-      add('4.7', 'Materiaal (IfcMaterial)', noM.length ? 'fail' : 'ok', share(noM, E, 'elementen zonder materiaal', 'elementen hebben een materiaal'), noM);
+      add('4.7', 'Materiaal (IfcMaterial)', noM.length ? 'fail' : 'ok', share(noM, E, 'elementen zonder materiaal', 'elementen hebben een materiaal'), noM, '', 'Materiaal ontbreekt: geen IfcMaterial gekoppeld');
       add('4.8', 'Projectspecifiek', 'info', 'Handmatig: welke informatie verder nodig is, staat in de projectafspraken (BIM-uitvoeringsplan).');
       }
       ILS.only = ''; ILS.noExp = new Set(); ILS.res = { meth, phase, ids: IDS.doc && IDS.doc.title, md, R, E, tags: D.tags, revit: D.revit, when: new Date(), schema: D.schema, names: D.names, st: D.st, storeys: D.storeys, project: D.project };
@@ -4944,7 +4950,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     for (const i of el) { const c = codeOf(i); if (!c) { noCode.push(i); continue; } const g = groups.find(g => g.p !== '00' && c.startsWith(g.p)); if (!g) { noGroup.push(i); continue; } let l = byG.get(g); if (!l) byG.set(g, l = []); l.push(i); }
     const sp = groups.find(g => g.p === '00'); if (sp && spaces.length) byG.set(sp, spaces);
     add('Algemeen', `Fase ${phase}`, 'info', `Getoetst op de ILS De Nijs bouw en ontwikkeling (IFC2x3 TC1, op basis van ILS Ontwerp en Engineering), fase ${phase}: de eisen die in het document bij ${phase} zijn aangevinkt. Elementen worden ingedeeld op hun NL-SfB-code (classificatie, of afgeleid uit Uniformat, de (type)naam of het systeem).`, [], 'Algemeen');
-    add('Algemeen', 'NL-SfB-code voor indeling', noCode.length ? 'fail' : 'ok', noCode.length ? `${n(noCode.length)} van ${n(E)} elementen hebben geen NL-SfB-code en kunnen niet aan een objectgroep van de ILS worden gekoppeld.` : `Alle ${n(E)} elementen hebben een NL-SfB-code.`, noCode, 'Algemeen');
+    add('Algemeen', 'NL-SfB-code voor indeling', noCode.length ? 'fail' : 'ok', noCode.length ? `${n(noCode.length)} van ${n(E)} elementen hebben geen NL-SfB-code en kunnen niet aan een objectgroep van de ILS worden gekoppeld.` : `Alle ${n(E)} elementen hebben een NL-SfB-code.`, noCode, 'Algemeen', 'NL-SfB ontbreekt: het element valt in geen objectgroep');
     if (noGroup.length) add('Algemeen', 'Geen objectgroep in de ILS', 'info', `${n(noGroup.length)} elementen hebben een NL-SfB-code waarvoor de ILS geen eisen stelt.`, noGroup, 'Algemeen');
     // alle eigenschapsnamen die nodig zijn, in één keer per model opvragen
     const keys = [], kIdx = new Map();
@@ -4959,15 +4965,15 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       const rows = g.r.filter(r => r[2].includes(phase[0])), seen = new Set();
       if (!rows.length) { add(g.c, 'Objectgroep', 'info', `${n(L.length)} ${L.length === 1 ? 'element' : 'elementen'}; voor fase ${phase} stelt de ILS hier geen eisen.`, L, gname); continue; }
       add(g.c, 'Objectgroep', 'info', `${n(L.length)} ${L.length === 1 ? 'element' : 'elementen'} in deze objectgroep. Entiteiten volgens de ILS: ${g.i.join(', ')}.${g.d ? ' ' + g.d : ''}`, L, gname);
-      { const bad = L.filter(i => !oeTypes(m.prodType[i]).some(t => IFCS.has(t))); if (bad.length) add(g.c, 'Entiteit', 'warn', `${n(bad.length)} van ${n(L.length)} elementen hebben een andere entiteit dan ${g.i.join(' / ')}.`, bad, gname); }
+      { const bad = L.filter(i => !oeTypes(m.prodType[i]).some(t => IFCS.has(t))); if (bad.length) add(g.c, 'Entiteit', 'warn', `${n(bad.length)} van ${n(L.length)} elementen hebben een andere entiteit dan ${g.i.join(' / ')}.`, bad, gname, i => `Entiteit verkeerd: ${m.prodType[i]} (verwacht ${g.i.join(' / ')})`); }
       for (const [a, sub] of rows) {
         const key = a + '|' + sub; if (seen.has(key)) continue; seen.add(key);
         if (sub) continue;   // onderdelen (isolatie, sparing, kozijn …) zijn geen losse elementen in het model
-        let bad, what;
+        let bad, what, why = null;
         const lc = OE_NORM(a);
         if (lc === 'bouwlaag') { bad = L.filter(i => D.st[i] < 0 && !has(i, a)); what = 'zonder bouwlaag'; }
-        else if (lc === 'coderingnlsfb') { bad = L.filter(i => { const r = sfbSrc(cls[i]); return !(r && (r.kind === 'nlsfb' || r.kind === 'class')) && !has(i, a); }); what = 'zonder NL-SfB-classificatie (de code is alleen af te leiden uit Uniformat, de (type)naam of het systeem)'; }
-        else if (lc === 'entiteit') { bad = L.filter(i => !oeTypes(m.prodType[i]).some(t => IFCS.has(t))); what = `met een andere entiteit dan ${g.i.join(' / ')}`; }
+        else if (lc === 'coderingnlsfb') { bad = L.filter(i => { const r = sfbSrc(cls[i]); return !(r && (r.kind === 'nlsfb' || r.kind === 'class')) && !has(i, a); }); what = 'zonder NL-SfB-classificatie (de code is alleen af te leiden uit Uniformat, de (type)naam of het systeem)'; why = i => { const r = sfbSrc(cls[i]); return r ? `NL-SfB ontbreekt als classificatie; alleen af te leiden (${(r.key.split('\u0001')[1] || '').trim()})` : 'NL-SfB ontbreekt'; }; }
+        else if (lc === 'entiteit') { bad = L.filter(i => !oeTypes(m.prodType[i]).some(t => IFCS.has(t))); what = `met een andere entiteit dan ${g.i.join(' / ')}`; why = i => `Entiteit verkeerd: ${m.prodType[i]} (verwacht ${g.i.join(' / ')})`; }
         else if (lc === 'naamgevingelement') { bad = L.filter(i => D.flags[i] & F.noName); what = 'zonder Name'; }
         else if (lc === 'materiaal') { bad = L.filter(i => (D.flags[i] & F.noMat) && !has(i, a)); what = 'zonder materiaal'; }
         else if (lc === 'vormbuitenstecontouren') { bad = P ? L.filter(i => !(P[i * 6 + 3] > P[i * 6] || P[i * 6 + 4] > P[i * 6 + 1] || P[i * 6 + 5] > P[i * 6 + 2])) : []; what = 'zonder vorm (geometrie)'; }
@@ -4975,7 +4981,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         else if (lc === 'ruimtenaam') { bad = L.filter(i => !has(i, a) && !(D.names[i] || '').trim()); what = 'zonder ruimtenaam'; }
         else if (ILS_OE.a && ILS_OE.a[a]) { bad = L.filter(i => !has(i, a)); what = `zonder ${a} (attribuut ${ILS_OE.a[a]})`; }
         else { bad = L.filter(i => !has(i, a)); what = `zonder ${a}${ILS_OE.p[a] && ILS_OE.p[a].length ? ` (${ILS_OE.p[a].join(' / ')})` : ''}`; }
-        add(g.c, a, bad.length ? 'fail' : 'ok', bad.length ? `${n(bad.length)} van ${n(L.length)} elementen ${what}.` : (L.length === 1 ? 'Het element voldoet.' : `Alle ${n(L.length)} elementen voldoen.`), bad, gname);
+        add(g.c, a, bad.length ? 'fail' : 'ok', bad.length ? `${n(bad.length)} van ${n(L.length)} elementen ${what}.` : (L.length === 1 ? 'Het element voldoet.' : `Alle ${n(L.length)} elementen voldoen.`), bad, gname, why || (what && what.startsWith('zonder ') ? `${what.slice(7, 8).toUpperCase() + what.slice(8)} ontbreekt (geen waarde gevonden)` : null));
       }
     }
     if (!byG.size) add('Algemeen', 'Objectgroepen', 'warn', 'Geen enkel element valt in een objectgroep van de ILS; controleer de NL-SfB-codering.', [], 'Algemeen');
@@ -5057,7 +5063,10 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       sp.req.forEach((f, j) => {
         const bad = r.fail[j], T = idsFacetText(f);
         if (f.t === 'partOf') { add(String(k + 1), T, 'info', 'Relaties (partOf) toetst de app niet.', [], g); return; }
-        add(String(k + 1), T, bad.length ? 'fail' : 'ok', bad.length ? `${n(bad.length)} van ${n(r.app.length)} elementen voldoen niet.` : (r.app.length === 1 ? 'Het element voldoet.' : `Alle ${n(r.app.length)} elementen voldoen.`), bad, g);
+        const W = r.why && r.why[j], na = (f.base && f.base.eq) || (f.name && f.name.eq) || (f.system && f.system.eq) || ({ material: 'Materiaal', classification: 'Classificatie', entity: 'Entiteit' }[f.t]) || T;
+        const wf = W ? i => { const x = W.get(i); if (!x) return null; return f.card === 'prohibited' ? `${na} is aanwezig, maar mag niet voorkomen` : x[0] === 'absent' ? `${na} ontbreekt` : `${na} verkeerd ingevuld${x[1] != null && x[1] !== '' ? `: "${String(x[1]).slice(0, 60)}"` : ''}`; } : null;
+        const ca = W ? bad.filter(i => (W.get(i) || [])[0] === 'absent').length : 0;
+        add(String(k + 1), T, bad.length ? 'fail' : 'ok', bad.length ? `${n(bad.length)} van ${n(r.app.length)} elementen voldoen niet${W && f.card !== 'prohibited' ? ` (${n(ca)} ontbreekt, ${n(bad.length - ca)} verkeerd ingevuld)` : ''}.` : (r.app.length === 1 ? 'Het element voldoet.' : `Alle ${n(r.app.length)} elementen voldoen.`), bad, g, wf);
       });
       if (!sp.req.length) add(String(k + 1), 'Eisen', 'info', 'Deze specificatie heeft geen eisen.', [], g);
     });
@@ -5067,12 +5076,16 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   const ILS_PAL = ['#E6194B', '#F58231', '#FFE119', '#4363D8', '#911EB4', '#42D4F4', '#F032E6', '#9A6324', '#800000', '#000075', '#FABED4', '#FFD8B1', '#DCBEFF', '#808000', '#469990', '#7F7F7F', '#BFEF45', '#AAFFC3', '#E0C000', '#C04080'];
   const ilsRuleCol = X => { const c = new Map(); let k = 0; X.R.forEach((r, j) => { if ((r.st === 'fail' || r.st === 'warn') && r.items.length) c.set(j, ILS_PAL[k++ % ILS_PAL.length]); }); return c; };
   const ilsRuleLabel = r => (r.grp && r.grp !== 'Algemeen' ? r.grp + ' › ' : r.id + ' ') + r.title;
+  // samenvatting van de redenen per regel (de meest voorkomende eerst), bijv. 'IsExternal ontbreekt (12)'
+  function ilsWhyCount(r, L) { const c = new Map(); for (const i of (L || r.items)) { let t = r.why(i); if (!t) continue; t = t.replace(/: ".*?"/, ''); c.set(t, (c.get(t) || 0) + 1); } return [...c].sort((a, b) => b[1] - a[1]); }
+  function ilsWhyHtml(r) { const W = ilsWhyCount(r); if (!W.length) return ''; return `<div class="why">${W.slice(0, 3).map(([t, c]) => `<span>${esc(t.replace(/\. Vul .*$/, ''))} <b>(${c.toLocaleString('nl-NL')})</b></span>`).join('')}${W.length > 3 ? `<span>en nog ${W.length - 3} andere redenen</span>` : ''}</div>`; }
+  function ilsWhyOf(i) { const X = ILS.res; if (!X || !ILS.iso) return []; const out = []; for (const k of ILS.iso.keys) { const r = X.R[k]; if (r.items.includes(i)) out.push(`${r.id} ${r.title}: ${r.why ? r.why(i) || 'voldoet niet' : r.text}`); } return out; }
   function ilsRender() {
     const X = ILS.res; if (!X) return;
     const c = { ok: 0, warn: 0, fail: 0, info: 0 }; for (const r of X.R) c[r.st]++;
     $('ilsInfo').innerHTML = `<b>${esc(X.md.name)}</b> · ${X.meth === 'oe' ? `ILS De Nijs fase ${X.phase}` : X.meth === 'ids' ? `IDS ${esc(X.ids || '')}` : 'BIM basis ILS'} · ${X.schema} · ${X.E.toLocaleString('nl-NL')} elementen · ${X.when.toLocaleString('nl-NL')}<div class="ilssum">${[['ok', '#2e8b57', 'voldoet'], ['warn', '#d98c00', 'aandacht'], ['fail', '#c62828', 'voldoet niet'], ['info', '', 'info']].map(([st, col, t]) => `<button type="button" data-ilsf="${st}" aria-pressed="${ILS.only === st}"${col ? ` style="color:${col}"` : ''} title="${ILS.only === st ? 'Toon weer alle punten' : 'Toon alleen deze punten'}">${ILS_IC[st]} ${c[st]} ${t}</button>`).join('')}${ILS.only ? '<button type="button" data-ilsf="" title="Toon alle punten">alles tonen</button>' : ''}</div>${ILS.iso ? `<div class="row" style="align-items:center"><span class="sub">${ILS.iso.keys.size} ${ILS.iso.keys.size === 1 ? 'blok' : 'blokken'} gekozen; alleen die elementen zijn zichtbaar en gaan mee in de export.</span><button type="button" class="small" data-ilsclear="1">Hele model tonen</button></div>` : '<p class="sub">Klik een blok om precies die elementen te zien en te selecteren; Shift+klik voegt blokken toe. De gekozen blokken bepalen ook de export.</p>'}`;
     let lastG = ''; const RC = ilsRuleCol(X);
-    $('ilsList').innerHTML = X.R.map((r, k) => ILS.only && r.st !== ILS.only ? '' : (r.grp && r.grp !== lastG ? `<div class="ilsg">${esc(lastG = r.grp)}</div>` : '') + `<div class="ilsr ${r.st}${r.items.length ? ' click' : ''}${ILS.iso && ILS.iso.keys.has(k) ? ' on' : ''}"${r.items.length ? ` data-ilsrow="${k}" title="Klik: toon en selecteer alleen deze ${r.items.length} elementen (en exporteer alleen deze regel). Shift+klik: voeg toe of haal weg."` : ''}><span class="ic" aria-label="${r.st}">${ILS_IC[r.st]}</span><div><b>${RC.has(k) ? `<span class="ilssw" style="background:${RC.get(k)}" title="Kleur van deze regel in de IFC-export"></span>` : ''}${r.id} ${esc(r.title)}</b><div class="tx">${esc(r.text)}</div></div><span></span></div>`).join('');
+    $('ilsList').innerHTML = X.R.map((r, k) => ILS.only && r.st !== ILS.only ? '' : (r.grp && r.grp !== lastG ? `<div class="ilsg">${esc(lastG = r.grp)}</div>` : '') + `<div class="ilsr ${r.st}${r.items.length ? ' click' : ''}${ILS.iso && ILS.iso.keys.has(k) ? ' on' : ''}"${r.items.length ? ` data-ilsrow="${k}" title="Klik: toon en selecteer alleen deze ${r.items.length} elementen (en exporteer alleen deze regel). Shift+klik: voeg toe of haal weg."` : ''}><span class="ic" aria-label="${r.st}">${ILS_IC[r.st]}</span><div><b>${RC.has(k) ? `<span class="ilssw" style="background:${RC.get(k)}" title="Kleur van deze regel in de IFC-export"></span>` : ''}${r.id} ${esc(r.title)}</b><div class="tx">${esc(r.text)}</div>${r.why && r.items.length && r.st !== 'ok' && r.st !== 'info' ? ilsWhyHtml(r) : ''}</div><span></span></div>`).join('');
   }
 
   /* IFC met alleen de afwijkende elementen: rood = voldoet niet, oranje = aandacht */
@@ -5151,7 +5164,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       fitCorners((near.length ? near : C).flat()); } catch (e) {}
     requestDraw();
     const names = [...keys].map(k => X.R[k].id + ' ' + X.R[k].title);
-    setMsg(`${keep.size.toLocaleString('nl-NL')} elementen zichtbaar en geselecteerd: ${names.slice(0, 3).join('; ')}${names.length > 3 ? ` en nog ${names.length - 3}` : ''}. Shift+klik voegt blokken toe; klik nogmaals om alles te tonen.`, 'good');
+    const why = []; for (const k of keys) if (X.R[k].why) for (const [t, c] of ilsWhyCount(X.R[k])) why.push(`${t.replace(/\. Vul .*$/, '')} (${c.toLocaleString('nl-NL')})`);
+    setMsg(`${keep.size.toLocaleString('nl-NL')} elementen zichtbaar en geselecteerd: ${names.slice(0, 3).join('; ')}${names.length > 3 ? ` en nog ${names.length - 3}` : ''}.${why.length ? ' Reden: ' + why.slice(0, 3).join('; ') + (why.length > 3 ? ` en nog ${why.length - 3}` : '') + '.' : ''} Tik een element voor de reden per element. Shift+klik voegt blokken toe; klik nogmaals om alles te tonen.`, 'good');
   }
   $('ilsList').addEventListener('click', e => {
     if (e.target.closest('input, label, button')) return;
@@ -5174,7 +5188,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       meta: [['Model', X.md.name], ['Bestand', (m.src && m.src.file) || X.md.name], ['Projectnaam (IFC)', X.project || '–'], ['IFC-schema', X.schema], ['Elementen getoetst', n(X.E)], ['Datum toets', X.when.toLocaleString('nl-NL')]],
       C, summary: `${C.ok} van de ${tb} automatisch getoetste punten voldoen${C.fail ? `; ${C.fail} ${C.fail === 1 ? 'punt voldoet' : 'punten voldoen'} niet` : ''}${C.warn ? `; ${C.warn} ${C.warn === 1 ? 'punt vraagt' : 'punten vragen'} aandacht` : ''}.`,
       rows: X.R.map((r, j) => ({ sel: !(ILS.noExp && ILS.noExp.has(j)), col: ilsRuleCol(X).get(j) || '', id: r.id, title: r.grp && r.grp !== 'Algemeen' && r.title !== r.grp.slice(r.id.length + 1) ? r.title : r.title, st: r.st, text: r.text, n: r.items.length })),
-      det: X.R.map((r, j) => [r, j]).filter(([r, j]) => r.items.length && r.st !== 'ok' && r.st !== 'info' && !(ILS.noExp && ILS.noExp.has(j))).map(([r, j]) => ({ col: ilsRuleCol(X).get(j) || '', id: r.id, title: r.title, st: r.st, n: r.items.length, items: r.items.map(i => [typeName(m.prodType[i])[0], X.names[i] || '', stName(i), (m.guids[i] || '') + (X.tags && X.tags[i] ? ` (${X.tags[i]})` : '')]) })),
+      det: X.R.map((r, j) => [r, j]).filter(([r, j]) => r.items.length && r.st !== 'ok' && r.st !== 'info' && !(ILS.noExp && ILS.noExp.has(j))).map(([r, j]) => ({ col: ilsRuleCol(X).get(j) || '', id: r.id, title: r.title, st: r.st, n: r.items.length, items: r.items.map(i => [typeName(m.prodType[i])[0], X.names[i] || '', stName(i), (m.guids[i] || '') + (X.tags && X.tags[i] ? ` (${X.tags[i]})` : ''), r.why ? r.why(i) || '' : '']) })),
       note: (X.meth === 'ids' ? 'De toets controleert de specificaties van het IDS die' : X.meth === 'oe' ? 'De toets controleert de eisen van de ILS die' : 'De toets controleert de punten van de BIM basis ILS die') + ' uit het IFC-bestand af te leiden zijn. Doorsnijdingen, de juistheid van de gekozen entiteiten en projectafspraken (naamgeving, bouwfysica, projectspecifieke informatie) vragen een eigen beoordeling. Openingen, ruimten, rasters en annotaties tellen niet mee als element. Gemaakt met IFC Positioneren van B-IM Menheerse.',
       disc: ILS_DISC, revit: !!X.revit
     };
@@ -5223,7 +5237,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     // samengevoegde cellen over de volle breedte (A t/m E): titel, regels met tekst over de hele pagina, en de toelichting onderaan
     const M1 = ['A1:F1', 'A2:F2', 'A3:F3', `A${noteRow}:F${noteRow}`, `A${discRow}:F${discRow}`], H1 = { [noteRow]: 54 };
     { const sr = R1.findIndex(r => r && r[0] === D.summary) + 1; if (sr) M1.push(`A${sr}:F${sr}`); }
-    const R2 = [[{ v: D.disc, s: 8 }], [], ['Punt', 'Onderdeel', 'Uitkomst', 'IFC-type', 'Naam', 'Bouwlaag', D.revit ? 'GlobalId (BAT-id)' : 'GlobalId', 'Kleur in IFC'].map(v => ({ v, s: 2 }))];
+    const R2 = [[{ v: D.disc, s: 8 }], [], ['Punt', 'Onderdeel', 'Uitkomst', 'IFC-type', 'Naam', 'Bouwlaag', D.revit ? 'GlobalId (BAT-id)' : 'GlobalId', 'Reden', 'Kleur in IFC'].map(v => ({ v, s: 2 }))];
     for (const d of D.det) for (const it of d.items) R2.push([d.id, d.title, { v: ILS_SN[d.st], s: SI[d.st] }, ...it, d.col ? { v: ' ', s: CS.get(d.col) } : '']);
     // blad Legenda: uitleg bij de kleuren
     const R3 = [[{ v: 'Legenda kleuren', s: 1 }], [{ v: D.disc, s: 8 }], [], [{ v: 'Kleuren in de IFC-export (knop IFC afwijkingen)', s: 9 }],
@@ -5250,7 +5264,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       { name: 'xl/styles.xml', data: styles },
       { name: 'xl/worksheets/sheet1.xml', data: sheet(R1, [18, 34, 16, 80, 16, 12], M1, H1, 0) },
       { name: 'xl/worksheets/sheet3.xml', data: sheet(R3, [10, 12, 60, 16, 16], ['A1:E1', 'A2:E2', 'A4:E4', 'A5:E5', `A${noteL}:E${noteL}`], { 5: 58, [noteL]: 30 }, 0) },
-      { name: 'xl/worksheets/sheet2.xml', data: sheet(R2, [8, 30, 14, 24, 48, 24, 26, 12], ['A1:H1'], null, 3) }
+      { name: 'xl/worksheets/sheet2.xml', data: sheet(R2, [8, 30, 14, 24, 48, 24, 26, 60, 12], ['A1:I1'], null, 3) }
     ]);
   }
 

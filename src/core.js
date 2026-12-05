@@ -1857,6 +1857,7 @@ const IFC = (() => {
      { eq } | { en: [] } | { re } | { min, max, minEx, maxEx, len, minLen, maxLen } (null = alleen aanwezig zijn).
      Geeft per specificatie: app (objectnummers die eraan voldoen), fail: per eis de objectnummers die niet voldoen. */
   function idsCheck(m, specs) {
+    let lastV = null;   // gevonden waarde bij de laatste toets (voor 'verkeerd ingevuld: …')
     const SD = solData(m), cls = classes(m), N = m.prodIds.length, R = relIndex(m);
     const num = v => { const x = parseFloat(String(v).replace(',', '.')); return /^[-+]?\d*[.,]?\d+(e[-+]?\d+)?$/i.test(String(v).trim()) ? x : NaN; };
     const reC = new Map(), rx = p => { let r = reC.get(p); if (!r) { try { r = new RegExp('^(?:' + p.replace(/\\p\{[^}]*\}/g, '.') + ')$', 'u'); } catch (e) { r = /^$/; } reC.set(p, r); } return r; };
@@ -1888,20 +1889,21 @@ const IFC = (() => {
     const facet = (f, i) => {
       const d = SD[i]; if (!d) return 'absent';
       if (f.t === 'entity') { if (!match(f.name, d.ifc.toUpperCase()) && !(f.name && f.name.eq && d.ifc.toUpperCase() === String(f.name.eq).toUpperCase())) return 'mismatch'; return !f.pdt || match(f.pdt, pdtOf(i)) || (f.pdt.eq && String(pdtOf(i)).toUpperCase() === String(f.pdt.eq).toUpperCase()) ? 'match' : 'mismatch'; }
-      if (f.t === 'attribute') { const v = attrOf(i, f.name && f.name.eq || ''); if (v == null || v === '') return 'absent'; return match(f.value, v) ? 'match' : 'mismatch'; }
+      if (f.t === 'attribute') { const v = attrOf(i, f.name && f.name.eq || ''); if (v == null || v === '') return 'absent'; lastV = v; return match(f.value, v) ? 'match' : 'mismatch'; }
       if (f.t === 'property') { let seen = false;
-        for (const ps of d.ps) { if (ps.cls || !match(f.pset, ps.name)) continue; for (const [k, v] of ps.props) { if (!match(f.base, k)) continue; if (v == null || v === '') continue; seen = true; if (match(f.value, v)) return 'match'; } }
+        for (const ps of d.ps) { if (ps.cls || !match(f.pset, ps.name)) continue; for (const [k, v] of ps.props) { if (!match(f.base, k)) continue; if (v == null || v === '') continue; seen = true; if (lastV == null) lastV = v; if (match(f.value, v)) return 'match'; } }
         return seen ? 'mismatch' : 'absent'; }
       if (f.t === 'classification') { const L = (cls[i] || []).filter(k => !/afgeleid/i.test(k)); let seen = false;
-        for (const k of L) { const [sys, code, nm] = k.split('\u0001'); if (f.system && !match(f.system, sys)) continue; seen = true; if (!f.value || match(f.value, code) || match(f.value, nm)) return 'match'; }
+        for (const k of L) { const [sys, code, nm] = k.split('\u0001'); if (f.system && !match(f.system, sys)) continue; seen = true; if (lastV == null) lastV = code || nm; if (!f.value || match(f.value, code) || match(f.value, nm)) return 'match'; }
         return seen ? 'mismatch' : 'absent'; }
-      if (f.t === 'material') { const L = d.mat ? d.mat.split(', ') : []; if (!L.length) return 'absent'; return !f.value || L.some(x => match(f.value, x)) ? 'match' : 'mismatch'; }
+      if (f.t === 'material') { const L = d.mat ? d.mat.split(', ') : []; if (!L.length) return 'absent'; lastV = d.mat; return !f.value || L.some(x => match(f.value, x)) ? 'match' : 'mismatch'; }
       return 'match';   // partOf e.d.: niet getoetst
     };
     return specs.map(sp => {
       const app = []; for (let i = 0; i < N; i++) if (SD[i] && sp.app.every(f => facet(f, i) === 'match')) app.push(i);
-      const fail = sp.req.map(f => app.filter(i => { const r = facet(f, i); return f.card === 'prohibited' ? r === 'match' : f.card === 'optional' ? r === 'mismatch' : r !== 'match'; }));
-      return { app, fail };
+      const why = sp.req.map(() => new Map());
+      const fail = sp.req.map((f, j) => app.filter(i => { lastV = null; const r = facet(f, i), bad = f.card === 'prohibited' ? r === 'match' : f.card === 'optional' ? r === 'mismatch' : r !== 'match'; if (bad) why[j].set(i, [r, lastV]); return bad; }));
+      return { app, fail, why };
     });
   }
   /* Systemen (IfcSystem en subtypes) per object, via IfcRelAssignsToGroup. Het systeemtype staat bij Revit in ObjectType,
