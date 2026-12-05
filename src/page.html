@@ -457,7 +457,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.84, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.84</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.85, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.85</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -520,6 +520,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
             <button type="button" data-view="side" title="Zijaanzicht: van opzij kijken (Y naar rechts, Z omhoog)" aria-pressed="false">Zij</button>
             <button type="button" data-view="3d" title="3D: sleep om het model te draaien" aria-pressed="false">3D</button>
           </div>
+          <button type="button" class="primary" id="allShow" hidden title="Alles weer tonen: haalt het filter van de Toets of de boom weg, toont verborgen elementen en modellen, zet de filters uit en heft de selectie op">Alles tonen</button>
           <button type="button" id="zoomwin" title="Zoom venster: trek een rechthoek om het deel waarop je wilt inzoomen" aria-pressed="false">Zoom venster</button>
           <button type="button" class="ib" id="fit" aria-label="Alles in beeld" title="Zoom zo dat alle zichtbare modellen in beeld passen"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="vh">Alles in beeld</span></button>
           <button type="button" class="ib" data-mode="pan" aria-label="Pan" title="Pannen: sleep om het beeld te verschuiven (kan ook altijd met de middelste muisknop)" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="vh">Pan</span></button>
@@ -735,7 +736,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.84 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.85 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -785,6 +786,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <p>Kopieer, Maak klantmodel, Los exporteren en Verwijder staan onder de knop <b>⋯</b> op de modelkaart. Bij elk model staan de IFC-versie, de eenheid, het aantal objecten en de bestandsgrootte.</p>
 
       <h3 id="h-boom">4. Boomstructuur</h3>
+      <p><b>Alles tonen</b>: zodra er iets gefilterd of verborgen is (een blok of reden bij Toets, een groep in de boom, verborgen elementen of modellen, of een filter), verschijnt rechtsboven in de tekening de knop <b>Alles tonen</b>. Die zet alles in één keer terug en heft de selectie op; de 3D-box en de doorsnede blijven staan.</p>
       <p>De boomstructuur zit in het tabblad <b>Modellen</b>: klik op het pijltje links op een modelkaart om de boom van dat model open te klappen. Klik op een groep in de boom (bijv. een bouwlaag of <i>Ruimte (IfcSpace)</i>) om in 3D alleen die elementen te tonen en te selecteren; klik nogmaals om alles weer te tonen en de selectie op te heffen. Het pijltje voor de groep klapt alleen open en dicht. Het zoekveld bovenaan zoekt in de modelnamen én in de elementen; waar iets gevonden wordt klapt de boom vanzelf open. Daaronder kies je de indeling (bouwlaag, systeem of NL-SfB). In de boom zie je per model de bouwlagen (IfcBuildingStorey, op hoogte gesorteerd, met peil), daaronder de elementtypes en daaronder de elementen zelf. Elementen zonder bouwlaag staan onder <b>Zonder bouwlaag</b>.</p>
       <p>Indelen op <b>Systeem</b> of <b>NL-SfB › systeem</b> kan alleen bij installatiemodellen (de discipline op de modelkaart is Installaties W, E of Installaties); die keuzes verschijnen pas als er zo'n model geladen is. Bouwkundige en constructieve modellen blijven op bouwlaag ingedeeld. Klopt de discipline niet, tik dan op het discipline-label van de kaart en kies zelf.</p>
       <p><b>Isolatie</b> (IfcCovering) die in de IFC geen eigen systeem heeft (Revit exporteert leidingisolatie zo), krijgt het systeem van de leiding, het kanaal of het hulpstuk waar hij omheen zit: via de koppeling IfcRelCoversBldgElements als die er is, anders op ligging (het systeemelement dat het meest binnen de isolatie valt). Bij het element staat dan ‘afgeleid’. Klopt een systeem niet, kies dan het element (of meer elementen) en tik bij Element op <b>Systeem…</b>: kies een systeem uit de lijst (met zoekveld), <i>Geen systeem</i>, of <i>Automatisch</i> om de eigen keuze weg te halen. Dit telt mee in de boom, het filter en de systeemkleuren en wordt bewaard in het projectbestand. Bij het exporteren vraagt de app of deze <b>systeemcodering</b> mee moet: dan worden de elementen in de IFC aan het systeem gekoppeld (bij een handmatige wijziging uit het oude systeem gehaald) en krijgen ze een eigenschappenset <b>Edited by B-IM</b> met de aangepaste parameters (System Name, System Type, het oorspronkelijke systeem en hoe het is bepaald). Kies je nee, dan blijft de IFC zoals het origineel.</p>
@@ -1156,7 +1158,15 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     return { path: c[which], b: c.b };
   }
 
+  // knop 'Alles tonen': zichtbaar zolang er iets gefilterd of verborgen is
+  function allShowSync() {
+    const b = $('allShow'); if (!b) return;
+    let iso = false; try { iso = !!(ILS.iso || T.iso); } catch (e) {}   // vóór het opstarten bestaan ILS en T nog niet
+    const any = iso || S.elHidden > 0 || S.models.some(md => !md.visible) || S.typeOff.size || S.classOff.size || S.sysOff.size || !!S.legSel;
+    if (b.hidden === !!any) b.hidden = !any;
+  }
   function draw() {
+    allShowSync();
     cam();
     const C = { sheet: css('--sheet'), faint: css('--faint'), line: css('--line'), ink: css('--ink'), muted: css('--muted'), ref: css('--ref'), accent: css('--accent') };
     const sc = S.scale, lite = !!g || Date.now() < S.fastUntil;
@@ -2058,6 +2068,15 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     ribMode = S.mode;
   }));
   ribShow(ribTab);
+  $('allShow').addEventListener('click', () => {
+    if (ILS.iso) { ILS.noExp = new Set(); ilsIsoOff(true); }
+    if (T.iso) treeIsoOff(true);
+    showAllEls(); for (const md of S.models) md.visible = true;
+    S.typeOff.clear(); S.classOff.clear(); S.sysOff.clear(); S.legSel = null;
+    S.sels = []; S.selEl = null;
+    renderList(); fChanged(); renderEl(); renderTree(); if (typeof ilsRender === 'function' && ILS.res) ilsRender(); fit(); requestDraw();
+    setMsg('Alles is weer zichtbaar: filters uit, verborgen elementen en modellen getoond, selectie opgeheven. De 3D-box en doorsnede blijven zoals ze waren.', 'good');
+  });
   $('elSys').addEventListener('click', () => chooseSys());
   $('locateBar').addEventListener('click', () => { if (boxLock()) { lockMsg(); return; } $('locate').click(); });
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
