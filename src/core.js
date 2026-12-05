@@ -1646,6 +1646,8 @@ const IFC = (() => {
   // FireRating alleen waar brandwerendheid gebruikelijk gevraagd wordt (scheidingsconstructies); de rest telt als info
   const ILS_FR = /^IFC(WALL|SLAB|ROOF|DOOR|WINDOW|CURTAINWALL)$/, ILS_FR2 = /^IFC(BEAM|COLUMN|MEMBER|PLATE|COVERING|STAIR|RAMP|CHIMNEY)$/;
   // namen die meetellen (hoofdletters, spaties en leestekens tellen niet)
+  // eigenschapsnaam zonder ILS-codenummer ervoor: '4.5 Brandwerendheid' telt als 'Brandwerendheid' (projectsets zoals 'ILS SWINN')
+  const ilsBare = s => String(s).replace(/^\s*\d{1,2}\.\d{1,2}[a-z]?[\s_\-.:]+/i, '');
   const ILS_PN = { loadbearing: 0, isloadbearing: 0, dragend: 0, isexternal: 1, external: 1, uitwendig: 1, extern: 1, firerating: 2, brandwerendheid: 2, fireresistance: 2, fireresistancerating: 2, brandwerendheidmin: 2, wbdbo: 2 };
   const ILS_MEP = /^IFC(FLOW|DISTRIBUTION|ENERGYCONVERSION|PIPE|DUCT|CABLE|AIRTERMINAL|VALVE|PUMP|FAN|BOILER|CHILLER|COIL|TANK|SANITARYTERMINAL|LIGHTFIXTURE|LAMP|OUTLET|SWITCHINGDEVICE|PROTECTIVEDEVICE|ELECTRIC|JUNCTIONBOX|UNITARYEQUIPMENT|AIRTOAIRHEATRECOVERY|DAMPER|FILTER|FIRESUPPRESSIONTERMINAL|SPACEHEATER|WASTETERMINAL|STACKTERMINAL|ALARM|SENSOR|ACTUATOR|CONTROLLER|FLOWMETER|FLOWINSTRUMENT|HEATEXCHANGER|HUMIDIFIER|COMPRESSOR|CONDENSER|COOLEDBEAM|COOLINGTOWER|EVAPORAT|MEDICALDEVICE|INTERCEPTOR|COMMUNICATIONSAPPLIANCE|AUDIOVISUALAPPLIANCE|TRANSFORMER|MOTORCONNECTION|SOLARDEVICE|BURNER|ENGINE|TUBEBUNDLE)/;
   const ILS_F = { skip: 1, noName: 2, noType: 4, noMat: 8, proxy: 16, notDef: 32, lbApp: 64, lbMiss: 128, extApp: 256, extMiss: 512, frApp: 1024, frMiss: 2048, mep: 4096, frOther: 8192, frOtherHas: 16384 };
@@ -1666,7 +1668,7 @@ const IFC = (() => {
       else if (is(b, q, 'IFCSYSTEM(') || is(b, q, 'IFCDISTRIBUTIONSYSTEM(') || is(b, q, 'IFCDISTRIBUTIONCIRCUIT(') || is(b, q, 'IFCBUILDINGSYSTEM(')) counts.system++;
     }
     // LoadBearing / IsExternal / FireRating: per eigenschappenset eenmalig
-    const psMemo = new Map(), tMemo = new Map(), pn = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const psMemo = new Map(), tMemo = new Map(), pn = s => ilsBare(s).toLowerCase().replace(/[^a-z0-9]/g, '');
     const psVals = ps => {
       let r = psMemo.get(ps); if (r !== undefined) return r;
       r = 0; const e = entity(m, ps);
@@ -1826,7 +1828,7 @@ const IFC = (() => {
   /* opts.pset: (genormaliseerde) naam of regex van de eigenschappenset waarin de waarde hoort; dan 1 = in die set,
      2 = alleen in een andere set (opts.where krijgt dan per object/sleutel de naam van die set). */
   function propPresence(m, ids, names, opts) {
-    const R = relIndex(m), K = names.length, out = new Uint8Array(ids.length * K), norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const R = relIndex(m), K = names.length, out = new Uint8Array(ids.length * K), norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, ''), pnorm = s => norm(ilsBare(s));
     const PS = opts && opts.pset ? new RegExp(opts.pset) : null, whereIx = PS ? new Uint16Array(ids.length * K) : null, whereL = [''], whereM = new Map();
     const want = new Map(), attr = []; names.forEach((l, k) => { for (const nm of l) { if (nm[0] === '@') { attr.push([k, nm.slice(1)]); continue; } const n = norm(nm); let a = want.get(n); if (!a) want.set(n, a = []); a.push(k); } });
     // attributen van het object zelf: @Name, @Description, @ObjectType, @LongName (IfcSpatialStructureElement), @Tag (IfcElement)
@@ -1839,7 +1841,7 @@ const IFC = (() => {
       if (PS && !inPS) { wi = whereM.get(psn); if (wi === undefined) { wi = whereL.push(psn) - 1; whereM.set(psn, wi); } }
       r.code = inPS ? 1 : 2; r.wi = wi;
       if (e && (e.type === 'IFCPROPERTYSET' || e.type === 'IFCELEMENTQUANTITY')) for (const pid of refs(e.args[e.type === 'IFCPROPERTYSET' ? 4 : 5])) {
-        const p = entity(m, pid); if (!p) continue; const ks = want.get(norm(unq(p.args[0]))); if (!ks) continue;
+        const p = entity(m, pid); if (!p) continue; const ks = want.get(pnorm(unq(p.args[0]))); if (!ks) continue;
         let v = '';
         if (p.type === 'IFCPROPERTYSINGLEVALUE') v = valText(m, p.args[2]); else if (QUANTITY_UNIT[p.type] || p.type === 'IFCQUANTITYCOUNT') v = valText(m, p.args[3]);
         else if (p.type === 'IFCPROPERTYENUMERATEDVALUE' || p.type === 'IFCPROPERTYLISTVALUE') v = (p.args[2] || '').replace(/[()$]/g, '').trim();
