@@ -464,7 +464,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.86, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.86</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.87, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.87</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -721,7 +721,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
           <div class="row"><button type="button" class="small" id="rpAdd" title="Kies eigenschappen uit de IFC als kolom">+ Kolommen kiezen…</button><label class="check" id="rpItemsRow" title="Aan: elk element op een eigen regel, met kop en subtotaal per groep. Uit: één regel per groep."><input type="checkbox" id="rpItems"> Elke regel tonen</label><label class="check" id="rpFlatRow" title="Eén regel per combinatie van alle groepeerkolommen, zonder tussenkoppen en subtotalen (zoals een uittrekstaat in Solibri)"><input type="checkbox" id="rpFlat"> Platte lijst</label></div>
           <div class="rptpl"><select id="rpTpl" title="Laad een bewaard sjabloon met kolommen"><option value="">Sjabloon laden…</option></select><button type="button" class="small" id="rpDel" title="Verwijder het gekozen sjabloon">Verwijder</button><input type="text" id="rpName" placeholder="Naam sjabloon" aria-label="Naam sjabloon"><button type="button" class="small" id="rpSave" title="Bewaar deze kolommen als sjabloon (in deze browser), om ze bij een ander project te gebruiken">Bewaar</button></div>
           <div class="rpfil" id="rpFil"></div>
-          <div class="rptpl"><button type="button" class="small" id="rpExp" title="Sla je sjablonen op als bestand, om ze te delen of op een andere computer te gebruiken">Exporteer sjablonen</button><label class="btn small" style="display:inline-flex" title="Lees sjablonen uit een eerder geëxporteerd bestand; bestaande sjablonen met dezelfde naam worden vervangen"><input class="vh" type="file" id="rpImp" accept=".json,application/json">Importeer sjablonen</label><label class="btn small" style="display:inline-flex" title="Lees Solibri-uittrekstaten (.ito) en -classificaties (.classification) in; je mag er meerdere tegelijk kiezen. Een ITO wordt een sjabloon met dezelfde kolommen, groepering en selectie."><input class="vh" type="file" id="solImp" multiple accept=".ito,.classification">Solibri importeren…</label></div>
+          <div class="rptpl"><button type="button" class="small" id="rpExp" title="Sla je sjablonen op als bestand, om ze te delen of op een andere computer te gebruiken">Exporteer sjablonen</button><label class="btn small" style="display:inline-flex" title="Lees sjablonen uit een eerder geëxporteerd bestand; bestaande sjablonen met dezelfde naam worden vervangen"><input class="vh" type="file" id="rpImp" accept=".json,application/json">Importeer sjablonen</label><label class="btn small" style="display:inline-flex" title="Lees Solibri-uittrekstaten (.ito) en -classificaties (.classification, of de Excel-export van de regels: …_Rules.xlsx) in; je mag er meerdere tegelijk kiezen. Een ITO wordt een sjabloon met dezelfde kolommen, groepering en selectie."><input class="vh" type="file" id="solImp" multiple accept=".ito,.classification,.xlsx">Solibri importeren…</label></div>
           <details class="solbox" id="solBox"><summary>Solibri-classificaties</summary><div id="solList"></div></details>
         </div>
         <p class="sub" id="qInfo" aria-live="polite"></p>
@@ -745,7 +745,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.86 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.87 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -900,8 +900,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li><b>Elke regel tonen</b> (bij groeperen): aan = elk element op een eigen regel, met een kop en een subtotaal per groep; uit = één regel per groep. Zonder groeperen staat elk element op een eigen regel; tik op een kolomkop om daarop te sorteren.</li>
         <li>Het bereik (box, selectie, zichtbaar, alles) werkt zoals bij de gewone staat en loopt live mee. Tik een regel om die elementen te kiezen. In beeld staan maximaal 1.500 regels; het Excel-bestand bevat alles, opgemaakt zoals in de app (koppen en subtotalen vet en grijs, in en uit te klappen met + en −, totaalregel onderaan, filter per kolom).</li>
         <li><b>Sjablonen</b>: geef je kolommen een naam en tik <b>Bewaar</b>; met <i>Sjabloon laden</i> gebruik je ze opnieuw, ook bij een ander project (bewaard in deze browser). De gekozen kolommen, de groepering en al je sjablonen gaan ook mee in het projectbestand; bij openen komen de sjablonen er weer bij. Met <b>Exporteer sjablonen</b> sla je ze op als bestand (staat-sjablonen.json) om te delen of op een andere computer te gebruiken; <b>Importeer sjablonen</b> leest zo'n bestand (of de staat uit een projectbestand) weer in. Sjablonen met dezelfde naam worden dan vervangen.</li>
-        <li><b>Standaard uittrekstaten (B-IM)</b>: bij <i>Sjabloon laden</i> staan onder <i>Standaard uittrekstaten</i> kant-en-klare staten zoals in Solibri: <i>Wanden, Vloeren, Balken en Poeren – beton ihwg</i>, <i>Fundering – heipalen</i> en <i>Fundering – beton prefab</i>. Ze gebruiken de B-IM-classificaties die in de app zitten (<i>00 leverancier prestatie</i>, <i>3.3 bouwlaagindeling</i>, <i>4.4 milieuklasse beton</i> en <i>4.4 sterkteklasse beton/staal</i>). Pas je er een aan, bewaar hem dan onder een eigen naam.</li>
-        <li><b>Solibri importeren…</b>: kies Solibri-uittrekstaten (<i>.ito</i>) en/of -classificaties (<i>.classification</i>), gerust meerdere tegelijk. Een ITO wordt een sjabloon met dezelfde kolommen, groepering en selectie; een classificatie wordt per model toegepast met dezelfde regels als in Solibri (componentsoort, naam, type, model, bouwlaag, materiaal, eigenschappen, en verwijzingen naar andere classificaties). Een classificatie die naar NL-SfB kijkt en niet is ingelezen, gebruikt de NL-SfB-code die de app zelf vindt (ook uit Uniformat of de typenaam). De ingelezen classificaties staan onder <i>Solibri-classificaties</i>, worden in deze browser bewaard en gaan mee in het projectbestand en bij <i>Exporteer sjablonen</i>. Wat de app niet overneemt: de kleurkolom, de aantalkolom (het aantal staat al in de staat) en formules; dat meldt de app bij het inlezen, net als namen in de selectie die niet in de classificatie voorkomen.</li>
+        <li><b>Standaard uittrekstaten (B-IM)</b>: bij <i>Sjabloon laden</i> staan onder <i>Standaard uittrekstaten</i> kant-en-klare staten zoals in Solibri: <i>Wanden, Vloeren, Balken en Poeren – beton ihwg</i>, <i>Fundering – heipalen</i> en <i>Fundering – beton prefab</i>. Ze gebruiken de B-IM-classificaties die in de app zitten: <i>00 leverancier prestatie</i> (de actuele namenlijst; omdat die in Solibri met de hand wordt toegewezen, deelt de app in met regels op componentsoort, naam, type, NL-SfB en materiaal, uit de vorige versie en aangevuld; namen zonder regel kies je zelf), <i>3.3 bouwlaagindeling</i>, <i>4.3 dragend</i>, <i>4.4 binnen/buiten</i> en <i>branduitgang</i>, <i>4.5 brandwerendheid</i>, <i>4.6 geluidswerendheid</i>, <i>4.8 draairichting</i>, <i>4.4 milieuklasse beton</i> en <i>sterkteklasse beton/staal</i>. De NL-SfB-code krijgt de naam uit <i>3.6 NL-SfB classificatie prestatie</i> (bijv. <i>22.21 - binnenwanden - constructief. massieve wanden</i>). Pas je een staat aan, bewaar hem dan onder een eigen naam.</li>
+        <li><b>Solibri importeren…</b>: kies Solibri-uittrekstaten (<i>.ito</i>) en/of -classificaties (<i>.classification</i>, of de Excel-export van de regels: <i>…_Rules.xlsx</i>), gerust meerdere tegelijk. Een ITO wordt een sjabloon met dezelfde kolommen, groepering en selectie; een classificatie wordt per model toegepast met dezelfde regels als in Solibri (componentsoort, naam, type, model, bouwlaag, materiaal, eigenschappen, en verwijzingen naar andere classificaties). Een classificatie die naar NL-SfB kijkt en niet is ingelezen, gebruikt de NL-SfB-code die de app zelf vindt (ook uit Uniformat of de typenaam). De ingelezen classificaties staan onder <i>Solibri-classificaties</i>, worden in deze browser bewaard en gaan mee in het projectbestand en bij <i>Exporteer sjablonen</i>. Wat de app niet overneemt: de kleurkolom, de aantalkolom (het aantal staat al in de staat) en formules; dat meldt de app bij het inlezen, net als namen in de selectie die niet in de classificatie voorkomen.</li>
         <li><b>Selectie op classificatie</b>: met <b>+ Selectie op classificatie</b> neem je alleen elementen mee met een bepaalde uitkomst van een classificatie (<i>is</i>) of juist niet (<i>is niet</i>), zoals het filter in een Solibri-ITO. Kies de classificatie en vink de namen aan (met zoeken). Boven de staat staat welke selectie actief is; in Excel op het blad Info.</li>
         <li><b>Platte lijst</b> (bij groeperen, zonder Elke regel tonen): één regel per combinatie van alle groepeerkolommen, zonder tussenkoppen en subtotalen, zoals een uittrekstaat in Solibri. Extra kolommen onder <i>Hoeveelheden en maten</i>: hoogte, dikte, breedte, profielbreedte en -hoogte, diameter, onderoppervlak, de maten van de omhullende box en onder- en bovenkant (peil). Ze komen uit de BaseQuantities; ontbreken die, dan uit de vorm (profiel of omhullende box).</li>
         <li>De lijst met eigenschappen wordt de eerste keer op de achtergrond opgebouwd; bij een zwaar model duurt dat even. Daarna gaat het direct.</li>
@@ -4641,7 +4641,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   try { const v = JSON.parse(localStorage.getItem('ifcpos.solCls') || '[]'); if (Array.isArray(v)) SOL.user = v.filter(c => c && c.name && Array.isArray(c.rows)); } catch (e) {}
   const solAll = () => { const M = new Map(); for (const c of SOL_STD.cls) M.set(c.name, c); for (const c of SOL.user) M.set(c.name, c); return M; };
   const solStore = () => { SOL.ver++; try { localStorage.setItem('ifcpos.solCls', JSON.stringify(SOL.user)); } catch (e) { setMsg('De classificaties zijn te groot om in deze browser te bewaren; ze gelden alleen tot je de pagina sluit (of sla het project op).', 'bad'); } };
-  const solNames = c => [...new Set(c.rows.map(r => r.name).filter(n => n && n[0] !== '='))];
+  const solNames = c => [...new Set([...(c.names || []), ...c.rows.map(r => r.name)].filter(n => n && n[0] !== '='))];
   // ITO-kolom → staatkolom
   const SOL_IDK = { 0: '@model', 1: '@typename', 2: '@storey', 3: '@desc', 4: '@name', 6: '@guid', 13: '@zt', 14: '@zb', 27: '@sys', 35: '@mat', 69: '@ifc' };
   const SOL_QK = { length: '@len', height: '@h', thickness: '@t', width: '@w', area: '@area', volume: '@vol', bottomArea: '@fa', profWidth: '@pw', profHeight: '@ph', diameter: '@dia', weight: '@kg',
@@ -4669,7 +4669,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     if ([...send.values()].some(c => c.cols.some(col => col.k === 'ps' && !send.has(col.pset) && /nl[-\s/]?sfb/i.test(col.pset)))) {
       if (!m.prodClass) { ensureClasses(m); await (m.classReq || Promise.resolve()); }
       if (!m.sysData) { ensureSystems(m); await (m.sysReq || Promise.resolve()); }
-      sfb = m.prodIds.map((_, i) => { const kk = sfbKeyOf((m.prodClass || [])[i]); if (kk) return kk.split('\u0001')[1] || ''; const sy = sysOf(m, i); return sy && sy.code ? sy.code : ''; });
+      const SN = SOL_STD.sfbNames || {}, full = c => c ? SN[c] || c : '';   // code met de NL-SfB-naam zoals in Solibri (3.6)
+      sfb = m.prodIds.map((_, i) => { const kk = sfbKeyOf((m.prodClass || [])[i]); if (kk) return full(kk.split('\u0001')[1] || ''); const sy = sysOf(m, i); return sy && sy.code ? full(sy.code) : ''; });
     }
     const r = await rpc(m, 'solCls', { cls: [...send.values()].map(c => ({ name: c.name, method: c.method, cols: c.cols, rows: c.rows, filters: c.filters || [] })), want: miss, model: md.name, sfb });
     for (const n of miss) m.solRes.set(n, r[n] || { names: [], idx: new Int32Array(m.prodIds.length).fill(-1) });
@@ -4695,19 +4696,73 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     if (meth !== 8 || typeof DecompressionStream === 'undefined') throw new Error('deze browser kan het bestand niet uitpakken');
     return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
   }
+  async function unzipAll(buf) {   // alle bestanden uit een zip: naam → bytes
+    const b = new Uint8Array(buf), dv = new DataView(buf), out = new Map(), dec = new TextDecoder();
+    let e = b.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('geen geldig xlsx-bestand');
+    let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true);
+    for (let k = 0; k < n; k++) {
+      const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+      const name = dec.decode(b.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+      const st = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true), data = b.subarray(st, st + csz);
+      out.set(name, meth === 0 ? data : new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()));
+    }
+    return out;
+  }
+  // Solibri-export van classificatieregels (… _Rules.xlsx): kopregel = kolommen, laatste kolom = naam
+  async function xlsxRows(buf) {
+    const Z = await unzipAll(buf), dec = new TextDecoder(), xml = n => Z.has(n) ? new DOMParser().parseFromString(dec.decode(Z.get(n)), 'application/xml') : null;
+    const ss = xml('xl/sharedStrings.xml'), S = ss ? [...ss.getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join('')) : [];
+    const wb = xml('xl/workbook.xml'), sh = wb && wb.getElementsByTagName('sheet')[0], title = sh ? sh.getAttribute('name') : '';
+    const ws = xml('xl/worksheets/sheet1.xml') || xml([...Z.keys()].find(k => /^xl\/worksheets\/.*\.xml$/.test(k)));
+    if (!ws) throw new Error('geen werkblad gevonden');
+    const colN = r => { let x = 0; for (const ch of r.replace(/\d+$/, '')) x = x * 26 + ch.charCodeAt(0) - 64; return x - 1; };
+    const rows = [...ws.getElementsByTagName('row')].map(rw => { const a = []; for (const c of rw.getElementsByTagName('c')) { const t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0], is = c.getElementsByTagName('is')[0]; a[colN(c.getAttribute('r') || 'A1')] = t === 's' ? S[+(v && v.textContent)] || '' : t === 'inlineStr' ? (is ? is.textContent : '') : v ? v.textContent : ''; } return [...a].map(x => x == null ? '' : String(x)); }).filter(r => r.some(Boolean));
+    return { title, rows };
+  }
+  const SOL_XID = { floor: 2, operation: 29, name: 4, '3.5 name': 4, type: 1, '3.5 type': 1, model: 0, '3.1 model': 0, layer: 5, material: 35, '4.7 material': 35, '3.7 material': 35, discipline: 21, system: 27, '3.5 system': 27, 'short name': 23, description: 3, tag: 5 };
+  function solFromXlsx(x, file) {
+    const [hd, ...body] = x.rows; if (!hd || hd.length < 2) throw new Error('geen regels gevonden');
+    const cols = hd.slice(0, -1).map(h => {
+      const hl = h.trim().toLowerCase();
+      if (hl === 'component' || hl === '3.4 component') return { k: 'comp', name: h };
+      if (SOL_XID[hl] != null) return { k: 'id', id: SOL_XID[hl], name: h };
+      if (h.includes('.') && !/^\d+\.\d/.test(h)) { const i = h.indexOf('.'); return { k: 'ps', pset: h.slice(0, i), prop: h.slice(i + 1), name: h }; }
+      const n = / Classification$/.test(h) && !/^\d/.test(h) ? h.replace(/ Classification$/, '') : h;
+      return { k: 'ps', pset: n, prop: n, name: h };
+    });
+    const rows = body.filter(r => r[hd.length - 1]).map(r => ({ p: cols.map((c, j) => { const v = (r[j] || '').trim(); return !v || (c.k === 'comp' && /^any$/i.test(v)) ? '*' : v; }), name: r[hd.length - 1].trim() }));
+    // naam: de bladnaam is in Excel ingekort (31 tekens); dan een bestaande classificatie met hetzelfde begin, anders de bestandsnaam
+    let name = x.title.replace(/_Rules$/i, '').trim();
+    if (/\.\.\.$|…$/.test(name) || name.length >= 31) {
+      const key = s => s.toLowerCase().replace(/[^a-z0-9]/g, ''), pre = key(name.replace(/(\.\.\.|…)$/, ''));
+      const hit = [...solAll().keys()].find(k => key(k).startsWith(pre));
+      name = hit || file.replace(/^[0-9a-f]{8}-/, '').replace(/_Rules\.xlsx$/i, '').replace(/_/g, ' ');
+    }
+    // regels zonder enige voorwaarde zijn alleen een namenlijst (handmatig toewijzen in Solibri): die worden geen regel
+    const real = rows.filter(r => r.p.some(v => v !== '*') || r.name[0] === '=');
+    return { name, method: 1, cols, rows: real, filters: [], names: rows.map(r => r.name).filter(n => n[0] !== '='), empty: rows.length - real.length };
+  }
   async function solImport(files) {
-    const cls = [], itos = [], bad = [];
+    const cls = [], itos = [], bad = [], notesX = [];
     for (const f of files) {
       try {
         const buf = await f.arrayBuffer();
         if (/\.classification$/i.test(f.name)) { const c = IFC.solibriClassification(new Uint8Array(buf)); cls.push({ name: c.name, method: c.method, cols: c.cols, rows: c.rows.map(r => ({ p: r.p, name: r.name })), filters: c.filters }); }
         else if (/\.ito$/i.test(f.name)) itos.push(IFC.solibriIto(await unzipFirst(buf)));
-        else bad.push(f.name + ' (geen .ito of .classification)');
+        else if (/\.xlsx$/i.test(f.name)) { const c = solFromXlsx(await xlsxRows(buf), f.name); if (!c.rows.length && !solAll().has(c.name)) notesX.push(`${c.name}: alleen namen, geen regels (in Solibri met de hand toegewezen); de app kan daar niet automatisch op indelen`); else if (c.empty && c.rows.length) notesX.push(`${c.name}: ${c.empty} namen zonder regels`); cls.push(c); }
+        else bad.push(f.name + ' (geen .ito, .classification of Solibri-regels in .xlsx)');
       } catch (e) { bad.push(f.name + ': ' + (e && e.message || e)); }
     }
-    for (const c of cls) { SOL.user = SOL.user.filter(x => x.name !== c.name); SOL.user.push(c); }
+    const A0 = solAll();
+    for (let c of cls) {
+      // alleen een namenlijst (geen regels) en de app heeft al regels: regels houden, namenlijst bijwerken
+      const ex = A0.get(c.name);
+      if (!c.rows.length && ex && ex.rows.length) { c = { ...ex, names: c.names }; notesX.push(`${c.name}: regels van de app behouden, namenlijst bijgewerkt (${c.names.length} namen)`); }
+      SOL.user = SOL.user.filter(x => x.name !== c.name); SOL.user.push(c);
+    }
     if (cls.length) solStore();
-    const A = solAll(), L = rpTpls(), notes = [], done = [];
+    const A = solAll(), L = rpTpls(), notes = [...notesX], done = [];
     for (const it of itos) {
       const { tpl, skip } = itoToTpl(it), n = it.name.replace(/^ITO\s*-\s*/i, '').trim() || 'Solibri-staat';
       L[n] = tpl; done.push(n);
@@ -4749,7 +4804,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   });
   $('rpFil').addEventListener('input', e => { if (e.target.dataset.fq == null) return; const q = e.target.value.trim().toLowerCase(); for (const l of e.target.parentNode.querySelectorAll('label[data-q]')) l.hidden = !!q && !l.dataset.q.includes(q); });
   $('solList').addEventListener('click', e => { const b = e.target.closest('[data-soldel]'); if (!b) return; SOL.user = SOL.user.filter(c => c.name !== b.dataset.soldel); solStore(); rpColsRender(); qtoSoon(); setMsg(`Classificatie ${b.dataset.soldel} weggehaald.`); });
-  $('solImp').addEventListener('change', async ev => { const fs = [...ev.target.files]; ev.target.value = ''; if (fs.length) await solImport(fs.sort((a, b) => /\.classification$/i.test(b.name) - /\.classification$/i.test(a.name))); });
+  $('solImp').addEventListener('change', async ev => { const fs = [...ev.target.files]; ev.target.value = ''; if (fs.length) await solImport(fs.sort((a, b) => /\.ito$/i.test(a.name) - /\.ito$/i.test(b.name))); });
   const rpFilText = () => RP.fil.map(f => `${f.c} ${f.ex ? 'niet' : 'is'} ${f.v.length > 3 ? f.v.slice(0, 3).join(', ') + ` (+${f.v.length - 3})` : f.v.join(', ')}`).join('; ');
   const rpFil = L => (Array.isArray(L) ? L : []).filter(f => f && f.c && Array.isArray(f.v)).map(f => ({ c: String(f.c), v: f.v.map(String), ex: !!f.ex }));
   function rpModeSync() {
