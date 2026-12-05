@@ -447,7 +447,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.70, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.70</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.71, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.71</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -723,7 +723,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.70 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.71 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -774,6 +774,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
       <h3 id="h-boom">4. Boomstructuur</h3>
       <p>De boomstructuur zit in het tabblad <b>Modellen</b>: klik op het pijltje links op een modelkaart om de boom van dat model open te klappen. Het zoekveld bovenaan zoekt in de modelnamen én in de elementen; waar iets gevonden wordt klapt de boom vanzelf open. Daaronder kies je de indeling (bouwlaag, systeem of NL-SfB). In de boom zie je per model de bouwlagen (IfcBuildingStorey, op hoogte gesorteerd, met peil), daaronder de elementtypes en daaronder de elementen zelf. Elementen zonder bouwlaag staan onder <b>Zonder bouwlaag</b>.</p>
+      <p>Indelen op <b>Systeem</b> of <b>NL-SfB › systeem</b> kan alleen bij installatiemodellen (de discipline op de modelkaart is Installaties W, E of Installaties); die keuzes verschijnen pas als er zo'n model geladen is. Bouwkundige en constructieve modellen blijven op bouwlaag ingedeeld. Klopt de discipline niet, tik dan op het discipline-label van de kaart en kies zelf.</p>
       <p>Met <b>Indelen op Systeem</b> zie je de installaties per systeem: model › systeemtype (bijvoorbeeld <i>55.01 Gekoeld water</i>) › systeem (bijvoorbeeld <i>gkw 973</i>) › element. Dat zijn de systemen die het tekenpakket als IfcSystem meegeeft (bij Revit: de systeemtypes van leidingen en kanalen). Elementen die bij geen systeem horen staan onder <b>Zonder systeem</b>, per IFC-type. De systemen worden eenmalig gelezen na het laden; bij een zwaar model duurt dat enkele seconden.</p>
       <p>Met <b>Indelen op NL-SfB › systeem</b> zie je model › NL-SfB-code (bijvoorbeeld <i>57.00</i>) › systeemafkorting (bijvoorbeeld <i>TL · Luchtbehandeling toevoer</i>) › element. De NL-SfB-code komt uit de classificatie van het element of zijn type (ook als Revit die als 'Default Classification' exporteert); de afkorting uit de eigenschap <b>System Abbreviation</b> (Revit, set Mechanical/Plumbing), en anders uit de letters van de systeemnaam (TL 6 → TL). Elementen zonder afkorting staan onder <i>Zonder systeemafkorting</i>, zonder code onder <i>Zonder NL-SfB</i>. Bij de eigenschappen van een element staat de <b>Systeemafkorting</b>; met het doelwitje kies je alle elementen met dezelfde afkorting.</p>
       <p><b>Systeemkleuren</b> (standaard aan, in het menu Project): installaties krijgen de kleur van hun systeemtype volgens de ingebouwde kleurtabel, bijvoorbeeld gekoeld water aanvoer magenta en retour cyaan, CV aanvoer rood en retour blauw, luchttoevoer groen. De app koppelt eerst op code (W5501 in het model = M5501 in de tabel), dan op het NL-SfB-nummer en bij meer regels met hetzelfde nummer op de omschrijving (aanvoer/retour). Deze kleuren gaan boven de kleuren uit de IFC en zijn te zien als <b>Kleuren</b> aan staat. In de boom (Indelen op Systeem) staat een kleurvlakje voor elk systeemtype en systeem; bij de eigenschappen van een element zie je onder <b>Systeemkleur</b> welke regel uit de tabel is gebruikt. Hulpstukken zonder eigen systeem (bochten, koppelingen) nemen de afkorting over van de leiding waarop ze in de IFC aansluiten (via de aansluitpunten). Vindt de app geen passende regel via het systeem, dan kijkt hij naar de <b>systeemafkorting</b>: TL toevoerlucht, RL retourlucht, AL afvoerlucht, VL/BL buitenlucht, DWA vuilwater, HWA hemelwater, DBL droge blusleiding, NBL natte blusleiding, SPR sprinkler, KW/DW drinkwater, WW warm water, CVT/CVA en CVR cv aanvoer/retour, VKT/VKA en VKR koeling aanvoer/retour, WKO bronwater, CLL condens, GAS aardgas. Elementen zonder systeem of zonder passende regel houden hun eigen kleur.</p>
@@ -3693,6 +3694,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   let ucNodes = [];
   function renderTree() {
     if (!$('models')) return;
+    { const any = S.models.some(isInst), sel = $('treeBy'); for (const o of sel.options) if (o.value !== 'storey') o.hidden = !any; sel.value = any ? T.by : 'storey'; sel.title = any ? 'Systeem en NL-SfB › systeem gelden alleen voor installatiemodellen; de andere modellen blijven op bouwlaag' : 'Indelen op systeem kan zodra er een installatiemodel geladen is'; }
     const q = T.q.trim().toLowerCase(), selKeys = new Set(sels().map(E => E.md.id + ':' + E.i));
     const h = []; acts = []; ucNodes = [];
     const node = (d, key, label, count, opts) => {
@@ -3718,7 +3720,9 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     function renderModelTree(md, mk) {
       const tr = treeData(md);
       if (!tr) { h.push(`<div class="ld" style="--d:1">${md.m.treeErr ? 'Kon de structuur niet lezen: ' + esc(md.m.treeErr) : md.m.geomDone ? 'Structuur wordt gelezen…' : 'Wacht tot het model is ingelezen…'}</div>`); return; }
-      const m = md.m, bySys = T.by === 'sys', bySfb = T.by === 'sfb', st = bySys ? sysTree(md) : bySfb ? sfbTree(md) : tr;
+      // indelen op systeem (of NL-SfB › systeem) alleen bij installatiemodellen; andere modellen blijven op bouwlaag
+      const inst = isInst(md), m = md.m, bySys = T.by === 'sys' && inst, bySfb = T.by === 'sfb' && inst, st = bySys ? sysTree(md) : bySfb ? sfbTree(md) : tr;
+      if (T.by !== 'storey' && !inst) h.push('<div class="ld" style="--d:1">Geen installatiemodel: ingedeeld op bouwlaag.</div>');
       if (!st) { h.push(`<div class="ld" style="--d:1">${bySfb ? 'NL-SfB en systemen worden gelezen…' : 'Systemen worden gelezen…'}</div>`); return; }
       if (bySys && st.groups.length === 1 && st.groups[0].k === -1) h.push('<div class="ld" style="--d:1">Dit model bevat geen systemen (IfcSystem).</div>');
       const swOf = l => { if (!(bySys || bySfb) || !S.sysCol || !m.sysRGB || !l.length) return null; const c = m.sysRGB[l[0]]; return c ? hex6(c) : null; };
@@ -4197,6 +4201,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     if (c >= 50 && c < 60) return ['W']; if (c === 63) return ['E', 'VL']; if (c >= 60 && c < 70) return ['E', c >= 64 ? 'DA' : 'EL']; if (c >= 70 && c < 80) return ['BK']; return null; };
   // bestandsnaam: veelgebruikte afkortingen
   const NAMEHINT = [[/(^|[_\-. ])(BK|BWK|ARCH|ARC|BOUWK)/i, 'BK'], [/(^|[_\-. ])(CO|CON|CONSTR|STR|STRUCT|TEK)/i, 'CO'], [/(^|[_\-. ])(W|WTB|WI|MEP|HVAC|MECH|INST|LUCHT|VENT)([_\-. ]|$)/i, 'W'], [/(^|[_\-. ])(E|EI|ETB|ELEK|ELEC)([_\-. ]|$)/i, 'E'], [/(^|[_\-. ])(S|SAN|SANITAIR|PLUMB)([_\-. ]|$)/i, 'W']];
+  function isInst(md) { try { const d = discipline(md); return ['W', 'E', 'IN'].includes(d.main); } catch (e) { return false; } }
   function discipline(md) {
     const m = md.m;
     if (m.discUser) return { user: true, main: m.discUser, label: DISC[m.discUser] || m.discUser, conf: 'zelf gekozen', why: ['Zelf gekozen.'] };
