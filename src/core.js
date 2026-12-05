@@ -1804,11 +1804,12 @@ const IFC = (() => {
     // eigenschappenset 'Toets ILS' per object
     const TXT = t => `IFCTEXT(${S(t)})`, LBL = t => `IFCLABEL(${S(t)})`;
     const prop = (nm, v) => { const p = id++; add.push(`#${p}=IFCPROPERTYSINGLEVALUE(${S(nm)},$,${v},$);`); return p; };
-    for (const [pid, ks] of cols) {
+    for (const [pid, ks, why] of cols) {
       if (!ks.length) continue;
       const fail = ks.some(k => rules[k].st === 'fail');
       const p1 = prop('Uitkomst', LBL(fail ? 'Voldoet niet' : 'Aandacht')), p2 = prop('Kleur volgens', LBL(rules[ks[0]].label)), p3 = prop('Toetsregels', TXT(ks.map(k => rules[k].label).join('; '))), p4 = prop('Aantal regels', `IFCINTEGER(${ks.length})`);
-      const ps = id++; add.push(`#${ps}=IFCPROPERTYSET(${G()},${OH},'Toets ILS',$,(#${p1},#${p2},#${p3},#${p4}));`);
+      const p5 = why ? prop('Reden', TXT(why)) : 0;   // per element: waarom (ontbreekt / verkeerd ingevuld, met waarde)
+      const ps = id++; add.push(`#${ps}=IFCPROPERTYSET(${G()},${OH},'Toets ILS',$,(#${p1},#${p2},#${p3},#${p4}${p5 ? ',#' + p5 : ''}));`);
       add.push(`#${id++}=IFCRELDEFINESBYPROPERTIES(${G()},${OH},$,$,(#${pid}),#${ps});`);
     }
     // een groep per toetsregel
