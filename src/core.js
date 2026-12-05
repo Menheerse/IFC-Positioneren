@@ -1420,7 +1420,7 @@ const IFC = (() => {
   /* --- Gegevens van één element: attributen, bouwlaag, type, eigenschappen en hoeveelheden --- */
   function relIndex(m) {
     if (m.rel) return m.rel;
-    const N = m.maxId + 1, b = m.bytes, props = new Map(), typeOf = new Map(), inStruct = new Map(), groups = new Map();
+    const N = m.maxId + 1, b = m.bytes, props = new Map(), typeOf = new Map(), inStruct = new Map(), groups = new Map(), covers = new Map();
     const push = (map, k, v) => { let l = map.get(k); if (!l) map.set(k, l = []); l.push(v); };
     for (let id = 1; id < N; id++) {
       if (!m.starts[id]) continue;
@@ -1432,8 +1432,9 @@ const IFC = (() => {
       else if (is(b, q, 'IFCRELCONTAINEDINSPATIALSTRUCTURE(')) { const r = entity(m, id); if (r) for (const o of refs(r.args[4])) inStruct.set(o, ref(r.args[5])); }
       else if (is(b, q, 'IFCRELAGGREGATES(')) { const r = entity(m, id); if (r) for (const o of refs(r.args[5])) if (!inStruct.has(o)) inStruct.set(o, -ref(r.args[4])); }
       else if (is(b, q, 'IFCRELASSIGNSTOGROUP(')) { const r = entity(m, id); if (r) { const g = ref(r.args[6]); for (const o of refs(r.args[4])) push(groups, o, g); } }
+      else if (is(b, q, 'IFCRELCOVERSBLDGELEMENTS(')) { const r = entity(m, id); if (r) { const h = ref(r.args[4]); for (const c of refs(r.args[5])) covers.set(c, h); } }
     }
-    return (m.rel = { props, typeOf, inStruct, groups });
+    return (m.rel = { props, typeOf, inStruct, groups, covers });
   }
   const UNIT_BASE = { METRE: 'm', SQUARE_METRE: 'm²', CUBIC_METRE: 'm³', GRAM: 'g', SECOND: 's', DEGREE_CELSIUS: '°C', KELVIN: 'K', NEWTON: 'N', PASCAL: 'Pa', WATT: 'W' };
   const UNIT_PRE = { MILLI: 'm', CENTI: 'c', DECI: 'd', KILO: 'k', MEGA: 'M', MICRO: 'µ' };
@@ -1885,7 +1886,60 @@ const IFC = (() => {
       const gl = R.groups.get(m.prodIds[i]); if (!gl) continue;
       for (const g of gl) { const k = sysIdx(g); if (k >= 0) { of[i] = k; break; } }
     }
-    return (m.sysData = { sys: list, of });
+    const der = list.length ? coverSystems(m, of, R.covers) : { n: 0, flag: null };
+    const out = { sys: list, of, derived: der.flag, derivedN: der.n, pending: !!der.pending };
+    if (!der.pending) m.sysData = out;   // pas vastleggen als de omhullenden er waren (nodig voor de ligging)
+    return out;
+  }
+  /* Isolatie (IfcCovering) zonder systeem krijgt het systeem van het element waar hij omheen zit:
+     1. via IfcRelCoversBldgElements als die er is; 2. anders op ligging: het systeemelement (leiding, kanaal, hulpstuk)
+     dat het meest binnen de omhullende van de isolatie valt. Geeft { n: aantal, flag: Uint8Array (1 = afgeleid) }. */
+  const HOST_T = /FLOWSEGMENT|FLOWFITTING|PIPESEGMENT|PIPEFITTING|DUCTSEGMENT|DUCTFITTING|FLOWCONTROLLER|VALVE|FLOWTERMINAL|ENERGYCONVERSION|FLOWMOVINGDEVICE|FLOWSTORAGE|FLOWTREATMENT|DISTRIBUTIONCHAMBER/;
+  function coverSystems(m, of, covers) {
+    const n = m.prodIds.length, flag = new Uint8Array(n), T = m.prodType, B = m.prodBB; let cnt = 0, pending = false;
+    const todo = [];
+    for (let i = 0; i < n; i++) if (of[i] < 0 && /^IFCCOVERING/.test(T[i] || '')) todo.push(i);
+    if (!todo.length) return { n: 0, flag: null };
+    const ix = new Map(); for (let i = 0; i < n; i++) ix.set(m.prodIds[i], i);
+    const rest = [];
+    for (const i of todo) {
+      const h = covers && covers.get(m.prodIds[i]), j = h != null ? ix.get(h) : undefined;
+      if (j !== undefined && of[j] >= 0) { of[i] = of[j]; flag[i] = 1; cnt++; } else rest.push(i);
+    }
+    if (rest.length) {
+      if (!B || B.length < n * 6) pending = true;
+      else cnt += coverByBox(B, T, of, flag, rest, n);
+    }
+    return { n: cnt, flag, pending };
+  }
+  function coverByBox(B, T, of, flag, rest, n) {
+    const C = 1000, cells = new Map(), key = (x, y, z) => x + ',' + y + ',' + z, cl = v => Math.floor(v / C);
+    for (let j = 0; j < n; j++) {
+      if (of[j] < 0 || flag[j] || !HOST_T.test(T[j] || '')) continue;
+      const o = j * 6; if (!isFinite(B[o])) continue;
+      const x0 = cl(B[o]), x1 = cl(B[o + 3]), y0 = cl(B[o + 1]), y1 = cl(B[o + 4]), z0 = cl(B[o + 2]), z1 = cl(B[o + 5]);
+      if ((x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > 4000) continue;   // reusachtig element: geen leiding
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) { const k = key(x, y, z); let l = cells.get(k); if (!l) cells.set(k, l = []); l.push(j); }
+    }
+    const ext = (o, a) => Math.max(B[o + 3 + a] - B[o + a], 1);
+    let cnt = 0;
+    for (const i of rest) {
+      const o = i * 6; if (!isFinite(B[o])) continue;
+      const tol = 5, seen = new Set(); let best = -1, bs = 0, bd = Infinity;
+      const x0 = cl(B[o] - tol), x1 = cl(B[o + 3] + tol), y0 = cl(B[o + 1] - tol), y1 = cl(B[o + 4] + tol), z0 = cl(B[o + 2] - tol), z1 = cl(B[o + 5] + tol);
+      if ((x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > 4000) continue;
+      const vi = ext(o, 0) * ext(o, 1) * ext(o, 2);
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) for (const j of cells.get(key(x, y, z)) || []) {
+        if (seen.has(j)) continue; seen.add(j);
+        const p = j * 6; let ov = 1;
+        for (let a = 0; a < 3; a++) { const lo = Math.max(B[o + a] - tol, B[p + a]), hi = Math.min(B[o + 3 + a] + tol, B[p + 3 + a]); const L = hi - lo; if (L < 0) { ov = 0; break; } ov *= Math.max(L, Math.min(1, ext(p, a))); }
+        if (!ov) continue;
+        const vj = ext(p, 0) * ext(p, 1) * ext(p, 2), sc = ov / vj, d = Math.abs(Math.log(vi / vj));   // aandeel van het element binnen de isolatie; daarna de maat die het best past
+        if (sc > bs + 1e-6 || (Math.abs(sc - bs) <= 1e-6 && d < bd)) { best = j; bs = sc; bd = d; }
+      }
+      if (best >= 0 && bs >= 0.5) { of[i] = of[best]; flag[i] = 1; cnt++; }
+    }
+    return cnt;
   }
 
   /* GlobalId per object (in de volgorde van prodIds). */
@@ -2543,6 +2597,6 @@ const IFC = (() => {
     memo.set(C.name, res); return res;
   }
 
-  return { load, split, geometry, featureEdges, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, propPresence, colourExport, idsCheck, sameType, discInfo, quantities, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
+  return { load, split, geometry, featureEdges, coverByBox, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, propPresence, colourExport, idsCheck, sameType, discInfo, quantities, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
 })();
 if (typeof module !== 'undefined') module.exports = IFC;

@@ -447,7 +447,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.71, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.71</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.72, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.72</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -723,7 +723,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.71 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.72 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -775,6 +775,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <h3 id="h-boom">4. Boomstructuur</h3>
       <p>De boomstructuur zit in het tabblad <b>Modellen</b>: klik op het pijltje links op een modelkaart om de boom van dat model open te klappen. Het zoekveld bovenaan zoekt in de modelnamen én in de elementen; waar iets gevonden wordt klapt de boom vanzelf open. Daaronder kies je de indeling (bouwlaag, systeem of NL-SfB). In de boom zie je per model de bouwlagen (IfcBuildingStorey, op hoogte gesorteerd, met peil), daaronder de elementtypes en daaronder de elementen zelf. Elementen zonder bouwlaag staan onder <b>Zonder bouwlaag</b>.</p>
       <p>Indelen op <b>Systeem</b> of <b>NL-SfB › systeem</b> kan alleen bij installatiemodellen (de discipline op de modelkaart is Installaties W, E of Installaties); die keuzes verschijnen pas als er zo'n model geladen is. Bouwkundige en constructieve modellen blijven op bouwlaag ingedeeld. Klopt de discipline niet, tik dan op het discipline-label van de kaart en kies zelf.</p>
+      <p><b>Isolatie</b> (IfcCovering) die in de IFC geen eigen systeem heeft (Revit exporteert leidingisolatie zo), krijgt het systeem van de leiding, het kanaal of het hulpstuk waar hij omheen zit: via de koppeling IfcRelCoversBldgElements als die er is, anders op ligging (het systeemelement dat het meest binnen de isolatie valt). Bij het element staat dan ‘afgeleid’. Dit telt mee in de boom, het filter en de systeemkleuren; het IFC-bestand zelf verandert niet.</p>
       <p>Met <b>Indelen op Systeem</b> zie je de installaties per systeem: model › systeemtype (bijvoorbeeld <i>55.01 Gekoeld water</i>) › systeem (bijvoorbeeld <i>gkw 973</i>) › element. Dat zijn de systemen die het tekenpakket als IfcSystem meegeeft (bij Revit: de systeemtypes van leidingen en kanalen). Elementen die bij geen systeem horen staan onder <b>Zonder systeem</b>, per IFC-type. De systemen worden eenmalig gelezen na het laden; bij een zwaar model duurt dat enkele seconden.</p>
       <p>Met <b>Indelen op NL-SfB › systeem</b> zie je model › NL-SfB-code (bijvoorbeeld <i>57.00</i>) › systeemafkorting (bijvoorbeeld <i>TL · Luchtbehandeling toevoer</i>) › element. De NL-SfB-code komt uit de classificatie van het element of zijn type (ook als Revit die als 'Default Classification' exporteert); de afkorting uit de eigenschap <b>System Abbreviation</b> (Revit, set Mechanical/Plumbing), en anders uit de letters van de systeemnaam (TL 6 → TL). Elementen zonder afkorting staan onder <i>Zonder systeemafkorting</i>, zonder code onder <i>Zonder NL-SfB</i>. Bij de eigenschappen van een element staat de <b>Systeemafkorting</b>; met het doelwitje kies je alle elementen met dezelfde afkorting.</p>
       <p><b>Systeemkleuren</b> (standaard aan, in het menu Project): installaties krijgen de kleur van hun systeemtype volgens de ingebouwde kleurtabel, bijvoorbeeld gekoeld water aanvoer magenta en retour cyaan, CV aanvoer rood en retour blauw, luchttoevoer groen. De app koppelt eerst op code (W5501 in het model = M5501 in de tabel), dan op het NL-SfB-nummer en bij meer regels met hetzelfde nummer op de omschrijving (aanvoer/retour). Deze kleuren gaan boven de kleuren uit de IFC en zijn te zien als <b>Kleuren</b> aan staat. In de boom (Indelen op Systeem) staat een kleurvlakje voor elk systeemtype en systeem; bij de eigenschappen van een element zie je onder <b>Systeemkleur</b> welke regel uit de tabel is gebruikt. Hulpstukken zonder eigen systeem (bochten, koppelingen) nemen de afkorting over van de leiding waarop ze in de IFC aansluiten (via de aansluitpunten). Vindt de app geen passende regel via het systeem, dan kijkt hij naar de <b>systeemafkorting</b>: TL toevoerlucht, RL retourlucht, AL afvoerlucht, VL/BL buitenlucht, DWA vuilwater, HWA hemelwater, DBL droge blusleiding, NBL natte blusleiding, SPR sprinkler, KW/DW drinkwater, WW warm water, CVT/CVA en CVR cv aanvoer/retour, VKT/VKA en VKR koeling aanvoer/retour, WKO bronwater, CLL condens, GAS aardgas. Elementen zonder systeem of zonder passende regel houden hun eigen kleur.</p>
@@ -2320,7 +2321,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   /* Systemen per element (IfcSystem via IfcRelAssignsToGroup), eenmalig uit de worker. */
   function ensureSystems(m) {
     if (m.sysData || !m.geomDone) return m.sysData;
-    if (!m.sysReq) m.sysReq = rpc(m, 'systems', {}).then(async r => { try { m.abbrData = await rpc(m, 'sysAbbr', {}); } catch (e) { m.abbrData = { list: [], of: new Int32Array(m.prodIds.length).fill(-1) }; } m.sysData = r; sysColPrep(m); m.sfbTree = null; m.fc = null; S.fVer++; renderFilter(); m.sysTree = null; m.disc = null; renderList(); renderTree(); requestDraw(); if (typeof qtoSoon === 'function') qtoSoon(); }, () => { m.sysData = { sys: [], of: new Int32Array(m.prodIds.length).fill(-1) }; });
+    if (!m.sysReq) m.sysReq = rpc(m, 'systems', { bb: Float64Array.from(m.prodBB) }).then(async r => { try { m.abbrData = await rpc(m, 'sysAbbr', {}); } catch (e) { m.abbrData = { list: [], of: new Int32Array(m.prodIds.length).fill(-1) }; } m.sysData = r; sysColPrep(m); m.sfbTree = null; m.fc = null; S.fVer++; renderFilter(); m.sysTree = null; m.disc = null; renderList(); renderTree(); requestDraw(); if (typeof qtoSoon === 'function') qtoSoon(); }, () => { m.sysData = { sys: [], of: new Int32Array(m.prodIds.length).fill(-1) }; });
     return null;
   }
   /* Systeemkleuren (ingebouwde tabel): per systeem een kleur, per element (rgb | 1<<24, 0 = geen). */
@@ -2723,7 +2724,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         else if (d.fn === 'classes') res = IFC.classes(M);
         else if (d.fn === 'tree') res = IFC.tree(M);
         else if (d.fn === 'qto') res = IFC.quantities(M, d.pids);
-        else if (d.fn === 'systems') res = IFC.systems(M);
+        else if (d.fn === 'systems') { if (d.bb && !M.prodBB.length) { M.prodBB = d.bb; try { res = IFC.systems(M); } finally { M.prodBB = []; } } else res = IFC.systems(M); }
         else if (d.fn === 'sysAbbr') { const a = IFC.sysAbbr(M); res = { list: a.list, of: a.of, fromProp: a.fromProp }; }
         else if (d.fn === 'georef') res = IFC.georef(M);
         else if (d.fn === 'guids') res = IFC.guids(M);
@@ -3725,6 +3726,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       if (T.by !== 'storey' && !inst) h.push('<div class="ld" style="--d:1">Geen installatiemodel: ingedeeld op bouwlaag.</div>');
       if (!st) { h.push(`<div class="ld" style="--d:1">${bySfb ? 'NL-SfB en systemen worden gelezen…' : 'Systemen worden gelezen…'}</div>`); return; }
       if (bySys && st.groups.length === 1 && st.groups[0].k === -1) h.push('<div class="ld" style="--d:1">Dit model bevat geen systemen (IfcSystem).</div>');
+      if ((bySys || bySfb) && m.sysData && m.sysData.derivedN) h.push(`<div class="ld" style="--d:1">${m.sysData.derivedN.toLocaleString('nl-NL')} isolatie-onderdelen zonder eigen systeem staan bij het systeem van de leiding of het kanaal waar ze omheen zitten.</div>`);
       const swOf = l => { if (!(bySys || bySfb) || !S.sysCol || !m.sysRGB || !l.length) return null; const c = m.sysRGB[l[0]]; return c ? hex6(c) : null; };
       for (const g of st.groups) {
         const gk = mk + (bySys ? 'y' : bySfb ? 'f' : 's') + g.k;
@@ -3776,7 +3778,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     const cls = (ensureClasses(m) || [])[i] || [];
     const gen = [['Naam', inf.name], ['Type', nl ? `${nl} (${ifc})` : ifc, { kind: 'ifc', md, t: m.prodType[i] }], ['GlobalId', inf.guid], ['Omschrijving', inf.description], ['Objecttype', inf.objectType], ['Tag', inf.tag],
       ['Bouwlaag', tn(inf.storey), g && g.k >= 0 ? { kind: 'storey', md, k: g.k } : null],
-      ['Systeem', inf.system ? inf.system.name : '', inf.system ? { kind: 'sys', md, id: inf.system.id, label: inf.system.name } : null],
+      (() => { const D = m.sysData, k = D && D.of ? D.of[i] : -1, dv = !inf.system && k >= 0 && D.derived && D.derived[i] ? D.sys[k] : null, sy = inf.system || dv;
+        return ['Systeem', sy ? sy.name + (dv ? ' (afgeleid: isolatie om dit systeem)' : '') : '', sy ? { kind: 'sys', md, id: sy.id, label: sy.name } : null]; })(),
       ['Systeemtype', inf.system ? inf.system.type : '', inf.system ? { kind: 'systype', md, type: inf.system.type } : null],
       ['Systeemafkorting', abbrOf(m, i), abbrOf(m, i) ? { kind: 'abbr', md, abbr: abbrOf(m, i) } : null],
       ['Systeemkleur', (() => { const A = m.abbrData, ab = A && A.of[i] >= 0 && A.col ? A.col[A.of[i]] : null; if (!inf.system && !abbrOf(m, i)) return ''; const c = (inf.system && IFC.sysColours([inf.system])[0]) || ab; return c ? `${c.code} ${c.desc} (${hex6(c.rgb)})${c === ab ? ' · via afkorting ' + ab.abbr : ''}` : 'geen in kleurtabel'; })()], ['Onderdeel van', tn(inf.partOf)], ['Elementtype', tn(inf.typeObject), inf.typeObject ? { kind: 'type', md, pid: m.prodIds[i], label: tn(inf.typeObject) } : null],

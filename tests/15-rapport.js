@@ -34,3 +34,15 @@ assert(typeof D.project === 'string' && D.counts.building >= 1, 'project en gebo
   if (r.seg.length / 6 !== 12) throw new Error('featureEdges: verwacht 12 randen, kreeg ' + r.seg.length / 6);
   console.log('  ok  randen voor 3D-snappen (kubus: 12 randen, geen diagonalen)');
 }
+
+// isolatie zonder systeem krijgt het systeem van de leiding waar hij omheen zit (op ligging)
+{
+  const IFC = require('../src/core.js');
+  // 0: leiding (systeem 0), 1: leiding (systeem 1) ernaast, 2: isolatie om leiding 0, 3: isolatie los in de ruimte, 4: bocht (systeem 1)
+  const B = [0,0,0, 3000,50,50,   0,500,0, 3000,550,50,   0,-15,-15, 3000,65,65,   9000,9000,9000, 9100,9100,9100,   3000,500,0, 3100,600,50];
+  const T = ['IFCFLOWSEGMENT','IFCFLOWSEGMENT','IFCCOVERING','IFCCOVERING','IFCFLOWFITTING'];
+  const of = new Int32Array([0, 1, -1, -1, 1]), flag = new Uint8Array(5);
+  const n = IFC.coverByBox(B, T, of, flag, [2, 3], 5);
+  if (n !== 1 || of[2] !== 0 || of[3] !== -1 || !flag[2]) throw new Error('coverByBox: ' + JSON.stringify({ n, of: [...of] }));
+  console.log('  ok  isolatie krijgt het systeem van de leiding eronder (op ligging)');
+}
