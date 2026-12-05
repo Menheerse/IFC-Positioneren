@@ -1823,8 +1823,11 @@ const IFC = (() => {
   }
   /* Toets ILS O&E: heeft een object (of zijn type) een ingevulde eigenschap met een van deze namen (in welke set dan ook)?
      names: per sleutel een lijst namen; hoofdletters, spaties en leestekens tellen niet. Geeft 1/0 per object en sleutel. */
-  function propPresence(m, ids, names) {
+  /* opts.pset: (genormaliseerde) naam of regex van de eigenschappenset waarin de waarde hoort; dan 1 = in die set,
+     2 = alleen in een andere set (opts.where krijgt dan per object/sleutel de naam van die set). */
+  function propPresence(m, ids, names, opts) {
     const R = relIndex(m), K = names.length, out = new Uint8Array(ids.length * K), norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const PS = opts && opts.pset ? new RegExp(opts.pset) : null, whereIx = PS ? new Uint16Array(ids.length * K) : null, whereL = [''], whereM = new Map();
     const want = new Map(), attr = []; names.forEach((l, k) => { for (const nm of l) { if (nm[0] === '@') { attr.push([k, nm.slice(1)]); continue; } const n = norm(nm); let a = want.get(n); if (!a) want.set(n, a = []); a.push(k); } });
     // attributen van het object zelf: @Name, @Description, @ObjectType, @LongName (IfcSpatialStructureElement), @Tag (IfcElement)
     const AT = { Name: 2, Description: 3, ObjectType: 4 };
@@ -1832,6 +1835,9 @@ const IFC = (() => {
     const ps = id => {
       let r = psMemo.get(id); if (r) return r;
       r = []; const e = entity(m, id);
+      const psn = e ? unq(e.args[2] || '') : '', inPS = !PS || PS.test(norm(psn)); let wi = 0;
+      if (PS && !inPS) { wi = whereM.get(psn); if (wi === undefined) { wi = whereL.push(psn) - 1; whereM.set(psn, wi); } }
+      r.code = inPS ? 1 : 2; r.wi = wi;
       if (e && (e.type === 'IFCPROPERTYSET' || e.type === 'IFCELEMENTQUANTITY')) for (const pid of refs(e.args[e.type === 'IFCPROPERTYSET' ? 4 : 5])) {
         const p = entity(m, pid); if (!p) continue; const ks = want.get(norm(unq(p.args[0]))); if (!ks) continue;
         let v = '';
@@ -1842,14 +1848,15 @@ const IFC = (() => {
       psMemo.set(id, r); return r;
     };
     ids.forEach((id, x) => {
-      const o = x * K, put = l => { for (const k of l) out[o + k] = 1; };
+      const o = x * K, put = (l, c, wi) => { for (const k of l) { const cur = out[o + k]; if (!cur || c < cur) { out[o + k] = c; if (whereIx) whereIx[o + k] = wi || 0; } } };
       const tid = R.typeOf.get(id);
-      if (tid) { let tl = tMemo.get(tid); if (!tl) { tl = []; const te = entity(m, tid); if (te) for (const p of refs(te.args[5])) tl.push(...ps(p)); tMemo.set(tid, tl); } put(tl); }
-      for (const p of R.props.get(id) || []) put(ps(p));
+      if (tid) { let tl = tMemo.get(tid); if (!tl) { tl = []; const te = entity(m, tid); if (te) for (const p of refs(te.args[5])) tl.push(ps(p)); tMemo.set(tid, tl); } for (const r of tl) put(r, r.code, r.wi); }
+      for (const p of R.props.get(id) || []) { const r = ps(p); put(r, r.code, r.wi); }
       if (attr.length) { const e = entity(m, id), a = e ? e.args : [];
         for (const [k, nm] of attr) { const ix = AT[nm] != null ? AT[nm] : nm === 'LongName' ? (/^IFC(SPACE|BUILDINGSTOREY|BUILDING|SITE|ZONE)$/.test(e && e.type) ? 7 : -1) : nm === 'Tag' ? (a.length >= 8 && !/^IFC(SPACE|BUILDINGSTOREY|BUILDING|SITE)$/.test(e && e.type) ? 7 : -1) : -1;
           if (ix >= 0 && unq(a[ix] || '').trim()) out[o + k] = 1; } }
     });
+    if (opts && PS) opts.where = { ix: whereIx, names: whereL };
     return out;
   }
   /* IDS (buildingSMART Information Delivery Specification): toets per specificatie.
