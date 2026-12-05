@@ -442,7 +442,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.67, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.67</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.68, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.68</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -470,6 +470,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
           <button type="button" data-mode="move" title="Verplaatsen: sleep een los model naar een nieuwe plek (in Boven, Voor of Zij)" aria-pressed="true">Verplaatsen</button>
           <button type="button" data-mode="snap" title="Punt op punt: tik een punt op het losse model en dan het doelpunt; het model springt erheen" aria-pressed="false">Punt op punt</button>
           <button type="button" data-mode="align" title="Uitlijnen: lijn een rand van het losse model uit op een rand van het klantmodel" aria-pressed="false">Uitlijnen</button>
+          <button type="button" id="locateBar" title="Ligging bepalen: lees uit de IFC's waar het klantmodel en het gekozen model liggen (georeferentie, site en gebouw, gelijke stramienen) en zet het model desgewenst op die plek">Ligging bepalen…</button>
         </div>
         <div class="seg" role="group" aria-label="Meten" data-ribg="meas">
           <button type="button" data-mode="measure" title="Meten: tik twee punten voor afstand en verschil in X, Y en Z; daarna kun je een model met die maat verplaatsen" aria-pressed="false">Meten</button>
@@ -723,7 +724,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.67 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.68 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -807,7 +808,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <ul>
         <li><b>Verplaatsen</b>: sleep het model in de tekening. Met de pijltjestoetsen schuif je 10 mm, met Shift 100 mm.</li>
         <li><b>Positie</b>: vul in waar het nulpunt van het model komt (X, Y, Z in mm) en de rotatie in graden, linksom. <b>Draaien om</b>: het eigen nulpunt, het midden van het model of het laatst gekoppelde punt.</li>
-        <li><b>Ligging bepalen…</b> (onder Positie): leest uit de IFC's waar het klantmodel en het gekozen model liggen en zet dat naast elkaar: de plaatsing van site en gebouw (verschuiving en draaiing t.o.v. 0,0,0; bij Revit de gedeelde coördinaten), ware noord, breedte/lengte (bij Revit vaak de standaardwaarde Boston, die zegt niets) en de georeferentie (IfcMapConversion of ePSet_MapConversion). Daaronder de verschuiving en draaiing van het gekozen model t.o.v. het nulpunt van het klantmodel, op vier manieren, elk met een knop:
+        <li><b>Ligging bepalen…</b> (in het tabblad Bewerken en onder Positie): leest uit de IFC's waar het klantmodel en het gekozen model liggen en zet dat naast elkaar: de plaatsing van site en gebouw (verschuiving en draaiing t.o.v. 0,0,0; bij Revit de gedeelde coördinaten), ware noord, breedte/lengte (bij Revit vaak de standaardwaarde Boston, die zegt niets) en de georeferentie (IfcMapConversion of ePSet_MapConversion). Daaronder de verschuiving en draaiing van het gekozen model t.o.v. het nulpunt van het klantmodel, op vier manieren, elk met een knop:
           <ul>
             <li><b>Nulpuntobject op nulpunt</b>: bevat het model een nulpuntobject (een element met 'nulpunt', '0-punt', 'basispunt' of 'survey point' in de naam, zoals de Revit-familie HM_Nulpunt), dan komt het invoegpunt van dat object op het nulpuntobject van het klantmodel, of op 0,0,0 als het klantmodel er geen heeft. De assen van het object komen langs die van het klantmodel. Met <b>Alleen het punt</b> komt alleen het punt erop en houdt het model de draaiing van de site.</li>
             <li><b>Site op nulpunt</b> (uit de site-plaatsing): het nulpunt van de site van het gekozen model komt op dat van het klantmodel, met gelijke assen. Handig als het ene model in RD-coördinaten ligt en het andere rond 0,0,0. Staat er alleen als de sites verschillen.</li>
@@ -2038,6 +2039,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     ribMode = S.mode;
   }));
   ribShow(ribTab);
+  $('locateBar').addEventListener('click', () => { if (boxLock()) { lockMsg(); return; } $('locate').click(); });
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
     if (boxLock() && b.dataset.mode !== 'pan') { lockMsg(); return; }
     // 3D-box nog een keer aantikken = box uit (de maat blijft bewaard voor de volgende keer)
