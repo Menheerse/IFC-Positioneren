@@ -475,7 +475,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.89, 8 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.89</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.90, 8 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.90</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -756,7 +756,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.89 · 08-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.90 · 08-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -948,7 +948,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li><b>3.1 Bestandsnaam</b>: toont bestandsnaam en projectnaam; of die de projectafspraak volgen, beoordeel je zelf.</li>
         <li><b>3.2 Nulpunt</b>: ligt het model dicht bij 0,0,0 en staat IfcBuilding op het nulpunt? Een model in RD-coördinaten voldoet niet; verplaats het met Ligging of 'Model naar 0,0,0'.</li>
         <li><b>3.3 Bouwlagen</b>: de namen (dubbel, niet consequent genummerd, lege bouwlagen), of elk element op een bouwlaag staat, en of het op de juiste hoogte ligt. ✗ als een element helemaal boven zijn bouwlaag ligt; ! als het meer dan 500 mm onder de vloer begint of meer dan 1.500 mm boven de bouwlaag uitsteekt (zoals in BIMcollab).</li>
-        <li><b>3.4 Entiteiten</b>: IfcBuildingElementProxy en PredefinedType NOTDEFINED.</li>
+        <li><b>3.4 Entiteiten</b>: IfcBuildingElementProxy, PredefinedType NOTDEFINED en <b>past de entiteit bij het element</b>: een element met <i>paal</i> in naam of type moet IfcPile zijn, met <i>poer</i> of <i>paalkop</i> IfcFooting; en de entiteit moet passen bij de NL-SfB-hoofdgroep (bijv. 17 paalfunderingen → IfcPile, 21/22 wanden → IfcWall, 23 vloeren → IfcSlab, 28 → IfcBeam/IfcColumn, 31/32 → IfcWindow/IfcDoor, 34 → IfcRailing). Per element staat de reden erbij, bijv. <i>IfcSlab, verwacht IfcPile (naam/type: paal)</i>; klik erop om die elementen te isoleren of te exporteren. Oplossen doe je in de bronsoftware (Revit: parameter IfcExportAs, bijv. IfcPile).</li>
         <li><b>3.5 Name en Type</b> ingevuld; <b>BAT-id</b>: komt het model uit Revit, dan moet elk element in het attribuut Tag zijn Revit Element ID (BAT-id) hebben. In het rapport staat het BAT-id tussen haakjes achter de GlobalId, zodat je het element in Revit terugvindt (Beheren › Selectie op ID); <b>3.6 NL-SfB</b>: elk element een 4-cijferige NL-SfB-classificatie (bijv. 21.12). Staat de code er niet als classificatie in, maar wel in <i>Uniformat</i> (Revit Assembly Code, NL-SfB of NEN 2699) of als 2 cijfers in de typenaam of naam (bijv. <i>NLRS_22_WA_beton</i>, <i>23_PBT_FL_breedplaat</i>), dan meldt de toets dat de code op de verkeerde plek staat; de app gebruikt die afgeleide code wel in de boom, het filter, de staat en de ILS O&amp;E-indeling (in het filter als <i>NL-SfB (afgeleid uit …)</i>). <b>NL-SfB tegenstrijdig</b> toont elementen waarbij de classificatie, Uniformat en de (type)naam een andere hoofdgroep geven, of classificatie en Uniformat een andere 4-cijferige code; een naamcode die op 0 eindigt (50, 60) geldt als algemeen en past bij elke code met hetzelfde eerste cijfer.</li>
         <li><b>3.8 Doublures</b>: elementen van dezelfde entiteit op precies dezelfde plek. Doorsnijdingen toetst de app niet; doe daarvoor een clash-controle.</li>
         <li><b>4.1 Ruimten en zones</b>, <b>4.2 installaties in een systeem</b>, <b>4.3 LoadBearing</b>, <b>4.4 IsExternal</b> en <b>4.5 FireRating</b> (alleen bij de entiteiten waarvoor die eigenschap geldt: LoadBearing bij dragende onderdelen, IsExternal bij gevel-, dak-, vloer- en wandonderdelen, FireRating alleen bij wanden, vloeren, daken, deuren, ramen en vliesgevels; liggers, kolommen e.d. staan bij FireRating als info). Ook Nederlandse of andere gangbare namen tellen mee (Dragend, Uitwendig, Brandwerendheid, Fire Rating, FireResistance, WBDBO), in welke eigenschappenset dan ook, van het element of zijn type, en ook als keuze- of lijstwaarde. Een lege waarde of 'onbekend' telt als ontbrekend, <b>4.7 materiaal</b>.</li>
@@ -3790,6 +3790,27 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   // NL-SfB van een element: eerst een echte NL-SfB-classificatie, dan een andere classificatie met een NL-SfB-code (bijv. Revit 'Default Classification'),
   // dan afgeleid uit Uniformat (Assembly Code / NEN 2699), en als laatste afgeleid uit de typenaam of naam (2 cijfers).
   const SFB_UNI = /uniformat|2699|assembly/i;
+  /* 3.4: welke entiteit verwacht je bij dit element? null = past (of geen oordeel). Alleen voor duidelijke gevallen:
+     woorden in naam/type (paal, poer, paalkop) en de NL-SfB-hoofdgroepen van de ruwbouw en de kozijnen. */
+  const ENT_ANY = /^IFC(BUILDINGELEMENTPART|ELEMENTASSEMBLY|BUILDINGELEMENTPROXY|OPENINGELEMENT|DISCRETEACCESSORY|MECHANICALFASTENER|REINFORCING\w*|TENDON\w*|FASTENER|ANNOTATION|SPACE|VIRTUALELEMENT)$/;
+  const ENT_SFB = {
+    13: [/^IFC(SLAB|FOOTING|COVERING)/, 'IfcSlab', 'vloeren op grondslag'], 16: [/^IFC(FOOTING|BEAM|WALL|SLAB|COLUMN|MEMBER)/, 'IfcFooting', 'funderingsconstructies'],
+    17: [/^IFC(PILE|FOOTING)/, 'IfcPile', 'paalfunderingen'], 21: [/^IFC(WALL|CURTAINWALL|PLATE|MEMBER|BEAM|COLUMN|COVERING|WINDOW|DOOR)/, 'IfcWall', 'buitenwanden'],
+    22: [/^IFC(WALL|CURTAINWALL|PLATE|MEMBER|BEAM|COLUMN|COVERING|WINDOW|DOOR)/, 'IfcWall', 'binnenwanden'], 23: [/^IFC(SLAB|BEAM|MEMBER|PLATE|COVERING)/, 'IfcSlab', 'vloeren'],
+    24: [/^IFC(STAIR|RAMP|SLAB|MEMBER|RAILING|BEAM|PLATE)/, 'IfcStair', 'trappen en hellingen'], 27: [/^IFC(ROOF|SLAB|BEAM|MEMBER|PLATE|COVERING)/, 'IfcRoof/IfcSlab', 'daken'],
+    28: [/^IFC(BEAM|COLUMN|MEMBER|PLATE|FOOTING|WALL|SLAB)/, 'IfcBeam/IfcColumn', 'hoofddraagconstructies'], 31: [/^IFC(WINDOW|DOOR|CURTAINWALL|PLATE|MEMBER|BEAM|COVERING)/, 'IfcWindow/IfcDoor', 'buitenwandopeningen'],
+    32: [/^IFC(DOOR|WINDOW|PLATE|MEMBER|COVERING)/, 'IfcDoor', 'binnenwandopeningen'], 34: [/^IFC(RAILING|MEMBER|PLATE|BEAM|COLUMN)/, 'IfcRailing', 'balustrades en leuningen'] };
+  const ENT_WORDS = /^IFC(SLAB|WALL\w*|BEAM|COLUMN|FOOTING|MEMBER|PLATE|COVERING|ROOF)$/;   // alleen bij deze entiteiten op woorden letten
+  function ilsEntityExpect(t, sfbKey, text) {
+    if (ENT_ANY.test(t)) return null;
+    if (ENT_WORDS.test(t)) {
+      if (/paalkop|poer\b|poeren|fundatiepoer|funderingspoer/.test(text)) { if (!/^IFC(FOOTING|PILE)$/.test(t)) return { want: 'IfcFooting', by: 'naam/type: poer of paalkop' }; }
+      else if (/(fundering|hei|boor|schroef|vibro|prefab|stalen)?pa(a)?l(en)?\b|funderingspaal|heipaal/.test(text) && !/paalfundering\w*\s*(balk|poer)|hekpaal|lichtmast|lantaarn/.test(text)) { if (t !== 'IFCPILE') return { want: 'IfcPile', by: 'naam/type: paal' }; }
+    }
+    const code = sfbKey ? (sfbKey.split('\u0001')[1] || '').trim() : '', g = +(code.match(/^(\d{2})/) || [])[1], X = ENT_SFB[g];
+    if (X && !X[0].test(t)) return { want: X[1], by: `NL-SfB ${g} ${X[2]}` };
+    return null;
+  }
   function sfbSrc(l) {
     l = l || []; const sys = k => k.split('\u0001')[0], code = k => k.split('\u0001')[1] || '';
     let k = l.find(k => /sfb/i.test(sys(k)) && !/afgeleid/i.test(sys(k))); if (k) return { key: k, kind: 'nlsfb' };
@@ -5190,6 +5211,17 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       const prox = by(F.proxy), nd = by(F.notDef);
       add('3.4', 'Juiste entiteit (geen proxy)', prox.length ? 'warn' : 'ok', prox.length ? `${n(prox.length)} van ${n(E)} elementen zijn IfcBuildingElementProxy; geef ze waar mogelijk een specifieke entiteit (bijv. IfcWall, IfcPipeSegment).` : 'Geen IfcBuildingElementProxy gebruikt.', prox, '', 'Entiteit niet specifiek: IfcBuildingElementProxy');
       add('3.4', 'Type-indeling (PredefinedType)', nd.length ? 'warn' : 'info', nd.length ? `${n(nd.length)} elementen hebben PredefinedType NOTDEFINED (of USERDEFINED zonder ObjectType).` : 'Geen NOTDEFINED gevonden. Controleer steekproefsgewijs of de entiteiten kloppen.', nd, '', 'PredefinedType niet ingevuld (NOTDEFINED, of USERDEFINED zonder ObjectType)');
+      // 3.4 past de entiteit bij het element? (NL-SfB-hoofdgroep en woorden in naam/type, bijv. een 'funderingspaal' als IfcSlab)
+      {
+        const pv = new Map(), ids = el.map(i => m.prodIds[i]);
+        for (let a = 0; a < ids.length; a += 20000) { const r = await rpc(m, 'propVals', { pids: ids.slice(a, a + 20000), keys: ['@name', '@typename'] }); for (let j = 0; j < Math.min(20000, ids.length - a); j++) pv.set(el[a + j], ((r.t[j * 2] || '') + ' ' + (r.t[j * 2 + 1] || '')).toLowerCase()); }
+        const wrong = [], why = new Map(), nm = t => typeName(t)[0];
+        for (const i of el) {
+          const t = m.prodType[i], ex = ilsEntityExpect(t, (sfbSrc((m.prodClass || [])[i]) || {}).key, pv.get(i) || '');
+          if (ex) { wrong.push(i); why.set(i, `${nm(t)}, verwacht ${ex.want} (${ex.by})`); }
+        }
+        add('3.4', 'Entiteit past bij het element', wrong.length ? 'warn' : 'ok', wrong.length ? `${n(wrong.length)} elementen hebben een entiteit die niet past bij hun NL-SfB-code of naam/type (bijv. een funderingspaal als IfcSlab). Pas de IFC-klasse aan in de bronsoftware (Revit: IfcExportAs).` : 'De entiteiten passen bij de NL-SfB-codes en de namen.', wrong, '', i => why.get(i) || '');
+      }
       // 3.5 Name en Type
       const noN = by(F.noName), noT = by(F.noType);
       add('3.5', 'Name ingevuld', noN.length ? 'fail' : 'ok', share(noN, E, 'elementen zonder Name', 'elementen hebben een Name'), noN, '', 'Name ontbreekt (attribuut leeg)');
