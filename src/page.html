@@ -140,6 +140,17 @@ header p { order: 3; flex-basis: 100%; }
 .helpbody h3 { font: 600 15px/1.3 var(--font-body); margin: 20px 0 6px; padding-top: 12px; border-top: 1px solid var(--line); }
 .helpbody h3:first-of-type { border-top: 0; padding-top: 0; }
 .helpbody p, .helpbody li { max-width: 65ch; }
+/* voorbeeldplaatjes in de handleiding (nagebouwd, niet klikbaar) */
+.hfig { margin: 10px 0 14px; max-width: 65ch; } .hfig figcaption { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.hfig .mock { border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.08); background: var(--panel, #fff); padding: 12px 14px; font-size: 12.5px; pointer-events: none; user-select: none; }
+.hfig .mock .t { font-weight: 700; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.hfig .mock .path { display: flex; gap: 6px; align-items: center; margin: 4px 0; } .hfig .mock code { flex: 1; min-width: 0; padding: 3px 6px; background: var(--faint); border-radius: 4px; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hfig .mock .b { display: inline-block; border: 1px solid var(--line); border-radius: 5px; padding: 3px 9px; font-size: 11.5px; background: transparent; color: inherit; white-space: nowrap; } .hfig .mock .b.p { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.hfig .mock ul { list-style: none; margin: 6px 0 8px; padding: 0; border: 1px solid var(--line); border-radius: 6px; } .hfig .mock li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; padding: 5px 9px; border-bottom: 1px solid var(--line); } .hfig .mock li:last-child { border-bottom: 0; }
+.hfig .mock .s { color: var(--muted); } .hfig .mock .ok { color: var(--good); } .hfig .mock .warn { color: var(--accent); } .hfig .mock .bad { color: var(--bad); } .hfig .mock .acts { display: flex; gap: 6px; width: 100%; justify-content: flex-end; }
+.hfig .mock .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+.hfig .n { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #1f3a5f; color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.35); font: 700 10.5px/1 var(--font-body); vertical-align: 1px; margin: 0 3px; flex: none; }
+.hfig ol.uitleg { margin: 6px 0 0; padding-left: 0; list-style: none; display: grid; gap: 3px; font-size: 13px; } .hfig ol.uitleg li { display: flex; gap: 6px; align-items: baseline; }
 .helpbody p { margin: 6px 0; }
 .helpbody ul, .helpbody ol { margin: 6px 0; padding-left: 20px; }
 .helpbody li { margin: 3px 0; }
@@ -464,7 +475,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.87, 5 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.87</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.88, 8 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.88</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -745,7 +756,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.87 · 05-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.88 · 08-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -763,6 +774,30 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <p>De app opent met twee voorbeeldmodellen om mee te oefenen. Ze verdwijnen zodra je eigen bestanden laadt. Met <b>Nieuw project</b> begin je leeg. Je bestanden blijven op je eigen apparaat; de app stuurt niets door.</p>
       <p><b>Het scherm</b>: bovenin het logo, de titel, de tabbladen <b>Bewerken</b>, <b>Meten</b> en <b>Knippen</b> en rechts de menu’s <b>Project</b> (Nieuw project, Project openen, Project opslaan) en <b>Help</b>. Links de tekening met daarboven de werkbalk: altijd IFC’s laden en het menu <b>Snap</b>, plus de knoppen van het gekozen tabblad. <b>Bewerken</b>: Selecteren, Verplaatsen, Punt op punt en Uitlijnen. <b>Meten</b>: Meten en Coördinaat. <b>Knippen</b>: 3D-box, Doorsnedebox, Gevuld, Kleuren en Doorsnede. Het tabblad springt vanzelf mee als de app een functie kiest (bijvoorbeeld de 3D-box bij het bewerken van een vastgezette box). De snappunten gelden in alle tabbladen. Rechtsboven in de tekening kies je het aanzicht (Boven, Voor, Zij, 3D), Zoom venster, Alles in beeld (icoon met vier hoeken) en Pan (icoon met vier pijlen). Onder de tekening staat één statusregel met uitleg bij de gekozen functie; meldingen verschijnen kort rechtsonder in de tekening (tik op de statusregel om de laatste melding nog eens te zien). Rechts staan de panelen als tabbladen: <b>Modellen</b> (met bovenaan een zoekveld dat de lijst filtert op naam, IFC-versie of discipline; meerdere woorden moeten allemaal voorkomen, het kruisje aan het eind of Escape wist het zoekveld; de tekening en de export veranderen daar niet door, en met de positie van het gekozen model), <b>Boom</b>, <b>Element</b>, <b>Filter</b>, <b>Box</b> (uitsnede met 3D-box) en <b>Export</b>; de app onthoudt welk tabblad open was en springt vanzelf naar het juiste tabblad als je bijvoorbeeld een element kiest. Op een smal scherm loopt de werkbalk door over meer regels.</p>
       <p><b>Project opslaan en openen</b>: met <b>Project opslaan</b> (menu Project, rechtsboven) bewaar je je werk als klein bestand (.ifcpos; in claude.ai .ifcpos.json, omdat daar alleen bekende bestandstypen gedownload mogen worden). Daarin staan welke IFC's erbij horen (naam, grootte en een vingerafdruk van de inhoud), welk het klantmodel is, de posities, draaiingen en kopieën, de verplaatste en verborgen elementen, het nulpunt, de 3D-box, de doorsnede, de filters en het aanzicht. Je kunt er de Windows-map met de IFC's bij zetten, per model het volledige pad naar het bestand (bijv. <i>C:\ownCloud\BIM\Projecten\…\model.ifc</i>; in Verkenner: Shift + rechtsklik › Kopiëren als pad) en een opmerking. Bij openen staat het pad per bestand erbij met <b>Kopieer pad</b>: plak het in het veld Bestandsnaam van het bestandsvenster en je opent precies dat bestand. De IFC's zelf zitten er niet in. Met <b>Project openen</b> kies je het .ifcpos-bestand; daarna zie je welke IFC's nodig zijn en in welke map ze stonden (met <b>Kopieer pad</b> plak je die map in het bestandsvenster). Selecteer de IFC's, gerust de hele map: de app herkent ze aan de vingerafdruk, of anders aan de naam, en zet alles terug. Is een IFC sinds het opslaan gewijzigd, dan meldt de app dat, met de wijzigingsdatum: een <b>nieuwere versie</b> (met de oude en nieuwe datum) of, als waarschuwing in rood, een <b>oudere versie</b> dan bij het opslaan (bijvoorbeeld als je per ongeluk een oud bestand kiest). Bij projecten die vóór versie 4.9 zijn opgeslagen is de oude datum niet bekend; dan staat er alleen 'gewijzigd'; ontbreekt er een, dan wordt dat model overgeslagen. Een browser mag geen bestanden openen via een getypt pad. Daarom kun je in Chrome of Edge de <b>map koppelen</b> (bij Project opslaan, of met <b>Map kiezen</b> bij openen): de app onthoudt die map in deze browser en laadt de IFC's bij het openen van het project automatisch (de browser vraagt soms één klik toestemming). Alle submappen worden doorzocht. Staat een IFC er niet meer, dan meldt de app dat in rood en kun je per bestand een <b>Nieuwe locatie…</b> aanwijzen of het <b>Uit project halen</b>; bij de volgende keer opslaan hoort het er dan niet meer bij. Map koppelen werkt alleen als je de app los opent (GitHub Pages), niet in het ingesloten venster van claude.ai. Daar gebruik je bij openen <b>Map kiezen (met submappen)</b>: kies de projectmap (bijv. <i>Projecten\2026-014</i>) en de app zoekt de IFC's zelf op in die map en alle submappen. De browser vraagt dan of je de bestanden wilt 'uploaden'; er gaat niets naar internet, alles blijft op je computer. Dit onthoudt de map niet, dus dat doe je bij elk openen.</p>
+      <figure class="hfig" aria-label="Voorbeeld: het venster Project openen">
+        <div class="mock" aria-hidden="true">
+          <div class="t">Project openen</div>
+          <div><b>Voorbeeldproject</b> <span class="s">opgeslagen 3-12-2026, 20:03:45</span></div>
+          <div class="path"><span class="n">1</span><code>C:\Projecten\2026-014 - Voorbeeldproject</code><span class="b">Kopieer pad</span></div>
+          <div class="s">Kies hieronder de IFC's van dit project (je mag de hele map selecteren; overbodige bestanden worden overgeslagen).</div>
+          <ul>
+            <li><span>Voorbeeld_bouwkundig.ifc <span class="s">(8,2 MB)</span></span><span class="ok"><span class="n">2</span>gevonden</span></li>
+            <li><span>Voorbeeld_constructie.ifc <span class="s">(3,3 MB)</span></span><span class="warn"><span class="n">3</span>nieuwere versie (gewijzigd op 04-12-2026, 13:38, was 27-11-2026, 14:29)</span><span class="acts"><span class="b">Ander bestand…</span></span></li>
+            <li><span>Voorbeeld_installaties.ifc <span class="s">(12,5 MB)</span></span><span class="bad"><span class="n">4</span>niet gevonden in 2026-014 - Voorbeeldproject</span><span class="acts"><span class="b">Nieuwe locatie…</span><span class="b">Uit project halen</span></span></li>
+          </ul>
+          <div class="row"><span class="n">5</span><span class="b p">Map kiezen</span><span class="b">IFC's kiezen</span></div>
+          <div class="row" style="margin-top:10px"><span class="n">6</span><span class="b p">Project openen</span><span class="b">Annuleren</span></div>
+        </div>
+        <ol class="uitleg">
+          <li><span class="n">1</span><span>De map waar de IFC's bij het opslaan stonden. <b>Kopieer pad</b> en plak het bovenin het bestandsvenster om direct in die map te staan.</span></li>
+          <li><span class="n">2</span><span><b>gevonden</b> (groen): precies hetzelfde bestand als bij het opslaan.</span></li>
+          <li><span class="n">3</span><span><b>nieuwere versie</b> (oranje): het bestand is daarna nog gewijzigd; je ziet de nieuwe en de oude datum. Met <b>Ander bestand…</b> kies je zelf een ander. Een <b>oudere versie</b> dan bij het opslaan staat er in rood.</span></li>
+          <li><span class="n">4</span><span><b>niet gevonden</b> (rood): wijs met <b>Nieuwe locatie…</b> aan waar het nu staat, of open het project zonder dit model met <b>Uit project halen</b>.</span></li>
+          <li><span class="n">5</span><span><b>Map kiezen</b> zoekt alle IFC's zelf op, ook in de submappen; met <b>IFC's kiezen</b> wijs je losse bestanden aan.</span></li>
+          <li><span class="n">6</span><span><b>Project openen</b> laadt de modellen en zet alles terug zoals het was opgeslagen.</span></li>
+        </ol>
+        <figcaption>Voorbeeld van het venster na <b>Project › Project openen</b> (namen en paden zijn verzonnen).</figcaption>
+      </figure>
       <p><b>Uitleg bij de knoppen</b>: ga met de muis op een knop staan; na een korte pauze verschijnt wat hij doet.</p>
       <p><b>Grootte</b>: samen mag je tot 2,5 GB aan IFC's laden. Is een bestand groter dan 500 MB, dan meldt de app dat het eigenlijk te zwaar is: het laden duurt dan lang en niet alles past gevuld. Lever dan liever een lichtere versie aan (per bouwdeel of discipline) of maak een uitsnede met de 3D-box. Is het maximum bereikt, dan staat dat op de knop <b>IFC's laden</b>; je kunt pas weer laden als je een model verwijdert.</p>
       <p><b>IFC-versie</b>: heeft een bestand een andere IFC-versie dan het klantmodel (bijvoorbeeld IFC4 naast IFC2X3), dan vraagt de app of je het toch wilt laden. Laad je meerdere bestanden tegelijk, dan laadt <b>Alle laden</b> dit en alle volgende bestanden met een andere versie zonder het steeds opnieuw te vragen. Je kunt het gewoon positioneren en meten; bij exporteren kies je wat er gebeurt (zie Exporteren).</p>
