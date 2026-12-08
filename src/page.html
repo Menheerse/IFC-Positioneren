@@ -120,6 +120,9 @@ table.ptab tr.ph th { text-align: left; padding: 6px 0 2px; } table.ptab tr.ph b
 .flist .code { font: 500 12.5px/1.2 var(--font-mono); margin-right: 6px; }
 .flist .n { font: 400 12px/1 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .snapl { margin: 0 2px 0 5px; font-size: 13px; }
+.xfold { margin: 8px 0 0; } .xfold > summary { cursor: pointer; font-size: 12.5px; color: var(--muted); padding: 3px 0; } .xfold > summary .n { margin-left: 6px; color: var(--ink2, var(--muted)); font-size: 12px; } .xfold[open] > summary { margin-bottom: 4px; }
+#fileBtn { white-space: nowrap; }
+@media (max-width: 1050px) { header h1 { font-size: 16px; } header h1 .ver { display: none; } .ribtabs button { padding-left: 8px; padding-right: 8px; } }
 .flist .only { padding: 4px 7px; min-height: 26px; font-size: 12px; }
 .check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; } canvas.select { cursor: pointer; }
@@ -470,13 +473,14 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.91, 8 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.91</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.92, 8 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.92</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
       <button type="button" role="tab" data-rib="cut" aria-selected="false" title="Knippen en weergave: 3D-box, doorsnedebox, gevuld, kleuren en doorsnede">Knippen</button>
     </nav>
     <span class="hsp"></span>
+    <label class="btn primary small" id="fileBtn" title="Kies een of meer IFC-bestanden om te laden. Het eerste wordt het klantmodel, de rest zijn losse modellen om te positioneren"><input class="vh" type="file" id="file" multiple><span id="fileLbl">IFC's laden</span></label>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
         <button type="button" role="menuitem" id="newProj" title="Begin opnieuw: alle geladen modellen worden gewist (je krijgt eerst een vraag ter bevestiging)">Nieuw project</button>
@@ -492,7 +496,6 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   <div class="main">
     <div class="stage" id="stage">
       <div class="bar">
-        <label class="btn primary" id="fileBtn" title="Kies een of meer IFC-bestanden om te laden. Het eerste wordt het klantmodel, de rest zijn losse modellen om te positioneren"><input class="vh" type="file" id="file" multiple><span id="fileLbl">IFC's laden</span></label>
         <div class="seg" role="group" aria-label="Bewerken" data-ribg="edit">
           <button type="button" data-mode="select" title="Selecteren: tik een element aan om de gegevens te zien. Met Shift of Ctrl tik je er meer bij" aria-pressed="true">Selecteren</button>
           <button type="button" data-mode="move" title="Verplaatsen: sleep een los model naar een nieuwe plek (in Boven, Voor of Zij)" aria-pressed="false">Verplaatsen</button>
@@ -699,6 +702,9 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <section>
         <h2>Exporteren</h2>
         <p class="sub" id="incnote"></p>
+        <ul id="issues"></ul>
+        <div class="row"><button type="button" class="primary" id="exportAll" title="Voeg alle modellen samen tot één IFC-bestand en download het">Exporteer als één IFC</button><button type="button" id="exportBoxes" title="Exporteer per vastgezette box wat erin of erdoor valt, met de verschuiving van die box. De bestandsnaam begint met de naam van de box.">Exporteer per box</button><button type="button" id="exportLoose" title="Exporteer elk aangevinkt model als een eigen IFC, op zijn nieuwe plek (verplaatsing, draaiing en nieuw nulpunt verwerkt), samen in één zip">Exporteer als losse IFC's</button></div>
+        <details class="xfold" id="zeroFold"><summary>Nulpunt van de export <span class="n" id="zeroSum">niet verschoven (0, 0, 0)</span></summary>
         <div class="fields">
           <label for="z-x">Nieuw nulpunt X (mm)<input type="number" id="z-x" step="1" inputmode="decimal" value="0"></label>
           <label for="z-y">Nieuw nulpunt Y (mm)<input type="number" id="z-y" step="1" inputmode="decimal" value="0"></label>
@@ -707,9 +713,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         </div>
         <div class="row"><button type="button" class="small" id="zeroPick" title="Tik een punt in de tekening dat het nieuwe nulpunt van de export wordt">Kies nulpunt in tekening</button><button type="button" class="small" id="zeroModel" title="Zet het nulpunt op de linksonderhoek van het klantmodel (afgerond op hele meters omlaag). Handig om een model in RD-coördinaten naar 0,0,0 te halen. Hoogtes blijven gelijk.">Model naar 0,0,0</button><button type="button" class="small" id="zeroReset" title="Gebruik weer het nulpunt van het klantmodel">Nulpunt terugzetten</button></div>
         <p class="sub">Het nieuwe nulpunt geef je op in de coördinaten van het klantmodel. In de export ligt dat punt op 0,0,0.</p>
-        <ul id="issues"></ul>
-        <div class="row"><button type="button" class="primary" id="exportAll" title="Voeg alle modellen samen tot één IFC-bestand en download het">Exporteer als één IFC</button><button type="button" id="exportBoxes" title="Exporteer per vastgezette box wat erin of erdoor valt, met de verschuiving van die box. De bestandsnaam begint met de naam van de box.">Exporteer per box</button><button type="button" id="exportLoose" title="Exporteer elk aangevinkt model als een eigen IFC, op zijn nieuwe plek (verplaatsing, draaiing en nieuw nulpunt verwerkt), samen in één zip">Exporteer als losse IFC's</button></div>
-        <p class="sub">Je krijgt een zip met daarin het nieuwe .ifc-bestand. Laad je dat bestand later weer in deze app, dan staan de onderdelen weer los in de lijst en kun je ze opnieuw verplaatsen. Met <b>Exporteer als losse IFC's</b> krijg je elk model als eigen IFC op zijn nieuwe plek, samen in één zip.</p>
+        </details>
+        <details class="xfold"><summary>Uitleg</summary><p class="sub">Je krijgt een zip met daarin het nieuwe .ifc-bestand. Laad je dat bestand later weer in deze app, dan staan de onderdelen weer los in de lijst en kun je ze opnieuw verplaatsen. Met <b>Exporteer als losse IFC's</b> krijg je elk model als eigen IFC op zijn nieuwe plek, samen in één zip.</p></details>
       </section>
       <section id="qtobox">
         <div class="head"><h2>Hoeveelhedenstaat</h2></div>
@@ -732,7 +737,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <div class="qtools"><button type="button" class="small" id="qBig" title="Toon de tabel groot over de tekening, zodat alle kolommen leesbaar zijn">⤢ Tabel vergroten</button><input type="range" id="qSwipe" min="0" max="1000" value="0" aria-label="Schuif de tabel van links naar rechts" title="Schuif de tabel van links naar rechts" hidden></div>
         <div class="qwrap" id="qWrap"><button type="button" class="small qclose" id="qBigX" hidden>✕ Sluiten</button><table class="qt" id="qTable"></table></div>
         <div class="row"><button type="button" class="small" id="qCsv" title="Sla de staat op als opgemaakt Excel-bestand (.xlsx): groepen, subtotalen, totaal, getalnotatie, filter en afdrukinstelling">Exporteer naar Excel</button></div>
-        <p class="sub">Waarden uit de IFC (BaseQuantities / Qto) staan gewoon; <i>≈ cursief</i> is berekend uit de vorm (alleen lengte). Bij Revit komen de hoeveelheden alleen mee als bij het exporteren 'Export base quantities' aan stond. Tik een regel om die elementen te kiezen.</p>
+        <details class="xfold"><summary>Uitleg</summary><p class="sub">Waarden uit de IFC (BaseQuantities / Qto) staan gewoon; <i>≈ cursief</i> is berekend uit de vorm (alleen lengte). Bij Revit komen de hoeveelheden alleen mee als bij het exporteren 'Export base quantities' aan stond. Tik een regel om die elementen te kiezen.</p></details>
       </section>
       <section id="ilsbox">
         <div class="head"><h2>Toets ILS</h2></div>
@@ -741,7 +746,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <div class="row ilsx" role="group" aria-label="Rapport"><button type="button" class="small" data-ilsx="xlsx" title="Toetsrapport als Excel-bestand, met alle elementen die niet voldoen">Excel</button><button type="button" class="small" id="ilsIfc" title="IFC afwijkingen: een IFC met alleen de elementen die niet voldoen (rood) of aandacht vragen (oranje)">IFC afwijkingen</button><button type="button" class="small" id="ilsAll" title="Beide (zip): het Excel-rapport en de IFC afwijkingen samen in één zip (de gekozen blokken, of alles als er niets gekozen is)">Beide (zip)</button></div>
         <p class="sub" id="ilsInfo" aria-live="polite"></p>
         <div class="ilslist" id="ilsList"></div>
-        <p class="sub">Toetst de punten van de BIM basis ILS die uit het IFC-bestand te halen zijn. ✓ voldoet, ! aandachtspunt, ✗ voldoet niet, i ter informatie of handmatig controleren. <b>Klik een blok</b> om precies die elementen te zien én te selecteren: de rest van het model en andere modellen worden tijdelijk verborgen, filters gaan uit en de tekening zoomt erop in. Met <b>Shift+klik</b> (of Ctrl+klik) voeg je blokken toe of haal je ze weg. De gekozen blokken zijn meteen de selectie voor de export (Excel, IFC afwijkingen en Beide (zip)); is er niets gekozen, dan gaan alle regels mee. Klik het enige gekozen blok nogmaals, of tik op <b>Hele model tonen</b>, om alles terug te zetten. Afspraken die per project gelden (naamgeving, wie wat levert) kan de app niet beoordelen. Dit is een geautomatiseerde controle; aan de uitkomst kunnen geen rechten worden ontleend.</p>
+        <details class="xfold"><summary>Uitleg</summary><p class="sub">Toetst de punten van de BIM basis ILS die uit het IFC-bestand te halen zijn. ✓ voldoet, ! aandachtspunt, ✗ voldoet niet, i ter informatie of handmatig controleren. <b>Klik een blok</b> om precies die elementen te zien én te selecteren: de rest van het model en andere modellen worden tijdelijk verborgen, filters gaan uit en de tekening zoomt erop in. Met <b>Shift+klik</b> (of Ctrl+klik) voeg je blokken toe of haal je ze weg. De gekozen blokken zijn meteen de selectie voor de export (Excel, IFC afwijkingen en Beide (zip)); is er niets gekozen, dan gaan alle regels mee. Klik het enige gekozen blok nogmaals, of tik op <b>Hele model tonen</b>, om alles terug te zetten. Afspraken die per project gelden (naamgeving, wie wat levert) kan de app niet beoordelen. Dit is een geautomatiseerde controle; aan de uitkomst kunnen geen rechten worden ontleend.</p></details>
       </section>
     </div>
   </div>
@@ -749,7 +754,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.91 · 08-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.92 · 08-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -765,7 +770,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>Zet de losse modellen (of losse elementen) op hun plek en exporteer.</li>
       </ol>
       <p>De app opent met twee voorbeeldmodellen om mee te oefenen. Ze verdwijnen zodra je eigen bestanden laadt. Met <b>Nieuw project</b> begin je leeg. Je bestanden blijven op je eigen apparaat; de app stuurt niets door.</p>
-      <p><b>Het scherm</b>: bovenin het logo, de titel, de tabbladen <b>Bewerken</b>, <b>Meten</b> en <b>Knippen</b> en rechts de menu’s <b>Project</b> (Nieuw project, Project openen, Project opslaan) en <b>Help</b>. Links de tekening met daarboven de werkbalk: altijd IFC’s laden en het menu <b>Snap</b>, plus de knoppen van het gekozen tabblad. <b>Bewerken</b>: Selecteren, Verplaatsen, Punt op punt en Uitlijnen. <b>Meten</b>: Meten en Coördinaat. <b>Knippen</b>: 3D-box, Doorsnedebox, Gevuld, Kleuren en Doorsnede. Het tabblad springt vanzelf mee als de app een functie kiest (bijvoorbeeld de 3D-box bij het bewerken van een vastgezette box). De snappunten gelden in alle tabbladen. Rechtsboven in de tekening kies je het aanzicht (Boven, Voor, Zij, 3D), Zoom venster, Alles in beeld (icoon met vier hoeken) en Pan (icoon met vier pijlen). Onder de tekening staat één statusregel met uitleg bij de gekozen functie; meldingen verschijnen kort rechtsonder in de tekening (tik op de statusregel om de laatste melding nog eens te zien). Rechts staan de panelen als tabbladen: <b>Modellen</b> (met bovenaan een zoekveld dat de lijst filtert op naam, IFC-versie of discipline; meerdere woorden moeten allemaal voorkomen, het kruisje aan het eind of Escape wist het zoekveld; de tekening en de export veranderen daar niet door, en met de positie van het gekozen model), <b>Boom</b>, <b>Element</b>, <b>Filter</b>, <b>Box</b> (uitsnede met 3D-box) en <b>Export</b>; de app onthoudt welk tabblad open was en springt vanzelf naar het juiste tabblad als je bijvoorbeeld een element kiest. Op een smal scherm loopt de werkbalk door over meer regels.</p>
+      <p><b>Het scherm</b>: bovenin het logo, de titel, de tabbladen <b>Bewerken</b>, <b>Meten</b> en <b>Knippen</b> en rechts <b>IFC's laden</b>, het menu <b>Project</b> (Nieuw project, Project openen, Project opslaan) en <b>Help</b>. Links de tekening met daarboven de werkbalk met de knoppen van het gekozen tabblad en het menu <b>Snappen</b>. <b>Bewerken</b>: Selecteren, Verplaatsen, Punt op punt en Uitlijnen. <b>Meten</b>: Meten en Coördinaat. <b>Knippen</b>: 3D-box, Doorsnedebox, Gevuld, Kleuren en Doorsnede; rechts verschijnt dan het paneel van de 3D-box (aan/uit, vastgezette boxen). Het tabblad springt vanzelf mee als de app een functie kiest (bijvoorbeeld de 3D-box bij het bewerken van een vastgezette box). De snappunten gelden in alle tabbladen. Rechtsboven in de tekening kies je het aanzicht (Boven, Voor, Zij, 3D), Zoom venster, Alles in beeld (icoon met vier hoeken) en Pannen. Onder de tekening staat één statusregel met uitleg bij de gekozen functie; meldingen verschijnen kort rechtsonder in de tekening (tik op de statusregel om de laatste melding nog eens te zien). Rechts staan de panelen als tabbladen: <b>Modellen</b> (met bovenaan een zoekveld dat de lijst filtert op naam, IFC-versie of discipline; meerdere woorden moeten allemaal voorkomen, het kruisje aan het eind of Escape wist het zoekveld; de tekening en de export veranderen daar niet door, en met de positie van het gekozen model), <b>Element</b>, <b>Filter</b>, <b>Staat</b>, <b>Toets</b> en <b>Export</b> (de hoofdknop staat bovenaan; het nulpunt van de export en de uitleg zijn in te klappen); de app onthoudt welk tabblad open was en springt vanzelf naar het juiste tabblad als je bijvoorbeeld een element kiest. Op een smal scherm loopt de werkbalk door over meer regels.</p>
       <p><b>Project opslaan en openen</b>: met <b>Project opslaan</b> (menu Project, rechtsboven) bewaar je je werk als klein bestand (.ifcpos; in claude.ai .ifcpos.json, omdat daar alleen bekende bestandstypen gedownload mogen worden). Daarin staan welke IFC's erbij horen (naam, grootte en een vingerafdruk van de inhoud), welk het klantmodel is, de posities, draaiingen en kopieën, de verplaatste en verborgen elementen, het nulpunt, de 3D-box, de doorsnede, de filters en het aanzicht. Je kunt er de Windows-map met de IFC's bij zetten, per model het volledige pad naar het bestand (bijv. <i>C:\ownCloud\BIM\Projecten\…\model.ifc</i>; in Verkenner: Shift + rechtsklik › Kopiëren als pad) en een opmerking. Bij openen staat het pad per bestand erbij met <b>Kopieer pad</b>: plak het in het veld Bestandsnaam van het bestandsvenster en je opent precies dat bestand. De IFC's zelf zitten er niet in. Met <b>Project openen</b> kies je het .ifcpos-bestand; daarna zie je welke IFC's nodig zijn en in welke map ze stonden (met <b>Kopieer pad</b> plak je die map in het bestandsvenster). Selecteer de IFC's, gerust de hele map: de app herkent ze aan de vingerafdruk, of anders aan de naam, en zet alles terug. Is een IFC sinds het opslaan gewijzigd, dan meldt de app dat, met de wijzigingsdatum: een <b>nieuwere versie</b> (met de oude en nieuwe datum) of, als waarschuwing in rood, een <b>oudere versie</b> dan bij het opslaan (bijvoorbeeld als je per ongeluk een oud bestand kiest). Bij projecten die vóór versie 4.9 zijn opgeslagen is de oude datum niet bekend; dan staat er alleen 'gewijzigd'; ontbreekt er een, dan wordt dat model overgeslagen. Een browser mag geen bestanden openen via een getypt pad. Daarom kun je in Chrome of Edge de <b>map koppelen</b> (bij Project opslaan, of met <b>Map kiezen</b> bij openen): de app onthoudt die map in deze browser en laadt de IFC's bij het openen van het project automatisch (de browser vraagt soms één klik toestemming). Alle submappen worden doorzocht. Staat een IFC er niet meer, dan meldt de app dat in rood en kun je per bestand een <b>Nieuwe locatie…</b> aanwijzen of het <b>Uit project halen</b>; bij de volgende keer opslaan hoort het er dan niet meer bij. Map koppelen werkt alleen als je de app los opent (GitHub Pages), niet in het ingesloten venster van claude.ai. Daar gebruik je bij openen <b>Map kiezen (met submappen)</b>: kies de projectmap (bijv. <i>Projecten\2026-014</i>) en de app zoekt de IFC's zelf op in die map en alle submappen. De browser vraagt dan of je de bestanden wilt 'uploaden'; er gaat niets naar internet, alles blijft op je computer. Dit onthoudt de map niet, dus dat doe je bij elk openen.</p>
       <figure class="hfig" aria-label="Voorbeeld: het venster Project openen">
         <div class="mock" aria-hidden="true">
@@ -2087,10 +2092,12 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { S.view = b.dataset.view; S.snap = null; S.align = null; S.mark = null; if (S.view === '3d') { if (S.meas && !(S.meas.b && S.meas.a.snapped && S.meas.b.snapped)) S.meas = null; if (S.mode === 'zero') S.mode = 'pan'; } renderHint(); renderMeas(); fit(); }));
   /* tabbladen in de header: Bewerken, Meten, Knippen; elk toont zijn eigen knoppen in de werkbalk */
   const RIB = { edit: ['select', 'move', 'snap', 'align'], meas: ['measure', 'coord'], cut: ['box'] };
-  let ribTab = 'edit', ribMode = null, ribEdit = 'move';
+  let ribTab = 'edit', ribMode = null, ribEdit = 'select';
   try { const t = localStorage.getItem('ifcpos.rib'); if (RIB[t]) ribTab = t; } catch (e) {}
+  let ribSide = null;   // zijpaneel volgt de werkbalk (Knippen toont het 3D-box-paneel)
   function ribShow(t) {
     ribTab = t; try { localStorage.setItem('ifcpos.rib', t); } catch (e) {}
+    if (ribSide) ribSide(t);
     document.querySelectorAll('[data-rib]').forEach(b => b.setAttribute('aria-selected', b.dataset.rib === t));
     document.querySelectorAll('[data-ribg]').forEach(g => g.classList.toggle('ribon', g.dataset.ribg === t));
   }
@@ -2147,9 +2154,11 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   $('projSave').addEventListener('click', () => { $('pmenu').open = false; });
   $('projFile').addEventListener('change', () => { $('pmenu').open = false; });
   function syncZero() {
-    if (S.coords && S.coords.length && typeof renderCoords === 'function') renderCoords(); ['z-x', 'z-y', 'z-z'].forEach((id, k) => { $(id).value = r1(S.zero.p[k]); }); $('z-rot').value = S.zero.rot; }
-  ['z-x', 'z-y', 'z-z'].forEach((id, k) => $(id).addEventListener('input', () => { S.zero.p[k] = num(id); requestDraw(); }));
-  $('z-rot').addEventListener('input', () => { S.zero.rot = num('z-rot'); requestDraw(); });
+    if (S.coords && S.coords.length && typeof renderCoords === 'function') renderCoords(); ['z-x', 'z-y', 'z-z'].forEach((id, k) => { $(id).value = r1(S.zero.p[k]); }); $('z-rot').value = S.zero.rot; zeroSumSync(); }
+  // samenvatting van het nulpunt boven de ingeklapte velden; afwijkend nulpunt: velden open
+  function zeroSumSync() { const z = S.zero, off = z.p.some(v => Math.abs(v) > 0.05) || Math.abs(z.rot) > 1e-6; $('zeroSum').textContent = off ? `${z.p.map(v => r1(v).toLocaleString('nl-NL')).join(', ')} mm${z.rot ? ` · ${z.rot}°` : ''}` : 'niet verschoven (0, 0, 0)'; if (off) $('zeroFold').open = true; }
+  ['z-x', 'z-y', 'z-z'].forEach((id, k) => $(id).addEventListener('input', () => { S.zero.p[k] = num(id); zeroSumSync(); requestDraw(); }));
+  $('z-rot').addEventListener('input', () => { S.zero.rot = num('z-rot'); zeroSumSync(); requestDraw(); });
   $('zeroPick').addEventListener('click', () => { S.mode = 'zero'; S.snap = null; renderHint(); requestDraw(); cv.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
   $('zeroModel').addEventListener('click', () => {
     const md = S.models.find(isBase) || S.models[0];
@@ -3614,7 +3623,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   function boxInfo() {
     { const E = S.boxes[S.boxEdit]; if (E && S.box.on) { E.min = S.box.min.slice(); E.max = S.box.max.slice(); boxRowInfo(S.boxEdit); } }   // vastgezette box in bewerking volgt de 3D-box
     clearTimeout(boxTimer); if (typeof qtoSoon === 'function') qtoSoon();
-    { const b = $('boxPin'); if (b) { b.disabled = !S.box.on; b.title = S.box.on ? 'Zet de huidige 3D-box vast onder deze naam' : 'Zet eerst de 3D-box aan (bovenaan dit tabblad of bij Knippen)'; } }
+    { const b = $('boxPin'); if (b) { b.disabled = !S.box.on; b.title = S.box.on ? 'Zet de huidige 3D-box vast onder deze naam' : 'Zet eerst de 3D-box aan (bovenaan dit paneel)'; } }
     if (!S.box.on) { $('boxinfo').textContent = ''; return; }
     boxTimer = setTimeout(() => {
       const inc = included(); let hit = 0, total = 0, busy = false;
@@ -3719,7 +3728,12 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   }
   sections.forEach(sec => { sec._fold = closed => { if (!closed) showTab(tabOf(sec)); }; });
   function showSec(sec) { const side = sec.closest('.side'); if (!side) return; const top = sec.getBoundingClientRect().top - side.getBoundingClientRect().top + side.scrollTop - $('tabs').offsetHeight - 6; side.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); }
-  showTab(curTab);
+  // het 3D-box-paneel heeft geen eigen tabblad: het hoort bij Knippen in de werkbalk
+  const BOXTAB = TABS.findIndex(([n]) => n === 'Box'); tabBtns[BOXTAB].hidden = true;
+  let tabBeforeBox = curTab === BOXTAB ? 0 : curTab;
+  ribSide = t => { if (t === 'cut') { if (curTab !== BOXTAB) tabBeforeBox = curTab; showTab(BOXTAB); } else if (curTab === BOXTAB) showTab(tabBeforeBox); };
+  if (curTab === BOXTAB && ribTab !== 'cut') curTab = 0;
+  showTab(curTab); if (ribTab === 'cut') ribSide('cut');
   // een paneel dat je nodig hebt komt vanzelf voor
   const openSec = el => { const s = el && el.closest('.side > section'); if (!s) return; const k = tabOf(s); if (k !== curTab) showTab(k); else if (TABS[k][1].length > 1) setTimeout(() => showSec(s), 0); };
 
@@ -4494,7 +4508,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     try {
       if (RP.on) { await rpRun(); return; }
       const scope = qtoScope(), g1 = $('qGroup').value, g2 = $('qSub').value;
-      if (S.box.on === false && $('qScope').value === 'box') { $('qInfo').textContent = 'De 3D-box staat uit. Zet de box aan (Doorsnedebox of tabblad Box), of kies een ander bereik.'; $('qTable').innerHTML = ''; return; }
+      if (S.box.on === false && $('qScope').value === 'box') { $('qInfo').textContent = 'De 3D-box staat uit. Zet de box aan (Knippen › 3D-box), of kies een ander bereik.'; $('qTable').innerHTML = ''; return; }
       let total = 0; for (const [, l] of scope) total += l.length;
       $('qInfo').textContent = total ? `${total.toLocaleString('nl-NL')} elementen worden geteld…` : 'Geen elementen in dit bereik.';
       const need = new Set([g1, g2]);
@@ -4802,7 +4816,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   }
   async function rpRun() {
     let scope = qtoScope(); const cols = RP.cols, keys = cols.map(c => c.k);
-    if (S.box.on === false && $('qScope').value === 'box') { $('qInfo').textContent = 'De 3D-box staat uit. Zet de box aan (Doorsnedebox of tabblad Box), of kies een ander bereik.'; $('qTable').innerHTML = ''; return; }
+    if (S.box.on === false && $('qScope').value === 'box') { $('qInfo').textContent = 'De 3D-box staat uit. Zet de box aan (Knippen › 3D-box), of kies een ander bereik.'; $('qTable').innerHTML = ''; return; }
     if (!cols.length) { $('qInfo').textContent = 'Kies eerst kolommen.'; $('qTable').innerHTML = ''; QT.rp = null; return; }
     let total = 0; for (const [, l] of scope) total += l.length;
     $('qInfo').textContent = total ? `${total.toLocaleString('nl-NL')} elementen worden gelezen…` : 'Geen elementen in dit bereik.';
