@@ -1267,6 +1267,13 @@ const IFC = (() => {
     // hun plaatsing hangt dan (via PlacementRelTo) onder de plaatsing van dat object
     const plDrop = new Set();
     for (const id of R) { const e = entity(m, id); if (e && e.args.length > 5) { const pl = ref(e.args[5]); if (pl) plDrop.add(pl); } }
+    // een plaatsing die ook door een bouwlaag/ruimte of een meegaand object wordt gebruikt, is gedeeld (bijv. een raster of
+    // proxy die rechtstreeks de plaatsing van de bouwlaag gebruikt): daaronder valt niets automatisch weg
+    if (plDrop.size) for (const id of m.rootedIds) {
+      if (R.has(id)) continue;
+      const e = entity(m, id); if (!e || e.args.length <= 5) continue;
+      const pl = ref(e.args[5]); if (pl) plDrop.delete(pl);
+    }
     if (plDrop.size) {
       const memo = new Map(), SPATIAL = /^IFC(SITE|BUILDING|BUILDINGSTOREY|SPACE|PROJECT)$/;
       const under = start => {
@@ -1283,6 +1290,7 @@ const IFC = (() => {
       for (const id of m.rootedIds) {
         if (R.has(id)) continue;
         const e = entity(m, id); if (!e || e.args.length <= 5 || SPATIAL.test(e.type)) continue;
+        if (e.args.length > 6 && ref(e.args[6])) continue;   // heeft een eigen vorm: blijft
         const pl = ref(e.args[5]); if (pl && typeIs(m, pl, 'IFCLOCALPLACEMENT') && under(pl)) R.add(id);
       }
     }
