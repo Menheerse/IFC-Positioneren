@@ -111,7 +111,7 @@ table.ptab tr.ph th { text-align: left; padding: 6px 0 2px; } table.ptab tr.ph b
 #elbox h2 + .fields { margin-top: 2px; }
 #elboxform label[for="eb-mode"] { grid-column: 1 / -1; }
 .flist { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; border: 1px solid var(--line); border-radius: 5px; }
-.flist li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--faint); }
+.flist li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--faint); }
 .flist li:last-child { border-bottom: 0; }
 .flist li.sys { display: block; padding: 6px 8px 3px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--faint); }
 .flist li.empty { display: block; color: var(--muted); font-size: 13px; }
@@ -119,6 +119,7 @@ table.ptab tr.ph th { text-align: left; padding: 6px 0 2px; } table.ptab tr.ph b
 .flist label { font-size: 13.5px; overflow-wrap: anywhere; cursor: pointer; }
 .flist .code { font: 500 12.5px/1.2 var(--font-mono); margin-right: 6px; }
 .flist .n { font: 400 12px/1 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.snapl { margin: 0 2px 0 5px; font-size: 13px; }
 .flist .only { padding: 4px 7px; min-height: 26px; font-size: 12px; }
 .check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; } canvas.select { cursor: pointer; }
@@ -332,7 +333,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 .side .fold { display: none !important; }
 .side > section.closed { display: none !important; }
 .head h2 { cursor: default; }
-.card .acts { gap: 6px; align-items: center; }
+.card .acts { gap: 6px; align-items: center; } .card .acts .inc { margin-right: auto; }
 .card .pin { padding: 3px 7px; display: inline-flex; align-items: center; color: var(--muted); }
 .card .pin svg { transform: rotate(35deg); transition: transform .15s; }
 .card .pin[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
@@ -344,7 +345,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 .disclaimer { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; background: var(--faint); }
 .status .disc-note { flex: none; color: var(--muted); font-size: 11.5px; cursor: pointer; border: 0; background: none; padding: 0; min-height: 0; text-decoration: underline dotted; }
 
-.qbar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; } .qbar label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); } .qbar select { width: 100%; font-size: 12.5px; min-height: 32px; }
+.qbar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .qbar > label:first-child { grid-column: 1 / -1; } .qbar label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); } .qbar select { width: 100%; font-size: 12.5px; min-height: 32px; }
 .tby label { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); flex: 1; } .tby select { flex: 1; min-height: 30px; font-size: 12.5px; }
 .qwrap { overflow: auto; max-height: 52vh; border: 1px solid var(--line); border-radius: 6px; scrollbar-width: auto; }
 .qwrap::-webkit-scrollbar { height: 12px; width: 12px; } .qwrap::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--navy, #0E2F45) 45%, transparent); border-radius: 6px; } .qwrap::-webkit-scrollbar-track { background: var(--faint); }
@@ -361,6 +362,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 .qt tr.g td { font-weight: 600; background: var(--faint); cursor: pointer; } .qt tr.s td:first-child { padding-left: 18px; } .qt tr.s { cursor: pointer; }
 .qt tr.s:hover td, .qt tr.g:hover td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .qt tr.tot td { font-weight: 700; border-top: 2px solid var(--line); }
+.ilsx { flex-wrap: nowrap; gap: 5px; } .ilsx button { white-space: nowrap; } .ilsx button:disabled { opacity: .45; cursor: not-allowed; }
 .ilsbar { grid-template-columns: 1fr; } .ilsbt { display: flex; flex-direction: column; gap: 4px; } .ilsr.click { cursor: pointer; user-select: none; } .ilsr.click:hover { background: var(--tint2); } .ilsr.on { background: var(--tint); box-shadow: inset 0 0 0 2px var(--navy); } .ilsx1 { display: inline-flex; gap: 3px; align-items: center; font-size: 11.5px; white-space: nowrap; color: var(--muted); } .ilsr button[aria-pressed="true"] { background: var(--ink); color: var(--panel); } .ilssw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); } .ilsg { font-weight: 700; font-size: 12.5px; margin: 8px 0 0; padding-top: 4px; border-top: 1px solid var(--line); } .ilsx { align-items: center; } .ilsbar select { max-width: 100%; }
 .ilslist { display: grid; gap: 4px; margin: 6px 0; }
 .ilsr { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; align-items: start; border: 1px solid var(--faint); border-left: 4px solid var(--line); border-radius: 5px; padding: 6px 8px; font-size: 12.5px; }
@@ -377,13 +379,6 @@ header h1 { font-size: 20px; white-space: nowrap; }
 .qt tr.st td { font-weight: 600; border-top: 1px solid var(--line); } .qt tr.st { cursor: pointer; } .qt tr.st:hover td { background: color-mix(in srgb, var(--accent) 12%, transparent); } .rpc button { min-height: 26px; padding: 2px 7px; font-size: 12px; } .rpc select[hidden] { display: none; }
 .rptpl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .rptpl select, .rptpl input { font-size: 12.5px; min-height: 30px; } .rptpl input { width: 130px; }
 #rpdlg .dlgbox { max-width: 640px; max-height: calc(100vh - 32px); }
-.rpfil { display: grid; gap: 4px; margin: 0 0 8px; } .rpfil > button { justify-self: start; }
-.rpf { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: 12.5px; border: 1px solid var(--faint); border-left: 3px solid var(--accent); border-radius: 5px; padding: 3px 4px 3px 8px; }
-.rpf select { font-size: 12px; min-height: 28px; } .rpf select[data-fc] { flex: 1 1 0; min-width: 0; width: 0; } .rpf select[data-fx] { flex: 0 0 auto; width: auto; } .rpf button { min-height: 26px; padding: 2px 7px; font-size: 12px; }
-.rpf details { flex: 1 0 100%; min-width: 0; max-width: 100%; } .rpf { min-width: 0; overflow: hidden; } .rpf summary { cursor: pointer; color: var(--muted); padding: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rpf input[type=search] { width: 100%; font-size: 12.5px; min-height: 28px; margin: 3px 0; } .rpfl { max-height: 200px; overflow: auto; display: grid; gap: 1px; } .rpfl label { display: flex; gap: 5px; align-items: center; font-size: 12.5px; } .rpfl label[hidden] { display: none; }
-.rpfl .tag { font-size: 10.5px; border: 1px solid var(--line); border-radius: 3px; padding: 0 3px; } .rpfl .tag.bad { color: var(--bad, #b42318); border-color: currentColor; }
-.solbox { font-size: 12.5px; margin-top: 6px; } .solbox summary { cursor: pointer; color: var(--muted); } .solc { display: flex; gap: 6px; align-items: center; padding: 1px 0; } .solc .n { color: var(--muted); font-size: 11.5px; } .solc button { min-height: 22px; padding: 0 6px; }
 .rplist { overflow: auto; max-height: 58vh; border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 13px; }
 .rplist details { border-bottom: 1px solid var(--faint); } .rplist summary { cursor: pointer; padding: 6px 0; font-weight: 600; } .rplist summary .n { color: var(--muted); font-weight: 400; }
 .rplist label { display: flex; gap: 6px; align-items: baseline; padding: 3px 0 3px 14px; cursor: pointer; } .rplist label .n { color: var(--muted); font-size: 11.5px; margin-left: auto; white-space: nowrap; }
@@ -475,7 +470,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.90, 8 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.90</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.91, 8 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.91</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -499,8 +494,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <div class="bar">
         <label class="btn primary" id="fileBtn" title="Kies een of meer IFC-bestanden om te laden. Het eerste wordt het klantmodel, de rest zijn losse modellen om te positioneren"><input class="vh" type="file" id="file" multiple><span id="fileLbl">IFC's laden</span></label>
         <div class="seg" role="group" aria-label="Bewerken" data-ribg="edit">
-          <button type="button" data-mode="select" title="Selecteren: tik een element aan om de gegevens te zien. Met Shift of Ctrl tik je er meer bij" aria-pressed="false">Selecteren</button>
-          <button type="button" data-mode="move" title="Verplaatsen: sleep een los model naar een nieuwe plek (in Boven, Voor of Zij)" aria-pressed="true">Verplaatsen</button>
+          <button type="button" data-mode="select" title="Selecteren: tik een element aan om de gegevens te zien. Met Shift of Ctrl tik je er meer bij" aria-pressed="true">Selecteren</button>
+          <button type="button" data-mode="move" title="Verplaatsen: sleep een los model naar een nieuwe plek (in Boven, Voor of Zij)" aria-pressed="false">Verplaatsen</button>
           <button type="button" data-mode="snap" title="Punt op punt: tik een punt op het losse model en dan het doelpunt; het model springt erheen" aria-pressed="false">Punt op punt</button>
           <button type="button" data-mode="align" title="Uitlijnen: lijn een rand van het losse model uit op een rand van het klantmodel" aria-pressed="false">Uitlijnen</button>
           <button type="button" id="locateBar" title="Ligging bepalen: lees uit de IFC's waar het klantmodel en het gekozen model liggen (georeferentie, site en gebouw, gelijke stramienen) en zet het model desgewenst op die plek">Ligging bepalen…</button>
@@ -518,7 +513,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
           <button type="button" id="colBtn" aria-pressed="true" title="Kleuren en doorzichtigheid uit de IFC tonen (anders één kleur per model)">Kleuren</button>
           <button type="button" id="cutBtn" title="Doorsnede: snijd het beeld door met een vlak in X, Y of Z om binnenin te kijken (alleen weergave)" aria-pressed="false">Doorsnede</button>
         </div>
-        <details class="snapmenu" id="snapmenu"><summary class="btn" title="Snap: kies waarop de app vastklikt bij meten, punt op punt en uitlijnen" aria-label="Snap"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 7h4M14 7h4" stroke="currentColor" stroke-width="1.8"/></svg><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+        <details class="snapmenu" id="snapmenu"><summary class="btn" title="Snap: kies waarop de app vastklikt bij meten, punt op punt en uitlijnen" aria-label="Snappen"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 7h4M14 7h4" stroke="currentColor" stroke-width="1.8"/></svg><span class="snapl">Snappen</span><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
           <div class="menu"><div class="seg" role="group" aria-label="Snappen op">
             <button type="button" class="small" data-kind="end" title="Snappen op eindpunten van lijnen" aria-pressed="true">Eindpunt</button>
             <button type="button" class="small" data-kind="mid" title="Snappen op het midden van lijnen" aria-pressed="true">Midden</button>
@@ -541,7 +536,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
           <button type="button" class="primary" id="allShow" hidden title="Alles weer tonen: haalt het filter van de Toets of de boom weg, toont verborgen elementen en modellen, zet de filters uit en heft de selectie op">Alles tonen</button>
           <button type="button" id="zoomwin" title="Zoom venster: trek een rechthoek om het deel waarop je wilt inzoomen" aria-pressed="false">Zoom venster</button>
           <button type="button" class="ib" id="fit" aria-label="Alles in beeld" title="Zoom zo dat alle zichtbare modellen in beeld passen"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="vh">Alles in beeld</span></button>
-          <button type="button" class="ib" data-mode="pan" aria-label="Pan" title="Pannen: sleep om het beeld te verschuiven (kan ook altijd met de middelste muisknop)" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="vh">Pan</span></button>
+          <button type="button" class="ib" data-mode="pan" aria-label="Pannen" title="Pannen: sleep om het beeld te verschuiven (kan ook altijd met de middelste muisknop)" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="vh">Pan</span><span class="snapl">Pannen</span></button>
         </div>
         <div class="toast" id="toast" role="status" aria-live="polite"><span id="msg"></span><button type="button" class="tx" id="toastX" aria-label="Melding sluiten" title="Melding sluiten">×</button></div>
       </div>
@@ -663,7 +658,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       </section>
 
       <section>
-        <div class="head"><h2>Filter</h2><button type="button" class="small" id="fReset" title="Zet alle filters uit: alles weer zichtbaar">Alles tonen</button></div>
+        <div class="head"><h2>Filter</h2><button type="button" class="small" id="fReset" title="Zet alle filters uit (elementtype, classificatie en systeem) en toon verborgen elementen weer">Filter wissen</button></div>
         <div class="seg ftabs" role="group" aria-label="Filteren op">
           <button type="button" class="small" data-ftab="type" title="Filter op IFC-elementtype (zoals wand, kolom, leiding)" aria-pressed="true">Elementtype</button>
           <button type="button" class="small" data-ftab="class" title="Filter op classificatiecode (zoals NL-SfB)" aria-pressed="false">Classificatie</button>
@@ -729,11 +724,9 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         </div>
         <div id="rpBox" hidden>
           <div class="rpcols" id="rpCols"></div>
-          <div class="row"><button type="button" class="small" id="rpAdd" title="Kies eigenschappen uit de IFC als kolom">+ Kolommen kiezen…</button><label class="check" id="rpItemsRow" title="Aan: elk element op een eigen regel, met kop en subtotaal per groep. Uit: één regel per groep."><input type="checkbox" id="rpItems"> Elke regel tonen</label><label class="check" id="rpFlatRow" title="Eén regel per combinatie van alle groepeerkolommen, zonder tussenkoppen en subtotalen (zoals een uittrekstaat in Solibri)"><input type="checkbox" id="rpFlat"> Platte lijst</label></div>
+          <div class="row"><button type="button" class="small" id="rpAdd" title="Kies eigenschappen uit de IFC als kolom">+ Kolommen kiezen…</button><label class="check" id="rpItemsRow" title="Aan: elk element op een eigen regel, met kop en subtotaal per groep. Uit: één regel per groep."><input type="checkbox" id="rpItems"> Elke regel tonen</label><label class="check" id="rpFlatRow" title="Eén regel per combinatie van alle groepeerkolommen, zonder tussenkoppen en subtotalen"><input type="checkbox" id="rpFlat"> Platte lijst</label></div>
           <div class="rptpl"><select id="rpTpl" title="Laad een bewaard sjabloon met kolommen"><option value="">Sjabloon laden…</option></select><button type="button" class="small" id="rpDel" title="Verwijder het gekozen sjabloon">Verwijder</button><input type="text" id="rpName" placeholder="Naam sjabloon" aria-label="Naam sjabloon"><button type="button" class="small" id="rpSave" title="Bewaar deze kolommen als sjabloon (in deze browser), om ze bij een ander project te gebruiken">Bewaar</button></div>
-          <div class="rpfil" id="rpFil"></div>
-          <div class="rptpl"><button type="button" class="small" id="rpExp" title="Sla je sjablonen op als bestand, om ze te delen of op een andere computer te gebruiken">Exporteer sjablonen</button><label class="btn small" style="display:inline-flex" title="Lees sjablonen uit een eerder geëxporteerd bestand; bestaande sjablonen met dezelfde naam worden vervangen"><input class="vh" type="file" id="rpImp" accept=".json,application/json">Importeer sjablonen</label><label class="btn small" style="display:inline-flex" title="Lees Solibri-uittrekstaten (.ito) en -classificaties (.classification, of de Excel-export van de regels: …_Rules.xlsx) in; je mag er meerdere tegelijk kiezen. Een ITO wordt een sjabloon met dezelfde kolommen, groepering en selectie."><input class="vh" type="file" id="solImp" multiple accept=".ito,.classification,.xlsx">Solibri importeren…</label></div>
-          <details class="solbox" id="solBox"><summary>Solibri-classificaties</summary><div id="solList"></div></details>
+          <div class="rptpl"><button type="button" class="small" id="rpExp" title="Sla je sjablonen op als bestand, om ze te delen of op een andere computer te gebruiken">Exporteer sjablonen</button><label class="btn small" style="display:inline-flex" title="Lees sjablonen uit een eerder geëxporteerd bestand; bestaande sjablonen met dezelfde naam worden vervangen"><input class="vh" type="file" id="rpImp" accept=".json,application/json">Importeer sjablonen</label></div>
         </div>
         <p class="sub" id="qInfo" aria-live="polite"></p>
         <div class="qtools"><button type="button" class="small" id="qBig" title="Toon de tabel groot over de tekening, zodat alle kolommen leesbaar zijn">⤢ Tabel vergroten</button><input type="range" id="qSwipe" min="0" max="1000" value="0" aria-label="Schuif de tabel van links naar rechts" title="Schuif de tabel van links naar rechts" hidden></div>
@@ -745,10 +738,10 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <div class="head"><h2>Toets ILS</h2></div>
         <div class="qbar ilsbar"><label>Toetsen op<select id="ilsMethod" title="Waarop het model wordt getoetst"><option value="basis">BIM basis ILS (versie 2)</option><option value="oe">ILS De Nijs bouw en ontwikkeling (IFC2x3 TC1)</option><option value="ids">IDS inladen…</option></select></label><div id="idsRow" class="row" hidden style="align-items:center"><span class="sub" id="idsName">Nog geen IDS geladen.</span><button type="button" class="small" id="idsPick" title="Kies een IDS-bestand (.ids of .xml, buildingSMART Information Delivery Specification)">IDS-bestand kiezen…</button><input type="file" id="idsFile" accept=".ids,.xml" hidden></div><label id="ilsPhaseL" hidden>Fase<select id="ilsPhase" title="Welke fase van de ILS; per fase gelden de eisen die in het document bij die fase zijn aangevinkt"><option value="VO">VO – Voorontwerp</option><option value="DO">DO – Definitief ontwerp</option><option value="TO">TO – Technisch ontwerp (bestek)</option><option value="UO">UO – Uitvoeringsgereed ontwerp</option></select></label><label>Model<select id="ilsModel" title="Welk model wordt getoetst"></select></label></div>
         <div class="row"><button type="button" class="small primary" id="ilsRun" title="Toets het gekozen model aan de BIM basis ILS (versie 2)">Toets uitvoeren</button></div>
-        <div class="row ilsx"><span class="sub">Rapport:</span><button type="button" class="small" data-ilsx="xlsx" title="Toetsrapport als Excel-bestand, met alle elementen die niet voldoen">Excel</button><button type="button" class="small" id="ilsAll" title="Excel-rapport en IFC afwijkingen samen in één zip (de gekozen blokken, of alles als er niets gekozen is)">Excel + IFC compleet</button><button type="button" class="small" id="ilsIfc" title="Exporteer een IFC met alleen de elementen die niet voldoen (rood) of aandacht vragen (oranje)">IFC afwijkingen</button></div>
+        <div class="row ilsx" role="group" aria-label="Rapport"><button type="button" class="small" data-ilsx="xlsx" title="Toetsrapport als Excel-bestand, met alle elementen die niet voldoen">Excel</button><button type="button" class="small" id="ilsIfc" title="IFC afwijkingen: een IFC met alleen de elementen die niet voldoen (rood) of aandacht vragen (oranje)">IFC afwijkingen</button><button type="button" class="small" id="ilsAll" title="Beide (zip): het Excel-rapport en de IFC afwijkingen samen in één zip (de gekozen blokken, of alles als er niets gekozen is)">Beide (zip)</button></div>
         <p class="sub" id="ilsInfo" aria-live="polite"></p>
         <div class="ilslist" id="ilsList"></div>
-        <p class="sub">Toetst de punten van de BIM basis ILS die uit het IFC-bestand te halen zijn. ✓ voldoet, ! aandachtspunt, ✗ voldoet niet, i ter informatie of handmatig controleren. <b>Klik een blok</b> om precies die elementen te zien én te selecteren: de rest van het model en andere modellen worden tijdelijk verborgen, filters gaan uit en de tekening zoomt erop in. Met <b>Shift+klik</b> (of Ctrl+klik) voeg je blokken toe of haal je ze weg. De gekozen blokken zijn meteen de selectie voor de export (Excel, IFC afwijkingen en Excel + IFC compleet); is er niets gekozen, dan gaan alle regels mee. Klik het enige gekozen blok nogmaals, of tik op <b>Hele model tonen</b>, om alles terug te zetten. Afspraken die per project gelden (naamgeving, wie wat levert) kan de app niet beoordelen. Dit is een geautomatiseerde controle; aan de uitkomst kunnen geen rechten worden ontleend.</p>
+        <p class="sub">Toetst de punten van de BIM basis ILS die uit het IFC-bestand te halen zijn. ✓ voldoet, ! aandachtspunt, ✗ voldoet niet, i ter informatie of handmatig controleren. <b>Klik een blok</b> om precies die elementen te zien én te selecteren: de rest van het model en andere modellen worden tijdelijk verborgen, filters gaan uit en de tekening zoomt erop in. Met <b>Shift+klik</b> (of Ctrl+klik) voeg je blokken toe of haal je ze weg. De gekozen blokken zijn meteen de selectie voor de export (Excel, IFC afwijkingen en Beide (zip)); is er niets gekozen, dan gaan alle regels mee. Klik het enige gekozen blok nogmaals, of tik op <b>Hele model tonen</b>, om alles terug te zetten. Afspraken die per project gelden (naamgeving, wie wat levert) kan de app niet beoordelen. Dit is een geautomatiseerde controle; aan de uitkomst kunnen geen rechten worden ontleend.</p>
       </section>
     </div>
   </div>
@@ -756,7 +749,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.90 · 08-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.91 · 08-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -813,7 +806,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li><b>Kleuren</b> (IFC-kleuren, bij Gevuld): elementen krijgen de kleur uit de IFC, van de vorm zelf of van het materiaal; glas en andere doorzichtige materialen zijn doorzichtig. Sparingen worden uit wanden en vloeren gesneden en afsnijdingen (bijvoorbeeld een wand onder een schuin dak) worden verwerkt. Zet de knop uit voor één kleur per model.</li>
         <li><b>Doorsnede</b>: verbergt alles aan één kant van een snijvlak. Kies X, Y of Z (hoogte) en schuif de positie. Draai de kant om met <b>Kant omdraaien</b> of door het ronde flippertje (twee pijlen) op het snijvlak in de tekening aan te tikken. Dit verandert alleen de weergave, niet het IFC.</li>
         <li><b>Arcering</b> (Project › Arcering snijvlak, standaard aan): bij Gevuld worden de doorgesneden elementen op het snijvlak gearceerd, bij de Doorsnede en op de zijden van de Doorsnedebox. Alleen elementen die het vlak echt doorsnijdt krijgen arcering. Tijdens draaien en zoomen valt de arcering even weg, zodat het beeld vlot blijft; hij komt terug zodra het beeld stilstaat. Is de vorm van een element niet helemaal gesloten (komt in IFC soms voor), dan kan de arcering daar vlekkerig zijn. De export verandert niet.</li>
-        <li><b>Filter</b> (zijpaneel): kies onder Elementtype, Classificatie (bijvoorbeeld NL-SfB) of <b>Systeem</b> wat je wilt zien. Onder Systeem staan de systeemafkortingen (TL, RL, DWA, DBL …) met hun systeemkleur en omschrijving, plus <i>Zonder systeem</i>; zo zet je bijvoorbeeld met <b>Alleen</b> bij TL alleen de toevoerlucht aan. Vink een regel uit om die elementen te verbergen of tik op <b>Alleen</b>. <b>Alles tonen</b> zet het filter uit. Een element is verborgen als zijn type, een van zijn classificatiecodes óf zijn systeem uit staat.</li>
+        <li><b>Filter</b> (zijpaneel): kies onder Elementtype, Classificatie (bijvoorbeeld NL-SfB) of <b>Systeem</b> wat je wilt zien. Onder Systeem staan de systeemafkortingen (TL, RL, DWA, DBL …) met hun systeemkleur en omschrijving, plus <i>Zonder systeem</i>; zo zet je bijvoorbeeld met <b>Alleen</b> bij TL alleen de toevoerlucht aan. Vink een regel uit om die elementen te verbergen of tik op <b>Alleen</b>. <b>Filter wissen</b> zet alle filters uit; <b>Alles tonen</b> rechtsboven in de tekening zet daarnaast ook isolaties en verborgen modellen terug. Een element is verborgen als zijn type, een van zijn classificatiecodes óf zijn systeem uit staat.</li>
       </ul>
 
       <h3 id="h-modellen">3. Modellen</h3>
@@ -935,10 +928,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li><b>Elke regel tonen</b> (bij groeperen): aan = elk element op een eigen regel, met een kop en een subtotaal per groep; uit = één regel per groep. Zonder groeperen staat elk element op een eigen regel; tik op een kolomkop om daarop te sorteren.</li>
         <li>Het bereik (box, selectie, zichtbaar, alles) werkt zoals bij de gewone staat en loopt live mee. Tik een regel om die elementen te kiezen. In beeld staan maximaal 1.500 regels; het Excel-bestand bevat alles, opgemaakt zoals in de app (koppen en subtotalen vet en grijs, in en uit te klappen met + en −, totaalregel onderaan, filter per kolom).</li>
         <li><b>Sjablonen</b>: geef je kolommen een naam en tik <b>Bewaar</b>; met <i>Sjabloon laden</i> gebruik je ze opnieuw, ook bij een ander project (bewaard in deze browser). De gekozen kolommen, de groepering en al je sjablonen gaan ook mee in het projectbestand; bij openen komen de sjablonen er weer bij. Met <b>Exporteer sjablonen</b> sla je ze op als bestand (staat-sjablonen.json) om te delen of op een andere computer te gebruiken; <b>Importeer sjablonen</b> leest zo'n bestand (of de staat uit een projectbestand) weer in. Sjablonen met dezelfde naam worden dan vervangen.</li>
-        <li><b>Standaard uittrekstaten (B-IM)</b>: bij <i>Sjabloon laden</i> staan onder <i>Standaard uittrekstaten</i> kant-en-klare staten zoals in Solibri: <i>Wanden, Vloeren, Balken en Poeren – beton ihwg</i>, <i>Fundering – heipalen</i> en <i>Fundering – beton prefab</i>. Ze gebruiken de B-IM-classificaties die in de app zitten: <i>00 leverancier prestatie</i> (de actuele namenlijst; omdat die in Solibri met de hand wordt toegewezen, deelt de app in met regels op componentsoort, naam, type, NL-SfB en materiaal, uit de vorige versie en aangevuld; namen zonder regel kies je zelf), <i>3.3 bouwlaagindeling</i>, <i>4.3 dragend</i>, <i>4.4 binnen/buiten</i> en <i>branduitgang</i>, <i>4.5 brandwerendheid</i>, <i>4.6 geluidswerendheid</i>, <i>4.8 draairichting</i>, <i>4.4 milieuklasse beton</i> en <i>sterkteklasse beton/staal</i>. De NL-SfB-code krijgt de naam uit <i>3.6 NL-SfB classificatie prestatie</i> (bijv. <i>22.21 - binnenwanden - constructief. massieve wanden</i>). Pas je een staat aan, bewaar hem dan onder een eigen naam.</li>
-        <li><b>Solibri importeren…</b>: kies Solibri-uittrekstaten (<i>.ito</i>) en/of -classificaties (<i>.classification</i>, of de Excel-export van de regels: <i>…_Rules.xlsx</i>), gerust meerdere tegelijk. Een ITO wordt een sjabloon met dezelfde kolommen, groepering en selectie; een classificatie wordt per model toegepast met dezelfde regels als in Solibri (componentsoort, naam, type, model, bouwlaag, materiaal, eigenschappen, en verwijzingen naar andere classificaties). Een classificatie die naar NL-SfB kijkt en niet is ingelezen, gebruikt de NL-SfB-code die de app zelf vindt (ook uit Uniformat of de typenaam). De ingelezen classificaties staan onder <i>Solibri-classificaties</i>, worden in deze browser bewaard en gaan mee in het projectbestand en bij <i>Exporteer sjablonen</i>. Wat de app niet overneemt: de kleurkolom, de aantalkolom (het aantal staat al in de staat) en formules; dat meldt de app bij het inlezen, net als namen in de selectie die niet in de classificatie voorkomen.</li>
-        <li><b>Selectie op classificatie</b>: met <b>+ Selectie op classificatie</b> neem je alleen elementen mee met een bepaalde uitkomst van een classificatie (<i>is</i>) of juist niet (<i>is niet</i>), zoals het filter in een Solibri-ITO. Kies de classificatie en vink de namen aan (met zoeken). Boven de staat staat welke selectie actief is; in Excel op het blad Info.</li>
-        <li><b>Platte lijst</b> (bij groeperen, zonder Elke regel tonen): één regel per combinatie van alle groepeerkolommen, zonder tussenkoppen en subtotalen, zoals een uittrekstaat in Solibri. Extra kolommen onder <i>Hoeveelheden en maten</i>: hoogte, dikte, breedte, profielbreedte en -hoogte, diameter, onderoppervlak, de maten van de omhullende box en onder- en bovenkant (peil). Ze komen uit de BaseQuantities; ontbreken die, dan uit de vorm (profiel of omhullende box).</li>
+        <li><b>Platte lijst</b> (bij groeperen, zonder Elke regel tonen): één regel per combinatie van alle groepeerkolommen, zonder tussenkoppen en subtotalen. Extra kolommen onder <i>Hoeveelheden en maten</i>: hoogte, dikte, breedte, profielbreedte en -hoogte, diameter, onderoppervlak, de maten van de omhullende box en onder- en bovenkant (peil). Ze komen uit de BaseQuantities; ontbreken die, dan uit de vorm (profiel of omhullende box).</li>
         <li>De lijst met eigenschappen wordt de eerste keer op de achtergrond opgebouwd; bij een zwaar model duurt dat even. Daarna gaat het direct.</li>
       </ul>
 
@@ -957,7 +947,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <p><b>Toetsen op ILS De Nijs bouw en ontwikkeling</b>: kies bij <i>Toetsen op</i> de ILS De Nijs (organisatiebrede template op basis van ILS Ontwerp en Engineering, IFC2x3 TC1) en de fase <b>VO</b>, <b>DO</b>, <b>TO</b> of <b>UO</b>. Per fase gelden precies de eisen die in het document bij die fase zijn aangevinkt. De app deelt elk element in bij een objectgroep op zijn NL-SfB-code (bijv. 21.12 → 21.1* Buitenwanden; niet constructief; ook een code uit Uniformat of de typenaam telt hiervoor) en toetst per groep de gevraagde aspecten. Eigenschappen worden gezocht op de IFC-naam uit de ILS (bijv. FireRating, LoadBearing, IsExternal, ThermalTransmittance, AcousticRating) of de Nederlandse naam (bijv. Brandwerendheid, Milieuklasse, Kozijnmerk), in welke eigenschappenset dan ook, van het element of zijn type; aspecten die in de ILS een attribuut zijn (Ruimtenummer = Name, Ruimtenaam = LongName, Ruimtefunctie = ObjectType, Deurnummer = Tag) worden op dat attribuut getoetst. Elementen met een andere entiteit dan de ILS noemt, krijgen een aandachtspunt. Eisen voor onderdelen (isolatie, sparing, kozijn, vlakvulling, wapening) zijn geen losse elementen en worden niet getoetst. De eigenschappen worden gezocht in een ILS-eigenschappenset: <b>ILS Ontwerp en Engineering</b> of een project-ILS waarvan de naam met ‘ILS’ begint (bijv. <i>ILS SWINN</i>), bij het element of zijn type. Een codenummer voor de naam telt niet mee: ‘4.5 Brandwerendheid’ geldt als Brandwerendheid, ‘3.5 Naamgeving element’ als Naamgeving element. Dat geldt ook voor de BIM basis ILS (4.3 Dragend, 4.4 Uitwendig, 4.5 Brandwerendheid). Staat een waarde alleen in een andere set, dan voldoet het element niet, met als reden ‘staat op de verkeerde plek: in &lt;set&gt;’; ontbreekt hij helemaal, dan staat er ‘ontbreekt’.</p>
       <p><b>IDS inladen</b>: kies bij <i>Toetsen op</i> de optie <b>IDS inladen…</b> en selecteer een IDS-bestand (.ids of .xml, de buildingSMART Information Delivery Specification, versie 1.0 of 0.9). De app onthoudt het laatst geladen IDS. Per specificatie zie je op hoeveel elementen hij van toepassing is (applicability) en per eis (requirement) welke elementen niet voldoen. Getoetst worden entiteit (met PredefinedType), attributen (Name, Description, ObjectType, Tag, LongName, GlobalId, PredefinedType), eigenschappen (set, naam en waarde, ook van het type), classificatie (systeem en code) en materiaal, met vaste waarden, keuzelijsten, patronen en grenzen. Verplicht, optioneel en niet-toegestaan worden meegenomen, ook voor de specificatie als geheel. Relaties (partOf) worden niet getoetst.</p>
       <p><b>Waarom voldoet een element niet?</b> Onder elke regel die niet voldoet staat de reden met het aantal, bijvoorbeeld ‘IsExternal ontbreekt (12)’ of ‘NL-SfB verkeerd ingevuld (3)’. Klik op zo’n reden om in 3D alleen die elementen te tonen en te selecteren (nogmaals klikken toont alles weer); de knoppen IFC afwijkingen en Excel nemen dan ook alleen die elementen mee. Heeft een regel meer redenen, dan krijgt in de IFC-export (en in het Excel-rapport) elke reden een eigen tint van de kleur van de regel, met een eigen groep om op te filteren, en per element staat de reden in de eigenschap ‘Reden’ van de set ‘Toets ILS’ (het kleurvlakje staat voor de reden in de lijst); ‘en nog … andere redenen’ klapt de hele lijst open. Klik je op de regel, dan staat de reden ook in de melding, en tik je daarna een element aan, dan zie je bij Element precies waarom dat element niet voldoet (ontbreekt de parameter, of is hij verkeerd ingevuld, en met welke waarde). In het Excel-rapport staat de reden per element in de kolom Reden. Bij de eigenschappen Dragend, Uitwendig en Brandwerendheid (4.3 t/m 4.5) toetst de BIM basis ILS alleen óf er een waarde is, niet welke: een trap midden in het gebouw zonder IsExternal ‘voldoet niet’ omdat de waarde ontbreekt; vul daar FALSE (binnen) in.</p>
-      <p><b>IFC afwijkingen</b> maakt van het getoetste model een IFC (in een zip, net als de gewone export) met alleen de elementen die niet voldoen of aandacht vragen. Zo kun je de modelleur precies laten zien wat er moet gebeuren. Welke regels meegaan, bepaal je door blokken in de lijst te kiezen (klik, Shift+klik); zonder keuze gaan alle regels die niet voldoen of aandacht vragen mee. Kies je bijvoorbeeld alleen 3.3, dan bevat de export alleen de elementen die op de verkeerde bouwlaaghoogte liggen. Dat geldt ook voor het Excel-rapport: op het blad <i>Elementen</i> en in de <i>Legenda</i> staan alleen de gekozen regels. Het blad <i>Overzicht</i> toont altijd de hele toets; bij regels die niet gekozen zijn staat in de kolom <i>Kleur in IFC</i> "niet in export". <b>Excel + IFC compleet</b> zet het Excel-rapport en de IFC afwijkingen samen in één zip (met dezelfde gekozen regels).</p>
+      <p><b>IFC afwijkingen</b> maakt van het getoetste model een IFC (in een zip, net als de gewone export) met alleen de elementen die niet voldoen of aandacht vragen. Zo kun je de modelleur precies laten zien wat er moet gebeuren. Welke regels meegaan, bepaal je door blokken in de lijst te kiezen (klik, Shift+klik); zonder keuze gaan alle regels die niet voldoen of aandacht vragen mee. Kies je bijvoorbeeld alleen 3.3, dan bevat de export alleen de elementen die op de verkeerde bouwlaaghoogte liggen. Dat geldt ook voor het Excel-rapport: op het blad <i>Elementen</i> en in de <i>Legenda</i> staan alleen de gekozen regels. Het blad <i>Overzicht</i> toont altijd de hele toets; bij regels die niet gekozen zijn staat in de kolom <i>Kleur in IFC</i> "niet in export". <b>Beide (zip)</b> zet het Excel-rapport en de IFC afwijkingen samen in één zip (met dezelfde gekozen regels).</p>
       <ul>
         <li><b>Elke toetsregel een eigen kleur.</b> In de lijst staat bij elke regel die niet voldoet of aandacht vraagt een gekleurd vlakje; in die kleur staan de elementen in de IFC. In Excel zie je dezelfde kleuren in de kolom <i>Kleur in IFC</i> en op het blad <i>Legenda</i>.</li>
         <li><b>Een element met meer fouten</b> kan maar één kleur hebben. Het krijgt de kleur van de <b>eerste</b> regel waaraan het niet voldoet: eerst de regels die niet voldoen, dan de regels die aandacht vragen, en verder in de volgorde van de lijst (3.x vóór 4.x). Voorbeeld: een element zonder materiaal (4.7) dat ook op de verkeerde bouwlaag staat (3.3), wordt getoond in de kleur van 3.3.</li>
@@ -1046,14 +1036,13 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 </script>
 <script type="text/plain" id="convEngine">/*__CONV__*/</script>
 <script type="application/json" id="convSchemas">/*__SCHEMAS__*/</script>
-<script type="application/json" id="solStd">/*__SOLSTD__*/</script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
   const PAL = ['#2f6fde', '#e0672a', '#1e9e77', '#b0499e', '#8a7a1c', '#d0445a'];
   const AX = { top: [0, 1], front: [0, 2], side: [1, 2] };
   const AXN = { top: 'X en Y', front: 'X en Z', side: 'Y en Z', '3d': '3D' };
-  const S = { models: [], baseId: null, selId: null, view: 'top', mode: 'move', tgt: [0, 0, 0], az: -0.6, el: 0.5, touched: false, fastUntil: 0, scale: 0.02, snap: null, mark: null, meas: null, align: null, hover: null, zw: false, shadeAll: false, ifcCol: true, selEl: null, sels: [], elHidden: 0, fTab: 'type', typeOff: new Set(), classOff: new Set(), sysOff: new Set(), uc: [], ucVer: 1, fVer: 0, fExp: false, shade: false, shadeNote: '', cut: { on: false, set: false, k: 2, pos: 0, flip: false }, box: { on: false, set: false, clip: true, exp: true, min: [0, 0, 0], max: [0, 0, 0] }, boxes: [], boxEdit: -1, boxOnce: false, kinds: { end: true, mid: true, int: true, ins: true, near: true, perp: false }, zero: { p: [0, 0, 0], rot: 0 }, seq: 0, colors: 0 };
+  const S = { models: [], baseId: null, selId: null, view: 'top', mode: 'select', tgt: [0, 0, 0], az: -0.6, el: 0.5, touched: false, fastUntil: 0, scale: 0.02, snap: null, mark: null, meas: null, align: null, hover: null, zw: false, shadeAll: false, ifcCol: true, selEl: null, sels: [], elHidden: 0, fTab: 'type', typeOff: new Set(), classOff: new Set(), sysOff: new Set(), uc: [], ucVer: 1, fVer: 0, fExp: false, shade: false, shadeNote: '', cut: { on: false, set: false, k: 2, pos: 0, flip: false }, box: { on: false, set: false, clip: true, exp: true, min: [0, 0, 0], max: [0, 0, 0] }, boxes: [], boxEdit: -1, boxOnce: false, kinds: { end: true, mid: true, int: true, ins: true, near: true, perp: false }, zero: { p: [0, 0, 0], rot: 0 }, seq: 0, colors: 0 };
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   function basis() {
     if (S.view === 'top') return [[1, 0, 0], [0, 1, 0]];
@@ -2142,7 +2131,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   function newProject() {
     for (const md of [...S.models]) freeModel(md); S.models = []; S.shade = false; S.shadeNote = ''; S.typeOff.clear(); S.classOff.clear(); S.sysOff.clear(); S.legSel = null; S.uc = []; S.ucVer++; S.fExp = false; S.fVer++; S.selEl = null; S.elHidden = 0; S.shadeAll = !!(shadeDefault() && gl2()); $('shadeBtn').setAttribute('aria-pressed', S.shadeAll);
     S.models = []; S.baseId = null; S.selId = null; S.colors = 0; S.snap = null; S.mark = null; S.meas = null;
-    S.zero = { p: [0, 0, 0], rot: 0 }; S.coords = []; renderCoords(); S.view = 'top'; S.mode = 'move'; S.touched = false; S.zw = false; S.cut = { on: false, set: false, k: 2, pos: 0, flip: false }; S.box = { on: false, set: false, clip: true, exp: true, min: [0, 0, 0], max: [0, 0, 0] }; S.boxes = []; S.boxEdit = -1; S.boxOnce = false; syncBox(); renderBoxes();
+    S.zero = { p: [0, 0, 0], rot: 0 }; S.coords = []; renderCoords(); S.view = 'top'; S.mode = 'select'; S.touched = false; S.zw = false; S.cut = { on: false, set: false, k: 2, pos: 0, flip: false }; S.box = { on: false, set: false, clip: true, exp: true, min: [0, 0, 0], max: [0, 0, 0] }; S.boxes = []; S.boxEdit = -1; S.boxOnce = false; syncBox(); renderBoxes();
     askNew(false); syncZero(); renderList(); fit();
     setMsg('Nieuw project gestart. Laad eerst het klantmodel en daarna je losse IFC\u2019s.');
   }
@@ -2761,7 +2750,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     const L = sels(); if (!L.length) return;
     for (const E of L) { const m = E.md.m; if (!m.elOff) m.elOff = new Set(); if (!m.elOff.has(E.i)) { m.elOff.add(E.i); S.elHidden++; } }
     S.sels = [];
-    setMsg((L.length > 1 ? `${L.length} elementen verborgen.` : 'Element verborgen.') + ' Met ‘Verborgen elementen tonen’ (bij Element) of ‘Alles tonen’ (bij Filter) komt het terug.');
+    setMsg((L.length > 1 ? `${L.length} elementen verborgen.` : 'Element verborgen.') + ' Met ‘Alles tonen’ rechtsboven in de tekening komt het terug.');
     S.selEl = null; fChanged(); renderEl();
   });
   $('elShowAll').addEventListener('click', () => { showAllEls(); fChanged(); renderEl(); });
@@ -2769,7 +2758,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     const L = sels(); if (!L.length) return; const keep = new Set(L.map(x => x.md.m.prodType[x.i]));
     S.typeOff.clear(); for (const md of S.models) for (const t of md.m.prodType) if (!keep.has(t)) S.typeOff.add(t);
     S.fTab = 'type'; openSec($('flist')); fChanged();
-    setMsg(`Alleen ${[...keep].map(k => typeName(k)[1] || typeName(k)[0]).join(', ')} zichtbaar. ‘Alles tonen’ bij Filter zet dit terug.`);
+    setMsg(`Alleen ${[...keep].map(k => typeName(k)[1] || typeName(k)[0]).join(', ')} zichtbaar. ‘Alles tonen’ rechtsboven in de tekening zet dit terug.`);
   });
   $('elCopy').addEventListener('click', async () => {
     const inf = elInfo(); if (!inf || !inf.guid) return;
@@ -2846,19 +2835,6 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         else if (d.fn === 'tree') res = IFC.tree(M);
         else if (d.fn === 'qto') res = IFC.quantities(M, d.pids);
         else if (d.fn === 'dims') { const r = IFC.dims(M, d.pids); post({ type: 'reply', rid: d.rid, res: r }, [r.buffer]); return; }
-        else if (d.fn === 'solCls') {
-          // Solibri-classificaties toepassen; een niet-geladen 'NL-SfB'-classificatie krijgt de NL-SfB-code van de app
-          const L = new Map(d.cls.map(c => [c.name, c])), memo = new Map(), N = M.prodIds.length;
-          if (d.sfb) { const sf = d.sfb.map(v => v || null); for (const c of d.cls) for (const col of c.cols) if (col.k === 'ps' && !L.has(col.pset) && /nl[-\s/]?sfb/i.test(col.pset)) memo.set(col.pset, sf); }
-          const out = {}, bufs = [];
-          for (const n of d.want) {
-            const C = L.get(n); if (!C) continue;
-            const r = IFC.solibriClassify(M, C, d.model, x => L.get(x), memo), names = [], ix = new Map(), idx = new Int32Array(N).fill(-1);
-            for (let i = 0; i < N; i++) { let v = r[i]; if (v == null) continue; if (Array.isArray(v)) v = v.join(', '); let k = ix.get(v); if (k === undefined) { ix.set(v, k = names.length); names.push(v); } idx[i] = k; }
-            out[n] = { names, idx }; bufs.push(idx.buffer);
-          }
-          post({ type: 'reply', rid: d.rid, res: out }, bufs); return;
-        }
         else if (d.fn === 'systems') { if (d.bb && !M.prodBB.length) { M.prodBB = d.bb; try { res = IFC.systems(M); } finally { M.prodBB = []; } } else res = IFC.systems(M); }
         else if (d.fn === 'sysAbbr') { const a = IFC.sysAbbr(M); res = { list: a.list, of: a.of, fromProp: a.fromProp }; }
         else if (d.fn === 'georef') res = IFC.georef(M);
@@ -3638,6 +3614,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   function boxInfo() {
     { const E = S.boxes[S.boxEdit]; if (E && S.box.on) { E.min = S.box.min.slice(); E.max = S.box.max.slice(); boxRowInfo(S.boxEdit); } }   // vastgezette box in bewerking volgt de 3D-box
     clearTimeout(boxTimer); if (typeof qtoSoon === 'function') qtoSoon();
+    { const b = $('boxPin'); if (b) { b.disabled = !S.box.on; b.title = S.box.on ? 'Zet de huidige 3D-box vast onder deze naam' : 'Zet eerst de 3D-box aan (bovenaan dit tabblad of bij Knippen)'; } }
     if (!S.box.on) { $('boxinfo').textContent = ''; return; }
     boxTimer = setTimeout(() => {
       const inc = included(); let hit = 0, total = 0, busy = false;
@@ -4109,7 +4086,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     }
     return { app: 'IFC Positioneren', kind: 'project', version: 1, id: meta.id, saved: new Date().toISOString(), name: meta.name, folder: meta.folder, note: meta.note, files, models, state,
       zero: S.zero, box: S.box, boxes: S.boxes, boxOnce: S.boxOnce, cut: S.cut, filter: { typeOff: [...S.typeOff], classOff: [...S.classOff], sysOff: [...S.sysOff], fExp: S.fExp }, colors: S.uc.map(r => ({ label: r.label, rgb: r.rgb, sel: JSON.parse(JSON.stringify(r.sel, (k, v) => v instanceof Set ? [...v] : v)) })),
-      report: { on: RP.on, cols: RP.cols, items: RP.items, flat: RP.flat, fil: RP.fil, solCls: SOL.user, sort: RP.sort, name: ($('rpName') && $('rpName').value) || '', tpls: rpTpls(), scope: $('qScope').value, group: $('qGroup').value, sub: $('qSub').value },
+      report: { on: RP.on, cols: RP.cols, items: RP.items, flat: RP.flat, sort: RP.sort, name: ($('rpName') && $('rpName').value) || '', tpls: rpTpls(), scope: $('qScope').value, group: $('qGroup').value, sub: $('qSub').value },
       view: { view: S.view, az: S.az, el: S.el, scale: S.scale, tgt: S.tgt, shadeAll: S.shadeAll, ifcCol: S.ifcCol, kinds: S.kinds } };
   }
   async function saveFile(filename, blob) {
@@ -4295,8 +4272,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     if (P.cut) { S.cut = Object.assign({ on: false, set: false, k: 2, pos: 0, flip: false }, P.cut); }
     S.uc = Array.isArray(P.colors) ? P.colors.filter(r => r && r.sel && typeof r.rgb === 'number').map(r => ({ label: r.label || 'eigen kleur', rgb: r.rgb, sel: r.sel.guid ? { ...r.sel, guid: new Set(r.sel.guid) } : r.sel })) : []; S.ucVer++;
     if (P.report && Array.isArray(P.report.cols)) {
-      const Q = P.report; RP.on = !!Q.on; RP.cols = rpCols(Q.cols); RP.items = !!Q.items; RP.flat = !!Q.flat; RP.fil = rpFil(Q.fil);
-      if (Array.isArray(Q.solCls) && Q.solCls.length) { for (const c of Q.solCls) if (c && c.name && Array.isArray(c.rows)) { SOL.user = SOL.user.filter(x => x.name !== c.name); SOL.user.push(c); } solStore(); } RP.sort = Q.sort && typeof Q.sort.c === 'number' ? Q.sort : null;
+      const Q = P.report; RP.on = !!Q.on; RP.cols = rpCols(Q.cols); RP.items = !!Q.items; RP.flat = !!Q.flat;
       // sjablonen uit het project erbij zetten (bij dezelfde naam wint het project)
       if (Q.tpls && typeof Q.tpls === 'object') { const L = rpTpls(); for (const [n, t] of Object.entries(Q.tpls)) L[n] = t; try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {} }
       for (const [id, v] of [['qScope', Q.scope], ['qGroup', Q.group], ['qSub', Q.sub]]) if (v != null && [...$(id).options].some(o => o.value === v)) { $(id).value = v; try { localStorage.setItem('ifcpos.' + id, v); } catch (e) {} }
@@ -4679,190 +4655,14 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   const RP_LOCAL = new Set(['@model', '@ifc', '@storey', '@sfb', '@sys', '@systype', '@abbr', '@len', '@area', '@vol', '@kg', ...RP_DIMS, ...RP_BB]);
   const RP_FN = [['sum', 'Som'], ['avg', 'Gemiddelde'], ['min', 'Minimum'], ['max', 'Maximum'], ['cnt', 'Aantal ingevuld'], ['uniq', 'Aantal verschillend']];
   const RP_NUMFN = new Set(['sum', 'avg', 'min', 'max']);
-  const RP = { on: false, cols: [], items: false, flat: false, sort: null, lastTot: 'sum', fil: [] };
+  const RP = { on: false, cols: [], items: false, flat: false, sort: null, lastTot: 'sum' };
   // kolom: { k: veld, grp: groeperen, tot: '' of soort totaal }
   const rpCol = c => c && c.k ? { k: c.k, grp: !!(c.grp || c.fn === 'group'), tot: RP_FN.some(f => f[0] === c.tot) ? c.tot : RP_FN.some(f => f[0] === c.fn) ? c.fn : '' } : null;
   const rpCols = L => (Array.isArray(L) ? L : []).map(rpCol).filter(Boolean);
-  try { const v = JSON.parse(localStorage.getItem('ifcpos.rp') || 'null'); if (v) { RP.on = !!v.on; RP.cols = rpCols(v.cols); RP.items = !!v.items; RP.flat = !!v.flat; RP.fil = Array.isArray(v.fil) ? v.fil : []; } } catch (e) {}
+  try { const v = JSON.parse(localStorage.getItem('ifcpos.rp') || 'null'); if (v) { RP.on = !!v.on; RP.cols = rpCols(v.cols); RP.items = !!v.items; RP.flat = !!v.flat; } } catch (e) {}
   if (!RP.cols.length) RP.cols = [{ k: '@ifc', grp: true, tot: '' }, { k: '@typename', grp: true, tot: '' }, { k: '@vol', grp: false, tot: 'sum' }];
-  const rpStore = () => { try { localStorage.setItem('ifcpos.rp', JSON.stringify({ on: RP.on, cols: RP.cols, items: RP.items, flat: RP.flat, fil: RP.fil })); } catch (e) {} };
-  const rpSplit = k => k.startsWith('@sol:') ? ['Solibri', k.slice(5)] : k[0] === '@' ? ['', (RP_BASIC.find(x => x[0] === k) || RP_QTY.find(x => x[0] === k) || [k, k])[1]] : k.split('\u0001');
-  const isSolK = k => k.startsWith('@sol:');
-
-  /* --- Solibri: classificaties (.classification) en uittrekstaten (.ito) ---
-     Standaard zitten de B-IM-classificaties en -uittrekstaten in de app; zelf ingelezen classificaties staan in deze browser en in het projectbestand.
-     Een classificatie wordt per model in de achtergrond toegepast (dezelfde regels als Solibri); een staat kan filteren op de uitkomst. */
-  let SOL_STD = { cls: [], itos: [] }; try { SOL_STD = JSON.parse($('solStd').textContent) || SOL_STD; } catch (e) {}
-  const SOL = { user: [], ver: 1 };
-  try { const v = JSON.parse(localStorage.getItem('ifcpos.solCls') || '[]'); if (Array.isArray(v)) SOL.user = v.filter(c => c && c.name && Array.isArray(c.rows)); } catch (e) {}
-  const solAll = () => { const M = new Map(); for (const c of SOL_STD.cls) M.set(c.name, c); for (const c of SOL.user) M.set(c.name, c); return M; };
-  const solStore = () => { SOL.ver++; try { localStorage.setItem('ifcpos.solCls', JSON.stringify(SOL.user)); } catch (e) { setMsg('De classificaties zijn te groot om in deze browser te bewaren; ze gelden alleen tot je de pagina sluit (of sla het project op).', 'bad'); } };
-  const solNames = c => [...new Set([...(c.names || []), ...c.rows.map(r => r.name)].filter(n => n && n[0] !== '='))];
-  // ITO-kolom → staatkolom
-  const SOL_IDK = { 0: '@model', 1: '@typename', 2: '@storey', 3: '@desc', 4: '@name', 6: '@guid', 13: '@zt', 14: '@zb', 27: '@sys', 35: '@mat', 69: '@ifc' };
-  const SOL_QK = { length: '@len', height: '@h', thickness: '@t', width: '@w', area: '@area', volume: '@vol', bottomArea: '@fa', profWidth: '@pw', profHeight: '@ph', diameter: '@dia', weight: '@kg',
-    BOUNDING_BOX_LENGTH: '@bbl', BOUNDING_BOX_WIDTH: '@bbw', BOUNDING_BOX_HEIGHT: '@bbh' };
-  const RP_NUMK = new Set(RP_QTY.map(x => x[0]));
-  function itoToTpl(it) {
-    const cols = [], skip = [];
-    for (const c of it.cols) {
-      if (c.t === 'count' || c.t === 'colour') continue;   // aantal staat al in de staat; kleur niet
-      const k = c.t === 'comp' ? '@ifc' : c.t === 'cls' ? '@sol:' + c.cls : c.t === 'mat' ? '@mat' : c.t === 'id' ? SOL_IDK[c.id] : c.t === 'q' ? SOL_QK[c.q] : c.t === 'ps' && c.pset && c.prop ? c.pset + '\u0001' + c.prop : null;
-      if (!k) { skip.push(c.name + (c.t === 'formula' ? ' (formule)' : '')); continue; }
-      if (cols.some(x => x.k === k)) continue;
-      cols.push({ k, grp: !!c.grp, tot: !c.grp && c.sum && (RP_NUMK.has(k) || c.t === 'ps') ? 'sum' : '' });
-    }
-    return { tpl: { cols, items: !!it.items, flat: !it.items, fil: it.filters.filter(f => f.cls && f.vals.length).map(f => ({ c: f.cls, v: f.vals.slice(), ex: !!f.ex })), solibri: true }, skip };
-  }
-  const SOL_TPL = {}; for (const it of SOL_STD.itos) SOL_TPL[it.name] = itoToTpl(it).tpl;
-  // per model: uitkomst per classificatie { names, idx } (opnieuw na wijzigen van de classificaties)
-  async function solEnsure(md, names) {
-    const m = md.m; if (m.solVer !== SOL.ver) { m.solRes = new Map(); m.solVer = SOL.ver; }
-    const A = solAll(), miss = names.filter(n => A.has(n) && !m.solRes.has(n)); if (!miss.length) return;
-    const send = new Map(), add = n => { const c = A.get(n); if (!c || send.has(n)) return; send.set(n, c); for (const col of c.cols) if (col.k === 'ps') add(col.pset); };
-    miss.forEach(add);
-    let sfb = null;
-    if ([...send.values()].some(c => c.cols.some(col => col.k === 'ps' && !send.has(col.pset) && /nl[-\s/]?sfb/i.test(col.pset)))) {
-      if (!m.prodClass) { ensureClasses(m); await (m.classReq || Promise.resolve()); }
-      if (!m.sysData) { ensureSystems(m); await (m.sysReq || Promise.resolve()); }
-      const SN = SOL_STD.sfbNames || {}, full = c => c ? SN[c] || c : '';   // code met de NL-SfB-naam zoals in Solibri (3.6)
-      sfb = m.prodIds.map((_, i) => { const kk = sfbKeyOf((m.prodClass || [])[i]); if (kk) return full(kk.split('\u0001')[1] || ''); const sy = sysOf(m, i); return sy && sy.code ? full(sy.code) : ''; });
-    }
-    const r = await rpc(m, 'solCls', { cls: [...send.values()].map(c => ({ name: c.name, method: c.method, cols: c.cols, rows: c.rows, filters: c.filters || [] })), want: miss, model: md.name, sfb });
-    for (const n of miss) m.solRes.set(n, r[n] || { names: [], idx: new Int32Array(m.prodIds.length).fill(-1) });
-  }
-  const solVal = (m, n, i) => { const r = m.solRes && m.solRes.get(n); const x = r ? r.idx[i] : -1; return x >= 0 ? r.names[x] : ''; };
-  // filter van de staat: element doet mee als het in een 'bevat'-filter valt (als die er zijn) en in geen 'niet'-filter
-  function solPass(m, i, fil) {
-    let inc = false, hasInc = false;
-    for (const f of fil) {
-      const v = solVal(m, f.c, i), hit = !!v && f.v.some(x => x === v || v.split(', ').includes(x));
-      if (f.ex) { if (hit) return false; } else { hasInc = true; if (hit) inc = true; }
-    }
-    return !hasInc || inc;
-  }
-  async function unzipFirst(buf) {   // eerste bestand uit een zip (Solibri .ito)
-    const b = new Uint8Array(buf), dv = new DataView(buf);
-    if (dv.getUint32(0, true) !== 0x04034b50) return b;
-    let e = b.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
-    if (e < 0) throw new Error('kapot zipbestand');
-    const cd = dv.getUint32(e + 16, true), meth = dv.getUint16(cd + 10, true), csz = dv.getUint32(cd + 20, true), lho = dv.getUint32(cd + 42, true);
-    const st = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true), data = b.subarray(st, st + csz);
-    if (meth === 0) return data;
-    if (meth !== 8 || typeof DecompressionStream === 'undefined') throw new Error('deze browser kan het bestand niet uitpakken');
-    return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-  }
-  async function unzipAll(buf) {   // alle bestanden uit een zip: naam → bytes
-    const b = new Uint8Array(buf), dv = new DataView(buf), out = new Map(), dec = new TextDecoder();
-    let e = b.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
-    if (e < 0) throw new Error('geen geldig xlsx-bestand');
-    let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true);
-    for (let k = 0; k < n; k++) {
-      const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
-      const name = dec.decode(b.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
-      const st = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true), data = b.subarray(st, st + csz);
-      out.set(name, meth === 0 ? data : new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()));
-    }
-    return out;
-  }
-  // Solibri-export van classificatieregels (… _Rules.xlsx): kopregel = kolommen, laatste kolom = naam
-  async function xlsxRows(buf) {
-    const Z = await unzipAll(buf), dec = new TextDecoder(), xml = n => Z.has(n) ? new DOMParser().parseFromString(dec.decode(Z.get(n)), 'application/xml') : null;
-    const ss = xml('xl/sharedStrings.xml'), S = ss ? [...ss.getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join('')) : [];
-    const wb = xml('xl/workbook.xml'), sh = wb && wb.getElementsByTagName('sheet')[0], title = sh ? sh.getAttribute('name') : '';
-    const ws = xml('xl/worksheets/sheet1.xml') || xml([...Z.keys()].find(k => /^xl\/worksheets\/.*\.xml$/.test(k)));
-    if (!ws) throw new Error('geen werkblad gevonden');
-    const colN = r => { let x = 0; for (const ch of r.replace(/\d+$/, '')) x = x * 26 + ch.charCodeAt(0) - 64; return x - 1; };
-    const rows = [...ws.getElementsByTagName('row')].map(rw => { const a = []; for (const c of rw.getElementsByTagName('c')) { const t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0], is = c.getElementsByTagName('is')[0]; a[colN(c.getAttribute('r') || 'A1')] = t === 's' ? S[+(v && v.textContent)] || '' : t === 'inlineStr' ? (is ? is.textContent : '') : v ? v.textContent : ''; } return [...a].map(x => x == null ? '' : String(x)); }).filter(r => r.some(Boolean));
-    return { title, rows };
-  }
-  const SOL_XID = { floor: 2, operation: 29, name: 4, '3.5 name': 4, type: 1, '3.5 type': 1, model: 0, '3.1 model': 0, layer: 5, material: 35, '4.7 material': 35, '3.7 material': 35, discipline: 21, system: 27, '3.5 system': 27, 'short name': 23, description: 3, tag: 5 };
-  function solFromXlsx(x, file) {
-    const [hd, ...body] = x.rows; if (!hd || hd.length < 2) throw new Error('geen regels gevonden');
-    const cols = hd.slice(0, -1).map(h => {
-      const hl = h.trim().toLowerCase();
-      if (hl === 'component' || hl === '3.4 component') return { k: 'comp', name: h };
-      if (SOL_XID[hl] != null) return { k: 'id', id: SOL_XID[hl], name: h };
-      if (h.includes('.') && !/^\d+\.\d/.test(h)) { const i = h.indexOf('.'); return { k: 'ps', pset: h.slice(0, i), prop: h.slice(i + 1), name: h }; }
-      const n = / Classification$/.test(h) && !/^\d/.test(h) ? h.replace(/ Classification$/, '') : h;
-      return { k: 'ps', pset: n, prop: n, name: h };
-    });
-    const rows = body.filter(r => r[hd.length - 1]).map(r => ({ p: cols.map((c, j) => { const v = (r[j] || '').trim(); return !v || (c.k === 'comp' && /^any$/i.test(v)) ? '*' : v; }), name: r[hd.length - 1].trim() }));
-    // naam: de bladnaam is in Excel ingekort (31 tekens); dan een bestaande classificatie met hetzelfde begin, anders de bestandsnaam
-    let name = x.title.replace(/_Rules$/i, '').trim();
-    if (/\.\.\.$|…$/.test(name) || name.length >= 31) {
-      const key = s => s.toLowerCase().replace(/[^a-z0-9]/g, ''), pre = key(name.replace(/(\.\.\.|…)$/, ''));
-      const hit = [...solAll().keys()].find(k => key(k).startsWith(pre));
-      name = hit || file.replace(/^[0-9a-f]{8}-/, '').replace(/_Rules\.xlsx$/i, '').replace(/_/g, ' ');
-    }
-    // regels zonder enige voorwaarde zijn alleen een namenlijst (handmatig toewijzen in Solibri): die worden geen regel
-    const real = rows.filter(r => r.p.some(v => v !== '*') || r.name[0] === '=');
-    return { name, method: 1, cols, rows: real, filters: [], names: rows.map(r => r.name).filter(n => n[0] !== '='), empty: rows.length - real.length };
-  }
-  async function solImport(files) {
-    const cls = [], itos = [], bad = [], notesX = [];
-    for (const f of files) {
-      try {
-        const buf = await f.arrayBuffer();
-        if (/\.classification$/i.test(f.name)) { const c = IFC.solibriClassification(new Uint8Array(buf)); cls.push({ name: c.name, method: c.method, cols: c.cols, rows: c.rows.map(r => ({ p: r.p, name: r.name })), filters: c.filters }); }
-        else if (/\.ito$/i.test(f.name)) itos.push(IFC.solibriIto(await unzipFirst(buf)));
-        else if (/\.xlsx$/i.test(f.name)) { const c = solFromXlsx(await xlsxRows(buf), f.name); if (!c.rows.length && !solAll().has(c.name)) notesX.push(`${c.name}: alleen namen, geen regels (in Solibri met de hand toegewezen); de app kan daar niet automatisch op indelen`); else if (c.empty && c.rows.length) notesX.push(`${c.name}: ${c.empty} namen zonder regels`); cls.push(c); }
-        else bad.push(f.name + ' (geen .ito, .classification of Solibri-regels in .xlsx)');
-      } catch (e) { bad.push(f.name + ': ' + (e && e.message || e)); }
-    }
-    const A0 = solAll();
-    for (let c of cls) {
-      // alleen een namenlijst (geen regels) en de app heeft al regels: regels houden, namenlijst bijwerken
-      const ex = A0.get(c.name);
-      if (!c.rows.length && ex && ex.rows.length) { c = { ...ex, names: c.names }; notesX.push(`${c.name}: regels van de app behouden, namenlijst bijgewerkt (${c.names.length} namen)`); }
-      SOL.user = SOL.user.filter(x => x.name !== c.name); SOL.user.push(c);
-    }
-    if (cls.length) solStore();
-    const A = solAll(), L = rpTpls(), notes = [...notesX], done = [];
-    for (const it of itos) {
-      const { tpl, skip } = itoToTpl(it), n = it.name.replace(/^ITO\s*-\s*/i, '').trim() || 'Solibri-staat';
-      L[n] = tpl; done.push(n);
-      if (skip.length) notes.push(`${n}: kolom${skip.length > 1 ? 'men' : ''} ${skip.join(', ')} overgeslagen`);
-      for (const f of tpl.fil) { const c = A.get(f.c); if (!c) notes.push(`${n}: classificatie '${f.c}' ontbreekt (lees die ook in)`); else { const nm = new Set(solNames(c)), x = f.v.filter(v => !nm.has(v)); if (x.length) notes.push(`${n}: ${x.map(v => `'${v}'`).join(', ')} ${x.length === 1 ? 'staat' : 'staan'} niet in '${f.c}' (staat blijft leeg tot je de selectie aanpast)`); } }
-      for (const k of tpl.cols.filter(c => isSolK(c.k)).map(c => c.k.slice(5))) if (!A.has(k)) notes.push(`${n}: classificatie '${k}' ontbreekt (kolom blijft leeg)`);
-    }
-    if (itos.length) { try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {} }
-    rpColsRender(); if (RP.on) qtoSoon();
-    if (done.length === 1) { const t = L[done[0]]; RP.cols = rpCols(t.cols); RP.items = !!t.items; RP.flat = !!t.flat; RP.fil = rpFil(t.fil); $('rpName').value = done[0]; rpChanged(); $('rpTpl').value = done[0]; }
-    const parts = [];
-    if (cls.length) parts.push(`${cls.length} classificatie${cls.length > 1 ? 's' : ''} (${cls.map(c => c.name).join(', ')})`);
-    if (done.length) parts.push(`${done.length} uittrekstaat/-staten als sjabloon (${done.join(', ')})`);
-    setMsg((parts.length ? 'Ingelezen: ' + parts.join(' en ') + '.' : 'Niets ingelezen.') + (notes.length ? ' Let op: ' + notes.slice(0, 6).join('; ') + (notes.length > 6 ? ` (en ${notes.length - 6} meer)` : '') + '.' : '') + (bad.length ? ' Niet gelukt: ' + bad.join('; ') + '.' : ''), bad.length || notes.length ? 'bad' : 'good');
-  }
-  function rpFilRender() {
-    const A = solAll(), all = [...A.keys()].sort((a, b) => a.localeCompare(b, 'nl', { numeric: true }));
-    $('rpFil').innerHTML = RP.fil.map((f, j) => {
-      const c = A.get(f.c), nm = c ? solNames(c) : [], extra = f.v.filter(v => !nm.includes(v)), opts = (A.has(f.c) ? all : [f.c, ...all]);
-      return `<div class="rpf" data-j="${j}"><select data-fc="${j}" aria-label="Classificatie" title="Classificatie waarop geselecteerd wordt">${opts.map(n => `<option${n === f.c ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select><select data-fx="${j}" aria-label="Soort selectie"><option value="0"${f.ex ? '' : ' selected'}>is</option><option value="1"${f.ex ? ' selected' : ''}>is niet</option></select><button type="button" data-fdel="${j}" title="Selectie weghalen">×</button>
-        <details><summary data-fsum="${j}">${f.v.length ? esc(f.v.length > 2 ? f.v.slice(0, 2).join(', ') + ` +${f.v.length - 2}` : f.v.join(', ')) : 'Kies namen…'}</summary><input type="search" data-fq placeholder="Zoek naam" aria-label="Zoek naam"><div class="rpfl">${[...extra, ...nm.filter(n => f.v.includes(n)), ...nm.filter(n => !f.v.includes(n))].map(n => `<label data-q="${esc(n.toLowerCase())}"><input type="checkbox" data-fv="${j}" value="${esc(n)}"${f.v.includes(n) ? ' checked' : ''}> ${esc(n)}${extra.includes(n) ? ' <span class="tag bad">niet in classificatie</span>' : ''}</label>`).join('') || '<p class="sub">Deze classificatie is niet geladen.</p>'}</div></details></div>`;
-    }).join('') + `<button type="button" class="small" id="rpFilAdd" title="Neem alleen elementen mee met een bepaalde uitkomst van een Solibri-classificatie (zoals het filter in een Solibri-ITO)">+ Selectie op classificatie</button>`;
-  }
-  function solBoxRender() {
-    const own = new Set(SOL.user.map(c => c.name)), A = solAll();
-    $('solBox').querySelector('summary').textContent = `Solibri-classificaties (${A.size})`;
-    $('solList').innerHTML = [...A.values()].sort((a, b) => a.name.localeCompare(b.name, 'nl', { numeric: true })).map(c => `<div class="solc"><span title="${c.rows.length} regels">${esc(c.name)}</span> <span class="n">${own.has(c.name) ? 'ingelezen' : 'standaard'} · ${c.rows.length} regels</span>${own.has(c.name) ? ` <button type="button" class="small" data-soldel="${esc(c.name)}" title="Haal deze ingelezen classificatie weg${SOL_STD.cls.some(x => x.name === c.name) ? ' (de standaardversie komt dan terug)' : ''}">×</button>` : ''}</div>`).join('')
-      + '<p class="sub">Classificaties waar de staat naar verwijst, worden per model toegepast met de regels uit Solibri. Een classificatie die naar <i>NL-SfB</i> kijkt en niet is ingelezen, gebruikt de NL-SfB-code die de app zelf vindt.</p>';
-  }
-  $('rpFil').addEventListener('click', e => {
-    if (e.target.id === 'rpFilAdd') { const A = solAll(), c = A.has('00 leverancier prestatie') ? '00 leverancier prestatie' : [...A.keys()][0]; if (!c) { setMsg('Er zijn geen classificaties. Lees er eerst een in met Solibri importeren.', 'bad'); return; } RP.fil.push({ c, v: [], ex: false }); rpStore(); rpFilRender(); const d = $('rpFil').querySelectorAll('details'); if (d.length) d[d.length - 1].open = true; return; }
-    const dl = e.target.closest('[data-fdel]'); if (dl) { RP.fil.splice(+dl.dataset.fdel, 1); rpStore(); rpFilRender(); qtoSoon(); }
-  });
-  $('rpFil').addEventListener('change', e => {
-    const d = e.target.dataset;
-    if (d.fc != null) { RP.fil[+d.fc].c = e.target.value; RP.fil[+d.fc].v = []; rpStore(); rpFilRender(); $('rpFil').querySelectorAll('details')[+d.fc].open = true; qtoSoon(); }
-    else if (d.fx != null) { RP.fil[+d.fx].ex = e.target.value === '1'; rpStore(); qtoSoon(); }
-    else if (d.fv != null) { const f = RP.fil[+d.fv], v = e.target.value; f.v = e.target.checked ? [...new Set([...f.v, v])] : f.v.filter(x => x !== v); rpStore(); const sm = $('rpFil').querySelector(`[data-fsum="${d.fv}"]`); if (sm) sm.textContent = f.v.length ? (f.v.length > 2 ? f.v.slice(0, 2).join(', ') + ` +${f.v.length - 2}` : f.v.join(', ')) : 'Kies namen…'; qtoSoon(); }
-  });
-  $('rpFil').addEventListener('input', e => { if (e.target.dataset.fq == null) return; const q = e.target.value.trim().toLowerCase(); for (const l of e.target.parentNode.querySelectorAll('label[data-q]')) l.hidden = !!q && !l.dataset.q.includes(q); });
-  $('solList').addEventListener('click', e => { const b = e.target.closest('[data-soldel]'); if (!b) return; SOL.user = SOL.user.filter(c => c.name !== b.dataset.soldel); solStore(); rpColsRender(); qtoSoon(); setMsg(`Classificatie ${b.dataset.soldel} weggehaald.`); });
-  $('solImp').addEventListener('change', async ev => { const fs = [...ev.target.files]; ev.target.value = ''; if (fs.length) await solImport(fs.sort((a, b) => /\.ito$/i.test(a.name) - /\.ito$/i.test(b.name))); });
-  const rpFilText = () => RP.fil.map(f => `${f.c} ${f.ex ? 'niet' : 'is'} ${f.v.length > 3 ? f.v.slice(0, 3).join(', ') + ` (+${f.v.length - 3})` : f.v.join(', ')}`).join('; ');
-  const rpFil = L => (Array.isArray(L) ? L : []).filter(f => f && f.c && Array.isArray(f.v)).map(f => ({ c: String(f.c), v: f.v.map(String), ex: !!f.ex }));
+  const rpStore = () => { try { localStorage.setItem('ifcpos.rp', JSON.stringify({ on: RP.on, cols: RP.cols, items: RP.items, flat: RP.flat })); } catch (e) {} };
+  const rpSplit = k => k[0] === '@' ? ['', (RP_BASIC.find(x => x[0] === k) || RP_QTY.find(x => x[0] === k) || [k, k])[1]] : k.split('\u0001');
   function rpModeSync() {
     document.querySelectorAll('[data-qm]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.qm === 'rp') === RP.on));
     document.querySelectorAll('#qtobox .qstd').forEach(l => { l.hidden = RP.on; });
@@ -4873,10 +4673,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       return `<div class="rpc" data-j="${j}"><span class="nm" title="${esc(ps ? ps + ' › ' + pr : pr)}">${ps ? `<span class="ps">${esc(ps)} › </span>` : ''}${esc(pr)}</span><button type="button" data-rmv="${j},-1" title="Kolom naar links"${j ? '' : ' disabled'}>↑</button><button type="button" data-rmv="${j},1" title="Kolom naar rechts"${j < RP.cols.length - 1 ? '' : ' disabled'}>↓</button><button type="button" data-rdel="${j}" title="Kolom weghalen">×</button><span class="ctl"><label class="ck" title="Groepeer op deze kolom (in de volgorde van de kolommen)"><input type="checkbox" data-rgrp="${j}"${c.grp ? ' checked' : ''}> Groeperen</label><label class="ck" title="Bereken een (sub)totaal voor deze kolom"><input type="checkbox" data-rtot="${j}"${c.tot ? ' checked' : ''}> Totaal</label><select data-rfn="${j}" aria-label="Soort totaal voor ${esc(pr)}"${c.tot ? '' : ' hidden'}>${RP_FN.map(([v, t]) => `<option value="${v}"${v === (c.tot || 'sum') ? ' selected' : ''}>${t}</option>`).join('')}</select></span></div>`; }).join('')
       : '<p class="sub">Nog geen kolommen. Tik op <b>+ Kolommen kiezen…</b></p>';
     $('rpItems').checked = RP.items; $('rpItemsRow').hidden = !RP.cols.some(c => c.grp); $('rpFlat').checked = RP.flat; $('rpFlatRow').hidden = !RP.cols.some(c => c.grp) || RP.items;
-    const L = rpTpls(), cur = $('rpTpl').value, srt = (a, b) => a.localeCompare(b, 'nl', { numeric: true }), own = Object.keys(L).sort(srt), std = Object.keys(SOL_TPL).sort(srt);
-    $('rpTpl').innerHTML = '<option value="">Sjabloon laden…</option>' + (own.length ? `<optgroup label="Eigen sjablonen">${own.map(n => `<option value="${esc(n)}">${esc(n)}${L[n].solibri ? ' (Solibri)' : ''}</option>`).join('')}</optgroup>` : '') + (std.length ? `<optgroup label="Standaard uittrekstaten (B-IM)">${std.map(n => `<option value="std:${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>` : '');
-    if (cur && [...$('rpTpl').options].some(o => o.value === cur)) $('rpTpl').value = cur;
-    rpFilRender(); solBoxRender();
+    const L = rpTpls(), cur = $('rpTpl').value; $('rpTpl').innerHTML = '<option value="">Sjabloon laden…</option>' + Object.keys(L).sort((a, b) => a.localeCompare(b, 'nl', { numeric: true })).map(n => `<option>${esc(n)}</option>`).join('');
+    if (cur && L[cur]) $('rpTpl').value = cur;
   }
   const rpTpls = () => { try { return JSON.parse(localStorage.getItem('ifcpos.rpTpl') || '{}') || {}; } catch (e) { return {}; } };
   const rpChanged = () => { RP.sort = null; rpStore(); rpColsRender(); qtoSoon(); };
@@ -4898,10 +4696,9 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   });
   // sjablonen exporteren en importeren (json)
   $('rpExp').addEventListener('click', async () => {
-    const L = rpTpls(); if (RP.cols.length && !Object.keys(L).length) { const n = ($('rpName').value || '').trim() || 'Mijn staat'; L[n] = { cols: RP.cols.map(c => ({ ...c })), items: RP.items, flat: RP.flat, fil: RP.fil }; }
+    const L = rpTpls(); if (RP.cols.length && !Object.keys(L).length) { const n = ($('rpName').value || '').trim() || 'Mijn staat'; L[n] = { cols: RP.cols.map(c => ({ ...c })), items: RP.items, flat: RP.flat }; }
     if (!Object.keys(L).length) { setMsg('Er zijn nog geen sjablonen. Stel kolommen in, geef een naam en tik Bewaar.', 'bad'); return; }
-    const used = new Set(); for (const t of Object.values(L)) { for (const f of t.fil || []) used.add(f.c); for (const c of t.cols || []) if (c.k && isSolK(c.k)) used.add(c.k.slice(5)); }
-    const data = { app: 'IFC Positioneren', kind: 'staat-sjablonen', version: 1, saved: new Date().toISOString(), tpls: L, cls: SOL.user.filter(c => used.has(c.name)) };
+    const data = { app: 'IFC Positioneren', kind: 'staat-sjablonen', version: 1, saved: new Date().toISOString(), tpls: L };
     try { await saveFile('staat-sjablonen.json', new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); setMsg(`${Object.keys(L).length} sjabloon/sjablonen opgeslagen (staat-sjablonen.json).`, 'good'); } catch (e) { setMsg(e && e.code === 'declined' ? 'Opslaan geannuleerd.' : 'Opslaan lukte niet: ' + (e && e.message || e), 'bad'); }
   });
   $('rpImp').addEventListener('change', async ev => {
@@ -4911,20 +4708,19 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       const add = T && typeof T === 'object' ? Object.entries(T).filter(([n, t]) => n && t && Array.isArray(t.cols || t)) : [];
       if (!add.length && J && J.report && Array.isArray(J.report.cols)) add.push([J.report.name || f.name.replace(/\.(ifcpos\.json|ifcpos|json)$/i, ''), { cols: J.report.cols, items: !!J.report.items }]);   // ook uit een projectbestand
       if (!add.length) { setMsg('Geen sjablonen gevonden in dit bestand.', 'bad'); return; }
-      if (Array.isArray(J.cls) && J.cls.length) { for (const c of J.cls) if (c && c.name && Array.isArray(c.rows)) { SOL.user = SOL.user.filter(x => x.name !== c.name); SOL.user.push(c); } solStore(); }
-      const L = rpTpls(), had = add.filter(([n]) => L[n]).length; for (const [n, t] of add) L[n] = { cols: rpCols(t.cols || t), items: !!t.items, flat: !!t.flat, fil: rpFil(t.fil) };
+      const L = rpTpls(), had = add.filter(([n]) => L[n]).length; for (const [n, t] of add) L[n] = { cols: rpCols(t.cols || t), items: !!t.items, flat: !!t.flat };
       try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {}
       rpColsRender(); setMsg(`${add.length} sjabloon/sjablonen geïmporteerd${had ? ` (${had} vervangen)` : ''}: ${add.map(a => a[0]).join(', ')}. Kies ze bij Sjabloon laden.`, 'good');
     } catch (e) { setMsg('Dit bestand kon niet worden gelezen als sjablonen: ' + (e && e.message || e), 'bad'); }
   });
-  $('rpTpl').addEventListener('change', () => { const v = $('rpTpl').value, std = v.startsWith('std:'), n = std ? v.slice(4) : v, c = std ? SOL_TPL[n] : rpTpls()[n]; if (!c) return; RP.cols = rpCols(c.cols || c); if (c.cols) RP.items = !!c.items; RP.flat = !!c.flat; RP.fil = rpFil(c.fil); $('rpName').value = n; rpChanged(); $('rpTpl').value = v; setMsg(`${std ? 'Standaard uittrekstaat' : 'Sjabloon'} ${n} geladen${RP.fil.length ? ' (met selectie op ' + [...new Set(RP.fil.map(f => f.c))].join(', ') + ')' : ''}.`, 'good'); });
+  $('rpTpl').addEventListener('change', () => { const n = $('rpTpl').value, c = rpTpls()[n]; if (!c) return; RP.cols = rpCols(c.cols || c); if (c.cols) RP.items = !!c.items; RP.flat = !!c.flat; $('rpName').value = n; rpChanged(); $('rpTpl').value = n; setMsg(`Sjabloon ${n} geladen.`, 'good'); });
   $('rpSave').addEventListener('click', () => {
     const n = $('rpName').value.trim(); if (!n) { setMsg('Geef het sjabloon eerst een naam.', 'bad'); $('rpName').focus(); return; }
     if (!RP.cols.length) { setMsg('Er zijn nog geen kolommen om te bewaren.', 'bad'); return; }
-    const L = rpTpls(); L[n] = { cols: RP.cols.map(c => ({ ...c })), items: RP.items, flat: RP.flat, fil: RP.fil.map(f => ({ ...f, v: f.v.slice() })) }; try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {}
+    const L = rpTpls(); L[n] = { cols: RP.cols.map(c => ({ ...c })), items: RP.items, flat: RP.flat }; try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {}
     rpColsRender(); $('rpTpl').value = n; setMsg(`Sjabloon ${n} bewaard (in deze browser).`, 'good');
   });
-  $('rpDel').addEventListener('click', () => { if ($('rpTpl').value.startsWith('std:')) { setMsg('Een standaard uittrekstaat kun je niet verwijderen. Wil je hem aanpassen, bewaar hem dan onder een eigen naam.', 'bad'); return; } const n = $('rpTpl').value || $('rpName').value.trim(), L = rpTpls(); if (!n || !L[n]) { setMsg('Kies eerst het sjabloon dat weg moet.', 'bad'); return; } delete L[n]; try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {} rpColsRender(); setMsg(`Sjabloon ${n} verwijderd.`); });
+  $('rpDel').addEventListener('click', () => { const n = $('rpTpl').value || $('rpName').value.trim(), L = rpTpls(); if (!n || !L[n]) { setMsg('Kies eerst het sjabloon dat weg moet.', 'bad'); return; } delete L[n]; try { localStorage.setItem('ifcpos.rpTpl', JSON.stringify(L)); } catch (e) {} rpColsRender(); setMsg(`Sjabloon ${n} verwijderd.`); });
 
   /* kolommen kiezen: lijst van alle eigenschappen in de zichtbare modellen (eenmalig per model uit de achtergrond) */
   let rpPick = null;
@@ -4947,7 +4743,6 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     const item = (k, label, note, tag) => `<label data-q="${esc((k + ' ' + label).toLowerCase())}"><input type="checkbox" data-rk="${esc(k)}"${rpPick.has(k) ? ' checked' : ''}> <span>${esc(label)}</span>${tag ? ` <span class="tag">${tag}</span>` : ''}<span class="n">${note}</span></label>`;
     let h = `<details open><summary>Algemeen</summary>${RP_BASIC.map(([k, t]) => item(k, t, '')).join('')}</details>`;
     h += `<details open><summary>Hoeveelheden en maten <span class="n">(uit BaseQuantities/Qto; ontbreken die, dan uit de vorm)</span></summary>${RP_QTY.map(([k, t, u]) => item(k, t + ' (' + u + ')', '')).join('')}</details>`;
-    const SA = solAll(); if (SA.size) h += `<details${[...rpPick].some(isSolK) ? ' open' : ''}><summary>Solibri-classificaties <span class="n">(${SA.size})</span></summary>${[...SA.keys()].sort((a, b) => a.localeCompare(b, 'nl', { numeric: true })).map(n => item('@sol:' + n, n, '')).join('')}</details>`;
     for (const [ps, l] of [...sets].sort((a, b) => a[0].localeCompare(b[0], 'nl'))) {
       l.sort((a, b) => a.prop.localeCompare(b.prop, 'nl', { numeric: true }));
       const open = l.some(c => rpPick.has(c.pset + '\u0001' + c.prop));
@@ -4984,7 +4779,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
   /* waarden ophalen (per model en sleutel eenmalig per element) en de tabel opbouwen */
   async function rpFetch(md, l, keys) {
-    const m = md.m, N = m.prodIds.length, ks = keys.filter(k => !RP_LOCAL.has(k) && !isSolK(k));
+    const m = md.m, N = m.prodIds.length, ks = keys.filter(k => !RP_LOCAL.has(k));
     if (!m.rpV) m.rpV = new Map();
     for (const k of ks) if (!m.rpV.has(k)) m.rpV.set(k, { t: new Array(N).fill(''), n: new Float64Array(N).fill(NaN), ok: new Uint8Array(N), u: '' });
     const V = ks.map(k => m.rpV.get(k)), miss = ks.length ? l.filter(i => V.some(v => !v.ok[i])) : [];
@@ -5009,12 +4804,6 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     let scope = qtoScope(); const cols = RP.cols, keys = cols.map(c => c.k);
     if (S.box.on === false && $('qScope').value === 'box') { $('qInfo').textContent = 'De 3D-box staat uit. Zet de box aan (Doorsnedebox of tabblad Box), of kies een ander bereik.'; $('qTable').innerHTML = ''; return; }
     if (!cols.length) { $('qInfo').textContent = 'Kies eerst kolommen.'; $('qTable').innerHTML = ''; QT.rp = null; return; }
-    // Solibri-classificaties (kolommen en selectie)
-    const solN = [...new Set([...keys.filter(isSolK).map(k => k.slice(5)), ...RP.fil.map(f => f.c)])], solA = solAll(), solMiss = solN.filter(n => !solA.has(n));
-    if (solN.length > solMiss.length) { $('qInfo').textContent = 'Solibri-classificaties worden toegepast…'; try { for (const [md] of scope) await solEnsure(md, solN); } catch (e) { $('qInfo').textContent = 'Classificatie toepassen lukte niet: ' + (e && e.message || e); return; } }
-    let before = 0; for (const [, l] of scope) before += l.length;
-    if (RP.fil.length) scope = scope.map(([md, l]) => [md, l.filter(i => solPass(md.m, i, RP.fil))]).filter(([, l]) => l.length);
-    const filNote = RP.fil.length ? ` Selectie: ${rpFilText()}${solMiss.some(n => RP.fil.some(f => f.c === n)) ? ' (classificatie ontbreekt: lees hem in via Solibri importeren)' : ''}; ${before.toLocaleString('nl-NL')} elementen in het bereik.` : '';
     let total = 0; for (const [, l] of scope) total += l.length;
     $('qInfo').textContent = total ? `${total.toLocaleString('nl-NL')} elementen worden gelezen…` : 'Geen elementen in dit bereik.';
     const need = new Set(keys), qty = RP_QTY.some(x => need.has(x[0]));
@@ -5034,7 +4823,6 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     const stIdx = new Map(); if (need.has('@storey')) for (const [md] of scope) if (md.m.tree && !stIdx.has(md.m)) { const a = new Map(); for (const gg of md.m.tree.groups) for (const l of gg.types.values()) for (const i of l) a.set(i, gg.name); stIdx.set(md.m, a); }
     const val = (k, md, i) => {
       const m = md.m;
-      if (isSolK(k)) return [solVal(m, k.slice(5), i), NaN];
       if (!RP_LOCAL.has(k)) { const v = m.rpV.get(k); return [v.t[i] || '', v.n[i]]; }
       const di = RP_DIMS.indexOf(k), bi = RP_BB.indexOf(k);
       if (di >= 0 || bi >= 0) {
@@ -5088,7 +4876,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         rows.push({ cls: 'st', label: 'Subtotaal ' + (k || '(leeg)'), cells: aggRow(l, lvl), items, lvl });
       }
     };
-    if (grouped && !itemize && RP.flat) {   // platte lijst: één regel per combinatie van de groepeerkolommen (zoals een Solibri-ITO)
+    if (grouped && !itemize && RP.flat) {   // platte lijst: één regel per combinatie van de groepeerkolommen 
       const P = new Map(); for (const e of all) { const k = G.map(j => e.v[j][0]).join('\u0001'); let l = P.get(k); if (!l) P.set(k, l = []); l.push(e); }
       const grp = [...P.values()].sort((x, y) => { for (const j of G) { const c = cmp(x[0].v[j], y[0].v[j]); if (c) return c; } return 0; });
       for (const l of grp) rows.push({ cls: 'a', cells: aggRow(l, G.length - 1), items: l.map(e => [e.md, e.i]), lvl: 0 });
@@ -5109,7 +4897,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     $('qTable').innerHTML = rows.length ? h.join('') : '';
     const B = S.box, scp = $('qScope').value;
     QT.meta = scp === 'box' && S.box.on ? `3D-box: midden ${[0, 1, 2].map(k => Math.round((B.min[k] + B.max[k]) / 2)).join(' / ')} mm, maat ${[0, 1, 2].map(k => Math.round(B.max[k] - B.min[k])).join(' × ')} mm` : $('qScope').selectedOptions[0].text;
-    $('qInfo').textContent = (total ? `${total.toLocaleString('nl-NL')} elementen · ${rows.length.toLocaleString('nl-NL')} regels · ${QT.meta}.${rows.length > MAX ? ` Hier de eerste ${MAX}; het Excel-bestand bevat alles.` : ''}` : RP.fil.length ? 'Geen elementen die aan de selectie voldoen.' : 'Geen elementen in dit bereik.') + filNote;
+    $('qInfo').textContent = (total ? `${total.toLocaleString('nl-NL')} elementen · ${rows.length.toLocaleString('nl-NL')} regels · ${QT.meta}.${rows.length > MAX ? ` Hier de eerste ${MAX}; het Excel-bestand bevat alles.` : ''}` : 'Geen elementen in dit bereik.');
   }
 
   /* tabel van de staat: groot tonen en een schuifbalk om van links naar rechts te schuiven */
@@ -5140,7 +4928,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     if (!R.tot[0] || !R.tot[0][0]) rows[rows.length - 1].c[0] = { v: 'Totaal', s: 't:txt' };
     const kol = RP.cols.map(c => { const [ps, pr] = rpSplit(c.k); return (ps ? ps + ' › ' : '') + pr + (c.grp ? ' [groeperen]' : '') + (c.tot ? ' [' + RP_FN.find(f => f[0] === c.tot)[1].toLowerCase() + ']' : ''); }).join('; ');
     const widths = R.head.map((h, j) => Math.min(60, Math.max(10, h.length + 2, ...R.rows.slice(0, 500).map(r => r.cells && r.cells[j] ? String(r.cells[j][0] || '').length + 2 : r.cls === 'h' && j === 0 ? Math.min(50, (r.label || '').length) : 0))));
-    await saveXlsx((($('rpName').value || '').trim().replace(/[\\/:*?"<>|]+/g, '_') || 'rapport') + '.xlsx', bookXlsx([{ name: 'Rapport', rows, widths: [...widths, ...(R.grouped ? [10] : [])], headRow: 1, filter: true, outline: R.grouped && maxL >= 0 }, { name: 'Info', rows: staatInfo(($('rpName').value || '').trim() || 'Rapport', [['Kolommen', kol], ...(RP.fil.length ? [['Selectie', rpFilText()]] : [])]), widths: [22, 90] }]), 'Rapport');
+    await saveXlsx((($('rpName').value || '').trim().replace(/[\\/:*?"<>|]+/g, '_') || 'rapport') + '.xlsx', bookXlsx([{ name: 'Rapport', rows, widths: [...widths, ...(R.grouped ? [10] : [])], headRow: 1, filter: true, outline: R.grouped && maxL >= 0 }, { name: 'Info', rows: staatInfo(($('rpName').value || '').trim() || 'Rapport', [['Kolommen', kol]]), widths: [22, 90] }]), 'Rapport');
   }
   rpModeSync();
 
@@ -5156,8 +4944,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   const ilsMeth = user => { $('ilsPhaseL').hidden = $('ilsMethod').value !== 'oe'; idsShow(); if (user && $('ilsMethod').value === 'ids' && IDS && !IDS.doc) $('idsFile').click(); try { localStorage.setItem('ifcpos.ilsMethod', $('ilsMethod').value); localStorage.setItem('ifcpos.ilsPhase', $('ilsPhase').value); } catch (e) {} };
   try { const a = localStorage.getItem('ifcpos.ilsMethod'), b = localStorage.getItem('ifcpos.ilsPhase'); if (a) $('ilsMethod').value = a; if (b) $('ilsPhase').value = b; } catch (e) {}
   ilsMeth();
-  for (const id of ['ilsMethod', 'ilsPhase']) $(id).addEventListener('change', () => { ilsMeth(id === 'ilsMethod'); ILS.res = null; $('ilsList').innerHTML = ''; $('ilsInfo').textContent = ''; });
-  $('ilsModel').addEventListener('change', () => { ILS.res = null; $('ilsList').innerHTML = ''; $('ilsInfo').textContent = ''; });
+  for (const id of ['ilsMethod', 'ilsPhase']) $(id).addEventListener('change', () => { ilsMeth(id === 'ilsMethod'); ILS.res = null; ilsXSync(); $('ilsList').innerHTML = ''; $('ilsInfo').textContent = ''; });
+  $('ilsModel').addEventListener('change', () => { ILS.res = null; ilsXSync(); $('ilsList').innerHTML = ''; $('ilsInfo').textContent = ''; });
   async function ilsRun() {
     const md = S.models.find(x => String(x.id) === $('ilsModel').value); if (!md) { setMsg('Laad eerst een IFC.', 'bad'); return; }
     const m = md.m; if (!m.geomDone) { setMsg('Het model wordt nog ingelezen; probeer het zo opnieuw.', 'bad'); return; }
@@ -5415,7 +5203,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   $('idsFile').addEventListener('change', async () => {
     const f = $('idsFile').files[0]; $('idsFile').value = ''; if (!f) return;
     try { const x = await f.text(); IDS.doc = idsParse(x); IDS.doc.file = f.name; try { localStorage.setItem('ifcpos.ids', x); } catch (e) {}
-      ILS.res = null; $('ilsList').innerHTML = ''; $('ilsInfo').textContent = ''; idsShow(); setMsg(`IDS geladen: ${IDS.doc.title} (${IDS.doc.specs.length} specificaties). Tik op Toets uitvoeren.`, 'good');
+      ILS.res = null; ilsXSync(); $('ilsList').innerHTML = ''; $('ilsInfo').textContent = ''; idsShow(); setMsg(`IDS geladen: ${IDS.doc.title} (${IDS.doc.specs.length} specificaties). Tik op Toets uitvoeren.`, 'good');
     } catch (e) { setMsg('IDS inlezen lukte niet: ' + (e.message || e), 'bad'); }
   });
   async function ilsIDS({ m, add, n }) {
@@ -5471,6 +5259,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   }
   function ilsWhyOf(i) { const X = ILS.res; if (!X || !ILS.iso) return []; const out = []; for (const k of ILS.iso.keys) { const r = X.R[k]; if (r.items.includes(i)) out.push(`${r.id} ${r.title}: ${r.why ? r.why(i) || 'voldoet niet' : r.text}`); } return out; }
   function ilsRender() {
+    ilsXSync();
     const X = ILS.res; if (!X) return;
     const c = { ok: 0, warn: 0, fail: 0, info: 0 }; for (const r of X.R) c[r.st]++;
     $('ilsInfo').innerHTML = `<b>${esc(X.md.name)}</b> · ${X.meth === 'oe' ? `ILS De Nijs fase ${X.phase}` : X.meth === 'ids' ? `IDS ${esc(X.ids || '')}` : 'BIM basis ILS'} · ${X.schema} · ${X.E.toLocaleString('nl-NL')} elementen · ${X.when.toLocaleString('nl-NL')}<div class="ilssum">${[['ok', '#2e8b57', 'voldoet'], ['warn', '#d98c00', 'aandacht'], ['fail', '#c62828', 'voldoet niet'], ['info', '', 'info']].map(([st, col, t]) => `<button type="button" data-ilsf="${st}" aria-pressed="${ILS.only === st}"${col ? ` style="color:${col}"` : ''} title="${ILS.only === st ? 'Toon weer alle punten' : 'Toon alleen deze punten'}">${ILS_IC[st]} ${c[st]} ${t}</button>`).join('')}${ILS.only ? '<button type="button" data-ilsf="" title="Toon alle punten">alles tonen</button>' : ''}</div>${ILS.iso ? `<div class="row" style="align-items:center"><span class="sub">${ILS.iso.keys.size} ${ILS.iso.keys.size === 1 ? 'blok' : 'blokken'} gekozen; alleen die elementen zijn zichtbaar en gaan mee in de export.</span><button type="button" class="small" data-ilsclear="1">Hele model tonen</button></div>` : '<p class="sub">Klik een blok om precies die elementen te zien en te selecteren; Shift+klik voegt blokken toe. De gekozen blokken bepalen ook de export.</p>'}`;
@@ -5684,6 +5473,9 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     } catch (e) { setMsg('Rapport maken lukte niet: ' + (e && e.message || e), 'bad'); }
   }
   document.querySelectorAll('[data-ilsx]').forEach(b => b.addEventListener('click', () => ilsExport(b.dataset.ilsx)));
+  // rapportknoppen pas bruikbaar na een toets
+  function ilsXSync() { const on = !!(ILS.res && ILS.res.R); for (const b of document.querySelectorAll('.ilsx button')) { b.disabled = !on; if (!on) b.dataset.t0 = b.dataset.t0 || b.title; b.title = on ? (b.dataset.t0 || b.title) : 'Voer eerst de toets uit'; } }
+  ilsXSync();
 
   /* --- handleiding --- */
   let helpBack = null;

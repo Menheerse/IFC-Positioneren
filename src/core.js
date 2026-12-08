@@ -2570,33 +2570,6 @@ const IFC = (() => {
     return { kind: 'classification', name: F.name || 'Classificatie', method, cols, rows, filters, colour, names: [...colour.keys()] };
   }
 
-  /* .ito (het bestand in de zip) → { name, filters: [{ cls: classificatie, vals: [namen], ex: uitsluiten }], cols: [{ t, name, grp, sum, ... }] }
-     t: 'comp' componentsoort, 'cls' classificatie (cls), 'id' identificatie (id: Solibri-nummer), 'mat' materiaal, 'q' hoeveelheid (q: Solibri-veldnaam),
-     'ps' eigenschap (pset, prop), 'formula' Excel-formule, 'count' aantal, 'colour' kleur. */
-  function solibriIto(bytes) {
-    const o = javaRead(bytes);
-    if (!o || jShort(o.cls) !== 'ItoSettings') throw new Error('Geen Solibri-ITO');
-    const F = o.f, cols = [], filters = [];
-    for (const c of ((F.columns && F.columns.ann) || []).filter(x => x && x.cls)) {
-      const t = jShort(c.cls), f = c.f, b = { name: f.name || '', grp: !!f.isGrouping, sum: !!(f.operator && f.operator.enum === 'SUM') };
-      if (t === 'ComponentTypeColumn') cols.push({ ...b, t: 'comp' });
-      else if (t === 'ClassificationColumn') cols.push({ ...b, t: 'cls', cls: f.classification || f.name });
-      else if (t === 'IdentificationTypeColumn') cols.push({ ...b, t: 'id', id: f.identificationType && f.identificationType.f ? f.identificationType.f.ordinal : -1 });
-      else if (t === 'MaterialColumn') cols.push({ ...b, t: 'mat' });
-      else if (t === 'PropertyColumn') cols.push({ ...b, t: 'q', q: String(f.fieldName || '').replace(/^IdentificationType\./, '') });
-      else if (t === 'PropertySetColumn') cols.push(/^__FORMULA/.test(f.propertySetName || '') ? { ...b, t: 'formula', f: f.propertyName } : { ...b, t: 'ps', pset: f.propertySetName || '', prop: f.propertyName || '' });
-      else if (t === 'CountColumn') cols.push({ ...b, t: 'count' });
-      else if (t === 'CustomColorColumn') cols.push({ ...b, t: 'colour' });
-      else cols.push({ ...b, t: '?', c: t });
-    }
-    for (const fl of jVec(F.filters)) {
-      const r = fl && fl.f && fl.f.propertyReference; if (!r || !r.f) continue;
-      const lst = (fl.ann || []).find(x => x && x.ann), vals = lst ? lst.ann.filter(v => typeof v === 'string') : [];
-      filters.push({ cls: r.f.name || r.f.classificationName || r.f.propertySet || '', vals, ex: !!(fl.f.filterState && fl.f.filterState.enum === 'exclude'), ref: jShort(r.cls) });
-    }
-    return { kind: 'ito', name: F.name || 'ITO', items: !F.isPlainReport && !F.useGrouping, cols, filters };
-  }
-
   /* Solibri-componentsoort per IFC-klasse: [klassenaam, weergavenaam]. Algemene installatieklassen (IFC2x3) krijgen de soort van hun type. */
   const SOL_COMP = {
     WALL: ['SWall', 'Wall'], WALLSTANDARDCASE: ['SWall', 'Wall'], WALLELEMENTEDCASE: ['SWall', 'Wall'], CURTAINWALL: ['SCurtainWall', 'Curtain Wall'],
@@ -2719,7 +2692,7 @@ const IFC = (() => {
     const D = solData(m), N = D.length, res = new Array(N).fill(null);
     // uitkomsten van classificaties waar deze naar verwijst
     const deps = new Map();
-    for (const col of C.cols) if (col.k === 'ps') { const o = lookup && lookup(col.pset); if (o && o !== C) deps.set(col.pset, solibriClassify(m, o, model, lookup, memo)); else if (memo.get(col.pset)) deps.set(col.pset, memo.get(col.pset)); }
+    for (const col of C.cols) if (col.k === 'ps' && lookup) { const o = lookup(col.pset); if (o && o !== C) deps.set(col.pset, solibriClassify(m, o, model, lookup, memo)); }
     const excl = new Set(C.filters.filter(f => f.state !== 'include' && !f.rel).map(f => f.cls)), noWhole = C.filters.some(f => f.state === 'exclude' && f.rel);
     const cache = new Map(), rowRx = C.rows.map(r => r.p.map((p, c) => p === '*' || (C.cols[c].k === 'comp' && /^S?Entity$/.test(p)) ? null : glob(p)));
     // methode 1: de meest specifieke passende regel (meeste voorwaarden, dan de langste); bij gelijkspel de bovenste
@@ -2751,6 +2724,6 @@ const IFC = (() => {
     memo.set(C.name, res); return res;
   }
 
-  return { load, split, geometry, featureEdges, coverByBox, setCoding, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, propPresence, colourExport, idsCheck, sameType, discInfo, quantities, dims, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriIto, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
+  return { load, split, geometry, featureEdges, coverByBox, setCoding, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, propPresence, colourExport, idsCheck, sameType, discInfo, quantities, dims, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
 })();
 if (typeof module !== 'undefined') module.exports = IFC;
