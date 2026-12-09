@@ -154,6 +154,12 @@ header p { order: 3; flex-basis: 100%; }
 .hfig .mock .s { color: var(--muted); } .hfig .mock .ok { color: var(--good); } .hfig .mock .warn { color: var(--accent); } .hfig .mock .bad { color: var(--bad); } .hfig .mock .acts { display: flex; gap: 6px; width: 100%; justify-content: flex-end; }
 .hfig .mock .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
 .hfig .n { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #1f3a5f; color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.35); font: 700 10.5px/1 var(--font-body); vertical-align: 1px; margin: 0 3px; flex: none; }
+.hsvg { display: block; width: 100%; max-width: 560px; height: auto; font: 11px/1.2 var(--font-body); overflow: visible; }
+.hsvg text { fill: var(--ink); } .hsvg .tm { fill: var(--muted); } .hsvg .tb { font-weight: 700; } .hsvg .ts { font-size: 10px; } .hsvg .wt { fill: #fff; font-weight: 700; font-size: 10px; }
+.hsvg .bx { fill: var(--faint); stroke: var(--line); } .hsvg .ol { fill: none; stroke: var(--ink); stroke-width: 1.2; } .hsvg .ln { fill: none; stroke: var(--muted); } .hsvg .ds { stroke-dasharray: 4 3; }
+.hsvg .ac { fill: none; stroke: var(--accent); stroke-width: 1.6; } .hsvg .acf { fill: var(--accent); } .hsvg .nv { fill: none; stroke: var(--navy); stroke-width: 1.6; } .hsvg .nvf { fill: var(--navy); } .hsvg .okf { fill: var(--good); }
+.hsvg .rd { fill: color-mix(in srgb, var(--bad) 28%, transparent); stroke: var(--bad); stroke-width: 1.4; } .hsvg .gr { fill: color-mix(in srgb, var(--muted) 16%, transparent); stroke: var(--muted); } .hsvg .wl { stroke: #fff; stroke-width: 1.6; fill: none; }
+#hMk .mk { fill: var(--muted); } #hMk .mka { fill: var(--accent); }
 .hfig ol.uitleg { margin: 6px 0 0; padding-left: 0; list-style: none; display: grid; gap: 3px; font-size: 13px; } .hfig ol.uitleg li { display: flex; gap: 6px; align-items: baseline; }
 .helpbody p { margin: 6px 0; }
 .helpbody ul, .helpbody ol { margin: 6px 0; padding-left: 20px; }
@@ -473,7 +479,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.96, 9 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.96</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.97, 9 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.97</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -487,6 +493,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <label class="mi" role="menuitem" id="projOpenBtn" title="Open een eerder opgeslagen project (.ifcpos of .ifcpos.json); daarna wijs je de IFC's aan"><input class="vh" type="file" id="projFile" accept=".ifcpos,.json,application/json">Project openen…</label>
         <button type="button" role="menuitem" id="projSave" title="Sla het project op als klein bestand (.ifcpos): welke IFC's, posities, kopieën, verplaatste en verborgen elementen, nulpunt, box, doorsnede, filters en aanzicht">Project opslaan…</button>
         <button type="button" role="menuitemcheckbox" id="hatchBtn" aria-checked="true" title="Arceer de doorgesneden elementen op het snijvlak van de doorsnede en de Doorsnedebox (alleen bij Gevuld)">Arcering snijvlak</button>
+        <button type="button" role="menuitemcheckbox" id="zeroPtsBtn" aria-checked="false" title="Toon per model de nulpunten uit de IFC: 0,0,0 van het bestand (met RD uit de georeferentie), de plaatsing van de site, nulpuntobjecten en ware noord">Nulpunten tonen</button>
         <button type="button" role="menuitemcheckbox" id="sysColBtn" aria-checked="true" title="Kleur installaties per systeemtype volgens de kleurtabel (ingebouwd of zelf ingelezen via Kleurtabel importeren) (bijv. CV aanvoer rood, retour blauw). Gaat boven de kleuren uit de IFC; werkt als Kleuren aan staat">Systeemkleuren</button>
         <label class="mi" role="menuitem" id="colImpBtn" title="Lees een eigen kleurtabel voor de systeemkleuren in (Excel of CSV met de kolommen Code, NL-SfB, Omschrijving en Rood/Groen/Blauw of een hexkleur)"><input class="vh" type="file" id="colFile" accept=".xlsx,.csv,.txt">Kleurtabel importeren…</label>
         <button type="button" role="menuitem" id="colExp" title="Sla de kleurtabel die nu gebruikt wordt op als Excel-bestand, om aan te passen en weer in te lezen">Kleurtabel exporteren</button>
@@ -757,7 +764,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.96 · 09-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.97 · 09-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -775,6 +782,46 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <p>De app opent met twee voorbeeldmodellen om mee te oefenen. Ze verdwijnen zodra je eigen bestanden laadt. Met <b>Nieuw project</b> begin je leeg. Je bestanden blijven op je eigen apparaat; de app stuurt niets door.</p>
       <p><b>Het scherm</b>: bovenin het logo, de titel, de tabbladen <b>Bewerken</b>, <b>Meten</b> en <b>Knippen</b> en rechts <b>IFC's laden</b>, het menu <b>Project</b> (Nieuw project, Project openen, Project opslaan) en <b>Help</b>. Links de tekening met daarboven de werkbalk met de knoppen van het gekozen tabblad en het menu <b>Snappen</b>. <b>Bewerken</b>: Selecteren, Verplaatsen, Punt op punt en Uitlijnen. <b>Meten</b>: Meten en Coördinaat. <b>Knippen</b>: 3D-box, Doorsnedebox, Gevuld, Kleuren en Doorsnede; rechts verschijnt dan het paneel van de 3D-box (aan/uit, vastgezette boxen). Het tabblad springt vanzelf mee als de app een functie kiest (bijvoorbeeld de 3D-box bij het bewerken van een vastgezette box). De snappunten gelden in alle tabbladen. Rechtsboven in de tekening kies je het aanzicht (Boven, Voor, Zij, 3D), Zoom venster, Alles in beeld (icoon met vier hoeken) en Pannen. Onder de tekening staat één statusregel met uitleg bij de gekozen functie; meldingen verschijnen kort rechtsonder in de tekening (tik op de statusregel om de laatste melding nog eens te zien). Rechts staan de panelen als tabbladen: <b>Modellen</b> (met bovenaan een zoekveld dat de lijst filtert op naam, IFC-versie of discipline; meerdere woorden moeten allemaal voorkomen, het kruisje aan het eind of Escape wist het zoekveld; de tekening en de export veranderen daar niet door, en met de positie van het gekozen model), <b>Element</b>, <b>Filter</b>, <b>Staat</b>, <b>Toets</b> en <b>Export</b> (de hoofdknop staat bovenaan; het nulpunt van de export en de uitleg zijn in te klappen); de app onthoudt welk tabblad open was en springt vanzelf naar het juiste tabblad als je bijvoorbeeld een element kiest. Op een smal scherm loopt de werkbalk door over meer regels.</p>
       <p><b>Project opslaan en openen</b>: met <b>Project opslaan</b> (menu Project, rechtsboven) bewaar je je werk als klein bestand (.ifcpos; in claude.ai .ifcpos.json, omdat daar alleen bekende bestandstypen gedownload mogen worden). Daarin staan welke IFC's erbij horen (naam, grootte en een vingerafdruk van de inhoud), welk het klantmodel is, de posities, draaiingen en kopieën, de verplaatste en verborgen elementen, het nulpunt, de 3D-box, de doorsnede, de filters en het aanzicht. Je kunt er de Windows-map met de IFC's bij zetten, per model het volledige pad naar het bestand (bijv. <i>C:\ownCloud\BIM\Projecten\…\model.ifc</i>; in Verkenner: Shift + rechtsklik › Kopiëren als pad) en een opmerking. Bij openen staat het pad per bestand erbij met <b>Kopieer pad</b>: plak het in het veld Bestandsnaam van het bestandsvenster en je opent precies dat bestand. De IFC's zelf zitten er niet in. Met <b>Project openen</b> kies je het .ifcpos-bestand; daarna zie je welke IFC's nodig zijn en in welke map ze stonden (met <b>Kopieer pad</b> plak je die map in het bestandsvenster). Selecteer de IFC's, gerust de hele map: de app herkent ze aan de vingerafdruk, of anders aan de naam, en zet alles terug. Is een IFC sinds het opslaan gewijzigd, dan meldt de app dat, met de wijzigingsdatum: een <b>nieuwere versie</b> (met de oude en nieuwe datum) of, als waarschuwing in rood, een <b>oudere versie</b> dan bij het opslaan (bijvoorbeeld als je per ongeluk een oud bestand kiest). Bij projecten die vóór versie 4.9 zijn opgeslagen is de oude datum niet bekend; dan staat er alleen 'gewijzigd'; ontbreekt er een, dan wordt dat model overgeslagen. Een browser mag geen bestanden openen via een getypt pad. Daarom kun je in Chrome of Edge de <b>map koppelen</b> (bij Project opslaan, of met <b>Map kiezen</b> bij openen): de app onthoudt die map in deze browser en laadt de IFC's bij het openen van het project automatisch (de browser vraagt soms één klik toestemming). Alle submappen worden doorzocht. Staat een IFC er niet meer, dan meldt de app dat in rood en kun je per bestand een <b>Nieuwe locatie…</b> aanwijzen of het <b>Uit project halen</b>; bij de volgende keer opslaan hoort het er dan niet meer bij. Map koppelen werkt alleen als je de app los opent (GitHub Pages), niet in het ingesloten venster van claude.ai. Daar gebruik je bij openen <b>Map kiezen (met submappen)</b>: kies de projectmap (bijv. <i>Projecten\2026-014</i>) en de app zoekt de IFC's zelf op in die map en alle submappen. De browser vraagt dan of je de bestanden wilt 'uploaden'; er gaat niets naar internet, alles blijft op je computer. Dit onthoudt de map niet, dus dat doe je bij elk openen.</p>
+      <figure class="hfig">
+        <svg id="hMk" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+          <marker id="hA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0 1L9 5L0 9z"/></marker>
+          <marker id="hAa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mka" d="M0 1L9 5L0 9z"/></marker>
+        </defs></svg>
+        <svg class="hsvg" viewBox="0 0 560 290" role="img" aria-label="Indeling van het scherm">
+          <rect class="bx" x="0.5" y="0.5" width="559" height="32" rx="4"/>
+          <rect class="nvf" x="8" y="8" width="16" height="16" rx="3"/><text x="30" y="20" class="tb">IFC Positioneren</text>
+          <rect class="ol" x="150" y="7" width="62" height="19" rx="3"/><text x="181" y="20" text-anchor="middle">Bewerken</text>
+          <rect class="ln" x="216" y="7" width="48" height="19" rx="3"/><text x="240" y="20" text-anchor="middle">Meten</text>
+          <rect class="ln" x="268" y="7" width="54" height="19" rx="3"/><text x="295" y="20" text-anchor="middle">Knippen</text>
+          <rect class="acf" x="378" y="7" width="70" height="19" rx="3"/><text class="wt" x="413" y="20" text-anchor="middle">IFC's laden</text>
+          <rect class="ln" x="454" y="7" width="52" height="19" rx="3"/><text x="480" y="20" text-anchor="middle">Project</text>
+          <rect class="ln" x="512" y="7" width="40" height="19" rx="3"/><text x="532" y="20" text-anchor="middle">Help</text>
+          <rect class="bx" x="0.5" y="40" width="380" height="26" rx="4"/>
+          <text x="10" y="57">Werkbalk: knoppen van het gekozen tabblad</text><text x="370" y="57" text-anchor="end" class="tm">Snappen ▾</text>
+          <rect class="ol" x="0.5" y="72" width="380" height="186" rx="4"/>
+          <rect class="gr" x="10" y="82" width="78" height="44" rx="3"/><text x="16" y="96" class="tm">Legenda</text>
+          <rect class="ln" x="232" y="80" width="36" height="16" rx="2"/><text class="ts" x="250" y="92" text-anchor="middle">Boven</text>
+          <rect class="ln" x="270" y="80" width="32" height="16" rx="2"/><text class="ts" x="286" y="92" text-anchor="middle">Voor</text>
+          <rect class="ln" x="304" y="80" width="24" height="16" rx="2"/><text class="ts" x="316" y="92" text-anchor="middle">Zij</text>
+          <rect class="ln" x="330" y="80" width="24" height="16" rx="2"/><text class="ts" x="342" y="92" text-anchor="middle">3D</text>
+          <text x="364" y="93" text-anchor="middle" class="tm">⤢</text>
+          <text x="190" y="170" text-anchor="middle" class="tm">Tekening</text>
+          <rect class="bx" x="270" y="226" width="102" height="24" rx="3"/><text x="321" y="242" text-anchor="middle" class="tm">melding</text>
+          <rect class="bx" x="0.5" y="264" width="380" height="25" rx="4"/><text x="10" y="280">Statusregel: uitleg bij de gekozen functie</text>
+          <rect class="ol" x="390.5" y="40" width="169" height="249" rx="4"/>
+          <rect class="nv" x="396" y="48" width="52" height="18" rx="2"/><text class="ts" x="422" y="61" text-anchor="middle">Modellen</text>
+          <rect class="ln" x="450" y="48" width="52" height="18" rx="2"/><text class="ts" x="476" y="61" text-anchor="middle">Element</text>
+          <rect class="ln" x="504" y="48" width="50" height="18" rx="2"/><text class="ts" x="529" y="61" text-anchor="middle">Filter</text>
+          <rect class="ln" x="396" y="70" width="52" height="18" rx="2"/><text class="ts" x="422" y="83" text-anchor="middle">Staat</text>
+          <rect class="ln" x="450" y="70" width="52" height="18" rx="2"/><text class="ts" x="476" y="83" text-anchor="middle">Toets</text>
+          <rect class="ln" x="504" y="70" width="50" height="18" rx="2"/><text class="ts" x="529" y="83" text-anchor="middle">Export</text>
+          <rect class="gr" x="398" y="98" width="154" height="34" rx="3"/><text x="406" y="119">Klantmodel</text>
+          <rect class="gr" x="398" y="138" width="154" height="34" rx="3"/><text x="406" y="159">Los model</text>
+          <rect class="gr" x="398" y="178" width="154" height="34" rx="3"/><text x="406" y="199">Los model</text>
+          <text x="475" y="250" text-anchor="middle" class="tm">Zijpanelen</text>
+        </svg>
+        <figcaption>Indeling van het scherm: bovenin de tabbladen en <b>IFC's laden</b>, links de werkbalk en de tekening, rechts de zijpanelen.</figcaption>
+      </figure>
       <figure class="hfig" aria-label="Voorbeeld: het venster Project openen">
         <div class="mock" aria-hidden="true">
           <div class="t">Project openen</div>
@@ -862,6 +909,20 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>Sparingen en aansluitpunten die aan een element vastzitten gaan mee. In de export krijgt het element een nieuwe plaatsing; de rest van het model blijft ongewijzigd. Heb je een kopie van het model, dan verschuift het element daarin mee (het is hetzelfde bestand).</li>
         <li><b>3D-box over de keuze</b>: kies de grootte (element plus ruimte rondom, een kubus of een vaste maat L × B × H) en tik op <b>Zet 3D-box over dit element</b>. De box komt midden op de keuze.</li>
       </ul>
+      <figure class="hfig">
+        <svg class="hsvg" viewBox="0 0 560 160" role="img" aria-label="Verplaatst element in de app en in de export">
+          <text x="0" y="14" class="tb">In de app</text>
+          <rect class="gr ds" x="30" y="60" width="60" height="60" rx="2"/><text x="60" y="136" text-anchor="middle" class="tm">oude plek</text>
+          <rect class="nv" x="170" y="30" width="60" height="60" rx="2"/><text x="200" y="106" text-anchor="middle">nieuwe plek</text>
+          <line class="ac" x1="92" y1="88" x2="166" y2="62" marker-end="url(#hAa)"/><text x="128" y="64" text-anchor="middle" class="tm">Δ 1200</text>
+          <text x="290" y="14" class="tb">Export (zip)</text>
+          <rect class="bx" x="290" y="26" width="125" height="120" rx="4"/><text x="298" y="42">project.ifc</text>
+          <rect class="gr" x="310" y="70" width="40" height="40" rx="2"/><text x="352" y="132" text-anchor="middle" class="tm">element op oude plek</text>
+          <rect class="bx" x="425" y="26" width="135" height="120" rx="4"/><text x="433" y="42">…_verplaatsingen.ifc</text>
+          <rect class="rd" x="500" y="52" width="40" height="40" rx="2"/><text x="492" y="132" text-anchor="middle" class="tm">alleen dit element, rood</text>
+        </svg>
+        <figcaption>Een verplaatst element blijft in de export op zijn oude plek. Zijn nieuwe plek komt rood in een apart bestand in dezelfde zip.</figcaption>
+      </figure>
 
       <h3 id="h-verplaatsen">6. Model verplaatsen</h3>
       <p>Kies eerst het losse model. Het klantmodel zelf verplaats je niet. Staat de <b>punaise</b> bij het model aan, dan is het vastgezet: maak het eerst los met de punaise op de modelkaart.</p>
@@ -881,6 +942,51 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li><b>Uitlijnen</b> (bovenaanzicht, vier tikken): punt 1 van het model, de plek van punt 1 in het klantmodel, punt 2 van het model, en de richting in het klantmodel. Het model verschuift en draait om punt 1. De app meldt de draaiing en de restafwijking van punt 2.</li>
         <li><b>Terug naar beginpositie</b>: zet het model terug zoals het geladen is.</li>
       </ul>
+      <figure class="hfig">
+        <svg class="hsvg" viewBox="0 0 560 210" role="img" aria-label="Punt op punt en Uitlijnen">
+          <text x="0" y="14" class="tb">Punt op punt (2 tikken)</text>
+          <rect class="gr" x="30" y="60" width="140" height="100" rx="2"/><text x="100" y="178" text-anchor="middle" class="tm">klantmodel</text>
+          <rect class="ac" x="200" y="110" width="55" height="45" rx="2"/><text x="228" y="172" text-anchor="middle" class="tm">los model</text>
+          <rect class="ac ds" x="170" y="60" width="55" height="45" rx="2"/>
+          <line class="ln" x1="200" y1="110" x2="174" y2="64" marker-end="url(#hA)"/>
+          <circle class="nvf" cx="200" cy="110" r="8"/><text class="wt" x="200" y="114" text-anchor="middle">1</text>
+          <circle class="nvf" cx="170" cy="60" r="8"/><text class="wt" x="170" y="64" text-anchor="middle">2</text>
+          <text x="290" y="14" class="tb">Uitlijnen (4 tikken, bovenaanzicht)</text>
+          <rect class="gr" x="300" y="20" width="130" height="80" rx="2"/><text x="365" y="64" text-anchor="middle" class="tm">klantmodel</text>
+          <line class="ln ds" x1="290" y1="100" x2="556" y2="100"/><text x="556" y="94" text-anchor="end" class="tm">stramien</text>
+          <polygon class="ac" points="455,170 516,135 531,161 470,196"/>
+          <rect class="ac ds" x="430" y="100" width="70" height="30"/>
+          <line class="ln" x1="455" y1="170" x2="433" y2="104" marker-end="url(#hA)"/>
+          <circle class="nvf" cx="455" cy="170" r="8"/><text class="wt" x="455" y="174" text-anchor="middle">1</text>
+          <circle class="nvf" cx="430" cy="100" r="8"/><text class="wt" x="430" y="104" text-anchor="middle">2</text>
+          <circle class="nvf" cx="516" cy="135" r="8"/><text class="wt" x="516" y="139" text-anchor="middle">3</text>
+          <circle class="nvf" cx="536" cy="100" r="8"/><text class="wt" x="536" y="104" text-anchor="middle">4</text>
+        </svg>
+        <figcaption><b>Punt op punt</b>: tik 1 op het losse model, tik 2 waar dat punt moet komen. <b>Uitlijnen</b>: 1 en 2 zoals bij Punt op punt, 3 een tweede punt van het model, 4 de richting in het klantmodel. Oranje gestippeld is waar het model terechtkomt.</figcaption>
+      </figure>
+      <figure class="hfig">
+        <svg class="hsvg" viewBox="0 0 560 230" role="img" aria-label="De drie nulpunten van Revit">
+          <rect class="ln ds" x="0.5" y="0.5" width="559" height="229" rx="6"/><text x="10" y="18" class="tm">Wereld: RD (X, Y) en NAP</text>
+          <rect class="gr" x="200" y="70" width="170" height="100" rx="2"/><text x="285" y="152" text-anchor="middle" class="tm">gebouw</text>
+          <line class="ln ds" x1="200" y1="60" x2="200" y2="190"/><line class="ln ds" x1="185" y1="170" x2="385" y2="170"/>
+          <circle class="acf" cx="200" cy="170" r="7"/><circle class="nvf" cx="214" cy="186" r="8"/><text class="wt" x="214" y="190" text-anchor="middle">2</text>
+          <text x="228" y="192">Projectbasispunt</text><text x="228" y="206" class="tm">bijv. stramien A-1, peil 0</text>
+          <rect class="nvf" x="84" y="194" width="12" height="12"/><circle class="nvf" cx="72" cy="200" r="8"/><text class="wt" x="72" y="204" text-anchor="middle">1</text>
+          <text x="18" y="222">Interne oorsprong (vast)</text>
+          <polygon class="okf" points="470,40 480,58 460,58"/><circle class="nvf" cx="452" cy="50" r="8"/><text class="wt" x="452" y="54" text-anchor="middle">3</text>
+          <text x="470" y="76" text-anchor="middle">Meetpunt</text><text x="470" y="90" text-anchor="middle" class="tm">RD + NAP</text>
+          <line class="ol" x1="285" y1="62" x2="285" y2="30" marker-end="url(#hA)"/><text x="285" y="24" text-anchor="middle" class="tm">projectnoord</text>
+          <line class="ac" x1="510" y1="200" x2="498" y2="166" marker-end="url(#hAa)"/><text x="510" y="216" text-anchor="middle" class="tm">ware noord</text>
+          <line class="ln ds" x1="96" y1="196" x2="193" y2="172"/><line class="ln ds" x1="206" y1="166" x2="462" y2="58"/>
+        </svg>
+        <ol class="uitleg">
+          <li><span class="n">1</span><span><b>Interne oorsprong</b>: het vaste 0,0,0 van het Revit-bestand. Export met Coordinate Base <i>Internal</i>: de IFC ligt rond dit punt en is niet naar ware noord gedraaid.</span></li>
+          <li><span class="n">2</span><span><b>Projectbasispunt</b>: het eigen referentiepunt van het project. Export met <i>Project base point</i>: de site staat op dit punt. In de app: <b>Site op nulpunt</b> of <b>Exporteer t.o.v. site</b>.</span></li>
+          <li><span class="n">3</span><span><b>Meetpunt</b> (gedeelde coördinaten): de koppeling met RD en NAP. Export met <i>Shared coordinates</i>: de site ligt in RD, in IFC4 met een IfcMapConversion. In de app: <b>Neem georeferentie over</b>.</span></li>
+        </ol>
+        <figcaption>De drie nulpunten van Revit en wat ze in de IFC betekenen. Laat alle disciplines met dezelfde Coordinate Base exporteren. Met de laag <b>Nulpunten</b> zie je in de tekening welke punten een IFC heeft.</figcaption>
+      </figure>
+      <p><b>Nulpunten tonen</b> (menu Project): toont per zichtbaar model de nulpunten uit de IFC. Blauw vierkant: het 0,0,0 van het bestand, met de RD-coördinaat als het model een georeferentie heeft. Oranje rondje met X en Y: de plaatsing van de site (bij Revit het projectbasispunt of de gedeelde coördinaten, afhankelijk van de Coordinate Base bij het exporteren); ligt de site op 0,0,0, dan staat er <i>= site</i> bij het vierkant. Groen driehoekje: een nulpuntobject. Groene pijl N: ware noord (alleen in het bovenaanzicht). De punten bewegen mee als je het model verplaatst. Zo zie je meteen ten opzichte van welk punt een Revit-IFC is geëxporteerd.</p>
       <p>Slepen, Punt op punt en Uitlijnen werken in het vlak van het aanzicht. De hoogte stel je in bij Z of in Voor of Zij.</p>
 
       <h3 id="h-snap">7. Snappen</h3>
@@ -893,6 +999,17 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li><b>Op lijn</b>: het dichtstbijzijnde punt op een lijn.</li>
         <li><b>Loodrecht</b>: het tweede meetpunt komt haaks op de lijn die je aantikt. Zo meet je ook de afstand tussen twee evenwijdige lijnen.</li>
       </ul>
+      <figure class="hfig">
+        <svg class="hsvg" viewBox="0 0 560 70" role="img" aria-label="Soorten snappunten">
+          <line class="ol" x1="17" y1="38" x2="57" y2="16"/><rect class="acf" x="53" y="12" width="8" height="8"/><text x="47" y="62" text-anchor="middle">Eindpunt</text>
+          <line class="ol" x1="110" y1="38" x2="170" y2="14"/><polygon class="acf" points="140,20 145,30 135,30"/><text x="140" y="62" text-anchor="middle">Midden</text>
+          <line class="ln ds" x1="203" y1="26" x2="263" y2="26"/><line class="ln ds" x1="233" y1="6" x2="233" y2="46"/><path class="ac" d="M228 21l10 10M238 21l-10 10"/><text x="233" y="62" text-anchor="middle">Kruising</text>
+          <rect class="gr" x="307" y="10" width="40" height="28"/><circle class="ac" cx="307" cy="38" r="5"/><path class="ac" d="M302 38h10M307 33v10"/><text x="327" y="62" text-anchor="middle">Invoegpunt</text>
+          <line class="ol" x1="390" y1="38" x2="450" y2="14"/><circle class="ac" cx="429" cy="22" r="5"/><text x="420" y="62" text-anchor="middle">Op lijn</text>
+          <line class="ol" x1="483" y1="38" x2="543" y2="38"/><line class="ac" x1="513" y1="8" x2="513" y2="36"/><path class="ac" d="M513 30h6v8"/><text x="513" y="62" text-anchor="middle">Loodrecht</text>
+        </svg>
+        <figcaption>Hoe de snappunten eruitzien (oranje is het punt waarop de app vastklikt).</figcaption>
+      </figure>
       <p>Bij elk gekozen punt staat de soort erbij. Zoom in als de app het verkeerde punt pakt, of zet de soorten uit die je niet nodig hebt.</p>
 
       <h3 id="h-meten">8. Meten en coördinaten</h3>
@@ -901,6 +1018,24 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>Tik het tweede punt.</li>
       </ol>
       <p>Je ziet de afstand, het verschil in X, Y en Z, de afstanden in de vlakken XY (horizontaal), XZ en YZ, en in het bovenaanzicht de richting. Ligt een meetpunt niet op een snappunt, dan geldt de maat alleen in dat aanzicht.</p>
+      <figure class="hfig">
+        <svg class="hsvg" viewBox="0 0 560 170" role="img" aria-label="Meten: afstand en loodrecht op een vlak">
+          <line class="ln ds" x1="40" y1="140" x2="220" y2="140"/><text x="130" y="158" text-anchor="middle" class="tm">ΔX</text>
+          <line class="ln ds" x1="220" y1="140" x2="220" y2="40"/><text x="230" y="94" class="tm">ΔY</text>
+          <line class="ac" x1="40" y1="140" x2="220" y2="40"/><text x="112" y="80" text-anchor="middle">afstand</text>
+          <circle class="nvf" cx="40" cy="140" r="8"/><text class="wt" x="40" y="144" text-anchor="middle">1</text>
+          <circle class="nvf" cx="220" cy="40" r="8"/><text class="wt" x="220" y="44" text-anchor="middle">2</text>
+          <text x="330" y="14" class="tb">Loodrecht op een vlak (3D)</text>
+          <rect class="gr" x="360" y="30" width="40" height="120"/><text x="380" y="166" text-anchor="middle" class="tm">wand</text>
+          <line class="ac" x1="362" y1="100" x2="398" y2="100" marker-start="url(#hAa)" marker-end="url(#hAa)"/>
+          <line class="ln ds" x1="400" y1="62" x2="400" y2="100"/>
+          <circle class="nvf" cx="360" cy="100" r="8"/><text class="wt" x="360" y="104" text-anchor="middle">1</text>
+          <circle class="nvf" cx="400" cy="56" r="8"/><text class="wt" x="400" y="60" text-anchor="middle">2</text>
+          <text x="416" y="60">2e tik midden op een vlak:</text><text x="416" y="74" class="tm">de maat staat haaks op dat vlak</text>
+          <text x="416" y="104">= wanddikte</text>
+        </svg>
+        <figcaption>Links: twee punten geven de afstand en de verschillen in X, Y en Z. Rechts: tik je het tweede punt midden op een vlak, dan meet de app haaks op dat vlak.</figcaption>
+      </figure>
       <p><b>Meten in 3D</b>: kies Meten in het 3D-aanzicht en tik twee punten op gevulde elementen. De app snapt op hoekpunten, randmiddens en randen van het element; met de muis zie je het snappunt al vóór je klikt. <b>Loodrecht op een vlak</b>: tik je het tweede punt midden op een vlak (niet bij een rand), dan meet de app loodrecht vanaf het eerste punt op dat vlak, handig voor wanddiktes en vrije hoogtes. Tik je eerst op een vlak en dan op een hoek of rand, dan meet hij loodrecht vanaf dat punt op het eerste vlak. Je krijgt het punt op het vlak dat je ziet, of een hoek, rand of eindpunt als je daar dichtbij tikt en dat punt zichtbaar is. Tussen de twee tikken mag je draaien en zoomen. De maat is altijd de echte afstand in X, Y en Z. Een volledige meting blijft staan als je wisselt tussen 3D en Boven, Voor of Zij.</p>
       <p><b>Model verplaatsen met de meting</b>: onder de meting kies je welk los model je wilt verplaatsen. X, Y en Z staan al ingevuld en kun je aanpassen; <b>Terug naar meting</b> zet ze weer op de gemeten maat. Tik op <b>Verplaats model met deze waarden</b>. Wil je juist losse elementen met de gemeten maat verplaatsen, gebruik dan <b>Maat van meting</b> bij Element verplaatsen.</p>
       <p><b>Coördinaat aflezen</b>: kies <b>Coördinaat</b> in de werkbalk en tik een punt (de app snapt zoals bij Meten). X, Y en Z staan bij het punt in de tekening en onder de tekening in een tabel: in het <b>klantmodel</b> (de coördinaten zoals in de IFC), <b>in export</b> (t.o.v. het nieuwe nulpunt, als je dat bij Exporteren hebt ingesteld) en in <b>RD</b> (in meters, als het klantmodel een georeferentie heeft). Tik tot 9 punten; met <b>Kopieer</b> gaan ze als tabel naar het klembord (te plakken in Excel), met <b>Wis punten</b> begin je opnieuw. Werkt in Boven, Voor en Zij (een vrij punt naast het model heeft daar geen derde coördinaat) én in <b>3D</b>: tik op een gevuld element en je krijgt het punt op het vlak dat je ziet; tik je dicht bij een hoek, rand of eindpunt dat zichtbaar is, dan snapt de app daarop. In de tabel staat bij elk punt waarop gesnapt is (bijv. <i>op vlak</i>, <i>eindpunt</i>).</p>
@@ -915,6 +1050,20 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       </ol>
       <p>Alle objecten die in de box vallen of hem snijden gaan mee, als hele objecten, met wat erbij hoort (bouwlagen, types, eigenschappen, aansluitpunten). Wat alleen bij weggelaten objecten hoort, valt weg; zo blijft de uitsnede klein. Laad de uitsnede daarna als nieuw project om er vlot mee te werken.</p>
       <p><b>Doorsnedebox</b> (zoals in Revit): met de knop <b>Doorsnedebox</b> in de werkbalk zie je alleen wat binnen de 3D-box valt; de rest van het model wordt weggeknipt, ook bij selecteren. Staat de box nog niet aan, dan zet de app hem om de zichtbare modellen en schakelt naar 3D en de functie 3D-box. Aanpassen gaat zoals in Revit: sleep de oranje <b>pijl op een vlak</b> om die kant te verschuiven, het <b>ronde knopje</b> in het midden om de box over de vloer te verplaatsen en het knopje erboven om hem in hoogte te verplaatsen. In Boven, Voor en Zij sleep je de randen en hoeken. Met <b>Zet 3D-box over dit element</b> (tabblad Element) zet je de box rond je selectie, net als 'Selectiebox' in Revit. Nogmaals op Doorsnedebox (of op 3D-box) tikken zet de box uit en toont weer alles; tik je hem later weer aan, dan komt de box op dezelfde plek en in dezelfde maat terug. In het tabblad Box kies je los of het beeld geknipt wordt en of de export alleen de inhoud van de box bevat.</p>
+      <figure class="hfig">
+        <svg class="hsvg" viewBox="0 0 560 200" role="img" aria-label="De 3D-box en zijn knoppen">
+          <path class="ln ds" d="M220 120L150 160M220 120L400 120M220 120L220 40"/>
+          <path class="ac" d="M150 160L330 160L400 120L400 40L220 40L150 80L330 80L400 40M150 80L150 160M330 80L330 160"/>
+          <circle class="acf" cx="275" cy="140" r="10"/><path class="wl" d="M269 140h12M275 134v12"/>
+          <line class="ln" x1="275" y1="60" x2="275" y2="31"/>
+          <circle class="acf" cx="275" cy="22" r="10"/><path class="wl" d="M275 15v14M271 19l4-4 4 4M271 25l4 4 4-4"/>
+          <line class="ac" x1="368" y1="100" x2="424" y2="100" marker-end="url(#hAa)"/>
+          <text x="10" y="26">Knopje boven: hoogte (Z)</text><line class="ln ds" x1="146" y1="22" x2="262" y2="22"/>
+          <text x="275" y="196" text-anchor="middle">Rond knopje in het midden: verplaatsen in X en Y</text><line class="ln ds" x1="275" y1="151" x2="275" y2="184"/>
+          <text x="432" y="96">Pijl op een vlak:</text><text x="432" y="110" class="tm">die kant verschuiven</text>
+        </svg>
+        <figcaption>De 3D-box in 3D: met het ronde knopje verplaats je de box over de vloer, met het knopje erboven in hoogte, en met de pijl op een vlak maak je hem aan die kant groter of kleiner.</figcaption>
+      </figure>
       <p><b>Alleen de box</b>: met de Doorsnedebox aan is alles buiten de box verborgen (ook het draadmodel, de plaatsingspunten en de stramienen) en wordt alleen wat in de box valt gevuld opgebouwd. Verschuif of vergroot je de box, dan stopt het opbouwen van wat erbuiten valt en komt het nieuwe deel aan de beurt; zit het geheugen vol met vormen van buiten de box, dan worden die eerst opgeruimd.</p>
       <p><b>Zware modellen</b>: zijn de geladen IFC's samen groter dan 500 MB, dan bouwt de app de gevulde weergave alleen binnen de Doorsnedebox op; daarbuiten zie je het draadmodel. Zo loopt het geheugen van de browser niet vol. Zet je dan de Doorsnedebox aan, dan komt die niet om alles heen maar als werkbaar blok rond het midden van het beeld (ongeveer 30 × 20 × 8 m), en zoomt het beeld erop in.</p>
       <p>Met <b>Objecten in de box gevuld tonen</b> zie je alles in de box gevuld en alles erbuiten als draadmodel. Dit is alleen weergave.</p>
@@ -966,6 +1115,23 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
           </ul></li>
         <li>Tip: open je de export in deze app, zet dan <b>Systeemkleuren</b> uit (menu Project), anders gaan de systeemkleuren voor de toetskleuren.</li>
       </ul>
+      <figure class="hfig">
+        <svg class="hsvg" viewBox="0 0 560 150" role="img" aria-label="Kleur van een element met meer fouten">
+          <text x="0" y="14" class="tb">Toetsregels</text>
+          <rect x="0" y="32" width="12" height="12" fill="#d62728"/><text x="18" y="42">3.3 Bouwlagen ✗</text>
+          <rect x="0" y="58" width="12" height="12" fill="#ff7f0e"/><text x="18" y="68" class="tm">3.4 Entiteiten !</text>
+          <rect x="0" y="84" width="12" height="12" fill="#9467bd"/><text x="18" y="94">4.7 Materiaal ✗</text>
+          <line class="ol" x1="112" y1="38" x2="232" y2="62" marker-end="url(#hA)"/>
+          <line class="ln ds" x1="112" y1="90" x2="232" y2="80" marker-end="url(#hA)"/>
+          <rect x="240" y="44" width="80" height="56" rx="2" fill="#d62728" fill-opacity=".85"/><text class="wt" x="280" y="76" text-anchor="middle">element</text>
+          <text x="280" y="118" text-anchor="middle" class="tm">kleur van de eerste regel</text>
+          <rect class="bx" x="350" y="20" width="210" height="112" rx="4"/>
+          <text x="360" y="38" class="tb">Toets ILS (eigenschappen)</text>
+          <text x="360" y="58">Kleur van: 3.3</text><text x="360" y="76">Alle regels: 3.3, 4.7</text><text x="360" y="94">Aantal: 2</text>
+          <text x="360" y="118" class="tm">groepen: Toets ILS – 3.3 en – 4.7</text>
+        </svg>
+        <figcaption>Een element dat niet voldoet aan 3.3 én 4.7 krijgt de kleur van 3.3. Alle fouten staan in de eigenschappen en het element zit in de groep van elke regel.</figcaption>
+      </figure>
       <p>De toets en het rapport gaan alleen over wat in het model zit: objectgroepen, ruimten, installaties en eigenschappen waarvoor geen elementen in het model staan, komen er niet in voor (een constructiemodel wordt dus alleen op constructieve elementen getoetst). Openingen, ruimten, rasters en annotaties tellen niet mee als element. De toets kijkt naar het IFC-bestand zoals het geladen is, niet naar verplaatsingen in de app.</p>
       <h3 id="h-export">11. Exporteren</h3>
       <ul>
@@ -980,6 +1146,19 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>In claude.ai krijg je een zip met het .ifc-bestand erin (dat scheelt veel downloadtijd): bevestig het opslaan en pak de zip uit. Elders downloadt de app het .ifc direct.</li>
         <li>Laad je een export later weer in deze app, dan staan de onderdelen weer los in de lijst en kun je ze opnieuw verplaatsen.</li>
       </ul>
+      <figure class="hfig">
+        <svg class="hsvg" viewBox="0 0 560 160" role="img" aria-label="Model naar 0,0,0">
+          <line class="ol" x1="30" y1="140" x2="230" y2="140" marker-end="url(#hA)"/><line class="ol" x1="30" y1="140" x2="30" y2="20" marker-end="url(#hA)"/>
+          <text x="34" y="154" class="tm">0,0,0</text>
+          <rect class="gr" x="160" y="30" width="60" height="40" rx="2"/><text x="190" y="86" text-anchor="middle" class="tm">model in RD</text>
+          <text x="190" y="100" text-anchor="middle" class="tm">(km's van 0,0)</text>
+          <line class="ac" x1="252" y1="80" x2="312" y2="80" marker-end="url(#hAa)"/><text x="282" y="70" text-anchor="middle">Model naar 0,0,0</text>
+          <line class="ol" x1="340" y1="140" x2="540" y2="140" marker-end="url(#hA)"/><line class="ol" x1="340" y1="140" x2="340" y2="20" marker-end="url(#hA)"/>
+          <rect class="nv" x="344" y="96" width="60" height="40" rx="2"/><circle class="acf" cx="340" cy="140" r="4"/>
+          <text x="414" y="110">linksonder op 0,0</text><text x="414" y="124" class="tm">afgerond op hele meters</text>
+        </svg>
+        <figcaption><b>Model naar 0,0,0</b> haalt een model in RD-coördinaten naar het nulpunt. De hoogte blijft gelijk en de assen draaien niet.</figcaption>
+      </figure>
 
       <h3 id="h-gpu">12. Snelheid en videokaart</h3>
       <p>Zware IFC's draaien veel vlotter op een losse videokaart. Op laptops met twee videokaarten gebruikt de browser vaak de zuinige ingebouwde. Nu gebruikt de app: <b id="gpuNow">…</b></p>
@@ -1331,6 +1510,39 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       }
       ctx.fillStyle = C.sheet; ctx.beginPath(); ctx.arc(q[0], q[1], 7, 0, 7); ctx.fill(); ctx.stroke();
       ctx.fillStyle = C.accent; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('nieuw 0', q[0] + 10, q[1] + 8);
+    }
+    // laag Nulpunten: IFC 0,0,0 (met RD uit de georeferentie), site-plaatsing, nulpuntobjecten en ware noord per zichtbaar model
+    if (S.zeroPts) {
+      const vis = S.models.filter(x => x.visible), many = vis.length > 1, navy = css('--navy'), good = css('--good');
+      ctx.save(); ctx.font = '600 11px system-ui, sans-serif'; ctx.lineJoin = 'round';
+      const used = [], lab = (q, txt, col, dy) => { let n = 0; for (const u of used) if (Math.abs(u[0] - q[0]) < 8 && Math.abs(u[1] - q[1] - dy) < 8) n++; used.push([q[0], q[1] + dy]); dy += n * 15; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = C.sheet; ctx.strokeText(txt, q[0] + 12, q[1] + dy); ctx.fillStyle = col; ctx.fillText(txt, q[0] + 12, q[1] + dy); };
+      const dir = deg => { const r = deg * Math.PI / 180, d = [Math.cos(r), Math.sin(r), 0]; return [dot(d, BR), dot(d, BU)]; };
+      const arrow = (q, u, L, col, txt) => { if (Math.hypot(u[0], u[1]) < 0.25) return; const e = [q[0] + u[0] * L, q[1] - u[1] * L], a = Math.atan2(-u[1], u[0]);
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(e[0], e[1]); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(e[0], e[1]); ctx.lineTo(e[0] - 7 * Math.cos(a - .4), e[1] - 7 * Math.sin(a - .4)); ctx.lineTo(e[0] - 7 * Math.cos(a + .4), e[1] - 7 * Math.sin(a + .4)); ctx.fill();
+        if (txt) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, e[0] + u[0] * 9, e[1] - u[1] * 9); } };
+      const rd = v => Math.round(v / 1000).toLocaleString('nl-NL');
+      for (const md of vis) {
+        const g = md.m && md.m.geo;
+        if (!g) { if (md.m && !md.m.geoReq) md.m.geoReq = rpc(md.m, 'georef', {}).then(r => { md.m.geo = r; requestDraw(); }, () => { md.m.geo = {}; requestDraw(); }); continue; }
+        const t = tf(md), pre = many ? md.name + ': ' : '', o = toScreen(ap(t, 0, 0, 0));
+        const same = g.site && Math.hypot(g.site.p[0], g.site.p[1], g.site.p[2]) < 1 && Math.abs(g.site.rot) < 1e-6;
+        ctx.fillStyle = navy; ctx.fillRect(o[0] - 5, o[1] - 5, 10, 10);
+        lab(o, pre + 'IFC 0,0,0' + (same ? ' = site' : '') + (g.map ? ` = RD ${rd(g.map.E)} / ${rd(g.map.N)}` : ''), navy, 0);
+        let nq = o, nrot = md.rot;
+        if (g.site && !same) {
+          const q = toScreen(ap(t, ...g.site.p)), r = md.rot + g.site.rot; nq = q;
+          arrow(q, dir(r), 26, C.accent, 'X'); arrow(q, dir(r + 90), 26, C.accent, 'Y');
+          ctx.fillStyle = C.sheet; ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], 6, 0, 7); ctx.fill(); ctx.stroke();
+          lab(q, pre + 'site' + (Math.abs(g.site.rot) > 1e-6 ? ', ' + degTxt(g.site.rot) + ' gedraaid' : ''), C.accent, 14);
+        }
+        for (const k of (g.markers || []).slice(0, 5)) {
+          const q = toScreen(ap(t, ...k.p)); ctx.fillStyle = good; ctx.beginPath(); ctx.moveTo(q[0], q[1] - 7); ctx.lineTo(q[0] + 6, q[1] + 5); ctx.lineTo(q[0] - 6, q[1] + 5); ctx.closePath(); ctx.fill();
+          lab(q, pre + k.name, good, -12);
+        }
+        if (g.trueNorth != null && Math.abs(g.trueNorth) > 1e-6 && S.view === 'top') arrow(nq, dir(nrot + 90 - g.trueNorth), 44, good, 'N');
+      }
+      ctx.restore();
     }
     // coördinaatpunten
     if (S.coords && S.coords.length) {
@@ -3533,6 +3745,10 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   $('hatchBtn').setAttribute('aria-checked', S.hatch);
   $('hatchBtn').addEventListener('click', () => { S.hatch = !S.hatch; $('hatchBtn').setAttribute('aria-checked', S.hatch); $('pmenu').open = false; try { localStorage.setItem('ifcpos.hatch', S.hatch ? '1' : '0'); } catch (e) {} requestDraw();
     setMsg(S.hatch ? 'Arcering aan: doorgesneden elementen worden op het snijvlak gearceerd (bij Gevuld, met Doorsnede of Doorsnedebox).' : 'Arcering uit.', 'good'); });
+  S.zeroPts = false; try { S.zeroPts = localStorage.getItem('ifcpos.zeropts') === '1'; } catch (e) {}
+  $('zeroPtsBtn').setAttribute('aria-checked', S.zeroPts);
+  $('zeroPtsBtn').addEventListener('click', () => { S.zeroPts = !S.zeroPts; $('zeroPtsBtn').setAttribute('aria-checked', S.zeroPts); $('pmenu').open = false; try { localStorage.setItem('ifcpos.zeropts', S.zeroPts ? '1' : '0'); } catch (e) {} requestDraw();
+    setMsg(S.zeroPts ? 'Nulpunten aan: blauw vierkant = 0,0,0 van de IFC, oranje rondje = site, groen driehoekje = nulpuntobject, groene pijl N = ware noord (bovenaanzicht).' : 'Nulpunten uit.', 'good'); });
   $('sysColBtn').setAttribute('aria-checked', S.sysCol);
   /* Kleurtabel voor de systeemkleuren: standaard de ingebouwde tabel; een eigen tabel (Excel/CSV) wordt in deze browser
      en in het projectbestand bewaard. Opslag als 'code|nl-sfb|omschrijving|rrggbb;…' (dezelfde vorm als de ingebouwde). */
