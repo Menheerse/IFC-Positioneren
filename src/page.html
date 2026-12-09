@@ -4,9 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IFC Positioneren</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
 <style>
 /* Opzet: maatvoerderstafel. Links het tekenvlak, rechts (mobiel: eronder) de modellen, positie en export. */
 :root {
@@ -22,9 +19,9 @@
   --ref: #24323c;
   --good: #1c7a52;
   --bad: #b3261e;
-  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
-  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -173,7 +170,7 @@ header p { order: 3; flex-basis: 100%; }
 .meas dd { margin: 0; font: 500 16px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; }
 .meas dd.big { color: var(--accent); }
 details.coltab { margin: 6px 0 12px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; } details.coltab summary { cursor: pointer; font-weight: 600; }
-table.ctab { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 6px 0 10px; } table.ctab th, table.ctab td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--line); vertical-align: middle; } table.ctab th { color: var(--muted); font-weight: 600; } table.ctab td.c { font: 500 12px/1.2 "IBM Plex Mono", ui-monospace, monospace; white-space: nowrap; } table.ctab tr.g td { font-weight: 600; background: var(--bg, rgba(0,0,0,.03)); padding-top: 8px; } table.ctab .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); vertical-align: -2px; }
+table.ctab { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 6px 0 10px; } table.ctab th, table.ctab td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--line); vertical-align: middle; } table.ctab th { color: var(--muted); font-weight: 600; } table.ctab td.c { font: 500 12px/1.2 var(--font-mono); white-space: nowrap; } table.ctab tr.g td { font-weight: 600; background: var(--bg, rgba(0,0,0,.03)); padding-top: 8px; } table.ctab .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); vertical-align: -2px; }
 table.coords { border-collapse: collapse; width: 100%; font-size: 12.5px; } table.coords th, table.coords td { padding: 3px 8px 3px 0; text-align: right; white-space: nowrap; } table.coords th { font-weight: 600; color: var(--muted); font-size: 12px; } table.coords td { font: 500 14px/1.25 var(--font-mono); font-variant-numeric: tabular-nums; } table.coords td.l, table.coords th.l { text-align: left; font: 500 12px/1.25 var(--font); color: var(--muted); } table.coords td.n { color: var(--accent); text-align: left; } table.coords tr.p + tr.p td { border-top: 1px solid var(--line); }
 .hint { padding: 9px 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; min-height: 38px; }
 .note { padding: 0 12px 10px; color: var(--muted); font-size: 12.5px; }
@@ -314,7 +311,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 .legend .lghead::before { content: "\25BE"; } .legend.closed .lghead::before { content: "\25B8"; } .legend.closed ul, .legend.closed .lgnote { display: none; }
 .legend ul { list-style: none; margin: 0; padding: 0 4px 4px; } .legend li button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 12px auto 1fr auto; gap: 7px; align-items: center; width: 100%; padding: 3px 6px; border-radius: 5px; cursor: pointer; }
 .legend li button:hover { background: var(--hover, rgba(0,0,0,.05)); } .legend li button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); } .legend li.dim button { opacity: .45; }
-.legend .sw { width: 12px; height: 12px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); } .legend .cd { font: 600 11.5px/1 "IBM Plex Mono", ui-monospace, monospace; } .legend .ds { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .legend .n { color: var(--muted); font-variant-numeric: tabular-nums; } .legend li button[aria-pressed="true"] .n { color: inherit; }
+.legend .sw { width: 12px; height: 12px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); } .legend .cd { font: 600 11.5px/1 var(--font-mono); } .legend .ds { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .legend .n { color: var(--muted); font-variant-numeric: tabular-nums; } .legend li button[aria-pressed="true"] .n { color: inherit; }
 .legend .ucl { list-style: none; margin: 0; padding: 0 4px 4px; border-bottom: 1px solid var(--line); } .legend .ucl li { display: grid; grid-template-columns: 12px 1fr auto 22px; gap: 7px; align-items: center; padding: 3px 6px; } .legend .ucl .x { all: unset; cursor: pointer; text-align: center; color: var(--muted); font-size: 15px; line-height: 1; } .legend .ucl .x:hover { color: var(--bad); } .legend .ucsub { display: flex; justify-content: space-between; align-items: center; padding: 2px 10px 2px; font-size: 11.5px; color: var(--muted); } .legend .ucsub button { all: unset; cursor: pointer; text-decoration: underline; }
 .legend li button .pal, #tree .pal, #flist .pal { all: unset; cursor: pointer; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); border-radius: 4px; } .legend li button .pal:hover, #tree .pal:hover, #flist .pal:hover { color: var(--accent); background: rgba(0,0,0,.06); }
 .legend li { display: grid; grid-template-columns: 1fr 22px; align-items: center; } #tree .tn .pal { opacity: 0; } #tree .tn:hover .pal, #tree .tn .pal:focus { opacity: 1; } @media (hover: none) { #tree .tn .pal { opacity: 1; } }
@@ -479,7 +476,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.97, 9 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.97</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.98, 9 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.98</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -697,6 +694,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
           </div>
           <label class="check" for="b-clip"><input type="checkbox" id="b-clip" checked>Beeld knippen op de box (doorsnedebox)</label>
           <label class="check" for="b-exp"><input type="checkbox" id="b-exp" checked>Bij exporteren alleen wat in of door de box valt</label>
+          <label class="check" for="b-mk" title="Objecten zoals 'Project nulpunt' of 'HM_Nulpunt' gaan mee in de uitsnede, ook als ze buiten de box liggen. Zo kun je later controleren of het model goed ligt."><input type="checkbox" id="b-mk" checked>Nulpuntobjecten altijd meenemen, ook buiten de box</label>
           <label class="check" for="b-shade"><input type="checkbox" id="b-shade">Objecten in de box gevuld tonen (shaded)</label>
           <div class="row"><button type="button" class="small" id="boxSel" title="Zet de box om het gekozen model">Box om gekozen model</button><button type="button" class="small" id="boxAll" title="Zet de box om alle modellen">Box om alles</button><button type="button" class="small" id="boxEdit" title="Pas de box aan door de handvatten in de tekening te slepen">Box slepen in tekening</button></div>
           <p class="sub" id="boxinfo" aria-live="polite"></p>
@@ -764,7 +762,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.97 · 09-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.98 · 09-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -1049,7 +1047,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>Tik op <b>Exporteer uitsnede als IFC</b>.</li>
       </ol>
       <p>Alle objecten die in de box vallen of hem snijden gaan mee, als hele objecten, met wat erbij hoort (bouwlagen, types, eigenschappen, aansluitpunten). Wat alleen bij weggelaten objecten hoort, valt weg; zo blijft de uitsnede klein. Laad de uitsnede daarna als nieuw project om er vlot mee te werken.</p>
-      <p><b>Doorsnedebox</b> (zoals in Revit): met de knop <b>Doorsnedebox</b> in de werkbalk zie je alleen wat binnen de 3D-box valt; de rest van het model wordt weggeknipt, ook bij selecteren. Staat de box nog niet aan, dan zet de app hem om de zichtbare modellen en schakelt naar 3D en de functie 3D-box. Aanpassen gaat zoals in Revit: sleep de oranje <b>pijl op een vlak</b> om die kant te verschuiven, het <b>ronde knopje</b> in het midden om de box over de vloer te verplaatsen en het knopje erboven om hem in hoogte te verplaatsen. In Boven, Voor en Zij sleep je de randen en hoeken. Met <b>Zet 3D-box over dit element</b> (tabblad Element) zet je de box rond je selectie, net als 'Selectiebox' in Revit. Nogmaals op Doorsnedebox (of op 3D-box) tikken zet de box uit en toont weer alles; tik je hem later weer aan, dan komt de box op dezelfde plek en in dezelfde maat terug. In het tabblad Box kies je los of het beeld geknipt wordt en of de export alleen de inhoud van de box bevat.</p>
+      <p><b>Doorsnedebox</b> (zoals in Revit): met de knop <b>Doorsnedebox</b> in de werkbalk zie je alleen wat binnen de 3D-box valt; de rest van het model wordt weggeknipt, ook bij selecteren. Staat de box nog niet aan, dan zet de app hem om de zichtbare modellen en schakelt naar 3D en de functie 3D-box. Aanpassen gaat zoals in Revit: sleep de oranje <b>pijl op een vlak</b> om die kant te verschuiven, het <b>ronde knopje</b> in het midden om de box over de vloer te verplaatsen en het knopje erboven om hem in hoogte te verplaatsen. In Boven, Voor en Zij sleep je de randen en hoeken. Met <b>Zet 3D-box over dit element</b> (tabblad Element) zet je de box rond je selectie, net als 'Selectiebox' in Revit. Nogmaals op Doorsnedebox (of op 3D-box) tikken zet de box uit en toont weer alles; tik je hem later weer aan, dan komt de box op dezelfde plek en in dezelfde maat terug. In het tabblad Box kies je los of het beeld geknipt wordt en of de export alleen de inhoud van de box bevat. Met <b>Nulpuntobjecten altijd meenemen</b> (standaard aan) gaan objecten zoals 'Project nulpunt' ook mee als ze buiten de box liggen.</p>
       <figure class="hfig">
         <svg class="hsvg" viewBox="0 0 560 200" role="img" aria-label="De 3D-box en zijn knoppen">
           <path class="ln ds" d="M220 120L150 160M220 120L400 120M220 120L220 40"/>
@@ -1412,7 +1410,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(z[0] - 9, z[1] + .5); ctx.lineTo(z[0] + 9, z[1] + .5); ctx.moveTo(z[0] + .5, z[1] - 9); ctx.lineTo(z[0] + .5, z[1] + 9); ctx.stroke();
 
     const useGL = !!gl2() && renderGL(C);
-    ctx.font = '500 11px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.font = '500 11px ui-monospace, Consolas, Menlo, monospace';
     const order = S.models.filter(m => m.visible).sort((p, q) => (isBase(q) ? 1 : 0) - (isBase(p) ? 1 : 0) || (p.id === S.selId ? 1 : 0) - (q.id === S.selId ? 1 : 0));
     for (const md of order) {
       const col = isBase(md) ? C.ref : md.color, t = tf(md), isSel = md.id === S.selId && !boxLock();
@@ -1546,7 +1544,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     }
     // coördinaatpunten
     if (S.coords && S.coords.length) {
-      ctx.save(); ctx.font = '600 11px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.save(); ctx.font = '600 11px ui-monospace, Consolas, Menlo, monospace';
       S.coords.forEach((pt, n) => {
         const q = toScreen(pt.w); ring(pt.w, C.accent, pt.kind);
         const lab = `${n + 1}  X ${crdTxt(pt.w[0])}  Y ${crdTxt(pt.w[1])}  Z ${pt.third === 2 ? '–' : crdTxt(pt.w[2])}`, tw = ctx.measureText(lab).width + 10;
@@ -3902,15 +3900,19 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   }
   function boxSelect(md, B = S.box, prev) {
     const m = md.m, t = tf(md), P = m.prodBB, drop = [], fx = S.fExp ? fMask(m) : null; let hit = 0;
+    const mk = S.boxMk && md.m.geo && md.m.geo.markers && md.m.geo.markers.length ? new Set(md.m.geo.markers.map(k => k.id)) : null;
     const inB = (Q, x0, x1, y0, y1, z0, z1) => x0 <= Q.max[0] && x1 >= Q.min[0] && y0 <= Q.max[1] && y1 >= Q.min[1] && z0 <= Q.max[2] && z1 >= Q.min[2];
     for (let i = 0; i < m.prodIds.length; i++) {
       const o = i * 6; let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (const x of [P[o], P[o + 3]]) for (const y of [P[o + 1], P[o + 4]]) { const wx = t.c * x - t.s * y + t.o[0], wy = t.s * x + t.c * y + t.o[1]; if (wx < x0) x0 = wx; if (wx > x1) x1 = wx; if (wy < y0) y0 = wy; if (wy > y1) y1 = wy; }
       const z0 = P[o + 2] + t.o[2], z1 = P[o + 5] + t.o[2];
-      if (inB(B, x0, x1, y0, y1, z0, z1) && !(fx && fx.prod[i]) && !(prev && prev.some(Q => inB(Q, x0, x1, y0, y1, z0, z1)))) hit++; else drop.push(m.prodIds[i]);
+      if (inB(B, x0, x1, y0, y1, z0, z1) && !(fx && fx.prod[i]) && !(prev && prev.some(Q => inB(Q, x0, x1, y0, y1, z0, z1)))) hit++;
+      else if (!(mk && mk.has(m.prodIds[i]) && !(fx && fx.prod[i]))) drop.push(m.prodIds[i]);
     }
     return { drop, hit, total: m.prodIds.length };
   }
+  // georeferentie (met de nulpuntobjecten) van de modellen ophalen voordat de uitsnede wordt bepaald
+  async function ensureGeo(list) { if (!S.boxMk) return; await Promise.all(list.map(md => md.m.geo ? null : (md.m.geoReq || (md.m.geoReq = rpc(md.m, 'georef', {}).then(r => { md.m.geo = r; }, () => { md.m.geo = {}; }))).catch(() => {}))); }
   let boxTimer = 0;
   function boxInfo() {
     { const E = S.boxes[S.boxEdit]; if (E && S.box.on) { E.min = S.box.min.slice(); E.max = S.box.max.slice(); boxRowInfo(S.boxEdit); } }   // vastgezette box in bewerking volgt de 3D-box
@@ -3935,6 +3937,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   $('b-on').addEventListener('change', e => boxOn(e.target.checked));
   $('b-clip').addEventListener('change', e => { S.box.clip = e.target.checked; syncBox(); requestDraw(); });
   $('b-exp').addEventListener('change', e => { S.box.exp = e.target.checked; syncBox(); renderIssues(); });
+  S.boxMk = true; try { S.boxMk = localStorage.getItem('ifcpos.boxmk') !== '0'; } catch (e) {} $('b-mk').checked = S.boxMk;
+  $('b-mk').addEventListener('change', e => { S.boxMk = e.target.checked; try { localStorage.setItem('ifcpos.boxmk', S.boxMk ? '1' : '0'); } catch (x) {} });
   // knop Doorsnedebox: box aan en knippen, of knippen uit (de box blijft dan staan)
   $('boxClip').addEventListener('click', () => {
     if (!S.box.on) {
@@ -6009,6 +6013,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     const MM = md => (mOf && mOf(md)) || md.m;   // bij omzetten naar IFC2x3: het omgezette model, met de plek en verplaatsingen van het origineel
     let hit = 0;
     const items = [];
+    if (cutting) await ensureGeo([base, ...others]);
     for (const md of [base, ...others]) {
       const sel = cutting ? exportSelect(md) : null;
       if (cutting && md !== base && !sel.hit) continue;
