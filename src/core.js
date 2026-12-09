@@ -1878,7 +1878,7 @@ const IFC = (() => {
      Geeft per specificatie: app (objectnummers die eraan voldoen), fail: per eis de objectnummers die niet voldoen. */
   function idsCheck(m, specs) {
     let lastV = null;   // gevonden waarde bij de laatste toets (voor 'verkeerd ingevuld: …')
-    const SD = solData(m), cls = classes(m), N = m.prodIds.length, R = relIndex(m);
+    const SD = objData(m), cls = classes(m), N = m.prodIds.length, R = relIndex(m);
     const num = v => { const x = parseFloat(String(v).replace(',', '.')); return /^[-+]?\d*[.,]?\d+(e[-+]?\d+)?$/i.test(String(v).trim()) ? x : NaN; };
     const reC = new Map(), rx = p => { let r = reC.get(p); if (!r) { try { r = new RegExp('^(?:' + p.replace(/\\p\{[^}]*\}/g, '.') + ')$', 'u'); } catch (e) { r = /^$/; } reC.set(p, r); } return r; };
     const eq1 = (a, b) => { if (a == null) return false; a = String(a); b = String(b);
@@ -2197,7 +2197,7 @@ const IFC = (() => {
     return { q, tn };
   }
 
-  /* Maten per object (Solibri-ITO-kolommen): [hoogte m, dikte mm, breedte mm, profielbreedte mm, profielhoogte mm, diameter mm, onderoppervlak m²].
+  /* Maten per object (kolommen van de staat): [hoogte m, dikte mm, breedte mm, profielbreedte mm, profielhoogte mm, diameter mm, onderoppervlak m²].
      Uit de hoeveelheden (eerst het object, dan zijn type); profielmaten uit de vorm (geëxtrudeerd profiel). NaN = onbekend. */
   const D_H = /^(height|hoogte|nominalheight|overallheight)$/i, D_W = /^(width|breedte|nominalwidth|overallwidth)$/i, D_T = /^(thickness|dikte|nominalthickness|depth)$/i,
     D_FA = /^(grossfootprintarea|netfootprintarea|footprintarea|crosssectionarea|grosscrosssectionarea|netcrosssectionarea)$/i;
@@ -2481,125 +2481,7 @@ const IFC = (() => {
     return enc.encode(text);
   }
 
-  /* ---------- Solibri: classificaties (.classification) en ITO's (.ito) ----------
-     Beide zijn Java-serialisatie (een .ito is een zip met daarin zo'n bestand). javaRead leest dat formaat
-     in gewone objecten: { cls, f: velden, ann: extra gegevens }, arrays als { cls, arr }, enums als { cls, enum }. */
-  function javaRead(buf) {
-    const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let p = 0;
-    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
-    const u1 = () => b[p++], u2 = () => { const v = dv.getUint16(p); p += 2; return v; }, i4 = () => { const v = dv.getInt32(p); p += 4; return v; };
-    const i8 = () => { const v = dv.getBigInt64(p); p += 8; return Number(v); }, f4 = () => { const v = dv.getFloat32(p); p += 4; return v; }, f8 = () => { const v = dv.getFloat64(p); p += 8; return v; };
-    const utf = n => { let s = '', e = p + n; while (p < e) { const c = b[p++]; if (c < 0x80) s += String.fromCharCode(c); else if ((c & 0xe0) === 0xc0) s += String.fromCharCode(((c & 0x1f) << 6) | (b[p++] & 0x3f)); else { const c2 = b[p++], c3 = b[p++]; s += String.fromCharCode(((c & 0x0f) << 12) | ((c2 & 0x3f) << 6) | (c3 & 0x3f)); } } return s; };
-    if (u2() !== 0xaced) throw new Error('Geen Solibri-bestand'); u2();
-    const H = []; const nh = o => { H.push(o); return o; };
-    function classDesc() {
-      const t = u1();
-      if (t === 0x70) return null; if (t === 0x71) return H[i4() - 0x7e0000];
-      if (t === 0x7d) { const d = nh({ name: 'proxy', fields: [], flags: 2 }); const n = i4(); for (let k = 0; k < n; k++) utf(u2()); annotation(); d.sup = classDesc(); return d; }
-      if (t !== 0x72) throw new Error('Onbekend Solibri-formaat');
-      const name = utf(u2()); p += 8; const d = nh({ name }); d.flags = u1(); const n = u2(); d.fields = [];
-      for (let k = 0; k < n; k++) { const tc = String.fromCharCode(u1()), fn = utf(u2()); let cn = null; if (tc === 'L' || tc === '[') cn = content(); d.fields.push({ tc, fn, cn }); }
-      annotation(); d.sup = classDesc(); return d;
-    }
-    function annotation() { const out = []; for (;;) { const t = b[p]; if (t === 0x78) { p++; return out; } if (t === 0x77) { p++; const n = u1(); p += n; continue; } if (t === 0x7a) { p++; const n = i4(); p += n; continue; } out.push(content()); } }
-    function prim(tc) { switch (tc) { case 'B': return (u1() << 24) >> 24; case 'C': return String.fromCharCode(u2()); case 'D': return f8(); case 'F': return f4(); case 'I': return i4(); case 'J': return i8(); case 'S': return (u2() << 16) >> 16; case 'Z': return !!u1(); default: return content(); } }
-    function content() {
-      const t = u1();
-      switch (t) {
-        case 0x70: return null;
-        case 0x71: return H[i4() - 0x7e0000];
-        case 0x74: return nh({ s: utf(u2()) });
-        case 0x7c: return nh({ s: utf(i8()) });
-        case 0x76: { const d = classDesc(); return nh({ cls: d && d.name, isClass: true }); }
-        case 0x72: case 0x7d: p--; return classDesc();
-        case 0x7e: { const d = classDesc(); const o = nh({ cls: d.name, enum: null }); o.enum = content(); return o; }
-        case 0x75: { const d = classDesc(); const o = nh({ cls: d.name, arr: [] }); const n = i4(); const et = d.name[1]; for (let k = 0; k < n; k++) o.arr.push(prim(et === 'L' || et === '[' ? 'L' : et)); return o; }
-        case 0x73: {
-          const d = classDesc(); const o = nh({ cls: d.name, f: {}, ann: [] }); const chain = []; for (let c = d; c; c = c.sup) chain.unshift(c);
-          for (const c of chain) {
-            if (c.flags & 0x04) { o.ann.push(...annotation()); continue; }
-            for (const fd of c.fields) o.f[fd.fn] = prim(fd.tc);
-            if (c.flags & 0x01) o.ann.push(...annotation());
-          }
-          return o;
-        }
-        case 0x77: { const n = u1(); p += n; return content(); }
-        case 0x79: H.length = 0; return content();
-        default: throw new Error('Onbekend Solibri-formaat');
-      }
-    }
-    const root = content(), seen = new Set();
-    const fix = x => { if (!x || typeof x !== 'object') return x; if ('s' in x && Object.keys(x).length === 1) return x.s; if (seen.has(x)) return x; seen.add(x); for (const k of Object.keys(x)) x[k] = fix(x[k]); return x; };
-    return fix(root);
-  }
-  const jVec = v => v && v.f && v.f.elementData ? v.f.elementData.arr.slice(0, v.f.elementCount) : [];
-  const jShort = c => (c || '').split('.').pop();
-  const jColour = mi => mi && mi.f && typeof mi.f.red === 'number' ? ((Math.round(mi.f.red * 255) << 16) | (Math.round(mi.f.green * 255) << 8) | Math.round(mi.f.blue * 255)) : -1;
-  /* Een kolom (classificatie) of eigenschapsverwijzing (ITO) als { k: 'comp' | 'id' | 'ps' | 'cls', id, pset, prop }. */
-  function solRef(r) {
-    if (!r || !r.cls) return null;
-    const c = jShort(r.cls);
-    if (c === 'IdentificationPropertyReference') return { k: 'id', id: r.f.type && r.f.type.f ? r.f.type.f.ordinal : -1 };
-    if (c === 'PropertySetPropertyReference' || c === 'ClassificationPropertyReference') return { k: 'ps', pset: r.f.propertySet || r.f.classificationName || '', prop: r.f.property || r.f.classificationName || '' };
-    return { k: '?', c };
-  }
-  function solCol(c) {
-    const t = jShort(c.cls);
-    if (t === 'ComponentClassificationColumn') return { k: 'comp', name: c.f.name };
-    const r = solRef(c.f.propertySetRef || c.f.propertyRef || c.f.propertyReference) || { k: '?' };
-    r.name = c.f.name; return r;
-  }
-  /* .classification → { name, method (0 eerste, 1 meest specifieke, 2 alle passende regels), cols, rows: [{ p: patronen, name, col }], filters } */
-  function solibriClassification(bytes) {
-    const o = javaRead(bytes);
-    if (!o || jShort(o.cls) !== 'Classification') throw new Error('Geen Solibri-classificatie');
-    const F = o.f, cols = ((F.classificationColumns && F.classificationColumns.ann) || []).filter(x => x && x.cls).map(solCol);
-    const colour = new Map();
-    for (const r of jVec(F.defaultData)) { const a = jVec(r); if (typeof a[0] === 'string') colour.set(a[0], jColour(a[1])); }
-    const rows = [];
-    for (const r of jVec(F.data)) {
-      const a = jVec(r); if (a.length < cols.length + 1) continue;
-      const p = a.slice(0, cols.length).map(x => typeof x === 'string' ? x : x && x.cls ? jShort(x.cls) : '*');
-      const name = a[cols.length]; if (typeof name !== 'string') continue;
-      const col = jColour(a[cols.length + 1]);
-      rows.push({ p, name, col: col >= 0 ? col : (colour.has(name) ? colour.get(name) : -1) });
-      if (col >= 0 && !colour.has(name)) colour.set(name, col);
-    }
-    const filters = jVec(F.filters).map(fl => ({ state: fl.f.filterState && fl.f.filterState.enum, cls: jShort(fl.f.clazz && fl.f.clazz.cls), rel: !!(fl.f.propertyReference && /Relation/.test(fl.f.propertyReference.cls)) }));
-    const method = F.classificationMethodOrdinal === 2 || F.isMultiName ? 2 : F.classificationMethodOrdinal === 1 ? 1 : F.useFirstMatchMethod === false ? 1 : 0;
-    return { kind: 'classification', name: F.name || 'Classificatie', method, cols, rows, filters, colour, names: [...colour.keys()] };
-  }
-
-  /* Solibri-componentsoort per IFC-klasse: [klassenaam, weergavenaam]. Algemene installatieklassen (IFC2x3) krijgen de soort van hun type. */
-  const SOL_COMP = {
-    WALL: ['SWall', 'Wall'], WALLSTANDARDCASE: ['SWall', 'Wall'], WALLELEMENTEDCASE: ['SWall', 'Wall'], CURTAINWALL: ['SCurtainWall', 'Curtain Wall'],
-    BEAM: ['SBeam', 'Beam'], BEAMSTANDARDCASE: ['SBeam', 'Beam'], COLUMN: ['SColumn', 'Column'], COLUMNSTANDARDCASE: ['SColumn', 'Column'], MEMBER: ['SBeam', 'Beam'], MEMBERSTANDARDCASE: ['SBeam', 'Beam'],
-    SLAB: ['SSlab', 'Slab'], SLABSTANDARDCASE: ['SSlab', 'Slab'], SLABELEMENTEDCASE: ['SSlab', 'Slab'], ROOF: ['SRoof', 'Roof'], COVERING: ['SCovering', 'Covering'],
-    DOOR: ['SDoor', 'Door'], DOORSTANDARDCASE: ['SDoor', 'Door'], WINDOW: ['SWindow', 'Window'], WINDOWSTANDARDCASE: ['SWindow', 'Window'],
-    STAIR: ['SStair', 'Stair'], STAIRFLIGHT: ['SStair', 'Stair'], RAMP: ['SRamp', 'Ramp'], RAMPFLIGHT: ['SRamp', 'Ramp'], RAILING: ['SRailing', 'Railing'],
-    PLATE: ['SPlate', 'Plate'], PILE: ['SPile', 'Pile'], FOOTING: ['SFooting', 'Footing'], FURNISHINGELEMENT: ['SFurniture', 'Furniture'], FURNITURE: ['SFurniture', 'Furniture'],
-    BUILDINGELEMENTPROXY: ['SObject', 'Object'], ELEMENTASSEMBLY: ['SAssembly', 'Assembly'], TRANSPORTELEMENT: ['STransportElement', 'Transport Element'], SPACE: ['SSpace', 'Space'], OPENINGELEMENT: ['SOpening', 'Opening'],
-    DUCTSEGMENT: ['SDuct', 'Duct'], DUCTFITTING: ['SDuctFitting', 'Duct Fitting'], PIPESEGMENT: ['SPipe', 'Pipe'], PIPEFITTING: ['SPipeFitting', 'Pipe Fitting'], FLOWSEGMENT: ['SFlowSegment', 'Flow Segment'],
-    AIRTERMINAL: ['SAirTerminal', 'Air Terminal'], AIRTERMINALBOX: ['SAirTerminalBox', 'Air Terminal Box'], VALVE: ['SValve', 'Valve'], PUMP: ['SPump', 'Pump'], FAN: ['SFan', 'Fan'], DAMPER: ['SDamper', 'Damper'],
-    LIGHTFIXTURE: ['SLightFixture', 'Light Fixture'], JUNCTIONBOX: ['SJunctionBox', 'Junction Box'], CABLECARRIERSEGMENT: ['SCableCarrier', 'Cable Carrier'], CABLECARRIERFITTING: ['SCableCarrierFitting', 'Cable Carrier Fitting'],
-    SANITARYTERMINAL: ['SSanitaryTerminal', 'Sanitary Terminal'], WASTETERMINAL: ['SWasteTerminal', 'Waste Terminal'], FIRESUPPRESSIONTERMINAL: ['SFireSuppressionTerminal', 'Fire Suppression Terminal'],
-    FLOWTERMINAL: ['SFlowTerminal', 'Flow Terminal'], SPACEHEATER: ['SSpaceHeater', 'Space Heater'], BOILER: ['SBoiler', 'Boiler'], HEATEXCHANGER: ['SHeatExchanger', 'Heat Exchanger'],
-    AIRTOAIRHEATRECOVERY: ['SAirToAirHeatRecovery', 'Air To Air Heat Recovery'], DUCTSILENCER: ['SDuctSilencer', 'Duct Silencer'], FLOWMETER: ['SFlowMeter', 'Flow Meter'],
-    ELECTRICAPPLIANCE: ['SElectricAppliance', 'Electric Appliance'], ENERGYCONVERSIONDEVICE: ['SEnergyConversionDevice', 'Energy Conversion Device'], DISCRETEACCESSORY: ['SDiscreteAccessory', 'Discrete Accessory'],
-    DISTRIBUTIONELEMENT: ['SDistributionElement', 'Distribution Element'], FLOWFITTING: ['SFlowFitting', 'Flow Fitting'], FLOWCONTROLLER: ['SFlowController', 'Flow Controller'], FLOWMOVINGDEVICE: ['SFlowMovingDevice', 'Flow Moving Device']
-  };
-  const SOL_GENERIC = /^(FLOWTERMINAL|FLOWSEGMENT|FLOWFITTING|FLOWCONTROLLER|FLOWMOVINGDEVICE|ENERGYCONVERSIONDEVICE|DISTRIBUTIONELEMENT|DISTRIBUTIONFLOWELEMENT|FLOWSTORAGEDEVICE|FLOWTREATMENTDEVICE|DISTRIBUTIONCONTROLELEMENT)$/;
-
-  /* Waarde van een IFC-eigenschap als tekst zoals Solibri hem toont (True/False, getallen zonder overbodige punt). */
-  function solVal(a) {
-    if (!a || a === '$' || a === '*') return null;
-    const mm = /^[A-Z0-9_]+\s*\(([\s\S]*)\)$/.exec(a); let v = (mm ? mm[1] : a).trim();
-    if (v[0] === "'") return unq(v);
-    if (v === '.T.') return 'True'; if (v === '.F.') return 'False'; if (v === '.U.') return 'Unknown';
-    if (/^\.[A-Z0-9_]+\.$/.test(v)) return v.slice(1, -1);
-    if (/^[-+]?[0-9.]+(E[-+]?[0-9]+)?$/i.test(v)) { const x = parseFloat(v); return isFinite(x) ? String(+x.toPrecision(12)) : v; }
-    return v;
-  }
+  /* Materiaalnamen van een materiaalkoppeling (laag, profiel, lijst, samenstelling). */
   function matNames(m, mid, out, depth) {
     if (!mid || depth > 5) return;
     const e = entity(m, mid); if (!e) return;
@@ -2612,9 +2494,20 @@ const IFC = (() => {
     else if (e.type === 'IFCMATERIALCONSTITUENT' || e.type === 'IFCMATERIALPROFILE') next = [ref(e.args[2])];
     for (const n of next) matNames(m, n, out, depth + 1);
   }
-  /* Per object de gegevens waar Solibri-regels naar kijken. Eén keer per model opgebouwd (m.solData). */
-  function solData(m) {
-    if (m.solData) return m.solData;
+
+  /* Waarde van een IFC-eigenschap als tekst (True/False, getallen zonder overbodige punt). */
+  function propText(a) {
+    if (!a || a === '$' || a === '*') return null;
+    const mm = /^[A-Z0-9_]+\s*\(([\s\S]*)\)$/.exec(a); let v = (mm ? mm[1] : a).trim();
+    if (v[0] === "'") return unq(v);
+    if (v === '.T.') return 'True'; if (v === '.F.') return 'False'; if (v === '.U.') return 'Unknown';
+    if (/^\.[A-Z0-9_]+\.$/.test(v)) return v.slice(1, -1);
+    if (/^[-+]?[0-9.]+(E[-+]?[0-9]+)?$/i.test(v)) { const x = parseFloat(v); return isFinite(x) ? String(+x.toPrecision(12)) : v; }
+    return v;
+  }
+  /* Per object de gegevens voor de IDS-toets (naam, type, materiaal, eigenschappen, classificaties). Eén keer per model (m.objData). */
+  function objData(m) {
+    if (m.objData) return m.objData;
     const R = relIndex(m), L = look(m), T = tree(m), cls = classes(m), N = m.prodIds.length;
     const typeName = new Map(), matMemo = new Map(), psMemo = new Map();
     const mats = mid => { if (!mid) return ''; if (matMemo.has(mid)) return matMemo.get(mid); const o = []; matNames(m, mid, o, 0); const s = o.join(', '); matMemo.set(mid, s); return s; };
@@ -2626,104 +2519,30 @@ const IFC = (() => {
         for (const pid of refs(e.args[e.type === 'IFCPROPERTYSET' ? 4 : 5])) {
           const p = entity(m, pid); if (!p) continue;
           const n = unq(p.args[0]); let v = null;
-          if (p.type === 'IFCPROPERTYSINGLEVALUE') v = solVal(p.args[2]);
-          else if (p.type === 'IFCPROPERTYENUMERATEDVALUE') { const a = p.args[1] || ''; v = a.startsWith('(') ? splitArgs(a.slice(1, -1)).map(solVal).filter(x => x != null).join(', ') : solVal(a); }
-          else if (/^IFCQUANTITY/.test(p.type)) v = solVal(p.args[3]);
+          if (p.type === 'IFCPROPERTYSINGLEVALUE') v = propText(p.args[2]);
+          else if (p.type === 'IFCPROPERTYENUMERATEDVALUE') { const a = p.args[1] || ''; v = a.startsWith('(') ? splitArgs(a.slice(1, -1)).map(propText).filter(x => x != null).join(', ') : propText(a); }
+          else if (/^IFCQUANTITY/.test(p.type)) v = propText(p.args[3]);
           if (n && v != null) r.props.set(n, v);
         }
       }
       psMemo.set(id, r); return r;
     };
-    // onderdelen van een samenstelling: de samenstelling zelf telt dan niet mee (Solibri-filter "decomposes")
-    const isWhole = new Set(); for (const [o, c] of R.inStruct) if (c < 0) isWhole.add(-c);
     const out = new Array(N);
     for (let i = 0; i < N; i++) {
       const pid = m.prodIds[i], e = entity(m, pid); if (!e) { out[i] = null; continue; }
       const t = e.type.replace(/^IFC/, ''), tid = R.typeOf.get(pid);
       let te = null; if (tid) { te = typeName.get(tid); if (te === undefined) { const x = entity(m, tid); te = x ? { name: unq(x.args[2]), type: x.type, psets: refs(x.args[5]) } : null; typeName.set(tid, te); } }
-      let ct = t;
-      if (SOL_GENERIC.test(t) && te) { const tt = te.type.replace(/^IFC|TYPE$/g, ''); if (SOL_COMP[tt]) ct = tt; }
-      if (t === 'COVERING' && /CEILING/.test(e.args[8] || '')) ct = 'CEILING';
-      const comp = ct === 'CEILING' ? ['SCeiling', 'Suspended Ceiling'] : (SOL_COMP[ct] || ['SObject', 'Object']);
       const ps = [];
       for (const id of R.props.get(pid) || []) { const s = pset(id); if (s) ps.push(s); }
       if (te) for (const id of te.psets) { const s = pset(id); if (s && !ps.some(x => x.name === s.name)) ps.push(s); }
-      // classificaties: Solibri toont ze als eigenschappenset met de naam van het classificatiesysteem
+      // classificaties: als eigenschappenset met de naam van het classificatiesysteem
       for (const k of cls[i] || []) { const [sys, code, name] = k.split('\u0001'); const sn = sys || 'Undefined'; let s = ps.find(x => x.cls && x.name === sn); if (!s) ps.push(s = { name: sn, props: new Map(), cls: true }); const v = code || name; const old = s.props.get(sn); s.props.set(sn, old ? old + '\u0002' + v : v); }
-      out[i] = { ifc: e.type, comp, compAll: [...comp, 'Entity', 'SEntity'], whole: isWhole.has(pid), name: unq(e.args[2]), type: te ? te.name : unq(e.args[4]), floor: T.st[i] >= 0 ? T.storeys[T.st[i]].name : '',
+      out[i] = { ifc: e.type, name: unq(e.args[2]), type: te ? te.name : unq(e.args[4]), floor: T.st[i] >= 0 ? T.storeys[T.st[i]].name : '',
         mat: mats(L.matOf.get(pid)) || (tid ? mats(L.matOf.get(tid)) : ''), desc: unq(e.args[3]), tag: e.args.length > 7 ? unq(e.args[7]) : '', guid: unq(e.args[0]), ps };
     }
-    return (m.solData = out);
-  }
-  const SOL_ID = { 0: 'model', 1: 'type', 2: 'floor', 3: 'desc', 4: 'name', 5: 'tag', 6: 'guid', 35: 'mat' };
-  const globRx = new Map();
-  function glob(p) {
-    let r = globRx.get(p); if (r) return r;
-    r = new RegExp('^' + p.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[\\s\\S]*').replace(/\?/g, '[\\s\\S]') + '$', 'i');
-    globRx.set(p, r); return r;
-  }
-  /* Waarde(n) van één kolom voor één object (array; leeg = ontbreekt). res: uitkomsten van andere classificaties op naam. */
-  function solColVal(d, col, model, res) {
-    if (col.k === 'comp') return d.compAll;
-    if (col.k === 'id') { const f = SOL_ID[col.id]; return [f === 'model' ? model : f ? d[f] || '' : '']; }
-    if (col.k === 'ps') {
-      if (res && res.has(col.pset)) { const v = res.get(col.pset); return v ? (Array.isArray(v) ? v : [v]) : []; }
-      const rx = /[*?]/.test(col.pset) ? glob(col.pset) : null, out = [];
-      for (const s of d.ps) if (rx ? rx.test(s.name) : s.name === col.pset) { const v = s.props.get(col.prop); if (v != null) out.push(...String(v).split('\u0002')); }
-      return out;
-    }
-    return [];
-  }
-  /* Naam van een passende regel. '=A' is de componentsoort, '=1', '=2' … de waarde in die kolom. */
-  function solName(row, rx, vals, d) {
-    const n = row.name;
-    if (n[0] !== '=') return n;
-    if (n === '=A') return d.comp[1];
-    const c = parseInt(n.slice(1), 10) - 1, v = vals[c]; if (!v || !v.length) return null;
-    if (rx[c]) { for (const x of v) if (rx[c].test(x)) return x; }
-    return v[0];
-  }
-  /* Past classificatie C toe op model m. lookup(naam) geeft een andere classificatie (voor kolommen die naar een classificatie verwijzen).
-     Geeft per object de naam (method 0/1) of lijst namen (method 2), of null. Objecten met dezelfde waarden worden samen beoordeeld. */
-  function solibriClassify(m, C, model, lookup, memo) {
-    memo = memo || new Map();
-    if (memo.has(C.name)) return memo.get(C.name);
-    memo.set(C.name, null);   // tegen kringverwijzingen
-    const D = solData(m), N = D.length, res = new Array(N).fill(null);
-    // uitkomsten van classificaties waar deze naar verwijst
-    const deps = new Map();
-    for (const col of C.cols) if (col.k === 'ps' && lookup) { const o = lookup(col.pset); if (o && o !== C) deps.set(col.pset, solibriClassify(m, o, model, lookup, memo)); }
-    const excl = new Set(C.filters.filter(f => f.state !== 'include' && !f.rel).map(f => f.cls)), noWhole = C.filters.some(f => f.state === 'exclude' && f.rel);
-    const cache = new Map(), rowRx = C.rows.map(r => r.p.map((p, c) => p === '*' || (C.cols[c].k === 'comp' && /^S?Entity$/.test(p)) ? null : glob(p)));
-    // methode 1: de meest specifieke passende regel (meeste voorwaarden, dan de langste); bij gelijkspel de bovenste
-    const spec = rowRx.map((rx, k) => rx.reduce((a, x, c) => a + (x ? 1000 + C.rows[k].p[c].replace(/[*?]/g, '').length : 0), 0));
-    for (let i = 0; i < N; i++) {
-      const d = D[i]; if (!d || excl.has(d.comp[0]) || (noWhole && d.whole)) continue;
-      const dv = new Map(); for (const [k, v] of deps) dv.set(k, v[i]);
-      const vals = C.cols.map(c => solColVal(d, c, model, dv));
-      const key = d.comp[1] + '\u0001' + vals.map(v => v.join('\u0002')).join('\u0001');
-      let r = cache.get(key);
-      if (r === undefined) {
-        r = C.method === 2 ? [] : null; let best = -1;
-        for (let k = 0; k < C.rows.length; k++) {
-          const rx = rowRx[k]; let ok = true;
-          // ontbrekende waarde: alleen '*' past; de regel moet wel minstens één aanwezige waarde of echte voorwaarde hebben
-          let any = false;
-          for (let c = 0; c < rx.length && ok; c++) { const v = vals[c]; if (v.length) any = true; if (!rx[c]) continue; any = true; ok = false; for (const x of v) if (rx[c].test(x)) { ok = true; break; } }
-          if (!ok || !any) continue;
-          const n = solName(C.rows[k], rx, vals, d);
-          if (!n) continue;
-          if (C.method === 0) { r = n; break; }
-          if (C.method === 1) { if (best < spec[k]) { best = spec[k]; r = n; } } else if (!r.includes(n)) r.push(n);
-        }
-        if (C.method === 2 && !r.length) r = null;
-        cache.set(key, r);
-      }
-      res[i] = r;
-    }
-    memo.set(C.name, res); return res;
+    return (m.objData = out);
   }
 
-  return { load, split, geometry, featureEdges, coverByBox, setCoding, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, propPresence, colourExport, idsCheck, sameType, discInfo, quantities, dims, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), javaRead, solibriClassification, solibriClassify, solData, info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
+  return { load, split, geometry, featureEdges, coverByBox, setCoding, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, propPresence, colourExport, idsCheck, sameType, discInfo, quantities, dims, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
 })();
 if (typeof module !== 'undefined') module.exports = IFC;
