@@ -1772,7 +1772,8 @@ const IFC = (() => {
     if (add.length) reps.push({ start: m.dataEnd, end: m.dataEnd, text: '\n' + add.join('\n') + '\n' });
     return { reps, n: id - start };
   }
-  function colourExport(m, cols, rules) {
+  /* opts (zonder = Toets): { style: voorvoegsel stijlnaam, pset: naam van de eigenschappenset, props: pid → [[naam, waarde]], group: groepsnaam } */
+  function colourExport(m, cols, rules, opts) {
     const ifc4 = /IFC4/i.test(m.schema || ''), N = m.maxId + 1, b = m.bytes, item = new Map(), reps = [];
     const S = t => "'" + String(t).replace(/\\/g, '\\\\').replace(/'/g, "''").replace(/[^\x20-\x7e]/g, c => '\\X2\\' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0') + '\\X0\\') + "'";
     const B64 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$';
@@ -1801,7 +1802,7 @@ const IFC = (() => {
     const OH = oh ? '#' + oh : '$';
     rules.forEach((r, k) => {
       const c = id++, sh = id++, ss = id++, [cr, cg, cb] = r.rgb;
-      add.push(`#${c}=IFCCOLOURRGB($,${cr.toFixed(3)},${cg.toFixed(3)},${cb.toFixed(3)});`, `#${sh}=IFCSURFACESTYLESHADING(#${c}${ifc4 ? ',0.' : ''});`, `#${ss}=IFCSURFACESTYLE(${S('Toets: ' + r.label)},.BOTH.,(#${sh}));`);
+      add.push(`#${c}=IFCCOLOURRGB($,${cr.toFixed(3)},${cg.toFixed(3)},${cb.toFixed(3)});`, `#${sh}=IFCSURFACESTYLESHADING(#${c}${ifc4 ? ',0.' : ''});`, `#${ss}=IFCSURFACESTYLE(${S((opts ? opts.style : 'Toets: ') + r.label)},.BOTH.,(#${sh}));`);
       if (ifc4) style[k] = ss; else { const pa = id++; add.push(`#${pa}=IFCPRESENTATIONSTYLEASSIGNMENT((#${ss}));`); style[k] = pa; }
     });
     const styled = new Set();
@@ -1816,6 +1817,18 @@ const IFC = (() => {
     // eigenschappenset 'Toets ILS' per object
     const TXT = t => `IFCTEXT(${S(t)})`, LBL = t => `IFCLABEL(${S(t)})`;
     const prop = (nm, v) => { const p = id++; add.push(`#${p}=IFCPROPERTYSINGLEVALUE(${S(nm)},$,${v},$);`); return p; };
+    if (opts) {   // eigen eigenschappenset per object en één groep
+      for (const [pid, ks] of cols) {
+        if (!ks.length) continue;
+        const L = (opts.props && opts.props.get(pid)) || []; if (!L.length) continue;
+        const ps = id++, ids = L.map(([nm, v]) => '#' + prop(nm, typeof v === 'number' ? `IFCREAL(${num(v)})` : LBL(v)));
+        add.push(`#${ps}=IFCPROPERTYSET(${G()},${OH},${S(opts.pset)},$,(${ids.join(',')}));`, `#${id++}=IFCRELDEFINESBYPROPERTIES(${G()},${OH},$,$,(#${pid}),#${ps});`);
+      }
+      const mem = cols.filter(([, ks]) => ks.length).map(([pid]) => '#' + pid);
+      if (opts.group && mem.length) { const g = id++; add.push(`#${g}=IFCGROUP(${G()},${OH},${S(opts.group)},$,$);`); for (let a = 0; a < mem.length; a += 5000) add.push(`#${id++}=IFCRELASSIGNSTOGROUP(${G()},${OH},$,$,(${mem.slice(a, a + 5000).join(',')}),$,#${g});`); }
+      reps.push({ start: m.dataEnd, end: m.dataEnd, text: '\n' + add.join('\n') + '\n' });
+      return [...pieces(m, reps, 0, m.dataEnd), tail(m)];
+    }
     for (const [pid, ks, why] of cols) {
       if (!ks.length) continue;
       const fail = ks.some(k => rules[k].st === 'fail');
@@ -1832,6 +1845,18 @@ const IFC = (() => {
     });
     reps.push({ start: m.dataEnd, end: m.dataEnd, text: '\n' + add.join('\n') + '\n' });
     return [...pieces(m, reps, 0, m.dataEnd), tail(m)];
+  }
+  /* Verplaatste elementen als apart bestand: alleen die elementen, op hun nieuwe plek, rood, met de eigenschappenset
+     'Edited by B-IM' (verschuiving en de GlobalId van het origineel) en de groep 'Verplaatste elementen'.
+     moves: [[productId, dx, dy, dz]] in mm (stelsel van het model). Nieuwe GlobalIds via salt, zodat het naast het origineel geladen kan worden. */
+  function movesExport(m, moves, T, salt) {
+    const keep = new Set(moves.map(x => x[0])), enc = new TextEncoder();
+    const bytesOf = parts => { const L = parts.map(p => typeof p === 'string' ? enc.encode(p) : p), out = new Uint8Array(L.reduce((a, p) => a + p.length, 0)); let o = 0; for (const p of L) { out.set(p, o); o += p.length; } return out; };
+    let X = load(filter(m, m.prodIds.filter(p => !keep.has(p))).bytes, m.name);
+    const props = new Map(moves.map(([pid, x, y, z]) => { const e = entity(m, pid); return [pid, [['Verplaatst', 'Ja'], ['Verschuiving X (mm)', +x.toFixed(1)], ['Verschuiving Y (mm)', +y.toFixed(1)], ['Verschuiving Z (mm)', +z.toFixed(1)], ['Originele GlobalId', e ? unq(e.args[0]) : '']]]; }));
+    X = load(bytesOf(colourExport(X, moves.map(([pid]) => [pid, [0]]), [{ label: 'Verplaatst', st: 'warn', rgb: [0.86, 0.1, 0.1] }], { style: 'B-IM: ', pset: 'Edited by B-IM', props, group: 'Verplaatste elementen' })), m.name);
+    X.elMove = new Map(moves.map(([pid, x, y, z]) => [pid, [x / X.f, y / X.f, z / X.f]]));
+    return exportSingle(X, T, salt || 7919);
   }
   /* Toets ILS O&E: heeft een object (of zijn type) een ingevulde eigenschap met een van deze namen (in welke set dan ook)?
      names: per sleutel een lijst namen; hoofdletters, spaties en leestekens tellen niet. Geeft 1/0 per object en sleutel. */
@@ -2543,6 +2568,6 @@ const IFC = (() => {
     return (m.objData = out);
   }
 
-  return { load, split, geometry, featureEdges, coverByBox, setCoding, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, propPresence, colourExport, idsCheck, sameType, discInfo, quantities, dims, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
+  return { load, split, geometry, featureEdges, coverByBox, setCoding, triangulate, csg, look, tree, findProp, propCatalog, propValues, ilsData, propPresence, colourExport, movesExport, idsCheck, sameType, discInfo, quantities, dims, systems, sysCode, sysColours, colTable, classes, georef, guids, sysAbbr, abbrColours, abbrTable: () => Object.entries(ABBR_COL), info, filter, exportSingle, merge, mergeBase, mergeOther, maxIdAfter, zipBlob, check, zip, demo, unitName, IDENT };
 })();
 if (typeof module !== 'undefined') module.exports = IFC;

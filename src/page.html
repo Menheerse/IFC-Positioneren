@@ -473,7 +473,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.93, 9 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.93</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.94, 9 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.94</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -628,7 +628,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         </div>
         <div class="full" id="elmoveform" hidden>
           <h2 id="elmovetitle">Element verplaatsen</h2>
-          <p class="sub">Verschuif het gekozen element (of de selectie) in X, Y en Z van het project. Sparingen en aansluitpunten die aan het element vastzitten gaan mee; in de export krijgt het element zijn nieuwe plek.</p>
+          <p class="sub">Verschuif het gekozen element (of de selectie) in X, Y en Z van het project. Sparingen en aansluitpunten die aan het element vastzitten gaan mee. In de export blijft het origineel op zijn plek; de nieuwe plek komt rood in een apart bestand (…_verplaatsingen.ifc).</p>
           <div class="fields three">
             <label for="em-x">X (mm)<input type="number" id="em-x" step="1" inputmode="decimal" value="0"></label>
             <label for="em-y">Y (mm)<input type="number" id="em-y" step="1" inputmode="decimal" value="0"></label>
@@ -754,7 +754,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.93 · 09-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.94 · 09-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -822,7 +822,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li><b>Punaise</b>: zet een model vast, zoals in Revit. Een vastgezet model (en de elementen erin) kan niet verschoven of gedraaid worden: niet door slepen, pijltjestoetsen, Punt op punt, Uitlijnen, Meten of de XYZ-velden. Klik nog eens op de punaise om het los te maken. De punaise wordt bewaard in het projectbestand.</li>
         <li><b>Kopieer</b>: maakt een tweede exemplaar dat je op een andere plek zet. De kopie krijgt in de export eigen GlobalId's.</li>
         <li><b>Maak klantmodel</b>: maakt dit model de basis. Het komt dan terug op zijn eigen plek.</li>
-        <li><b>Los exporteren</b>: exporteert alleen dit model, op zijn nieuwe plek en met verplaatste elementen.</li>
+        <li><b>Los exporteren</b>: exporteert alleen dit model, op zijn nieuwe plek; verplaatste elementen komen apart in <i>…_verplaatsingen.ifc</i> (rood).</li>
         <li><b>Verwijder</b>: haalt het model uit de app. Het bestand zelf blijft ongewijzigd.</li>
       </ul>
       <p>Kopieer, Maak klantmodel, Los exporteren en Verwijder staan onder de knop <b>⋯</b> op de modelkaart. Bij elk model staan de IFC-versie, de eenheid, het aantal objecten en de bestandsgrootte.</p>
@@ -855,7 +855,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li><b>Kiezen</b>: kies <b>Selecteren</b> in de werkbalk en tik een element aan, of kies het in de boomstructuur. In gevulde weergave wordt het element gekozen dat vooraan ligt. Houd <b>Shift</b> of Ctrl ingedrukt om meer elementen bij te tikken; tik je een gekozen element nog eens aan, dan gaat het eruit. Escape deselecteert alles.</li>
         <li><b>Gegevens</b>: bij Element staan de gegevens van het laatst gekozen element op tabbladen. <b>Algemeen</b>: type, naam, GlobalId, bouwlaag, systeem, systeemafkorting, elementtype en classificatie. <b>Eigenschappen</b>: de eigenschappensets van het element zelf; <b>Hoeveelheden</b>: de BaseQuantities/Qto (alleen als die er zijn); <b>Type</b>: de sets van het elementtype. Het getal bij een tabblad is het aantal eigenschappen. Met het zoekveld vind je snel een eigenschap of waarde; tik op de naam van een set om hem in of uit te klappen. Bij meer elementen staat erboven hoeveel er van elk type gekozen zijn.</li>
         <li><b>Zoom</b>, <b>Verberg</b>, <b>Alleen deze types</b> en <b>Kopieer GlobalId</b> werken voor de keuze. <b>Verborgen elementen tonen</b> maakt alles weer zichtbaar.</li>
-        <li><b>Element verplaatsen</b>: vul een verschuiving in X, Y en Z in (in de richtingen van het project) en tik op <b>Verplaats</b>. Tijdens het invullen zie je oranje gestippeld waar de keuze terechtkomt, met een pijl en de maat. Na het verplaatsen blijft de oude plek grijs gestippeld zichtbaar, met een pijl naar de nieuwe plek en de verschuiving erbij. <b>Maat van meting</b> neemt de laatste meting over, <b>Verplaats terug</b> schuift dezelfde maat terug en <b>Terug naar origineel</b> zet de keuze weer op de eigen plek.</li>
+        <li><b>Element verplaatsen</b>: vul een verschuiving in X, Y en Z in (in de richtingen van het project) en tik op <b>Verplaats</b>. Tijdens het invullen zie je oranje gestippeld waar de keuze terechtkomt, met een pijl en de maat. Na het verplaatsen blijft de oude plek grijs gestippeld zichtbaar, met een pijl naar de nieuwe plek en de verschuiving erbij. <b>Maat van meting</b> neemt de laatste meting over, <b>Verplaats terug</b> schuift dezelfde maat terug en <b>Terug naar origineel</b> zet de keuze weer op de eigen plek. <b>In de export</b> blijven verplaatste elementen op hun oorspronkelijke plek; er komt een apart bestand bij (<i>…_verplaatsingen.ifc</i>, samen in de zip) met alleen die elementen op hun nieuwe plek, rood gekleurd, in de groep <i>Verplaatste elementen</i> en met de eigenschappenset <i>Edited by B-IM</i> (verschuiving X/Y/Z in mm en de GlobalId van het origineel). Ze hebben een eigen GlobalId, zodat je het bestand in Dalux, BIMcollab of een andere viewer naast het model kunt laden en aan en uit kunt zetten.</li>
         <li>Sparingen en aansluitpunten die aan een element vastzitten gaan mee. In de export krijgt het element een nieuwe plaatsing; de rest van het model blijft ongewijzigd. Heb je een kopie van het model, dan verschuift het element daarin mee (het is hetzelfde bestand).</li>
         <li><b>3D-box over de keuze</b>: kies de grootte (element plus ruimte rondom, een kubus of een vaste maat L × B × H) en tik op <b>Zet 3D-box over dit element</b>. De box komt midden op de keuze.</li>
       </ul>
@@ -967,7 +967,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <p>De toets en het rapport gaan alleen over wat in het model zit: objectgroepen, ruimten, installaties en eigenschappen waarvoor geen elementen in het model staan, komen er niet in voor (een constructiemodel wordt dus alleen op constructieve elementen getoetst). Openingen, ruimten, rasters en annotaties tellen niet mee als element. De toets kijkt naar het IFC-bestand zoals het geladen is, niet naar verplaatsingen in de app.</p>
       <h3 id="h-export">11. Exporteren</h3>
       <ul>
-        <li>De aangevinkte modellen worden één IFC. Het klantmodel is de basis; staat dat uit, dan is het eerste aangevinkte model de basis. Verplaatste modellen en verplaatste elementen staan in de export op hun nieuwe plek.</li>
+        <li>De aangevinkte modellen worden één IFC. Het klantmodel is de basis; staat dat uit, dan is het eerste aangevinkte model de basis. Verplaatste modellen staan in de export op hun nieuwe plek. Verplaatste elementen blijven op hun oorspronkelijke plek; hun nieuwe plek komt rood in een apart bestand <i>…_verplaatsingen.ifc</i> in dezelfde zip (ook bij Exporteer per box en losse IFC's).</li>
         <li><b>Nieuw nulpunt</b>: vul X, Y, Z in of kies een punt in de tekening. Dat punt ligt in de export op 0,0,0. Met de draaiing draai je de assen mee.</li>
         <li><b>Model naar 0,0,0</b>: zet het nieuwe nulpunt in één keer op de linksonderhoek van het klantmodel, afgerond op hele meters omlaag. Zo haal je een model in RD-coördinaten naar 0,0,0; de hoogtes (Z) blijven gelijk en de assen draaien niet.</li>
         <li><b>Exporteer t.o.v. site</b> (via Ligging bepalen bij Positie): zet het nieuwe nulpunt precies op de site van het klantmodel, inclusief de draaiing. Zo komt een Revit-model met gedeelde coördinaten terug op zijn interne oorsprong.</li>
@@ -2869,6 +2869,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         }
         else if (d.fn === 'raw') { const b = M.bytes.slice(); post({ type: 'reply', rid: d.rid, res: b }, [b.buffer]); return; }
         else if (d.fn === 'single') { M.elMove = new Map((d.moves || []).map(([id, x, y, z]) => [id, [x / M.f, y / M.f, z / M.f]])); IFC.setCoding(M, d.coding || null); try { res = new Blob(IFC.exportSingle(M, d.T, d.salt)); } finally { M.elMove = null; IFC.setCoding(M, null); } }
+        else if (d.fn === 'moves') res = new Blob(IFC.movesExport(M, d.moves, d.T, d.salt));
         else if (d.fn === 'unprep') { const X = EM.get(d.key); if (X) IFC.setCoding(X, null); EM.delete(d.key); res = true; }
         post({ type: 'reply', rid: d.rid, res });
       } catch (err) { post({ type: 'reply', rid: d.rid, err: String(err && err.message || err) }); }
@@ -5700,8 +5701,32 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
   /* --- exporteren --- */
   const stem = n => (n.replace(/\.ifc$/i, '').replace(/[^\w\-]+/g, '_').replace(/^_+|_+$/g, '') || 'model').slice(0, 80);
-  async function save(name, data) {
+  /* Verplaatste elementen: de export houdt de originelen op hun plek; per model met verplaatsingen komt er een apart
+     bestand bij met alleen die elementen op hun nieuwe plek, rood (…_verplaatsingen.ifc). drop: wat buiten de uitsnede valt. */
+  async function movesFiles(list, prefix) {
+    const out = [], many = list.filter(x => elMoves(x.md.m).length).length > 1;
+    for (const { md, drop } of list) {
+      const dr = drop ? new Set(drop) : null, mv = elMoves(md.m).filter(([pid]) => !dr || !dr.has(pid));
+      if (!mv.length) continue;
+      const blob = await rpc(md.m, 'moves', { moves: mv, T: fileMatrix(md), salt: ((md.salt || 0) ^ 0x5bd1e995) >>> 0 || 7919 });
+      out.push({ name: prefix + (many ? '_' + stem(md.name) : '') + '_verplaatsingen', data: blob, n: mv.length });
+    }
+    return out;
+  }
+  const movesNote = ex => { if (!ex.length) return ''; const n = ex.reduce((a, x) => a + x.n, 0), f = ex.map(x => x.name + '.ifc').join(' en '); return n === 1 ? ` Het verplaatste element staat in de export op zijn oorspronkelijke plek; de nieuwe plek zit, rood, in ${f}.` : ` De ${n} verplaatste elementen staan in de export op hun oorspronkelijke plek; hun nieuwe plek zit, rood, in ${f}.`; };
+  async function save(name, data, extra) {
     const dl = await dlP, src = data instanceof Blob ? data : new Blob(data);
+    if (extra && extra.length) {   // meerdere bestanden: samen in één zip
+      const files = [{ name: name + '.ifc', data: src }, ...extra.map(x => ({ name: x.name + '.ifc', data: x.data }))];
+      try {
+        setMsg(`Bezig met inpakken van ${files.length} bestanden…`); await paint();
+        const zb = await zipMany(files);
+        if (!dl) { const a = document.createElement('a'); a.href = URL.createObjectURL(zb); a.download = name + '.zip'; document.body.appendChild(a); a.click(); a.remove(); }
+        else await dl.save({ filename: name + '.zip', data: zb });
+        setMsg(`Opgeslagen: ${name}.zip (${fmtSize(zb.size)}), met ${files.map(f => f.name).join(' en ')}.${movesNote(extra)}`, 'good');
+      } catch (e) { setMsg(e && e.code === 'declined' ? 'Opslaan geannuleerd. Er is niets opgeslagen.' : 'Opslaan lukte niet' + (e && e.message ? ': ' + e.message : '.'), 'bad'); }
+      return;
+    }
     if (!dl) {
       try {
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([src], { type: 'application/x-step' })); a.download = name + '.ifc';
@@ -5750,7 +5775,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   async function exportOne(md) {
     if ((await askCoding([md])) === null) return;
     setMsg(`Bezig met exporteren van ${md.name}…`); await paint();
-    try { await save(stem(md.name) + (fileMatrix(md) ? '_verplaatst' : ''), await rpc(md.m, 'single', { T: fileMatrix(md), salt: md.salt, moves: elMoves(md.m), coding: codingOf(md) })); }
+    try { const nm = stem(md.name) + (fileMatrix(md) ? '_verplaatst' : ''); await save(nm, await rpc(md.m, 'single', { T: fileMatrix(md), salt: md.salt, moves: [], coding: codingOf(md) }), await movesFiles([{ md }], nm)); }
     catch (e) { setMsg('Exporteren lukte niet: ' + e.message, 'bad'); }
   }
   /* Eén groep modellen (zelfde IFC-versie) samenvoegen tot één bestand. Geeft het aantal objecten in de uitsnede terug, of -1 als er niets te exporteren viel. */
@@ -5766,14 +5791,15 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     }
     if (cutting && !hit) return -1;
     try {
-      const info = await Promise.all(items.map(it => rpc(MM(it.md), 'prep', { key: it.key, drop: it.drop, moves: elMoves(it.md.m), coding: codingOf(it.md) })));
+      const info = await Promise.all(items.map(it => rpc(MM(it.md), 'prep', { key: it.key, drop: it.drop, moves: [], coding: codingOf(it.md) })));
       const after = (k) => it => info[k].maxId + (it.T ? 4 * info[k].roots : 0);
       let running = after(0)(items[0]);
       const offs = items.slice(1).map((it, j) => { const o = running; running += after(j + 1)(it); return o; });
       const outs = await Promise.all(items.slice(1).map((it, j) => rpc(MM(it.md), 'other', { key: it.key, T: it.T, salt: it.md.salt, name: it.md.name, offset: offs[j], baseProj: info[0].projectId })));
       const B = await rpc(MM(base), 'base', { key: items[0].key, T: items[0].T, ctx: outs.flatMap(o => o.ctx), hasOthers: outs.length > 0 });
       const blob = new Blob([B.head, ...(B.marker ? [B.marker] : []), ...outs.map(o => o.blob), B.tail]);
-      if (sink) sink(name, blob); else await save(name, blob);
+      const ex = await movesFiles(items.map(it => ({ md: it.md, drop: it.drop })), name);
+      if (sink) { sink(name, blob); for (const x of ex) sink(x.name, x.data); } else await save(name, blob, ex);
     } finally { for (const it of items) rpc(MM(it.md), 'unprep', { key: it.key }).catch(() => {}); }
     return hit;
   }
@@ -5846,9 +5872,10 @@ self.onmessage = ev => { const d = ev.data;
       const files = [], used = new Set();
       for (const [k, md] of inc.entries()) {
         setMsg(`Losse IFC's maken: ${md.name} (${k + 1} van ${inc.length})…`); await paint();
-        const blob = await rpc(md.m, 'single', { T: fileMatrix(md), salt: md.salt, moves: elMoves(md.m), coding: codingOf(md) });
+        const blob = await rpc(md.m, 'single', { T: fileMatrix(md), salt: md.salt, moves: [], coding: codingOf(md) });
         let nm = stem(md.name) + (fileMatrix(md) ? (zeroSet() ? '_nieuw_nulpunt' : '_verplaatst') : ''), n = 2; while (used.has(nm)) nm = stem(md.name) + '_' + n++; used.add(nm);
         files.push({ name: nm + '.ifc', data: blob });
+        for (const x of await movesFiles([{ md }], nm)) files.push({ name: x.name + '.ifc', data: x.data });
       }
       setMsg(`Zip maken met ${files.length} IFC's…`); await paint();
       const base = exportBase(), fn = stem(base ? base.name : 'modellen') + '_losse_modellen.zip', zb = await zipMany(files);
