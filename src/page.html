@@ -473,7 +473,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.94, 9 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.94</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 4.95, 9 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.95</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -487,7 +487,10 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <label class="mi" role="menuitem" id="projOpenBtn" title="Open een eerder opgeslagen project (.ifcpos of .ifcpos.json); daarna wijs je de IFC's aan"><input class="vh" type="file" id="projFile" accept=".ifcpos,.json,application/json">Project openen…</label>
         <button type="button" role="menuitem" id="projSave" title="Sla het project op als klein bestand (.ifcpos): welke IFC's, posities, kopieën, verplaatste en verborgen elementen, nulpunt, box, doorsnede, filters en aanzicht">Project opslaan…</button>
         <button type="button" role="menuitemcheckbox" id="hatchBtn" aria-checked="true" title="Arceer de doorgesneden elementen op het snijvlak van de doorsnede en de Doorsnedebox (alleen bij Gevuld)">Arcering snijvlak</button>
-        <button type="button" role="menuitemcheckbox" id="sysColBtn" aria-checked="true" title="Kleur installaties per systeemtype volgens de ingebouwde kleurtabel (bijv. CV aanvoer rood, retour blauw). Gaat boven de kleuren uit de IFC; werkt als Kleuren aan staat">Systeemkleuren</button>
+        <button type="button" role="menuitemcheckbox" id="sysColBtn" aria-checked="true" title="Kleur installaties per systeemtype volgens de kleurtabel (ingebouwd of zelf ingelezen via Kleurtabel importeren) (bijv. CV aanvoer rood, retour blauw). Gaat boven de kleuren uit de IFC; werkt als Kleuren aan staat">Systeemkleuren</button>
+        <label class="mi" role="menuitem" id="colImpBtn" title="Lees een eigen kleurtabel voor de systeemkleuren in (Excel of CSV met de kolommen Code, NL-SfB, Omschrijving en Rood/Groen/Blauw of een hexkleur)"><input class="vh" type="file" id="colFile" accept=".xlsx,.csv,.txt">Kleurtabel importeren…</label>
+        <button type="button" role="menuitem" id="colExp" title="Sla de kleurtabel die nu gebruikt wordt op als Excel-bestand, om aan te passen en weer in te lezen">Kleurtabel exporteren</button>
+        <button type="button" role="menuitem" id="colStd" title="Gebruik weer de ingebouwde kleurtabel">Standaard kleurtabel</button>
         <button type="button" role="menuitem" id="aboutBtn" title="Over deze app en de disclaimer">Over deze app</button>
       </div></details>
     <button type="button" id="helpBtn" title="Open de handleiding met uitleg over alle functies" class="helpbtn small" aria-haspopup="dialog">Help</button>
@@ -754,7 +757,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.94 · 09-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.95 · 09-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -834,7 +837,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <p><b>Isolatie</b> (IfcCovering) die in de IFC geen eigen systeem heeft (Revit exporteert leidingisolatie zo), krijgt het systeem van de leiding, het kanaal of het hulpstuk waar hij omheen zit: via de koppeling IfcRelCoversBldgElements als die er is, anders op ligging (het systeemelement dat het meest binnen de isolatie valt). Bij het element staat dan ‘afgeleid’. Klopt een systeem niet, kies dan het element (of meer elementen) en tik bij Element op <b>Systeem…</b>: kies een systeem uit de lijst (met zoekveld), <i>Geen systeem</i>, of <i>Automatisch</i> om de eigen keuze weg te halen. Dit telt mee in de boom, het filter en de systeemkleuren en wordt bewaard in het projectbestand. Bij het exporteren vraagt de app of deze <b>systeemcodering</b> mee moet: dan worden de elementen in de IFC aan het systeem gekoppeld (bij een handmatige wijziging uit het oude systeem gehaald) en krijgen ze een eigenschappenset <b>Edited by B-IM</b> met de aangepaste parameters (System Name, System Type, het oorspronkelijke systeem en hoe het is bepaald). Kies je nee, dan blijft de IFC zoals het origineel.</p>
       <p>Met <b>Indelen op Systeem</b> zie je de installaties per systeem: model › systeemtype (bijvoorbeeld <i>55.01 Gekoeld water</i>) › systeem (bijvoorbeeld <i>gkw 973</i>) › element. Dat zijn de systemen die het tekenpakket als IfcSystem meegeeft (bij Revit: de systeemtypes van leidingen en kanalen). Elementen die bij geen systeem horen staan onder <b>Zonder systeem</b>, per IFC-type. De systemen worden eenmalig gelezen na het laden; bij een zwaar model duurt dat enkele seconden.</p>
       <p>Met <b>Indelen op NL-SfB › systeem</b> zie je model › NL-SfB-code (bijvoorbeeld <i>57.00</i>) › systeemafkorting (bijvoorbeeld <i>TL · Luchtbehandeling toevoer</i>) › element. De NL-SfB-code komt uit de classificatie van het element of zijn type (ook als Revit die als 'Default Classification' exporteert); de afkorting uit de eigenschap <b>System Abbreviation</b> (Revit, set Mechanical/Plumbing), en anders uit de letters van de systeemnaam (TL 6 → TL). Elementen zonder afkorting staan onder <i>Zonder systeemafkorting</i>, zonder code onder <i>Zonder NL-SfB</i>. Bij de eigenschappen van een element staat de <b>Systeemafkorting</b>; met het doelwitje kies je alle elementen met dezelfde afkorting.</p>
-      <p><b>Systeemkleuren</b> (standaard aan, in het menu Project): installaties krijgen de kleur van hun systeemtype volgens de ingebouwde kleurtabel, bijvoorbeeld gekoeld water aanvoer magenta en retour cyaan, CV aanvoer rood en retour blauw, luchttoevoer groen. De app koppelt eerst op code (W5501 in het model = M5501 in de tabel), dan op het NL-SfB-nummer en bij meer regels met hetzelfde nummer op de omschrijving (aanvoer/retour). Deze kleuren gaan boven de kleuren uit de IFC en zijn te zien als <b>Kleuren</b> aan staat. In de boom (Indelen op Systeem) staat een kleurvlakje voor elk systeemtype en systeem; bij de eigenschappen van een element zie je onder <b>Systeemkleur</b> welke regel uit de tabel is gebruikt. Hulpstukken zonder eigen systeem (bochten, koppelingen) nemen de afkorting over van de leiding waarop ze in de IFC aansluiten (via de aansluitpunten). Vindt de app geen passende regel via het systeem, dan kijkt hij naar de <b>systeemafkorting</b>: TL toevoerlucht, RL retourlucht, AL afvoerlucht, VL/BL buitenlucht, DWA vuilwater, HWA hemelwater, DBL droge blusleiding, NBL natte blusleiding, SPR sprinkler, KW/DW drinkwater, WW warm water, CVT/CVA en CVR cv aanvoer/retour, VKT/VKA en VKR koeling aanvoer/retour, WKO bronwater, CLL condens, GAS aardgas. Elementen zonder systeem of zonder passende regel houden hun eigen kleur.</p>
+      <p><b>Systeemkleuren</b> (standaard aan, in het menu Project): installaties krijgen de kleur van hun systeemtype volgens de ingebouwde kleurtabel, bijvoorbeeld gekoeld water aanvoer magenta en retour cyaan, CV aanvoer rood en retour blauw, luchttoevoer groen. De app koppelt eerst op code (W5501 in het model = M5501 in de tabel), dan op het NL-SfB-nummer en bij meer regels met hetzelfde nummer op de omschrijving (aanvoer/retour). Deze kleuren gaan boven de kleuren uit de IFC en zijn te zien als <b>Kleuren</b> aan staat. In de boom (Indelen op Systeem) staat een kleurvlakje voor elk systeemtype en systeem; bij de eigenschappen van een element zie je onder <b>Systeemkleur</b> welke regel uit de tabel is gebruikt. Hulpstukken zonder eigen systeem (bochten, koppelingen) nemen de afkorting over van de leiding waarop ze in de IFC aansluiten (via de aansluitpunten). Vindt de app geen passende regel via het systeem, dan kijkt hij naar de <b>systeemafkorting</b>: TL toevoerlucht, RL retourlucht, AL afvoerlucht, VL/BL buitenlucht, DWA vuilwater, HWA hemelwater, DBL droge blusleiding, NBL natte blusleiding, SPR sprinkler, KW/DW drinkwater, WW warm water, CVT/CVA en CVR cv aanvoer/retour, VKT/VKA en VKR koeling aanvoer/retour, WKO bronwater, CLL condens, GAS aardgas. Elementen zonder systeem of zonder passende regel houden hun eigen kleur. <b>Eigen kleurtabel</b>: met <b>Project › Kleurtabel importeren…</b> lees je een Excel- of CSV-bestand in met per regel een systeemcode, het NL-SfB-nummer, de omschrijving en de kleur (kolommen <i>Code</i>, <i>NL-SfB</i>, <i>Omschrijving</i> en <i>Rood</i>, <i>Groen</i>, <i>Blauw</i>, of één kolom <i>Hex</i>), zoals de kleurtabel van een installateur; alle werkbladen met zo'n kopregel tellen mee. De tabel wordt in deze browser en in het projectbestand bewaard. <b>Kleurtabel exporteren</b> slaat de tabel die nu gebruikt wordt (ingebouwd of eigen) op als Excel, om aan te passen en weer in te lezen; <b>Standaard kleurtabel</b> zet de ingebouwde tabel terug.</p>
       <p><b>Eigen kleuren</b>: geef elementen of groepen zelf een kleur. Bij Element: kies de kleur en tik <b>Geef kleur</b> (voor de gekozen elementen; <b>Wis kleur</b> haalt hem weg). In de boom, het Filter en de legenda staat bij een groep een palet-knopje: daarmee kleur je bijvoorbeeld een bouwlaag, een NL-SfB-code, een systeem (TL) of een IFC-type in één keer. Een eigen kleur gaat voor de systeemkleur en de kleur uit de IFC; bij overlap wint de laatst gegeven kleur. De eigen kleuren staan bovenaan in de legenda, met het aantal elementen; met × haal je er één weg, met <b>wis alle</b> alles. Ze worden in het projectbestand bewaard: per element op GlobalId, per groep als regel (zodat ze bij een nieuwe versie van de IFC ook voor nieuwe elementen gelden). Ze gaan <b>niet</b> mee in de export.</p>
       <p><b>Legenda</b>: staan Systeemkleuren en Kleuren aan, dan staat linksboven in de tekening een legenda met alleen de kleuren die in de zichtbare modellen voorkomen, met afkorting of code, omschrijving en aantal elementen. Tik een regel om alleen dat systeem te tonen (Shift of Ctrl: erbij); tik nogmaals om alles weer te tonen. Met de kop klap je de legenda in. <b>Alles tonen</b> bij Filter zet de keuze ook terug.</p>
       <details class="coltab"><summary>Kleurtabel systemen: alle kleuren en afkortingen</summary><div id="helpColTab"></div></details>
@@ -1048,6 +1051,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   const AX = { top: [0, 1], front: [0, 2], side: [1, 2] };
   const AXN = { top: 'X en Y', front: 'X en Z', side: 'Y en Z', '3d': '3D' };
   const S = { models: [], baseId: null, selId: null, view: 'top', mode: 'select', tgt: [0, 0, 0], az: -0.6, el: 0.5, touched: false, fastUntil: 0, scale: 0.02, snap: null, mark: null, meas: null, align: null, hover: null, zw: false, shadeAll: false, ifcCol: true, selEl: null, sels: [], elHidden: 0, fTab: 'type', typeOff: new Set(), classOff: new Set(), sysOff: new Set(), uc: [], ucVer: 1, fVer: 0, fExp: false, shade: false, shadeNote: '', cut: { on: false, set: false, k: 2, pos: 0, flip: false }, box: { on: false, set: false, clip: true, exp: true, min: [0, 0, 0], max: [0, 0, 0] }, boxes: [], boxEdit: -1, boxOnce: false, kinds: { end: true, mid: true, int: true, ins: true, near: true, perp: false }, zero: { p: [0, 0, 0], rot: 0 }, seq: 0, colors: 0 };
+  const COLTAB = { str: null, name: '' };   // kleurtabel van de systeemkleuren (null = ingebouwd)
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   function basis() {
     if (S.view === 'top') return [[1, 0, 0], [0, 1, 0]];
@@ -2445,10 +2449,10 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   /* Systeemkleuren (ingebouwde tabel): per systeem een kleur, per element (rgb | 1<<24, 0 = geen). */
   function sysColPrep(m) {
     const D = m.sysData; if (!D) return;
-    D.col = IFC.sysColours(D.sys);
+    D.col = IFC.sysColours(D.sys, COLTAB.str);
     const R = new Uint32Array(m.prodIds.length), A = m.abbrData, lk = new Map();
     m.legList = []; m.legIdx = new Int32Array(m.prodIds.length).fill(-1);
-    if (A) A.col = IFC.abbrColours(A.list);
+    if (A) A.col = IFC.abbrColours(A.list, COLTAB.str);
     let any = false;
     for (let i = 0; i < R.length; i++) {
       const k = D.of[i]; let c = k >= 0 && D.col[k] ? D.col[k] : null;
@@ -3526,11 +3530,84 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   try { if (shadeDefault() && gl2()) { S.shadeAll = true; $('shadeBtn').setAttribute('aria-pressed', true); } } catch (e) {}
   try { if (localStorage.getItem('ifcpos.col') === '0') S.ifcCol = false; } catch (e) {}
   S.sysCol = true; try { if (localStorage.getItem('ifcpos.syscol') === '0') S.sysCol = false; } catch (e) {}
+  try { const v = JSON.parse(localStorage.getItem('ifcpos.coltab') || 'null'); if (v && v.str) { COLTAB.str = v.str; COLTAB.name = v.name || 'eigen kleurtabel'; } } catch (e) {}
   S.hatch = true; try { if (localStorage.getItem('ifcpos.hatch') === '0') S.hatch = false; } catch (e) {}
   $('hatchBtn').setAttribute('aria-checked', S.hatch);
   $('hatchBtn').addEventListener('click', () => { S.hatch = !S.hatch; $('hatchBtn').setAttribute('aria-checked', S.hatch); $('pmenu').open = false; try { localStorage.setItem('ifcpos.hatch', S.hatch ? '1' : '0'); } catch (e) {} requestDraw();
     setMsg(S.hatch ? 'Arcering aan: doorgesneden elementen worden op het snijvlak gearceerd (bij Gevuld, met Doorsnede of Doorsnedebox).' : 'Arcering uit.', 'good'); });
   $('sysColBtn').setAttribute('aria-checked', S.sysCol);
+  /* Kleurtabel voor de systeemkleuren: standaard de ingebouwde tabel; een eigen tabel (Excel/CSV) wordt in deze browser
+     en in het projectbestand bewaard. Opslag als 'code|nl-sfb|omschrijving|rrggbb;…' (dezelfde vorm als de ingebouwde). */
+  function colTabSet(str, name, quiet) {
+    COLTAB.str = str || null; COLTAB.name = str ? (name || 'eigen kleurtabel') : '';
+    try { if (str) localStorage.setItem('ifcpos.coltab', JSON.stringify({ name: COLTAB.name, str })); else localStorage.removeItem('ifcpos.coltab'); } catch (e) {}
+    for (const md of S.models) if (md.m.sysData) { sysColPrep(md.m); if (md.m.gl) md.m.gl.colDirty = true; }
+    renderTree(); renderEl(); requestDraw();
+    if (!quiet) setMsg(str ? `Kleurtabel ${COLTAB.name} ingelezen (${str.split(';').length} regels); de systeemkleuren zijn bijgewerkt.` : 'De ingebouwde kleurtabel wordt weer gebruikt.', 'good');
+  }
+  async function unzipAll(buf) {   // alle bestanden uit een zip (xlsx): naam → bytes
+    const b = new Uint8Array(buf), dv = new DataView(buf), out = new Map(), dec = new TextDecoder();
+    let e = b.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('geen geldig Excel-bestand');
+    let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true);
+    for (let k = 0; k < n; k++) {
+      const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+      const name = dec.decode(b.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+      const st = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true), data = b.subarray(st, st + csz);
+      out.set(name, meth === 0 ? data : new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()));
+    }
+    return out;
+  }
+  async function xlsxSheets(buf) {   // alle werkbladen als rijen met tekst
+    const Z = await unzipAll(buf), dec = new TextDecoder(), xml = n => Z.has(n) ? new DOMParser().parseFromString(dec.decode(Z.get(n)), 'application/xml') : null;
+    const ss = xml('xl/sharedStrings.xml'), S2 = ss ? [...ss.getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join('')) : [];
+    const colN = r => { let x = 0; for (const ch of r.replace(/\d+$/, '')) x = x * 26 + ch.charCodeAt(0) - 64; return x - 1; };
+    return [...Z.keys()].filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/))).map(k => [...xml(k).getElementsByTagName('row')].map(rw => {
+      const a = []; for (const c of rw.getElementsByTagName('c')) { const t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0], is = c.getElementsByTagName('is')[0]; a[colN(c.getAttribute('r') || 'A1')] = t === 's' ? S2[+(v && v.textContent)] || '' : t === 'inlineStr' ? (is ? is.textContent : '') : v ? v.textContent : ''; }
+      return Array.from(a, x => x == null ? '' : String(x).trim()); }));
+  }
+  // kleurtabel uit rijen: kopregel met Code, (NL-SfB), Omschrijving en Rood/Groen/Blauw (of R/G/B, of een hex-/RGB-kolom)
+  function colTabFromRows(sheets) {
+    const out = [], norm = t => t.toLowerCase().replace(/[^a-z0-9]/g, '');
+    for (const rows of sheets) {
+      let h = -1, C = null;
+      for (let y = 0; y < Math.min(rows.length, 15) && h < 0; y++) {
+        const H = rows[y].map(norm), f = re => H.findIndex(x => re.test(x));
+        const code = f(/^(fun)?code$|^systeemcode$|^systemabbreviation$|^afkorting$/), r = f(/^(rood|red|r)$/), g = f(/^(groen|green|g)$/), b = f(/^(blauw|blue|b)$/), hex = f(/^(hex|kleurhex|kleurcode|rgbhex)$/);
+        if (code >= 0 && ((r >= 0 && g >= 0 && b >= 0) || hex >= 0)) { h = y; C = { code, sfb: f(/^(nlsfb|sfb|nlsfbnummer)$/), desc: f(/^(omschrijving|description|systemtype|naam)$/), r, g, b, hex }; }
+      }
+      if (h < 0) continue;
+      for (const row of rows.slice(h + 1)) {
+        const code = (row[C.code] || '').trim(); if (!code) continue;
+        let rgb = -1;
+        if (C.r >= 0 && row[C.r] !== '' && row[C.g] !== '' && row[C.b] !== '') { const v = [row[C.r], row[C.g], row[C.b]].map(Number); if (v.every(x => isFinite(x) && x >= 0 && x <= 255)) rgb = (v[0] << 16) | (v[1] << 8) | v[2]; }
+        else if (C.hex >= 0) { const m2 = /#?([0-9a-f]{6})/i.exec(row[C.hex] || ''); if (m2) rgb = parseInt(m2[1], 16); }
+        if (rgb < 0) continue;
+        const clean = t => String(t || '').replace(/[|;]/g, ' ').trim();
+        out.push([clean(code), clean(C.sfb >= 0 ? row[C.sfb] : '').replace(/\.0+$/, '').replace(/\./g, ''), clean(C.desc >= 0 ? row[C.desc] : ''), rgb.toString(16).padStart(6, '0')].join('|'));
+      }
+    }
+    return out;
+  }
+  $('colFile').addEventListener('change', async ev => {
+    const f = ev.target.files[0]; ev.target.value = ''; $('pmenu').open = false; if (!f) return;
+    try {
+      const buf = await f.arrayBuffer();
+      const sheets = /\.xlsx$/i.test(f.name) ? await xlsxSheets(buf) : [new TextDecoder().decode(buf).split(/\r?\n/).map(l => l.split(l.includes(';') ? ';' : l.includes('\t') ? '\t' : ',').map(x => x.replace(/^"|"$/g, '').trim()))];
+      const L = colTabFromRows(sheets);
+      if (!L.length) { setMsg(`In ${f.name} staat geen kleurtabel die de app herkent. Nodig: een kopregel met Code en Rood, Groen, Blauw (of een kolom Hex), en bij voorkeur NL-SfB en Omschrijving.`, 'bad'); return; }
+      colTabSet(L.join(';'), f.name.replace(/\.[^.]+$/, '').replace(/^[0-9a-f]{8}-/, ''));
+      if (!S.sysCol) $('sysColBtn').click();
+    } catch (e) { setMsg('Kleurtabel inlezen lukte niet: ' + (e && e.message || e), 'bad'); }
+  });
+  $('colStd').addEventListener('click', () => { $('pmenu').open = false; colTabSet(null); });
+  $('colExp').addEventListener('click', async () => {
+    $('pmenu').open = false;
+    const T = IFC.colTable(COLTAB.str), rgb3 = v => [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+    const rows = [{ c: ['Kleur', 'Code', 'NL-SfB', 'Omschrijving', 'Rood', 'Groen', 'Blauw', 'Hex'].map(v => ({ v, s: 'h' })) },
+      ...T.map(r => ({ c: [{ v: ' ', sw: r.rgb.toString(16).padStart(6, '0').toUpperCase() }, r.code, r.sfb, r.desc, ...rgb3(r.rgb), '#' + r.rgb.toString(16).padStart(6, '0')] }))];
+    await saveXlsx((COLTAB.name || 'kleurtabel_standaard').replace(/[\\/:*?"<>|]+/g, '_') + '.xlsx', bookXlsx([{ name: 'Kleurtabel', rows, widths: [7, 12, 9, 40, 8, 8, 8, 10], headRow: 1, filter: true }]), 'Kleurtabel');
+  });
   $('sysColBtn').addEventListener('click', () => {
     S.sysCol = !S.sysCol; $('sysColBtn').setAttribute('aria-checked', S.sysCol); $('pmenu').open = false;
     if (!S.sysCol && S.legSel) { S.legSel = null; for (const md of S.models) md.m.fc = null; S.fVer++; renderFilter(); }
@@ -3539,7 +3616,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     for (const md of S.models) if (md.m.gl) md.m.gl.colDirty = true;
     if (S.sysCol && !S.ifcCol) $('colBtn').click();
     renderTree(); requestDraw();
-    setMsg(S.sysCol ? 'Systeemkleuren aan: installaties krijgen de kleur van hun systeemtype (ingebouwde kleurtabel).' : 'Systeemkleuren uit: de kleuren uit de IFC worden weer gebruikt.', 'good');
+    setMsg(S.sysCol ? `Systeemkleuren aan: installaties krijgen de kleur van hun systeemtype (kleurtabel: ${COLTAB.name || 'ingebouwd'}).` : 'Systeemkleuren uit: de kleuren uit de IFC worden weer gebruikt.', 'good');
   });
 
   // uitleg bij aanwijzen: de title van een knop verschijnt na een korte pauze als eigen tekstballon
@@ -3931,7 +4008,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         return ['Systeem', sy ? sy.name + (man ? ' (handmatig)' : dv ? ' (afgeleid: isolatie om dit systeem)' : '') : man ? '(geen, handmatig)' : '', sy ? { kind: 'sys', md, id: sy.id, label: sy.name } : null]; })(),
       ['Systeemtype', inf.system ? inf.system.type : '', inf.system ? { kind: 'systype', md, type: inf.system.type } : null],
       ['Systeemafkorting', abbrOf(m, i), abbrOf(m, i) ? { kind: 'abbr', md, abbr: abbrOf(m, i) } : null],
-      ['Systeemkleur', (() => { const A = m.abbrData, ab = A && A.of[i] >= 0 && A.col ? A.col[A.of[i]] : null; if (!inf.system && !abbrOf(m, i)) return ''; const c = (inf.system && IFC.sysColours([inf.system])[0]) || ab; return c ? `${c.code} ${c.desc} (${hex6(c.rgb)})${c === ab ? ' · via afkorting ' + ab.abbr : ''}` : 'geen in kleurtabel'; })()], ['Onderdeel van', tn(inf.partOf)], ['Elementtype', tn(inf.typeObject), inf.typeObject ? { kind: 'type', md, pid: m.prodIds[i], label: tn(inf.typeObject) } : null],
+      ['Systeemkleur', (() => { const A = m.abbrData, ab = A && A.of[i] >= 0 && A.col ? A.col[A.of[i]] : null; if (!inf.system && !abbrOf(m, i)) return ''; const c = (inf.system && IFC.sysColours([inf.system], COLTAB.str)[0]) || ab; return c ? `${c.code} ${c.desc} (${hex6(c.rgb)})${c === ab ? ' · via afkorting ' + ab.abbr : ''}` : 'geen in kleurtabel'; })()], ['Onderdeel van', tn(inf.partOf)], ['Elementtype', tn(inf.typeObject), inf.typeObject ? { kind: 'type', md, pid: m.prodIds[i], label: tn(inf.typeObject) } : null],
       ...cls.map(c => { const [s, code, n] = c.split('\u0001'); return [s || 'Classificatie', [code, n].filter(Boolean).join(' '), { kind: 'class', md, key: c }]; })].filter(x => x[1]);
     const gk = ek + 'g';
     // Algemeen staat standaard open; T.closedG onthoudt welke je hebt dichtgeklapt
@@ -4100,6 +4177,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       if (moves.length || hidden.length) state.push({ file: fileIdx(m.src), part: m.src.part, moves, hidden });
     }
     return { app: 'IFC Positioneren', kind: 'project', version: 1, id: meta.id, saved: new Date().toISOString(), name: meta.name, folder: meta.folder, note: meta.note, files, models, state,
+      coltab: COLTAB.str ? { name: COLTAB.name, str: COLTAB.str } : null,
       zero: S.zero, box: S.box, boxes: S.boxes, boxOnce: S.boxOnce, cut: S.cut, filter: { typeOff: [...S.typeOff], classOff: [...S.classOff], sysOff: [...S.sysOff], fExp: S.fExp }, colors: S.uc.map(r => ({ label: r.label, rgb: r.rgb, sel: JSON.parse(JSON.stringify(r.sel, (k, v) => v instanceof Set ? [...v] : v)) })),
       report: { on: RP.on, cols: RP.cols, items: RP.items, flat: RP.flat, sort: RP.sort, name: ($('rpName') && $('rpName').value) || '', tpls: rpTpls(), scope: $('qScope').value, group: $('qGroup').value, sub: $('qSub').value },
       view: { view: S.view, az: S.az, el: S.el, scale: S.scale, tgt: S.tgt, shadeAll: S.shadeAll, ifcCol: S.ifcCol, kinds: S.kinds } };
@@ -4294,6 +4372,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       if ($('rpName') && Q.name) $('rpName').value = Q.name;
       rpStore(); rpModeSync(); if (typeof rpColsRender === 'function') rpColsRender(); qtoSoon();
     }
+    if (P.coltab && P.coltab.str) colTabSet(P.coltab.str, P.coltab.name, true);
     if (P.filter) { S.typeOff = new Set(P.filter.typeOff || []); S.classOff = new Set(P.filter.classOff || []); S.sysOff = new Set(P.filter.sysOff || []); S.fExp = !!P.filter.fExp; S.fVer++; }
     if (P.view) {
       const V = P.view; S.view = V.view || 'top'; if (isFinite(V.az)) S.az = V.az; if (isFinite(V.el)) S.el = V.el; if (isFinite(V.scale)) S.scale = V.scale; if (V.tgt) S.tgt = V.tgt.slice();
