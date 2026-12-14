@@ -1,7 +1,7 @@
 /* Kopersopties elektra — hoofdapplicatie */
 {
 const BOXC = new Map(); // contour per verdieping|bouwnummer
-const SYMDATA = {"lab": {"wcd-1-sw": ["", ""], "perilex": ["", "FO"], "wcd-s": ["", "S"], "kook3f": ["", "3F"], "zonw": ["", "ZW"], "cai": ["", "CAI"], "aard": ["", "CAP"], "gk": ["", "GK"], "gong": ["", "S"], "wcd-wd": ["", "WD"], "wcd-wm": ["", "WM"], "wcd-er": ["", "ER"], "wcd-ak": ["", "AK"], "wcd-kk": ["", "KK"], "wcd-mv": ["", "MV"], "wcd-vw": ["", "VW"], "wcd-combi": ["", "Combi"], "wcd-oven": ["", "Oven"], "wcd-q": ["", "Q"], "wcd-cd": ["", "CD"], "wcd-wp": ["", "WP"], "sch-t": ["", "T"], "sch-dim": ["", "D"]}, "keys": ["wcd-1", "wcd-2", "wcd-2v", "wcd-2x", "wcd-3", "wcd-mk", "wcd-4", "wcd-1-sw", "wcd-2-sw", "sch-1", "sch-2", "wcd-sch", "wcd-s", "lp-plafond", "lp-wand", "rm", "th", "co2", "wtw", "vf", "bel", "data", "ll", "bm", "vloerpot-1", "vloerpot-2", "vloerpot-2d", "perilex", "sch-w", "sch-k", "sch-t", "sch-dim", "lp-buiten", "lap", "zonw", "cai", "aard", "ev", "gk", "gong", "kook3f", "vloerpot-2c", "vloerpot-2dc", "wcd-wd", "wcd-wm", "wcd-er", "wcd-ak", "wcd-kk", "wcd-mv", "wcd-vw", "wcd-combi", "wcd-oven", "wcd-q", "wcd-cd", "wcd-wp", "mv-in", "mv-out"]};
+const SYMDATA = {"lab": {"wcd-1-sw": ["", ""], "perilex": ["", "2x230V"], "wcd-s": ["", "S"], "kook3f": ["", "400V"], "cee": ["", "400V"], "cee-sw": ["", "400V"], "zonw": ["", "ZW"], "cai": ["", "CAI"], "aard": ["", "CAP"], "gk": ["", "GK"], "gong": ["", "S"], "wcd-wd": ["", "WD"], "wcd-wm": ["", "WM"], "wcd-er": ["", "ER"], "wcd-ak": ["", "AK"], "wcd-kk": ["", "KK"], "wcd-mv": ["", "MV"], "wcd-vw": ["", "VW"], "wcd-combi": ["", "Combi"], "wcd-oven": ["", "Oven"], "wcd-q": ["", "Q"], "wcd-cd": ["", "CD"], "wcd-wp": ["", "WP"], "sch-t": ["", "T"], "sch-dim": ["", "D"]}, "keys": ["wcd-1", "wcd-2", "wcd-2v", "wcd-2x", "wcd-3", "wcd-mk", "wcd-4", "wcd-1-sw", "wcd-2-sw", "sch-1", "sch-2", "wcd-sch", "wcd-s", "lp-plafond", "lp-wand", "rm", "th", "co2", "wtw", "vf", "bel", "data", "ll", "bm", "vloerpot-1", "vloerpot-2", "vloerpot-2d", "perilex", "sch-w", "sch-k", "sch-t", "sch-dim", "lp-buiten", "lap", "zonw", "cai", "aard", "ev", "gk", "gong", "kook3f", "cee", "cee-sw", "vloerpot-2c", "vloerpot-2dc", "wcd-wd", "wcd-wm", "wcd-er", "wcd-ak", "wcd-kk", "wcd-mv", "wcd-vw", "wcd-combi", "wcd-oven", "wcd-q", "wcd-cd", "wcd-wp", "mv-in", "mv-out"]};
 // $ zoekt ook in het losse uitslagvenster (tweede scherm)
 let UPOP = null;
 const $ = (s, el = document) => el.querySelector(s) || (el === document && UPOP && !UPOP.closed ? UPOP.document.querySelector(s) : null);
@@ -48,6 +48,10 @@ const EXAMPLE = [
   { role: 'add', desc: 'Spatwaterdichte buiten-wcd, enkel', sym: 'wcd-1-sw', h: 400, ext: 1 },
   { role: 'add', desc: 'Spatwaterdichte buiten-wcd, dubbel', sym: 'wcd-2-sw', h: 400, ext: 1 },
   { role: 'add', desc: 'Schakelbare wcd met schakelaar', sym: 'wcd-s', h: 300, sw: 1 },
+  { role: 'add', desc: 'Perilex 2x230V (kookgroep, 2 groepen)', sym: 'perilex', h: 300 },
+  { role: 'add', desc: 'Perilex 400V (3-fase)', sym: 'kook3f', h: 300 },
+  { role: 'add', desc: 'CEE-form 400V', sym: 'cee', h: 1200 },
+  { role: 'add', desc: 'CEE-form 400V waterdicht', sym: 'cee-sw', h: 1200, ext: 1 },
   { role: 'add', desc: 'Vloerpot met enkele wcd', sym: 'vloerpot-1', h: 0, free: 1 },
   { role: 'add', desc: 'Vloerpot met dubbele wcd', sym: 'vloerpot-2', h: 0, free: 1 },
   { role: 'add', desc: 'Vloerpot met dubbele wcd en data', sym: 'vloerpot-2d', h: 0, free: 1 },
@@ -122,6 +126,7 @@ function detect(desc, soort, symbool) {
     else if (/co2/.test(d) && /hoofdbediening|bediening|sensor|gestuurd/.test(d)) role = 'co2';
     else if (/lichtpunt|loze leiding|bedrade leiding/.test(d) && !/verplaats|vervalt/.test(d)) role = 'add';
     else if (/^(extra )?ruimtethermostaat|thermostaat\b.*(extra|volgend)/.test(d) && !/regeling|master/.test(d)) role = 'add';
+    else if (/\bcee\b|krachtstroom|perilex|kookaansluiting/.test(d) && !/verplaats|vervalt|vervallen|wijzig/.test(d)) role = 'add';   // perilex 2x230V / 400V, CEE-form 400V
     else if (wcd && !/perilex|verplaats|wijzig/.test(d)) role = 'add';
   }
   if (!role) return null;
@@ -145,6 +150,8 @@ function detect(desc, soort, symbool) {
     else if (/loze leiding|bedrade leiding/.test(t)) { e.sym = 'll'; if (/zonwering|screen|rolluik|terrasscherm/.test(t)) e.h = 2300; if (/gevel|buiten/.test(t)) e.ext = 1; }
     else if (/thermostaat/.test(t)) { e.sym = 'th'; e.h = 1500; }
     else if (/vloerpot/.test(t)) { e.sym = /data|utp|cai|internet|netwerk/.test(t) ? 'vloerpot-2d' : dub ? 'vloerpot-2' : 'vloerpot-1'; e.free = 1; }
+    else if (/\bcee\b|krachtstroom/.test(t)) { e.sym = /waterdicht|ip4|ip5|ip6|buiten/.test(t) ? 'cee-sw' : 'cee'; e.ext = /buiten|gevel/.test(t) ? 1 : 0; if (e.h == null) e.h = 1200; }
+    else if (/perilex|kookaansluiting/.test(t)) e.sym = /400|3[\s-]?fase/.test(t) ? 'kook3f' : 'perilex';
     else if (/spatwaterdicht|buiten|ip4/.test(t)) { e.sym = dub ? 'wcd-2-sw' : 'wcd-1-sw'; e.ext = /buiten|gevel/.test(t) ? 1 : 0; }
     else if (/schakelba/.test(t)) { e.sym = 'wcd-s'; e.sw = 1; }
     else e.sym = dub ? 'DUBBEL' : 'wcd-1';
@@ -331,7 +338,7 @@ function renderLijst() {
 
 const TBV = ['', 'AK', 'KK', 'WM', 'WD', 'VW', 'MV', 'Combi', 'ER', 'WP', 'afl'];
 const DUBBELS = { 'wcd-2': 'duo horizontaal', 'wcd-2v': 'verticaal (compact)', 'wcd-2x': '2× doos' };
-const NAMES = { 'mv-in': 'Toevoerventiel ventilatie', 'mv-out': 'Afvoerventiel ventilatie', 'sch-w': 'Wisselschakelaar', 'sch-k': 'Kruisschakelaar', 'sch-t': 'Trekschakelaar', 'sch-dim': 'Dimmer', 'lp-buiten': 'Buitenlichtpunt met armatuur', lap: 'Lichtaansluitpunt wand', zonw: 'Aansluitpunt zonwering', cai: 'CAI-aansluiting', aard: 'Centraal aardpunt', ev: 'Aansluitpunt laadpaal', gk: 'Grondkabel tuinverlichting', gong: 'Schel', kook3f: 'Kookaansluiting 3-fase', 'vloerpot-2c': 'Vloerpot dubbele wcd en CAI', 'vloerpot-2dc': 'Vloerpot dubbele wcd, data en CAI', 'wcd-wd': 'Wcd droger', 'wcd-wm': 'Wcd wasmachine', 'wcd-er': 'Wcd elektrische radiator', 'wcd-ak': 'Wcd wasemkap', 'wcd-kk': 'Wcd koelkast', 'wcd-mv': 'Wcd MV-box', 'wcd-vw': 'Wcd vaatwasser', 'wcd-combi': 'Wcd combi-oven', 'wcd-oven': 'Wcd oven', 'wcd-q': 'Wcd quooker/close-in boiler', 'wcd-cd': 'Wcd condensdroger', 'wcd-wp': 'Wcd warmtepomp', ll: 'Loze leiding', th: 'Ruimtethermostaat', co2: 'CO2-sensor', wtw: 'Bediening ventilatie (WTW)', vf: 'Videofoon / intercom', bel: 'Beldrukker', data: 'Data-aansluiting', bm: 'Bewegingsmelder', 'lp-plafond': 'Lichtpunt plafond', 'lp-wand': 'Wandlichtpunt', rm: 'Rookmelder', 'wcd-1': 'Enkele wcd', 'wcd-2': 'Dubbele wcd (duo)', 'wcd-2v': 'Dubbele wcd (compact)', 'wcd-2x': 'Dubbele wcd (2× doos)', 'wcd-3': '3-voudige wcd', 'wcd-4': '4-voudige wcd', 'wcd-mk': 'Dubbele wcd opbouw meterkast', 'wcd-1-sw': 'Enkele spatwaterdichte wcd', 'wcd-2-sw': 'Dubbele spatwaterdichte wcd', 'sch-1': 'Schakelaar', 'sch-2': 'Wissel-/serieschakelaar', 'perilex': 'Perilex (kookaansluiting)' };
+const NAMES = { 'mv-in': 'Toevoerventiel ventilatie', 'mv-out': 'Afvoerventiel ventilatie', 'sch-w': 'Wisselschakelaar', 'sch-k': 'Kruisschakelaar', 'sch-t': 'Trekschakelaar', 'sch-dim': 'Dimmer', 'lp-buiten': 'Buitenlichtpunt met armatuur', lap: 'Lichtaansluitpunt wand', zonw: 'Aansluitpunt zonwering', cai: 'CAI-aansluiting', aard: 'Centraal aardpunt', ev: 'Aansluitpunt laadpaal', gk: 'Grondkabel tuinverlichting', gong: 'Schel', kook3f: 'Perilex 400V (3-fase)', cee: 'CEE-form 400V', 'cee-sw': 'CEE-form 400V waterdicht', 'vloerpot-2c': 'Vloerpot dubbele wcd en CAI', 'vloerpot-2dc': 'Vloerpot dubbele wcd, data en CAI', 'wcd-wd': 'Wcd droger', 'wcd-wm': 'Wcd wasmachine', 'wcd-er': 'Wcd elektrische radiator', 'wcd-ak': 'Wcd wasemkap', 'wcd-kk': 'Wcd koelkast', 'wcd-mv': 'Wcd MV-box', 'wcd-vw': 'Wcd vaatwasser', 'wcd-combi': 'Wcd combi-oven', 'wcd-oven': 'Wcd oven', 'wcd-q': 'Wcd quooker/close-in boiler', 'wcd-cd': 'Wcd condensdroger', 'wcd-wp': 'Wcd warmtepomp', ll: 'Loze leiding', th: 'Ruimtethermostaat', co2: 'CO2-sensor', wtw: 'Bediening ventilatie (WTW)', vf: 'Videofoon / intercom', bel: 'Beldrukker', data: 'Data-aansluiting', bm: 'Bewegingsmelder', 'lp-plafond': 'Lichtpunt plafond', 'lp-wand': 'Wandlichtpunt', rm: 'Rookmelder', 'wcd-1': 'Enkele wcd', 'wcd-2': 'Dubbele wcd (duo)', 'wcd-2v': 'Dubbele wcd (compact)', 'wcd-2x': 'Dubbele wcd (2× doos)', 'wcd-3': '3-voudige wcd', 'wcd-4': '4-voudige wcd', 'wcd-mk': 'Dubbele wcd opbouw meterkast', 'wcd-1-sw': 'Enkele spatwaterdichte wcd', 'wcd-2-sw': 'Dubbele spatwaterdichte wcd', 'sch-1': 'Schakelaar', 'sch-2': 'Wissel-/serieschakelaar', 'perilex': 'Perilex 2x230V (kookgroep, 2 groepen)' };
 
 /* ---------- staat ---------- */
 const LSKEY = 'ko-elektra-v1';
@@ -887,7 +894,8 @@ function symG(sym, x, y, dx, dy, cls, opt = {}) {
   const at = (lx, ly) => { const c = Math.cos(th * Math.PI / 180), sn = Math.sin(th * Math.PI / 180); return [x + k * (lx * c - ly * sn), y + k * (lx * sn + ly * c)]; };
   const fs = k * 7;
   const right = [opt.tbv || lab[1], opt.h != null ? 'h=' + opt.h : ''].filter(Boolean).join(' ');
-  if (right) { const [tx, ty] = at(13, -10); s += `<text class="lab" x="${Math.round(tx)}" y="${Math.round(ty)}" font-size="${fs}" text-anchor="middle">${esc(right)}</text>`; }
+  // langere tekst (2x230V, h=…) verder van het symbool
+  if (right) { const [tx, ty] = at(Math.max(13, 8 + right.length * 2.1), -10); s += `<text class="lab" x="${Math.round(tx)}" y="${Math.round(ty)}" font-size="${fs}" text-anchor="middle">${esc(right)}</text>`; }
   if (opt.code && P.showCode !== false && sym === 'sch-2') { const cs = String(opt.code).split('/'); const pos = cs.length > 1 ? [at(-14, -21), at(14, -21)] : [at(0, -24)];
     cs.slice(0, 2).forEach((c2, i) => { const [tx, ty] = pos[i] || pos[0]; s += `<text class="slet" x="${Math.round(tx)}" y="${Math.round(ty + fs * 0.4)}" font-size="${Math.round(fs * 1.15)}" text-anchor="middle">${esc(c2)}</text>`; }); }
   else if (opt.code && P.showCode !== false) { const ce = /^(lp-plafond|rm)$/.test(sym); const [tx, ty] = ce ? [x + k * 9, y - k * 7] : at(-11, -16); s += `<text class="slet" x="${Math.round(tx)}" y="${Math.round(ty)}" font-size="${Math.round(fs * 1.15)}" text-anchor="${ce ? 'start' : 'middle'}">${esc(opt.code)}</text>`; }
@@ -1936,7 +1944,7 @@ function commitPlace(pl) {
   }
 }
 /* ---------- controle: inbouwdoos aan de andere kant van de wand ---------- */
-const BOXW = (sym) => (/-4$/.test(sym) ? 284 : /-3$|wcd-sch/.test(sym) ? 213 : /^wcd-2(x)?$|perilex/.test(sym) ? 142 : 71);
+const BOXW = (sym) => (/-4$/.test(sym) ? 284 : /-3$|wcd-sch/.test(sym) ? 213 : /^wcd-2(x)?$|perilex|kook3f/.test(sym) ? 142 : 71);
 const BOXH = (sym) => (/-2v$/.test(sym) ? 142 : 71);
 // p = {st, x, y, dx, dy, h, sym}; skip = set van item-uid's en optie-id's die niet meetellen
 function backToBack(p, skip = new Set()) {
@@ -2989,8 +2997,8 @@ function buildIfc(opts, title, boxes = []) {
       ['Prijs', 'm', optPrice(o)], ['Moederoptie', 'x', mo ? `${optTag(mo)} ${optDesc(mo)}`.trim() : null], ['Brandwerende doos', 'b', o.bw ? true : null], ['Aparte groep', 'b', o.ag ? true : null],
       ['Ten behoeve van', 'x', o.tbv], ['Opmerking', 't', o.note], ['Oorspronkelijk element', 'x', it ? it.guid : null], ['Optie-id', 'x', o.id], ['Vastgelegd op', 'x', o.d]].concat(extra);
   };
-  const SYMW = (sym) => /^vloerpot/.test(sym) ? 250 : /-4$/.test(sym) ? 284 : /-3$|wcd-sch/.test(sym) ? 213 : /-2|perilex/.test(sym) ? 142 : 71;
-  const SYMN = { 'wcd-1': 'Wandcontactdoos enkel', 'wcd-2': 'Wandcontactdoos dubbel', 'wcd-2v': 'Wandcontactdoos dubbel (verticaal)', 'wcd-2x': 'Wandcontactdoos 2× enkel', 'wcd-3': 'Wandcontactdoos 3-voudig', 'wcd-mk': 'Wandcontactdoos meterkast', 'wcd-4': 'Wandcontactdoos 4-voudig', 'wcd-1-sw': 'Wandcontactdoos enkel spatwaterdicht', 'wcd-2-sw': 'Wandcontactdoos dubbel spatwaterdicht', 'sch-1': 'Schakelaar enkelpolig', 'sch-2': 'Schakelaar serie', 'wcd-sch': 'Wandcontactdoos met schakelaar', 'wcd-s': 'Wandcontactdoos geschakeld', 'vloerpot-1': 'Vloerpot enkele wcd', 'vloerpot-2': 'Vloerpot dubbele wcd', 'vloerpot-2d': 'Vloerpot dubbele wcd en data', perilex: 'Perilex (FO)', 'lp-plafond': 'Lichtpunt plafond', 'lp-wand': 'Lichtpunt wand', ll: 'Loze leiding', th: 'Ruimtethermostaat', co2: 'CO2-bediening', data: 'Data/CAI', rm: 'Rookmelder' };
+  const SYMW = (sym) => /^vloerpot/.test(sym) ? 250 : /-4$/.test(sym) ? 284 : /-3$|wcd-sch/.test(sym) ? 213 : /-2|perilex|kook3f/.test(sym) ? 142 : 71;
+  const SYMN = { 'wcd-1': 'Wandcontactdoos enkel', 'wcd-2': 'Wandcontactdoos dubbel', 'wcd-2v': 'Wandcontactdoos dubbel (verticaal)', 'wcd-2x': 'Wandcontactdoos 2× enkel', 'wcd-3': 'Wandcontactdoos 3-voudig', 'wcd-mk': 'Wandcontactdoos meterkast', 'wcd-4': 'Wandcontactdoos 4-voudig', 'wcd-1-sw': 'Wandcontactdoos enkel spatwaterdicht', 'wcd-2-sw': 'Wandcontactdoos dubbel spatwaterdicht', 'sch-1': 'Schakelaar enkelpolig', 'sch-2': 'Schakelaar serie', 'wcd-sch': 'Wandcontactdoos met schakelaar', 'wcd-s': 'Wandcontactdoos geschakeld', 'vloerpot-1': 'Vloerpot enkele wcd', 'vloerpot-2': 'Vloerpot dubbele wcd', 'vloerpot-2d': 'Vloerpot dubbele wcd en data', perilex: 'Perilex 2x230V (kookgroep, 2 groepen)', kook3f: 'Perilex 400V (3-fase)', cee: 'CEE-form 400V', 'cee-sw': 'CEE-form 400V waterdicht', 'lp-plafond': 'Lichtpunt plafond', 'lp-wand': 'Lichtpunt wand', ll: 'Loze leiding', th: 'Ruimtethermostaat', co2: 'CO2-bediening', data: 'Data/CAI', rm: 'Rookmelder' };
   const symName = (sym) => SYMN[sym] || sym;
   const point = (o, st, sym, x, y, h, dx, dy, key, isSw) => {
     const vp = /^vloerpot/.test(sym); const w = SYMW(sym);

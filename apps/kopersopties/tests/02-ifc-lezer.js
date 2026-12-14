@@ -7,7 +7,7 @@ const { lezer, eModel, assert } = require('./_hulp');
   const parse = lezer();
   const pts = [
     ['Wandcontactdoos 2-voudig', 'wcd-2'], ['WCD tweevoudig', 'wcd-2'], ['WCD dubbel boven elkaar', 'wcd-2v'], ['WCD drievoudig', 'wcd-3'],
-    ['WCD enkel', 'wcd-1'], ['Stopcontact spatwaterdicht', 'wcd-1-sw'], ['WCD 2-voudig spatwaterdicht', 'wcd-2-sw'], ['WCD perilex', 'perilex'],
+    ['WCD enkel', 'wcd-1'], ['Stopcontact spatwaterdicht', 'wcd-1-sw'], ['WCD 2-voudig spatwaterdicht', 'wcd-2-sw'], ['WCD perilex', 'perilex'], ['Perilex wcd 2x230V', 'perilex'], ['Perilex 400V', 'kook3f'], ['Perilex 3-fase', 'kook3f'], ['CEE-form 400V 16A', 'cee'], ['CEE form 400V waterdicht IP44', 'cee-sw'],
     ['Schakelaar enkelpolig', 'sch-1'], ['Wisselschakelaar', 'sch-2'], ['Rookmelder', 'rm'], ['Plafondlichtpunt', 'lp-plafond'],
     ['Wandlichtpunt', 'lp-wand'], ['Ruimtethermostaat', 'th'], ['Data-aansluiting cat6', 'data'], ['Wipper', null],
   ];
