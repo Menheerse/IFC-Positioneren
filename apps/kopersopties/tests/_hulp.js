@@ -3,12 +3,24 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-// laadt ifc-lezer.js zoals in de browser zonder worker (window.__ifcParse) en geeft parse(tekst, naam) terug
-function lezer() {
-  const ctx = { window: {}, self: { postMessage() {} }, console, setTimeout, Promise, Map, Set, Math, JSON, RegExp, String, Number, Array, Object, Error };
+// laadt ifc-lezer.js zoals in de browser zonder worker (window.__ifcParse) en geeft parse(tekst of bytes, naam) terug.
+// bestand: een andere versie van de lezer (bijv. de oude, om te vergelijken)
+function lezer(bestand) {
+  const ctx = { window: {}, self: { postMessage() {} }, console, setTimeout, Promise, Map, Set, Math, JSON, RegExp, String, Number, Array, Object, Error, TextDecoder, TextEncoder, Uint8Array, Uint32Array, Int32Array, Float64Array, Float32Array, ArrayBuffer, DataView };
   vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'ifc-lezer.js'), 'utf8'), ctx, { filename: 'ifc-lezer.js' });
-  return (text, name) => ctx.window.__ifcParse({ name, text: async () => text }, 1, () => {});
+  for (const f of voorLezer()) vm.runInContext(f.code, ctx, { filename: f.naam });
+  vm.runInContext(fs.readFileSync(bestand || path.join(__dirname, '..', 'ifc-lezer.js'), 'utf8'), ctx, { filename: 'ifc-lezer.js' });
+  return (data, name) => {
+    const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+    const file = { name, size: bytes.length, text: async () => new TextDecoder().decode(bytes), arrayBuffer: async () => bytes.slice().buffer };
+    return ctx.window.__ifcParse(file, 1, () => {});
+  };
+}
+// scripts die in de pagina vóór de lezer staan (zelfde volgorde als in app.html)
+function voorLezer() {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'app.html'), 'utf8'), root = path.join(__dirname, '..', '..', '..');
+  const i = html.indexOf('/*__FILE:apps/kopersopties/ifc-lezer.js__*/'), before = html.slice(0, i);
+  return [...before.matchAll(/\/\*__FILE:([A-Za-z0-9_./-]+)__\*\//g)].map(m => ({ naam: m[1], code: fs.readFileSync(path.join(root, m[1]), 'utf8') }));
 }
 
 // klein IFC2X3-E-model: één bouwlaag op +2700 mm met elektrapunten (naam, type, x, y, z in mm)

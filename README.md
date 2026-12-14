@@ -91,7 +91,7 @@ Bouwen zonder wijzigingen geeft byte voor byte dezelfde pagina terug.
 | `src/core.js` | IFC-kern: STEP-lezer, index, geometrie (ook CSG voor openingen), eigenschappen, classificaties, systemen, materialen, georeferentie, export. Draait in een Web Worker en ook in Node (voor de tests). |
 | `src/page.html` | De app: opmaak, WebGL2-weergave, bediening, help en de plugin-API. Markeringen: `/*__CORE__*/` (kern), `/*__ZIP__*/` (zip) en `<!--__PLUGINS__-->` (plugins). |
 | `src/zip.js` | Zip met meerdere bestanden, gedeeld door de app en de losse apps. |
-| `apps/kopersopties/` | App Kopersopties elektra: `app.html`, `app.js`, `ifc-lezer.js` (IFC-lezer, draait als worker en in de hoofdthread), `vendor/` (pdf.js, pdf-lib), `app.json` (versie). |
+| `apps/kopersopties/` | App Kopersopties elektra: `app.html`, `app.js`, `ifc-lezer.js` (IFC-lezer, draait als worker en in de hoofdthread; het bestand wordt geïndexeerd met `IFC.scan` uit de kern, die er vóór staat), `vendor/` (pdf.js, pdf-lib), `app.json` (versie). |
 | `scripts/split-kopersopties.js` | Zet een gedownloade Kopersopties-pagina om naar `apps/kopersopties/`. |
 | `profiles.json` | De bouwprofielen: welke pagina, welke plugins, welke bestanden in `dist/`. |
 | `scripts/bouw.js`, `scripts/build.js` | Bouwen per profiel; `build.js` schrijft naar `dist/`. |

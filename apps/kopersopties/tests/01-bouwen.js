@@ -9,6 +9,7 @@ const { html, test } = build('kopersopties');
 assert(!/__FILE:|\/\*__[A-Z]+__\*\//.test(html), 'geen markeringen meer over');
 assert(!/<link[^>]+href="https?:|<script[^>]+src=|fonts\.googleapis|@import\s+url\(\s*['"]?https?:/i.test(html), 'geen externe bestanden of lettertypen (geen netwerkverkeer)');
 assert((html.match(/IFC-lezer \(STEP, IFC2x3\/IFC4\) voor de kopersoptietool/g) || []).length === 2, 'IFC-lezer twee keer ingebouwd (worker-tekst en hoofdthread), uit één bron');
+assert((html.match(/\/\* IFC-kern: STEP-bestand indexeren/g) || []).length === 2 && html.indexOf('/* IFC-kern: STEP-bestand indexeren') < html.indexOf('IFC-lezer (STEP, IFC2x3/IFC4) voor de kopersoptietool'), 'kern (src/core.js) staat vóór de IFC-lezer, in de worker en in de hoofdthread');
 assert(/<script type="module" id="pdfw">/.test(html) && html.includes('github.com/Hopding/pdf-lib'), 'pdf.js en pdf-lib ingebouwd');
 assert(html.includes('/* Kopersopties elektra — hoofdapplicatie */'), 'app ingebouwd');
 assert(html.includes('/* Zip met meerdere bestanden') && html.indexOf('/* Zip met meerdere bestanden') < html.indexOf('/* Kopersopties elektra — hoofdapplicatie */'), 'gedeelde zip (src/zip.js) ingebouwd vóór de app');

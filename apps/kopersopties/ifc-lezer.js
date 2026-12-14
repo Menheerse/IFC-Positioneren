@@ -1,6 +1,8 @@
 /* IFC-lezer (STEP, IFC2x3/IFC4) voor de kopersoptietool. Draait in een Web Worker.
    Haalt alleen op wat de plattegrond nodig heeft: verdiepingen, wand-/elementcontouren,
-   openingen, ruimtes met bouwnummer, elektrapunten en Dalux-blokken. Alle maten naar mm. */
+   openingen, ruimtes met bouwnummer, elektrapunten en Dalux-blokken. Alle maten naar mm.
+   Het bestand wordt als bytes gelezen en geïndexeerd door de kern (IFC.scan uit src/core.js, staat vóór dit script);
+   een entiteit wordt pas ontleed als hij nodig is. Zo hoeft een groot model niet eerst helemaal als tekst in het geheugen. */
 'use strict';
 let post = (o) => self.postMessage(o);
 const IN_WORKER = typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope;
@@ -10,17 +12,17 @@ if (!IN_WORKER) {
   window.__ifcParse = (file, id, cb) => { const run = queue.then(() => parseOne(file, id, cb)); queue = run.catch(() => {}); return run; };
   const parseOne = async (file, id, cb) => {
     post = cb;
-    const text = await file.text();
+    const bytes = new Uint8Array(await file.arrayBuffer());
     await new Promise((r) => setTimeout(r, 30));
-    const m = new Model(text, id); const out = m.extract(DEFAULT_RULES); out.name = file.name; return out;
+    const m = new Model(bytes, id); const out = m.extract(DEFAULT_RULES); out.name = file.name; return out;
   };
 }
 if (IN_WORKER) self.onmessage = async (e) => {
   const { file, rules, id } = e.data;
   try {
     post({ type: 'progress', id, msg: 'Bestand lezen', pct: 2 });
-    const text = await file.text();
-    const m = new Model(text, id);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const m = new Model(bytes, id);
     const out = m.extract(rules || DEFAULT_RULES);
     out.name = file.name;
     post({ type: 'done', id, model: out });
@@ -64,38 +66,42 @@ const ELEC_TYPES = new Set(['IFCUNITARYCONTROLELEMENT', 'IFCSENSOR', 'IFCCONTROL
 const SOLID_TYPES = new Set(['IFCWALL', 'IFCWALLSTANDARDCASE', 'IFCWALLELEMENTEDCASE', 'IFCCOLUMN', 'IFCCOLUMNSTANDARDCASE',
   'IFCMEMBER', 'IFCMEMBERSTANDARDCASE', 'IFCPLATE', 'IFCPLATESTANDARDCASE', 'IFCCURTAINWALL']);
 
+const UTF8 = new TextDecoder('utf-8');
 class Model {
-  constructor(text, id) {
-    this.id = id;
-    this.T = []; this.A = []; this.cache = new Map(); this.pl = new Map();
-    let i = text.indexOf('DATA;'); if (i < 0) throw new Error('Geen geldig IFC-bestand (DATA-sectie ontbreekt)');
-    const head = text.slice(0, i);
+  constructor(bytes, id) {
+    this.id = id; this.cache = new Map(); this.pl = new Map();
+    post({ type: 'progress', id, msg: 'Ontleden', pct: 5 });
+    let x; try { x = IFC.scan(bytes); } catch (e) { throw new Error(/DATA/.test(String(e && e.message)) ? 'Geen geldig IFC-bestand (DATA-sectie ontbreekt)' : (e && e.message) || String(e)); }
+    this.b = bytes; this.S = x.starts; this.E = x.ends; this.count = x.count;
+    const head = UTF8.decode(bytes.subarray(0, Math.min(x.dataStart, 65536)));
     const sm = head.match(/FILE_SCHEMA\s*\(\s*\(\s*'([^']+)'/i); this.schema = sm ? sm[1] : '?';
     const am = head.match(/FILE_NAME\s*\((?:[^,]*,){5}\s*'([^']*)'/i); this.app = am ? am[1] : '';
-    const n = text.length; let last = 0, cnt = 0; let pos = i + 5, acc = null;
-    while (pos < n) {
-      let nl = text.indexOf('\n', pos); if (nl < 0) nl = n;
-      const line = text.slice(pos, nl); pos = nl + 1;
-      if (acc !== null) acc += line; else if (line.charCodeAt(0) === 35) acc = line; else continue;
-      const t = acc.trimEnd(); if (t.charCodeAt(t.length - 1) !== 59) continue;
-      acc = null;
-      const eq = t.indexOf('='); const p = t.indexOf('(', eq); if (eq < 0 || p < 0) continue;
-      const idn = +t.slice(1, eq);
-      this.T[idn] = t.slice(eq + 1, p).trim(); this.A[idn] = t.slice(p + 1, t.lastIndexOf(')'));
-      cnt++;
-      if (pos - last > 8e6) { last = pos; post({ type: 'progress', id, msg: 'Ontleden', pct: 5 + Math.round(55 * pos / n) }); }
-    }
-    this.count = cnt;
+    // type per entiteit: alleen de typenaam uit de bytes (zonder de rest te ontleden), als nummer in een tabel
+    post({ type: 'progress', id, msg: 'Typen indexeren', pct: 40 });
+    const S = this.S, E = this.E, b = bytes, names = [], code = new Map(), T = new Uint16Array(x.maxId + 1);
     this.byType = new Map();
-    for (let q = 0; q < this.T.length; q++) { const t = this.T[q]; if (t) { let a = this.byType.get(t); if (!a) this.byType.set(t, a = []); a.push(q); } }
+    for (let q = 1; q <= x.maxId; q++) {
+      let p = S[q]; if (!p) continue; const e = E[q];
+      while (p < e && b[p] !== 61) p++; p++;
+      while (p < e && (b[p] === 32 || b[p] === 9 || b[p] === 10 || b[p] === 13)) p++;
+      const ts = p; let d; while (p < e && (((d = b[p]) >= 65 && d <= 90) || (d >= 97 && d <= 122) || (d >= 48 && d <= 57) || d === 95)) p++;
+      const nm = String.fromCharCode.apply(null, b.subarray(ts, p)).toUpperCase();
+      let k = code.get(nm); if (k === undefined) { k = names.push(nm) - 1; code.set(nm, k); }
+      T[q] = k + 1;
+      let a = this.byType.get(names[k]); if (!a) this.byType.set(names[k], a = []); a.push(q);
+    }
+    this.names = names; this.T = T;
+    post({ type: 'progress', id, msg: 'Ontleden', pct: 60 });
   }
   of(t) { return this.byType.get(t) || []; }
   get(id) {
     let v = this.cache.get(id); if (v) return v;
-    const s = this.A[id]; if (s === undefined) return null;
-    v = parseArgs(s); this.cache.set(id, v); return v;
+    const s = this.S[id]; if (!s) return null;
+    const t = UTF8.decode(this.b.subarray(s, this.E[id]));
+    const eq = t.indexOf('='), p = t.indexOf('(', eq); if (eq < 0 || p < 0) return null;
+    v = parseArgs(t.slice(p + 1, t.lastIndexOf(')'))); this.cache.set(id, v); return v;
   }
-  type(id) { return this.T[id]; }
+  type(id) { const k = this.T[id]; return k ? this.names[k - 1] : undefined; }
 
   /* ---------- placements (4x4 als [r00,r01,r02,r10,r11,r12,r20,r21,r22,tx,ty,tz]) ---------- */
   axis3(id) {
@@ -142,12 +148,10 @@ class Model {
   buildPsets(want) {
     this.ps = new Map();
     for (const r of this.of('IFCRELDEFINESBYPROPERTIES')) {
-      const s = this.A[r];
-      // snelle voorselectie: laatste ref is de pset
       const a = this.get(r); const objs = a[4] || []; const pd = a[5];
       if (!pd) { this.cache.delete(r); continue; }
       for (const o of objs) if (want.has(o.r)) { let l = this.ps.get(o.r); if (!l) this.ps.set(o.r, l = []); l.push(pd.r); }
-      this.cache.delete(r); void s;
+      this.cache.delete(r);
     }
   }
   props(o) {
