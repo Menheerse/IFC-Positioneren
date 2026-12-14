@@ -21,6 +21,25 @@ const { lezer, eModel, assert } = require('./_hulp');
   const w = byName.get('WCD enkel');
   assert(w && w.x === 3000 && w.y === 0 && w.z === 3000 && w.storey === M.storeys[0].id, 'positie in mm, hoogte = bouwlaag + 300 mm');
 
+  // draairichting in een gevelkozijn: het plattegrondsymbool (FootPrint) van een aanduiding zonder 3D-vorm
+  const ifcR = eModel([{ name: 'WCD enkel', x: 0, y: 0, z: 300 }]).replace('ENDSEC;\nEND-ISO', [
+    "#9001=IFCCARTESIANPOINT((0.,0.));", "#9002=IFCCARTESIANPOINT((1000.,0.));", "#9003=IFCPOLYLINE((#9001,#9002));",
+    "#9004=IFCCARTESIANPOINT((0.,0.));", "#9005=IFCAXIS2PLACEMENT2D(#9004,$);", "#9006=IFCCIRCLE(#9005,1000.);",
+    "#9007=IFCTRIMMEDCURVE(#9006,(IFCPARAMETERVALUE(0.)),(IFCPARAMETERVALUE(1.5707963267949)),.T.,.PARAMETER.);",
+    "#9008=IFCGEOMETRICSET((#9003,#9007));", "#9009=IFCSHAPEREPRESENTATION($,'FootPrint','GeometricSet',(#9008));",
+    "#9010=IFCCARTESIANPOINT((0.,0.,0.));", "#9011=IFCAXIS2PLACEMENT3D(#9010,$,$);", "#9012=IFCREPRESENTATIONMAP(#9011,#9009);",
+    "#9013=IFCCARTESIANPOINT((0.,0.,0.));", "#9014=IFCCARTESIANTRANSFORMATIONOPERATOR3D($,$,#9013,1.,$);", "#9015=IFCMAPPEDITEM(#9012,#9014);",
+    "#9016=IFCSHAPEREPRESENTATION($,'FootPrint','MappedRepresentation',(#9015));", "#9017=IFCPRODUCTDEFINITIONSHAPE($,$,(#9016));",
+    "#9018=IFCCARTESIANPOINT((5000.,2000.,900.));", "#9019=IFCAXIS2PLACEMENT3D(#9018,$,$);", "#9020=IFCLOCALPLACEMENT($,#9019);",
+    "#9021=IFCWINDOW('0win0000000000000000001',$,'31_WI_draairichting:BI links draai-kiep:1',$,$,#9020,#9017,$,$,$);",
+    'ENDSEC;\nEND-ISO'].join('\n'));
+  const MR = await parse(ifcR, 'r.ifc'), sw = MR.swings || [];
+  assert(sw.length === 1 && sw[0].t === 'w' && sw[0].z === 900, 'draairichting-aanduiding van een raam: één plattegrondsymbool, op +900 mm');
+  assert(sw[0] && sw[0].lines.length === 2 && sw[0].lines[0][0][0] === 5000 && sw[0].lines[0][1][0] === 6000 && sw[0].lines[0][0][1] === 2000, 'blad van 1000 mm, op de plek van het raam');
+  const arc = sw[0] && sw[0].lines[1], end = arc && arc[arc.length - 1];
+  assert(arc && arc.length > 4 && Math.abs(arc[0][0] - 6000) <= 1 && Math.abs(end[0] - 5000) <= 1 && Math.abs(end[1] - 3000) <= 1, 'draaicirkel van 90° met straal 1000 mm');
+  assert(MR.doors.length === 0, 'aanduiding zonder 3D-vorm komt niet bij de deuren en ramen');
+
   // IFC4: IfcOutlet telt als wcd
   const M4 = await parse(eModel([{ name: 'Socket outlet', type: 'IFCOUTLET', x: 0, y: 0, z: 300 }], 'IFC4'), 'e4.ifc');
   assert(M4.items.length === 1 && M4.items[0].kind === 'wcd-1', 'IFC4: IfcOutlet "Socket outlet" → wcd-1');

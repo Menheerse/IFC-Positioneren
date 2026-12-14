@@ -287,17 +287,34 @@ class Model {
       out.push({ poly: hull(pts.map((p) => [p[0], p[1]])), z0, z1 }); return out;
     }
     if (t === 'IFCMAPPEDITEM') {
-      const src = this.get(a[0].r); const O = this.axis3(src[0].r);
-      const tg = this.get(a[1].r); // CartesianTransformationOperator3D(Axis1,Axis2,LocalOrigin,Scale,Axis3)
-      const x = tg[0] ? norm(this.get(tg[0].r)[0]) : [1, 0, 0], y0 = tg[1] ? norm(this.get(tg[1].r)[0]) : [0, 1, 0];
-      const z = tg[4] ? norm(this.get(tg[4].r)[0]) : cross(x, y0); const y = cross(z, x); const o = this.pt(tg[2]); const s = tg[3] || 1;
-      const T = [x[0] * s, y[0] * s, z[0] * s, x[1] * s, y[1] * s, z[1] * s, x[2] * s, y[2] * s, z[2] * s, o[0], o[1], o[2]];
-      const M = mul(mul(W, T), O);
+      const src = this.get(a[0].r); const M = this.mapM(a, W);
       const rep = this.get(src[1].r);
       for (const it of rep[3]) out.push(...this.solids(it.r, M, U, depth + 1));
       return out;
     }
     return out;
+  }
+  // plaatsing van een IfcMappedItem: W × doeloperator × oorsprong van de representatiemap
+  mapM(a, W) {
+    const src = this.get(a[0].r); const O = this.axis3(src[0].r);
+    const tg = this.get(a[1].r); // CartesianTransformationOperator3D(Axis1,Axis2,LocalOrigin,Scale,Axis3)
+    const x = tg[0] ? norm(this.get(tg[0].r)[0]) : [1, 0, 0], y0 = tg[1] ? norm(this.get(tg[1].r)[0]) : [0, 1, 0];
+    const z = tg[4] ? norm(this.get(tg[4].r)[0]) : cross(x, y0); const y = cross(z, x); const o = this.pt(tg[2]); const s = tg[3] || 1;
+    const T = [x[0] * s, y[0] * s, z[0] * s, x[1] * s, y[1] * s, z[1] * s, x[2] * s, y[2] * s, z[2] * s, o[0], o[1], o[2]];
+    return mul(mul(W, T), O);
+  }
+  // 2D-symbool uit de representatie 'FootPrint' (bijv. blad en draaicirkel van een draaiend raam of deur in een kozijn): lijnen in modelmaat
+  footprint(prod, W, U) {
+    const a = this.get(prod); if (!a || !a[6]) return null;
+    const pds = this.get(a[6].r); const lines = [];
+    const walk = (id, M, depth) => {
+      if (depth > 5 || lines.length > 60) return; const t = this.type(id), b = this.get(id); if (!b) return;
+      if (t === 'IFCMAPPEDITEM') { const rep = this.get(this.get(b[0].r)[1].r); const M2 = this.mapM(b, M); for (const x of (rep && rep[3]) || []) walk(x.r, M2, depth + 1); return; }
+      if (t === 'IFCGEOMETRICSET' || t === 'IFCGEOMETRICCURVESET') { for (const x of b[0] || []) if (x && x.r) walk(x.r, M, depth + 1); return; }
+      const c = this.curve(id, U); if (c && c.length >= 2) lines.push(c.map((p) => ap(M, [p[0], p[1], 0])));
+    };
+    for (const r of (pds && pds[2]) || []) { const rep = this.get(r.r); if (!rep || rep[1] !== 'FootPrint') continue; for (const it of rep[3] || []) walk(it.r, W, 0); }
+    return lines.length ? lines : null;
   }
   body(prod, W, U) {
     const a = this.get(prod); if (!a || !a[6]) return [];
@@ -424,12 +441,15 @@ class Model {
     }
     // deuren en ramen: hun contour sluit deuropeningen af bij het aanwijzen van ruimtes
     post({ type: 'progress', id, msg: 'Deuren en ramen', pct: 96 });
-    const doors = [];
+    const doors = [], swings = [];
     for (const T of ['IFCDOOR', 'IFCWINDOW', 'IFCDOORSTANDARDCASE', 'IFCWINDOWSTANDARDCASE']) for (const q of this.of(T)) {
       try {
-        const W = this.prodPlace(q); const b = this.body(q, W, U); if (!b.parts || !b.parts.length) continue;
+        const W = this.prodPlace(q); const nm = String((this.get(q) || [])[2] || '');
+        // aanduiding van de draairichting in een (gevel)kozijn: het 2D-symbool voor de plattegrond, ook als er geen 3D-vorm is
+        if (/draairichting/i.test(nm)) { const fp = this.footprint(q, W, U); if (fp) swings.push({ name: nm, t: T.includes('DOOR') ? 'd' : 'w', z: sc(W[11]), lines: fp.map((l) => l.map(([x, y]) => [sc(x), sc(y)])) }); }
+        const b = this.body(q, W, U); if (!b.parts || !b.parts.length) continue;
         const pts = []; let z0 = Infinity, z1 = -Infinity; for (const pt of b.parts) { for (const p of pt.poly) pts.push(p); if (pt.z0 < z0) z0 = pt.z0; if (pt.z1 > z1) z1 = pt.z1; }
-        const h = hull(pts); const nm = String((this.get(q) || [])[2] || ''); if (h.length >= 3) doors.push({ poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(z0), z1: sc(z1), t: T.includes('DOOR') ? 'd' : 'w', name: nm, np: b.parts.length });
+        const h = hull(pts); if (h.length >= 3) doors.push({ poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(z0), z1: sc(z1), t: T.includes('DOOR') ? 'd' : 'w', name: nm, np: b.parts.length });
       } catch { /* deur zonder bruikbare geometrie */ }
       this.cache.delete(q);
     }
@@ -474,7 +494,7 @@ class Model {
     const counts = {};
     for (const it of items) counts[it.kind] = (counts[it.kind] || 0) + 1;
     post({ type: 'progress', id, msg: 'Klaar', pct: 100 });
-    return { schema: this.schema, app: this.app, entities: this.count, storeys, items, spaces: sp, walls, openings, doors, slabs, furn, facade, dalux: dx, counts };
+    return { schema: this.schema, app: this.app, entities: this.count, storeys, items, spaces: sp, walls, openings, doors, swings, slabs, furn, facade, dalux: dx, counts };
   }
 }
 

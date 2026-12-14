@@ -335,7 +335,7 @@ const NAMES = { 'mv-in': 'Toevoerventiel ventilatie', 'mv-out': 'Afvoerventiel v
 
 /* ---------- staat ---------- */
 const LSKEY = 'ko-elektra-v1';
-let P = load() || { project: '', sluit: '', groepen: '', dubbel: 'wcd-2', schaal: 24, lijst: null, options: [], underlays: {} };
+let P = load() || { project: '', sluit: '', groepen: '', dubbel: 'wcd-2', schaal: 12, mat: true, lijst: null, options: [], underlays: {} };   // standaard: symboolgrootte 12, wanden per materiaal aan
 P.options = P.options || []; P.underlays = P.underlays || {}; delete P.prijzen;
 // opties uit een eerdere versie (met vaste optienummers) omzetten naar rollen
 { const LEG = { '3.01': 'move', '3.10': 'dubbel', '3.07': 'bij3', '3.16': 'vier', '3.12': 'bijsch', '3.00': 'vervalt', '1.14': 'wand' };
@@ -352,7 +352,7 @@ function persist() { DIRTY = true; for (const c of Object.values(P.underlays || 
 function ulKeep(c) { if (!c || c.s == null) return; c.pp = c.pp || {}; c.pp[c.page || 1] = { s: c.s, rot: c.rot || 0, dx: c.dx || 0, dy: c.dy || 0, st: c.st, n: c.n }; }
 window.addEventListener('beforeunload', (e) => { if (DIRTY && P.options.length) { e.preventDefault(); e.returnValue = ''; } });
 const dubbel = () => P.dubbel || 'wcd-2';
-const K = () => +P.schaal || 24;
+const K = () => +P.schaal || 12;
 
 /* ---------- worker ---------- */
 const wurl = URL.createObjectURL(new Blob([$('#wsrc').textContent], { type: 'text/javascript' }));
@@ -529,7 +529,7 @@ function rebuild() {
   const st = [];
   for (const s of all) { const l = st[st.length - 1]; if (l && Math.abs(l.elev - s.elev) < 400) { if (s.geo && !l.geo) { l.name = s.name; l.geo = true; } continue; } st.push({ key: 'S' + Math.round(s.elev), name: s.name, elev: s.elev, geo: s.geo }); }
   G.storeys = st; G.by = {};
-  for (const s of st) G.by[s.key] = { walls: [], openings: [], doors: [], spaces: [], items: [], edges: [], dalux: [], slabs: [], furn: [], facade: [] };
+  for (const s of st) G.by[s.key] = { walls: [], openings: [], doors: [], spaces: [], items: [], edges: [], dalux: [], slabs: [], furn: [], facade: [], kswing: [] };
   const atZ = (z) => { let r = null; for (const s of st) if (s.elev <= z + 150) r = s; return r || st[0]; };
   const cutKeys = (z0, z1) => st.filter((s) => s.elev + 1000 >= z0 && s.elev + 1000 <= z1).map((s) => s.key);
   for (const m of loaded) {
@@ -539,8 +539,10 @@ function rebuild() {
     for (const w of m.data.openings) { const p = flip(w.poly); p.z0 = w.z0; p.z1 = w.z1; for (const k of cutKeys(w.z0, w.z1)) G.by[k].openings.push(p); }
     for (const fa of m.data.facade || []) { const t = atZ(fa.z0 + 50); if (!t) continue; const parts = fa.parts.map((q) => ({ ...q, poly: flip(q.poly), mesh: q.mesh ? q.mesh.map((v, i) => (i % 3 === 1 ? -v : v)) : null })).filter((q) => fa.c === 'f' || fa.c === 'h' || minRect2(q.poly).t <= 450); if (!parts.length) continue; const b = bb(parts.flatMap((q) => q.poly)); G.by[t.key].facade.push({ c: fa.c, name: fa.name, z0: fa.z0, z1: fa.z1, parts, bb: b, src: m.name }); }
     for (const w of m.data.doors || []) { const p = flip(w.poly); const nm = w.name || ''; const ac = DOORACC(nm);
-      if (ac) { if (ac === 'skip') continue; const t = atZ(w.z0); if (!t) continue; const b = bb(p); const o = { poly: p, bb: b, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, z0: w.z0, z1: w.z1, name: nm, op: ac === 'op' ? parseOp(nm) : null }; (G.by[t.key][ac === 'op' ? 'ops' : ac] ||= []).push(o); continue; }
+      if (ac) { if (ac === 'skip') continue; const t = atZ(w.z0); if (!t) continue; const b = bb(p); const o = { poly: p, bb: b, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, z0: w.z0, z1: w.z1, name: nm, t: w.t, op: ac === 'op' ? parseOp(nm) : null }; (G.by[t.key][ac === 'op' ? 'ops' : ac] ||= []).push(o); continue; }
       const b0 = bb(p); const o = { poly: p, z0: w.z0, z1: w.z1, t: w.t, name: nm, src: m.name, op: parseOp(nm), key: (nm.match(/:(\d+)$/) || [])[1] ? 'D' + nm.match(/:(\d+)$/)[1] : 'D' + Math.round((b0[0] + b0[2]) / 2) + '_' + Math.round((b0[1] + b0[3]) / 2) }; for (const k of cutKeys(w.z0, w.z1)) G.by[k].doors.push(o); }
+    // draairichting in gevelkozijnen: het plattegrondsymbool uit het model (blad en draaicirkel), bij de bouwlaag van het kozijn
+    for (const k of m.data.swings || []) { const t = atZ(k.z); if (t) G.by[t.key].kswing.push({ ...k, lines: k.lines.map(flip) }); }
     for (const fu of m.data.furn || []) { const t = atZ(fu.z0 + 50); if (!t) continue; const p = flip(fu.poly); G.by[t.key].furn.push({ ...fu, poly: p, bb: bb(p), parts: fu.parts ? fu.parts.map((q) => ({ ...q, poly: flip(q.poly) })) : null }); }
     for (const s of m.data.spaces) { const t = atZ(s.z0 + 50); if (!t) continue; const p = flip(s.poly); G.by[t.key].spaces.push({ ...s, poly: p, bb: bb(p), src: m.name }); }
     for (const d of m.data.dalux) { const t = atZ(d.z); if (t) G.by[t.key].dalux.push({ ...d, y: -d.y }); }
@@ -926,6 +928,10 @@ function renderPlan() {
     if (keep.length) s += `<path class="dswing" d="${keep.map((d) => pathOf(d.poly)).join('')}"/>`;
     if (chg.length) s += `<path class="dswing old" d="${chg.map((d) => pathOf(d.poly)).join('')}"/>`;
   }
+  { const lp = (l) => 'M' + l.map((p) => Math.round(p[0]) + ' ' + Math.round(p[1])).join('L');   // draairichting in gevelkozijnen (symbool uit het model)
+    const ks = L.kswing || [], kd = ks.filter((q) => q.t === 'd'), kw = ks.filter((q) => q.t !== 'd');
+    if (kd.length) s += `<path class="kswing" d="${kd.flatMap((q) => q.lines.map(lp)).join('')}"/>`;
+    if (kw.length) s += `<path class="kswing raam" d="${kw.flatMap((q) => q.lines.map(lp)).join('')}"/>`; }
   const k = K();
   for (const sp of L.spaces) {
     if (sp.gbo) continue; if (UI.bnr && sp.bnr !== UI.bnr && !(UI.mode && UI.mode.type === 'room')) continue;
@@ -3400,7 +3406,7 @@ $('#newProj').onclick = async () => {
     n ? [{ label: 'Opslaan en nieuw', cls: 'primary' }, { label: 'Nieuw zonder opslaan' }, { label: 'Annuleren' }] : [{ label: 'Nieuw project', cls: 'primary' }, { label: 'Annuleren' }]);
   if (r.i < 0 || (n && r.i === 2) || (!n && r.i === 1)) return;
   if (n && r.i === 0) await saveProject();
-  P = { project: '', sluit: '', groepen: '', dubbel: P.dubbel || 'wcd-2', schaal: P.schaal || 24, lijst: null, options: [], underlays: {}, wandMat: P.wandMat, mat: P.mat, maat: P.maat };
+  P = { project: '', sluit: '', groepen: '', dubbel: P.dubbel || 'wcd-2', schaal: P.schaal || 12, lijst: null, options: [], underlays: {}, wandMat: P.wandMat, mat: P.mat ?? true, maat: P.maat };
   M.length = 0; for (const k of Object.keys(UL)) delete UL[k]; UI.bnr = ''; UI.sel = null; UI.storey = null; UI.vb = null; UI.undo = []; stopKids(); if (UI.mode) endMode();
   await clearCache(); buildCat(); persist(); rebuild(); renderModels(); renderSettings(); renderUL(); renderCache(); setTab('project');
   toast('Nieuw project gestart. Laad de IFC-modellen en de optielijst.');
@@ -3411,7 +3417,7 @@ $('#im-json').addEventListener('change', async (e) => {
   try {
     const d = JSON.parse(await f.text()); if (!Array.isArray(d.options)) throw 0;
     if (P.options.length) { const r = await dialog('Project openen', `<p>Het huidige project (${P.options.length} opties) wordt vervangen door <b>${esc(d.project || f.name)}</b>.</p>`, [{ label: 'Openen', cls: 'primary' }, { label: 'Annuleren' }]); if (r.i !== 0) return; }
-    pushUndo(); P = { ...d, underlays: d.underlays || {} }; delete P.format; delete P.versie; P.options = P.options || [];
+    pushUndo(); P = { ...d, underlays: d.underlays || {} }; delete P.format; delete P.versie; P.options = P.options || []; if (P.mat === undefined) P.mat = true;
     buildCat(); persist(); rebuild(); renderSettings(); renderUL();
     const need = (d.ifcs || []).filter((n) => !M.some((m) => m.name === n));
     const needU = Object.keys(P.underlays).filter((n) => !UL[n]);
