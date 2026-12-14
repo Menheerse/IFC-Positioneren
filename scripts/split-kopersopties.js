@@ -33,12 +33,14 @@ const files = [
   [pick(b => /type="module"/.test(b.attrs) && !/id="pdfw"/.test(b.attrs), 'pdf.js')[0], 'vendor/pdf.min.mjs'],
   [pick(b => b.body.includes('github.com/Hopding/pdf-lib'), 'pdf-lib')[0], 'vendor/pdf-lib.min.js'],
   [pick(b => b.body.startsWith('/* Kopersopties elektra — hoofdapplicatie */'), 'app')[0], 'app.js'],
+  ...blocks.filter(b => b.body.startsWith('/* Zip met meerdere bestanden')).map(b => [b, '../../src/zip.js']),   // gedeeld; niet terugschrijven
 ];
 files.sort((a, b) => b[0].s - a[0].s);   // van achter naar voren vervangen, dan blijven de posities kloppen
 fs.mkdirSync(path.join(root, dir, 'vendor'), { recursive: true });
 for (const [b, f] of files) {
-  fs.writeFileSync(path.join(root, dir, f), b.body);
-  html = html.slice(0, b.s) + `/*__FILE:${dir}/${f}__*/` + html.slice(b.e);
+  const rel = path.posix.normalize(`${dir}/${f}`);
+  if (!f.startsWith('../')) fs.writeFileSync(path.join(root, rel), b.body);
+  html = html.slice(0, b.s) + `/*__FILE:${rel}__*/` + html.slice(b.e);
 }
 // regel van de repo: geen netwerkverkeer, dus systeemlettertypen in plaats van Google Fonts (zoals IFC Positioneren)
 const gf = /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link href="https:\/\/fonts\.googleapis\.com\/css2[^"]*" rel="stylesheet">\n/;
