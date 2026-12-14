@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kopersopties elektra</title>
+<style>
+/* Opzet gelijk aan IFC Positioneren: links het tekenvlak met werkbalk en statusregel, rechts een zijpaneel met tabbladen.
+   Huisstijl B-IM: navy en oranje. Systeemlettertypen (geen Google Fonts, geen netwerkverkeer), zoals IFC Positioneren. Kopersopties in de tekening blijven rood. */
+:root {
+  --paper: #eef0ed; --panel: #ffffff; --sheet: #fafbf8; --ink: #1a2329; --muted: #46535b; --line: #d3d8d4; --faint: #e4e8e3;
+  --accent: #D9611F; --accent-ink: #ffffff; --navy: #0E2F45; --navy-ink: #ffffff; --tint: rgba(229,112,42,.10); --tint2: rgba(14,47,69,.07);
+  --good: #1c7a52; --bad: #b3261e; --opt: #c8158a; --hi: #fdf0e6;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --b-ink: #0E2F45; --b-acc: #E5702A; --b-bg: var(--paper);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --paper: #13181b; --panel: #1b2226; --ink: #e5eaec; --muted: #aab6bd; --line: #2f3a40; --faint: #1f282d; --accent: #F08552; --accent-ink: #1a0d06; --navy: #4E86AD; --navy-ink: #0b1720; --tint: rgba(240,133,82,.14); --tint2: rgba(120,170,205,.12); --good: #5fcf9d; --bad: #ff8a80; --opt: #ff6ec7; --hi: #2a221c; --b-ink: #E8EEF2; } }
+:root[data-theme="dark"] { color-scheme: dark; --paper: #13181b; --panel: #1b2226; --ink: #e5eaec; --muted: #aab6bd; --line: #2f3a40; --faint: #1f282d; --accent: #F08552; --accent-ink: #1a0d06; --navy: #4E86AD; --navy-ink: #0b1720; --tint: rgba(240,133,82,.14); --tint2: rgba(120,170,205,.12); --good: #5fcf9d; --bad: #ff8a80; --opt: #ff6ec7; --hi: #2a221c; --b-ink: #E8EEF2; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.45 var(--font-body); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.wrap { max-width: 1680px; margin: 0 auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+header { display: flex; align-items: center; gap: 4px 12px; }
+h1 { font: 600 20px/1.1 var(--font-display); letter-spacing: .01em; margin: 0; white-space: nowrap; }
+.ver { font: 500 13px/1 var(--font-mono); color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 3px 6px; vertical-align: 3px; margin-left: 4px; }
+.hsp { flex: 1 1 auto; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--b-ink); font-family: var(--font-display), system-ui, sans-serif; }
+.brand .mark { width: 36px; height: 36px; flex: none; }
+.brand .word { display: inline-flex; flex-direction: column; gap: 5px; }
+.brand .bim { display: inline-flex; align-items: center; gap: 2px; font-size: 24px; font-weight: 700; line-height: .78; letter-spacing: -.035em; }
+.brand .bim svg { width: 9px; height: 11px; margin: 0 1px; }
+.brand .men { display: flex; justify-content: space-between; font-size: 7px; font-weight: 600; line-height: 1; }
+.brandsep { width: 1px; align-self: stretch; min-height: 28px; background: var(--line); margin: 0 4px; }
+h2 { font: 600 13px/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--navy); margin: 0; padding-left: 8px; border-left: 3px solid var(--accent); }
+h3 { font: 600 18px/1.15 var(--font-display); margin: 0 0 8px; }
+h4 { font: 600 13px/1.2 var(--font-body); margin: 14px 0 6px; }
+button, .btn { font: 500 14px/1 var(--font-body); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 8px 11px; cursor: pointer; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background-color .12s, border-color .12s, color .12s; white-space: nowrap; }
+button:hover:not(:disabled), .btn:hover { border-color: var(--accent); background-color: var(--tint); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.primary, .btn.primary, button.pri, .btn.pri { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.primary:hover:not(:disabled), .btn.pri:hover { background: color-mix(in srgb, var(--accent) 86%, #000); border-color: color-mix(in srgb, var(--accent) 86%, #000); }
+button[aria-pressed="true"] { background: var(--navy); color: var(--navy-ink); border-color: var(--navy); } button[aria-pressed="true"]:hover:not(:disabled) { background-color: #1a3f5a; color: var(--navy-ink); }
+.small { padding: 6px 8px; min-height: 30px; font-size: 13px; }
+:focus-visible, .btn:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lnk { border: 0; background: none; padding: 0; min-height: 0; color: var(--muted); text-decoration: underline; font-size: 13px; }
+.lnk:hover:not(:disabled) { background: none; color: var(--accent); }
+.danger { color: var(--bad); }
+.main { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) {
+  .wrap { height: 100vh; min-height: 560px; }
+  .main { flex: 1 1 auto; min-height: 0; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: minmax(0, 1fr); }
+  .stage { height: 100%; min-height: 0; }
+  .stage .sheet { flex: 1 1 auto; height: auto; }
+  .side { height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+}
+.stage, .side > section, .tabs { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.stage { display: flex; flex-direction: column; min-width: 0; }
+.tbar { display: flex; flex-wrap: wrap; gap: 4px 6px; padding: 6px; border-bottom: 1px solid var(--line); align-items: center; position: relative; z-index: 7; }
+.tbar button, .tbar .btn { min-height: 34px; padding: 4px 9px; font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+.seg button { border: 0; border-right: 1px solid var(--line); border-radius: 0; }
+.seg button:last-child { border-right: 0; }
+.pmenu, .xmenu { position: relative; }
+.pmenu > summary, .xmenu > summary { list-style: none; cursor: pointer; }
+.pmenu > summary::-webkit-details-marker, .xmenu > summary::-webkit-details-marker { display: none; }
+.menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 60; min-width: 230px; display: flex; flex-direction: column; gap: 2px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 28px rgba(0,0,0,.18); }
+.xmenu .menu { left: 0; right: auto; }
+.menu > button, .menu > .mi { display: flex; align-items: center; justify-content: flex-start; width: 100%; border: 0; background: none; padding: 8px 10px; min-height: 36px; border-radius: 5px; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; text-align: left; }
+.menu > button:hover, .menu > .mi:hover { background: var(--faint); }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 2px; width: calc(100% - 4px); }
+.sheet { position: relative; height: clamp(360px, 70vh, 640px); background: #fafbf8; overflow: hidden; border-radius: 0; }
+.sheet.drag::after { content: "Loslaten om te laden"; position: absolute; inset: 10px; border: 3px dashed var(--accent); border-radius: 8px; display: grid; place-items: center; font-size: 20px; color: var(--accent); background: rgba(255,255,255,.85); }
+#plan { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+body.placing #plan { cursor: crosshair; }
+.vctl { position: absolute; top: 8px; right: 8px; z-index: 5; display: flex; flex-direction: column; gap: 4px; }
+.vctl button { width: 36px; height: 36px; padding: 0; font-size: 17px; background: #fff; color: #1a2329; border-color: #d3d8d4; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.status { display: flex; gap: 12px; align-items: center; min-height: 32px; padding: 4px 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.status .hint { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--accent); font-weight: 600; }
+.status .stxt { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status .hint:not([hidden]) + .stxt { display: none; }
+.status .note { flex: none; font-family: var(--font-mono); }
+.empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; color: #1a2329; }
+.empty > div { max-width: 470px; text-align: center; }
+.empty h1 { font-size: clamp(24px, 3vw, 32px); white-space: normal; margin-bottom: 10px; text-wrap: balance; }
+.empty p { color: #46535b; }
+.empty .row { display: flex; gap: 8px; justify-content: center; margin: 16px 0; }
+.empty ul { text-align: left; font-size: 14px; color: #46535b; }
+.toast, #toast { position: absolute; right: 10px; bottom: 10px; z-index: 30; max-width: min(560px, calc(100% - 20px)); padding: 9px 12px; border-radius: 8px; background: var(--ink); color: var(--panel); font-size: 13.5px; box-shadow: 0 6px 20px rgba(0,0,0,.22); }
+.side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.side > * { flex: none; }
+.tabs { display: flex; position: sticky; top: 0; z-index: 4; overflow: hidden; border-bottom: 2px solid var(--faint); }
+.tabs button { flex: 1 1 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; min-height: 40px; padding: 0 4px; font-size: 13px; color: var(--muted); }
+.tabs button:hover:not(:disabled) { color: var(--navy); background: var(--tint2); }
+.tabs button.on { color: var(--navy); font-weight: 700; background: var(--tint); border-bottom-color: var(--accent); }
+.tabs .cnt { font: 500 11px/1 var(--font-mono); margin-left: 3px; color: var(--accent); }
+.side > section { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.side > section[data-tab] { display: none; }
+.side.t-opties > section[data-tab~="opties"], .side.t-lijst > section[data-tab~="lijst"], .side.t-project > section[data-tab~="project"] { display: flex; }
+label { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); }
+select, input { font: 500 15px/1.2 var(--font-body); color: var(--ink); background: var(--sheet, #fafbf8); border: 1px solid var(--line); border-radius: 5px; padding: 7px 8px; width: 100%; min-height: 38px; }
+input[type="number"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+:root[data-theme="dark"] select, :root[data-theme="dark"] input { background: #0f1416; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) select, :root:not([data-theme="light"]) input { background: #0f1416; } }
+label.ck { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; cursor: pointer; }
+label.ck input { width: 18px; height: 18px; min-height: 0; accent-color: var(--accent); margin: 0; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#palette, #palette-b { display: grid; gap: 4px; }
+.pal { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; text-align: left; padding: 4px 8px; min-height: 42px; white-space: normal; justify-content: stretch; }
+.pal svg { width: 30px; height: 26px; color: var(--opt); fill: none; }
+.pal span { font-size: 13px; line-height: 1.25; } .pal b { display: block; font: 600 12.5px/1.2 var(--font-mono); color: var(--opt); }
+.pal em { font-style: normal; font: 500 12.5px/1 var(--font-mono); color: var(--muted); }
+.selh { display: flex; gap: 10px; align-items: center; }
+.selh svg { width: 38px; height: 32px; flex: none; color: var(--ink); fill: none; } .selh svg.r { color: var(--opt); }
+.selh b { display: block; font-size: 14px; } .selh small { display: block; font-size: 12.5px; color: var(--muted); }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.acts button, .acts .btn { min-height: 36px; font-size: 13.5px; height: auto; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; line-height: 1.3; padding-top: 6px; padding-bottom: 6px; }
+.has { background: var(--hi); padding: 6px 8px; border-radius: 5px; font-size: 13px; margin: 4px 0; border-left: 3px solid var(--accent); }
+.frm { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; } .frm .wide, .frm .ck { grid-column: 1 / -1; }
+.muted { color: var(--muted); font-size: 13.5px; }
+.mdl, .ul { border: 1px solid var(--line); border-left: 5px solid var(--navy); border-radius: 5px; padding: 8px 10px; }
+.mdl.err { border-left-color: var(--bad); }
+.mn { font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mi { font: 400 12px/1.3 var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+.mc { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 6px; } .mc label { display: flex; gap: 6px; align-items: center; color: var(--ink); font-size: 13px; } .mc input { width: 16px; height: 16px; min-height: 0; accent-color: var(--accent); }
+.bar { height: 4px; background: var(--faint); border-radius: 2px; margin-top: 6px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+.ulf { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin-top: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th { text-align: left; font-size: 11.5px; color: var(--muted); font-weight: 600; border-bottom: 1.5px solid var(--ink); padding: 5px 4px; }
+td { border-bottom: 1px solid var(--faint); padding: 6px 4px; vertical-align: top; } td small { display: block; color: var(--muted); font-size: 12px; }
+.n { text-align: right; white-space: nowrap; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 13px; }
+.code { font: 600 12.5px/1.3 var(--font-mono); color: var(--opt); white-space: nowrap; }
+.ntb { color: var(--accent); }
+tfoot td { font-weight: 600; border-top: 1.5px solid var(--ink); border-bottom: 0; }
+tr[data-gobnr] { cursor: pointer; } tr[data-gobnr]:hover td { background: var(--tint); }
+.warn { margin: 8px 0; padding: 8px 8px 8px 24px; background: var(--hi); border-radius: 5px; font-size: 13px; border-left: 3px solid var(--accent); }
+.pts { list-style: none; margin: 0; padding: 0; } .pts li { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--faint); }
+.pts li.on { background: var(--tint); }
+.pts .lnk { color: var(--ink); text-decoration: none; font-size: 13.5px; padding: 7px 0; min-height: 36px; text-align: left; flex: 1; white-space: normal; display: block; }
+.pts .x { border: 0; background: none; font-size: 18px; color: var(--muted); min-height: 34px; width: 34px; padding: 0; }
+.pts .tw { color: var(--muted); margin-right: 4px; }
+.lijst-ok { font-size: 14px; margin: 0; } .lijst-ok small { display: block; color: var(--muted); font-size: 12.5px; }
+#lijst table { font-size: 12px; } #lijst details { margin: 4px 0; } #lijst summary { font-size: 13px; cursor: pointer; }
+.cf { font-size: 13px; } .cf summary { color: var(--bad); cursor: pointer; } .cf table { font-size: 12px; }
+.matleg { position: absolute; left: 8px; bottom: 8px; background: #fff; color: #1a2329; border: 1px solid #d3d8d4; border-radius: 8px; padding: 8px 10px; display: grid; gap: 3px; font-size: 12px; max-width: 60%; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+.matleg span { display: flex; align-items: center; gap: 6px; } .matleg svg { width: 22px; height: 13px; flex: none; }
+#snapmenu summary.icon { gap: 4px; padding-left: 10px; padding-right: 8px; } #snapmenu[open] summary, #snapmenu summary:focus-visible { border-color: #D9611F; box-shadow: 0 0 0 1px #D9611F; }
+#snapmenu.off summary { color: #8a949b; } #snapmenu.off summary svg:first-child { opacity: .45; }
+.snapmenu { min-width: 220px; gap: 3px; } .snapmenu .si { white-space: nowrap; } .snapmenu .si { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 6px; font-size: 14px; color: #3c474f; cursor: pointer; user-select: none; }
+.snapmenu .si .ck { width: 14px; font-weight: 700; } .snapmenu .si:hover { background: var(--faint); } .snapmenu .si.on { background: #0E2F45; color: #fff; font-weight: 600; } .snapmenu .si.on:hover { background: #163f5c; }
+.snapmenu .si:focus-visible { outline: 2px solid #D9611F; outline-offset: 1px; }
+.v3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; cursor: grab; touch-action: none; } .v3d:active { cursor: grabbing; }
+.v3ctl { position: absolute; left: 8px; top: 8px; right: 60px; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; background: #fff; border: 1px solid #d3d8d4; border-radius: 8px; padding: 6px 10px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.v3ctl .ck { display: inline-flex; gap: 5px; align-items: center; margin: 0; } .v3ctl button { font: inherit; font-size: 12px; padding: 3px 9px; min-height: 0; margin-left: auto; }
+#v3pan[aria-pressed="true"] { background: #0E2F45; color: #fff; border-color: #0E2F45; } .v3ctl #v3pan { margin-left: auto; } .v3ctl #v3pan + #v3fit { margin-left: 4px; }
+#b3d[aria-pressed="true"] { background: #0E2F45; color: #fff; border-color: #0E2F45; }
+#zwin[aria-pressed="true"] { background: #0E2F45; color: #fff; border-color: #0E2F45; } .plan.zw { cursor: crosshair; }
+.zwrect { fill: rgba(31,111,209,.08); stroke: #1f6fd1; stroke-width: 1.5px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }
+#ulm.dis summary { opacity: .45; pointer-events: none; }
+.ulwait { margin-top: 10px; padding: 8px 10px; border: 1px dashed #c9cfd3; border-radius: 8px; font-size: 13px; } .ulwait ul { margin: 4px 0 0 18px; padding: 0; }
+#ul-pin[aria-pressed="true"], .pinb[aria-pressed="true"] { background: #D9611F; border-color: #D9611F; color: #fff; } #ul-pin { padding-left: 9px; padding-right: 9px; }
+.pinb { display: inline-flex; align-items: center; gap: 4px; }
+#uEdit { height: 108px; overflow: auto; flex: none; } #uEdit > p { margin: 6px 0; } .uedit { box-sizing: border-box; min-height: 72px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: end; padding: 8px 10px; margin: 6px 0; background: #fbf3ec; border: 1px solid #f0d6c2; border-radius: 8px; font-size: 13px; } .uedit b { width: 100%; } .uedit label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; } .uedit input { width: 110px; }
+.ullink { margin: 6px 0; padding: 6px 8px; background: #f3f6f8; border-radius: 6px; font-size: 13px; }
+.prog { pointer-events: none; position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 8; display: flex; align-items: center; gap: 10px; min-width: 360px; max-width: 80%; padding: 8px 12px; background: #0E2F45; color: #fff; border-radius: 8px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
+.prog .pt { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .prog .pb { flex: 0 0 140px; height: 6px; background: rgba(255,255,255,.25); border-radius: 3px; overflow: hidden; } .prog .pb i { display: block; height: 100%; width: 2%; background: #D9611F; transition: width .2s; } .prog .pp { font-family: var(--font-mono); width: 3.5em; text-align: right; }
+.ullt { font-size: 12px; color: #5b6770; margin: 4px 0; } .ullt summary { cursor: pointer; } .ullt table { border-collapse: collapse; margin-top: 4px; } .ullt td { padding: 1px 8px 1px 0; } .ullt td:last-child { text-align: right; font-family: var(--font-mono); }
+.ifcx { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; } .ifcx select { width: 100%; }
+.snapbar { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 4px; align-items: center; background: #fff; border: 1px solid #d3d8d4; border-radius: 8px; padding: 4px 6px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); z-index: 4; }
+.snapbar span { color: #5b6770; padding: 0 4px; font-weight: 600; } .snapbar button { font: inherit; font-size: 12px; padding: 3px 8px; border: 1px solid #d3d8d4; border-radius: 6px; background: #fff; color: #5b6770; cursor: pointer; min-height: 0; }
+.snapbar button[aria-pressed="true"] { background: #0E2F45; border-color: #0E2F45; color: #fff; } .snapbar button[data-snap="uit"][aria-pressed="true"] { background: #D9611F; border-color: #D9611F; }
+.statleg { position: absolute; left: 8px; top: 8px; display: flex; gap: 10px; flex-wrap: wrap; background: #fff; color: #1a2329; border: 1px solid #d3d8d4; border-radius: 8px; padding: 6px 10px; font-size: 12.5px; box-shadow: 0 2px 8px rgba(0,0,0,.08); z-index: 4; } .statleg span { display: inline-flex; align-items: center; gap: 6px; } .statleg i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.kidbar { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); background: var(--opt); color: #fff; padding: 5px 5px 5px 14px; border-radius: 22px; display: flex; gap: 10px; align-items: center; font-size: 13.5px; max-width: calc(100% - 70px); z-index: 25; }
+.kidbar button { min-height: 30px; background: #fff; color: var(--opt); border: 0; border-radius: 16px; }
+.roombar { background: var(--navy); } .roombar input { width: 120px; min-height: 30px; padding: 4px 8px; font-size: 14px; border: 0; border-radius: 14px; background: #fff; color: #1a2329; } .roombar #rb-name { width: 170px; } .roombar button { color: var(--navy); background: #fff; border: 0; border-radius: 14px; min-height: 30px; } .roombar button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.rooml li { gap: 6px; padding: 3px 0; } .rooml input { min-height: 32px; padding: 4px 6px; font-size: 13.5px; } .rooml input.rb { width: 72px; flex: none; font-family: var(--font-mono); }
+.drawpoly { fill: rgba(14,47,69,.08); stroke: #0E2F45; stroke-width: 2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+#woninghint .lnk { font-size: 13px; }
+.fam { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; } .fam h5 { margin: 0 0 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--navy); } .fam p { margin: 0 0 6px; font-size: 13px; }
+.kids { list-style: none; margin: 0 0 8px; padding: 0; } .kids li { display: flex; justify-content: space-between; align-items: center; font-size: 13px; border-bottom: 1px solid var(--faint); }
+.kids .lnk { color: var(--ink); text-decoration: none; padding: 6px 0; text-align: left; flex: 1; white-space: normal; display: block; } .kids .x { border: 0; background: none; min-height: 30px; width: 30px; color: var(--muted); padding: 0; }
+.mkg { background: var(--hi); border-radius: 5px; padding: 8px; margin: 6px 0; } .mkg button { margin-top: 4px; }
+.maatf { margin-bottom: 4px; } .maatf .frm { margin-top: 4px; }
+.ol.set { margin-bottom: 8px; } .ol.set tr.mom td { font-weight: 600; } .ol.set tr.kid td { color: var(--muted); } .ol.set tr.kid td.code { color: var(--opt); font-weight: 500; }
+.dlg { position: fixed; inset: 0; background: rgba(10,14,17,.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+.dlgbox { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-top: 5px solid var(--accent); border-radius: 6px; padding: 16px; max-width: 520px; width: 100%; display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 32px); overflow: auto; }
+.dlgbox h3 { margin: 0; } .dlgbox p { margin: 0; }
+.eigenf { display: flex; flex-direction: column; gap: 10px; }
+.eigenf label { display: flex; flex-direction: column; gap: 4px; }
+.eigenf label.ck { flex-direction: row; align-items: center; }
+.eigenf .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.eigenf .nosym { display: flex; align-items: center; justify-content: center; height: 44px; border: 1px solid var(--line); border-radius: 4px; color: #c8158a; }
+.eigenf [hidden] { display: none !important; }
+.pal.palnew { border-style: dashed; }
+.eigent { list-style: none; margin: 0; padding: 0; font-size: 13px; } .eigent li { padding: 6px 0; border-bottom: 1px solid var(--line); } .eigent .code { color: #c8158a; font-family: var(--mono, monospace); } .eigent .em { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: var(--muted); font-size: 12px; margin-top: 2px; } .eigent .em button { margin-left: 10px; font-size: 12px; }
+.eigenh { margin: 14px 0 6px; }
+.dlgbox .acts { justify-content: flex-end; margin: 0; }
+.helpbox { max-width: 720px; }
+.ubox { max-width: 1100px; } .uhead { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .uhead h3 { margin: 0; } .uhead .hsp { flex: 1 1 auto; }
+.src { margin: 2px 0 8px; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .src span { display: inline-block; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; border: 1px solid var(--line, #d6d9dc); border-radius: 4px; padding: 0 5px; margin-right: 6px; }
+.ovlak path{fill:rgba(200,21,138,.10);stroke:#c8158a;stroke-width:14;stroke-dasharray:60 40;cursor:pointer}.ovlak.sel path{stroke-width:26}.ovlak.dim{opacity:.3}.ovlak .vlt{fill:#c8158a;font-weight:700;font-family:"IBM Plex Sans",Arial,sans-serif}.ovlak .vls{fill:#c8158a;font-family:"IBM Plex Sans",Arial,sans-serif}
+#alignbar [aria-pressed=true]{background:var(--accent,#D9611F);color:#fff;border-color:transparent}
+.alog { margin-top: 10px; font-size: 13px; } .alog summary { cursor: pointer; font-weight: 600; } .alist { margin: 6px 0; padding-left: 18px; max-height: 220px; overflow: auto; } .alist li { margin-bottom: 4px; }
+.chk { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; margin: 6px 0; } .chk input { width: 18px; height: 18px; min-height: 0; flex: none; margin: 1px 0 0; }
+.uleg { margin: 6px 0 2px; font-size: 13px; } .uleg ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; } .uleg li { display: flex; align-items: center; gap: 6px; } .uleg svg { width: 44px; height: 28px; flex: none; } .uleg small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.2; }
+.usvg { width: 100%; height: min(56vh, 520px); background: #fff; border: 1px solid var(--line); border-radius: 6px; touch-action: none; }
+.ahl input { min-height: 32px; padding: 4px 6px; font-size: 13.5px; } .ahl td { padding: 3px 4px; } .ahl tr.on td { background: var(--tint); } .ahl .x { border: 0; background: none; font-size: 18px; color: var(--muted); min-height: 32px; width: 32px; padding: 0; }
+.helpbox ol, .helpbox ul { margin: 4px 0; padding-left: 20px; } .helpbox li { margin: 3px 0; max-width: 65ch; } .helpbox h4 { margin: 12px 0 2px; }
+@media (max-width: 899px) { header { flex-wrap: wrap; } .brandsep { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bar i, button { transition: none; } }
+</style>
+<style id="plancss">
+.sp{fill:#eef1f4;stroke:#cdd2d8;stroke-width:10}.sp.on{fill:#fff6dc}.sp.off{fill:#f8f9fa}
+.ulon .sp{fill-opacity:.08;stroke-opacity:.5}.ulon .sp.on{fill:#ffd65a;fill-opacity:.22}.ulon .sp.off{fill-opacity:0}
+.kitchen{fill:none;stroke:#46535b;stroke-width:22;stroke-dasharray:60 50;vector-effect:none}.dswing{fill:none;stroke:#7d8890;stroke-width:12}.dswing.old{stroke:#d91c1c;stroke-dasharray:50 35}.dswing.on{stroke:#D9611F;stroke-width:26}.odoorrm path{fill:rgba(217,28,28,.12);stroke:#d91c1c;stroke-width:22;stroke-dasharray:60 40;cursor:pointer}.odoorrm path.hit{fill:transparent;stroke:transparent}.odoorrm.sel path{stroke:#D9611F}.odoor path{fill:none;stroke:#c8158a;stroke-width:22;cursor:pointer}.odoor.sel path{stroke:#D9611F;stroke-width:32}.wall{fill:#30363c}.lb{fill:#0b0d0f}.open{fill:#fafbf8}
+.room{fill:#848b93;font-family:"IBM Plex Sans",Arial,sans-serif}.room.bn{fill:#30363c;font-weight:600}
+/* status: bestaand = groen, nieuw = magenta, vervalt = rood */
+.slet{fill:#0E2F45;font-family:"IBM Plex Sans",Arial,sans-serif;font-style:italic;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:2px;vector-effect:non-scaling-stroke}.it.dim .slet{opacity:.6}
+.it{color:#1e8a3e}.it.sw{color:#1e8a3e}
+.it.ghost,.it.sw.ghost,.opt.ghost{color:#d91c1c}.it.ghost .slet,.it.ghost text{fill:#d91c1c}.it.dim,.opt.dim{opacity:.28}
+.ghost{color:#d91c1c;stroke-dasharray:3 2}
+.opt{color:#c8158a}.hover{opacity:.65}
+.hit{fill:transparent;stroke:none}.sel .hit{fill:rgba(255,176,0,.22);stroke:#f08a00;stroke-width:.8}
+.it.sel,.opt.sel{filter:drop-shadow(0 0 1.5px #ffb000) drop-shadow(0 0 3px #ff8c00)}
+.selhalo{pointer-events:none}.selhalo circle{fill:rgba(255,176,0,.16);stroke:#f08a00}.selhalo .sh2{fill:none;transform-box:fill-box;transform-origin:center;animation:selpulse 1.4s ease-out infinite}
+@keyframes selpulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+.selglow{fill:none;stroke:#ffb000;stroke-opacity:.75;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;animation:selblink 1.4s ease-in-out infinite}.selglow.wsg{fill:rgba(255,176,0,.25)}.selglow.dsg{fill:rgba(255,176,0,.18)}
+@keyframes selblink{0%,100%{stroke-opacity:.85}50%{stroke-opacity:.35}}
+@media (prefers-reduced-motion:reduce){.selhalo .sh2,.selglow{animation:none}}
+.lab{fill:currentColor;stroke:none;font-family:"IBM Plex Sans",Arial,sans-serif}.lab.bw{fill:#c8158a;font-weight:600}
+.tag rect{fill:#fff;stroke:#c8158a;stroke-width:14}.tag text{fill:#c8158a;font-weight:600;font-family:"IBM Plex Sans",Arial,sans-serif}.tag path{stroke:#c8158a;stroke-width:10}
+.tag.rm rect,.tag.rm path{stroke:#d91c1c}.tag.rm text{fill:#d91c1c}
+.arrow{fill:none;stroke:#c8158a;stroke-width:22}.link{fill:none;stroke:#c8158a;stroke-width:14;stroke-dasharray:70 45}
+.x{stroke:#d91c1c;stroke-width:34;stroke-linecap:round}
+.mw{stroke:#30363c;stroke-width:6}
+.nwp{opacity:.95}.nwo{fill:none;stroke:#c8158a;stroke-width:16}.nw .dimt{fill:#c8158a;font-family:"IBM Plex Sans",Arial,sans-serif}.nw.sel .nwo{stroke-width:30}.nw.dim{opacity:.28}
+.demo .dmf{fill:#fff}.demo .dmo{fill:none;stroke:#d91c1c;stroke-width:14;stroke-dasharray:50 30}.demo .dmx{stroke:#d91c1c;stroke-width:8}.demo .dimt{fill:#d91c1c;font-family:"IBM Plex Sans",Arial,sans-serif}.demo.sel .dmo,.demo.famsel .dmo{stroke-width:26}.demo.dim{opacity:.35}
+.maat path{fill:none;stroke:#c8158a;stroke-width:6}.maat.meet path{stroke:#1f6fd1;stroke-width:2px;vector-effect:non-scaling-stroke}.maat.meet text{fill:#1f6fd1;font-weight:600}.maat.meet.live{opacity:.8}.maat text{fill:#c8158a;font-family:"IBM Plex Sans",Arial,sans-serif}.maat.dim{opacity:.3}
+.grp .hitg{fill:#fff;stroke:#c8158a;stroke-width:22}.grp text{fill:#c8158a;font-weight:600;font-family:"IBM Plex Sans",Arial,sans-serif}.grp .gd{font-weight:400}.grp.sel .hitg,.grp.famsel .hitg{stroke-width:40}.grp.dim{opacity:.3}
+.ahp path{fill:url(#pat-hsb);stroke:#c8158a;stroke-width:10}.ahp.sel path{stroke-width:22}.ahp.dim{opacity:.3}
+.famlink{fill:none;stroke:#c8158a;stroke-width:10;stroke-dasharray:40 30;opacity:.7}.famsel .hit{fill:rgba(200,21,138,.06);stroke:#c8158a;stroke-width:.4;stroke-dasharray:2 1.5}.nw.famsel .nwo{stroke-width:24}
+.dxf{fill:none;stroke:#2f6db3;stroke-width:1;vector-effect:non-scaling-stroke}.dxft{fill:#2f6db3;font-family:Arial,sans-serif}
+.roomprev{fill:rgba(31,111,209,.12);stroke:#1f6fd1;stroke-width:2px;stroke-dasharray:8 5;vector-effect:non-scaling-stroke;pointer-events:none}
+.roomprevt{fill:#0E2F45;font-family:"IBM Plex Sans",Arial,sans-serif;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3px;vector-effect:non-scaling-stroke;pointer-events:none}.roomprevt.sub{font-weight:400;fill:#3c474f}
+.snapm path{fill:none;stroke:#D9611F;stroke-width:2px;vector-effect:non-scaling-stroke}.snapm text{fill:#D9611F;font-family:"IBM Plex Sans",Arial,sans-serif;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3px;vector-effect:non-scaling-stroke}
+.mark circle{fill:none;stroke:#0a6cff;stroke-width:2;vector-effect:non-scaling-stroke}.mark path{stroke:#0a6cff;stroke-width:1.5;vector-effect:non-scaling-stroke}.mark.snap circle{fill:rgba(10,108,255,.25)}
+#ah path{fill:#c8158a}
+</style>
+<style id="ucss">
+.uwall{fill:#fafbf8;stroke:#1a2329;stroke-width:12}.ufloor{fill:#c9cfd4}
+.udoor{fill:#fff;stroke:#5b6870;stroke-width:8}.ukit{fill:none;stroke:#46535b;stroke-width:7;stroke-dasharray:22 18}.uswing{fill:none;stroke:#5b6870;stroke-width:6}.uswing.opt{stroke:#c8158a;stroke-width:9}.uswing.away{stroke-dasharray:36 22}.ujoint{stroke:#8a96a0;stroke-width:6;stroke-dasharray:40 30;fill:none}.ubad{fill:none;stroke:#c62828;stroke-width:10;stroke-dasharray:30 18;pointer-events:none}.ulab{fill:#5b6870;font:60px Arial,sans-serif}
+.fb rect,.fb circle{fill:#fff;stroke:#1e8a3e;stroke-width:8}.fr rect,.fr circle{fill:#fff;stroke:#c8158a;stroke-width:9}.fg rect,.fg circle{fill:none;stroke:#d91c1c;stroke-width:7;stroke-dasharray:18 12}
+.frx{stroke:#d91c1c;stroke-width:14}.ftag{fill:#c8158a;font:600 78px Arial,sans-serif}
+.uah rect,.uah.ghost{fill:rgba(200,21,138,.12);stroke:#c8158a;stroke-width:10}.uah text{fill:#c8158a;font:600 70px Arial,sans-serif}.uah.sel rect{stroke-width:22}.uah{cursor:pointer}
+.fed{cursor:move}.fed:hover rect{stroke-width:14}.fsel rect{stroke:#D9611F!important;stroke-width:16!important}
+.udim{fill:none;stroke:#46535b;stroke-width:5}.udt{fill:#1a2329;font:78px Arial,sans-serif}.udt.b{font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#" onclick="return false" title="B-IM Menheerse · Bouw- en Informatiemanagement" aria-label="B-IM Menheerse">
+      <svg class="mark" viewBox="0 0 200 200" aria-hidden="true">
+        <polygon points="100,20 169.3,60 100,100 30.7,60" fill="var(--b-acc)"/>
+        <polygon points="30.7,60 100,100 100,180 30.7,140" fill="var(--b-ink)"/>
+        <polygon points="100,100 169.3,60 169.3,140 100,180" fill="var(--b-ink)" fill-opacity="0.8"/>
+        <g stroke="var(--b-bg)" fill="none">
+          <line x1="65.35" y1="40" x2="134.65" y2="80" stroke-width="2.5"/><line x1="134.65" y1="40" x2="65.35" y2="80" stroke-width="2.5"/>
+          <line x1="30.7" y1="86.7" x2="100" y2="126.7" stroke-width="4"/><line x1="30.7" y1="113.3" x2="100" y2="153.3" stroke-width="4"/>
+          <line x1="100" y1="126.7" x2="169.3" y2="86.7" stroke-width="4"/><line x1="100" y1="153.3" x2="169.3" y2="113.3" stroke-width="4"/>
+          <polyline points="30.7,60 100,100 169.3,60" stroke-width="6"/><line x1="100" y1="100" x2="100" y2="180" stroke-width="6"/>
+        </g>
+        <circle cx="100" cy="60" r="8" fill="var(--b-bg)"/><circle cx="100" cy="60" r="3.5" fill="var(--b-ink)"/>
+      </svg>
+      <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
+    </a>
+    <span class="brandsep" aria-hidden="true"></span>
+    <h1>Kopersopties elektra <span class="ver" title="Versie 1.34.1, 14 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v1.34.1</span></h1>
+    <span class="hsp"></span>
+    <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project openen of opslaan">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+      <div class="menu" role="menu">
+        <button type="button" role="menuitem" id="newProj" title="Begin opnieuw: opties, optielijst, onderleggers en geladen modellen worden gewist (eerst een vraag ter bevestiging)">Nieuw project</button>
+        <label class="mi" role="menuitem" title="Open een eerder opgeslagen projectbestand (.json); daarna laad je de IFC-modellen"><input class="vh" type="file" id="im-json" accept=".json,application/json">Project openen…</label>
+        <button type="button" role="menuitem" id="ex-json" title="Sla het project op: projectnaam, vastgelegde opties, optielijst, instellingen en onderlegger-uitlijning">Project opslaan…</button>
+      </div></details>
+    <button type="button" id="helpBtn" class="small" title="Korte handleiding" aria-haspopup="dialog">Help</button>
+  </header>
+
+  <div class="main">
+    <div class="stage" id="stage">
+      <div class="tbar">
+        <label class="btn primary" title="Kies het bouwkundig model en het E-model (IFC)"><input class="vh" id="ifc-in" type="file" accept=".ifc" multiple>IFC's laden</label>
+        <label class="btn" title="PDF of DXF als onderlegger onder de huidige verdieping (DWG eerst opslaan als DXF)"><input class="vh" id="dxf-in" type="file" accept=".pdf,.dxf,.dwg" multiple>Onderlegger laden</label>
+        <details class="xmenu" id="snapmenu"><summary class="btn icon" aria-label="Snappunten"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.5 2.5v6a4.5 4.5 0 0 0 9 0v-6"/><path d="M6.5 2.5v6a1.5 1.5 0 0 0 3 0v-6"/><path d="M3.5 5h3M9.5 5h3"/></svg><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+          <div class="menu snapmenu" role="menu" id="snapbar"></div></details>
+        <button id="b3d" type="button" aria-pressed="false" title="3D-weergave met bouwnummer-box aan/uit">3D</button>
+        <details class="xmenu dis" id="ulm"><summary class="btn" title="Onderlegger op de gekozen bouwlaag leggen">Uitlijnen <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+          <div class="menu" role="menu">
+            <button id="ul-auto" type="button" role="menuitem">Automatisch op deze bouwlaag</button>
+            <button id="ul-1p" type="button" role="menuitem">Verschuiven met 1 punt…</button>
+            <button id="ul-2p" type="button" role="menuitem">Met 2 punten…</button>
+            <button id="ul-log" type="button" role="menuitem">Uitlijnlog downloaden</button>
+            <hr><button id="ul-undo" type="button" role="menuitem">Vorige ligging terugzetten</button>
+          </div></details>
+        <button id="ul-pin" type="button" class="icon" disabled aria-pressed="false" aria-label="Onderlegger vastpinnen"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 1.8l4 4-1.6.6-2.6 2.6.3 3.2-1 1-3-3-3.6 3.6M6.3 10.2l-3-3 1-1 3.2.3 2.6-2.6z"/></svg></button>
+        <button id="ul-toggle" type="button" disabled title="Onderlegger van deze verdieping tonen of verbergen">Onderlegger tonen</button>
+        <details class="xmenu" id="xmenu"><summary class="btn" title="Optielijst en optietekening exporteren">Exporteren <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+          <div class="menu" role="menu">
+            <button id="ex-csv" type="button" role="menuitem">Optielijst (CSV voor Excel)</button>
+            <button id="ex-ifc" type="button" role="menuitem">Opties als IFC2x3 (per woning, bouwlaag of alle wijzigingen)…</button>
+            <button id="ex-pdf" type="button" role="menuitem">Opties als PDF op de verkooptekening…</button>
+            <button id="ex-svg" type="button" role="menuitem">Optietekening van dit beeld (SVG)</button>
+          </div></details>
+      </div>
+      <div class="sheet" id="main">
+        <div id="prog" class="prog" hidden role="status" aria-live="polite"><span class="pt">Laden…</span><span class="pb"><i></i></span><span class="pp">0%</span></div>
+        <canvas id="v3d" class="v3d" hidden></canvas>
+        <div id="v3ctl" class="v3ctl" hidden></div>
+        <svg id="plan" class="plan" viewBox="0 0 10000 8000" preserveAspectRatio="xMidYMid meet">
+   <defs>
+    <g id="s-wcd-1" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17A5 5 0 0 0 5 -17"/></g>
+    <g id="s-wcd-2" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5.5 -12H5.5M-10.0 -16.5A4.5 4.5 0 0 0 -1.0 -16.5M1.0 -16.5A4.5 4.5 0 0 0 10.0 -16.5"/></g>
+    <g id="s-wcd-2v" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-17M-5 -17A5 5 0 0 0 5 -17M-5 -22A5 5 0 0 0 5 -22"/></g>
+    <g id="s-wcd-2x" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M-5.5 0V-12M5.5 0V-12M-5.5 -12H5.5M-10.0 -16.5A4.5 4.5 0 0 0 -1.0 -16.5M1.0 -16.5A4.5 4.5 0 0 0 10.0 -16.5"/></g>
+    <g id="s-wcd-3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-9 -12H9M-13 -16A4 4 0 0 0 -5 -16M-4 -16A4 4 0 0 0 4 -16M5 -16A4 4 0 0 0 13 -16"/></g>
+    <g id="s-wcd-mk" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-17M-5 -17A5 5 0 0 0 5 -17M-5 -22A5 5 0 0 0 5 -22"/><rect x="-2.5" y="-8" width="5" height="4"/></g>
+    <g id="s-wcd-4" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-12 -12H12M-15.5 -15.5A3.5 3.5 0 0 0 -8.5 -15.5M-7.5 -15.5A3.5 3.5 0 0 0 -0.5 -15.5M0.5 -15.5A3.5 3.5 0 0 0 7.5 -15.5M8.5 -15.5A3.5 3.5 0 0 0 15.5 -15.5"/><rect x="-2.5" y="-8" width="5" height="4"/></g>
+    <g id="s-wcd-1-sw" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17A5 5 0 0 0 5 -17"/><path d="M-3 -3l6 -2.5M-3 -6l6 -2.5M-3 -9l6 -2.5"/></g>
+    <g id="s-wcd-2-sw" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5.5 -12H5.5M-10.0 -16.5A4.5 4.5 0 0 0 -1.0 -16.5M1.0 -16.5A4.5 4.5 0 0 0 10.0 -16.5"/><path d="M-3 -3l6 -2.5M-3 -6l6 -2.5M-3 -9l6 -2.5"/></g>
+    <g id="s-sch-1" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="-4" r="4"/><path d="M2.6 -7L8 -18l3.5 2"/></g>
+    <g id="s-sch-2" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="-4" r="4"/><path d="M2.6 -7L8 -18l3.5 2"/><path d="M-2.6 -7L-8 -18l-3.5 2"/></g>
+    <g id="s-wcd-sch" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M-6 0V-12M-11 -17A5 5 0 0 0 -1 -17"/><circle cx="5" cy="-4" r="4"/><path d="M7.6 -7L13 -18l3.5 2"/></g>
+    <g id="s-wcd-s" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17A5 5 0 0 0 5 -17"/><path d="M0 -6L7 -15l3.5 2"/></g>
+    <g id="s-lp-plafond" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="6"/><path d="M-4.2 -4.2L4.2 4.2M4.2 -4.2L-4.2 4.2"/></g>
+    <g id="s-lp-wand" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-6"/><circle cx="0" cy="-12" r="6"/><path d="M-4.2 -16.2L4.2 -7.8M4.2 -16.2L-4.2 -7.8"/></g>
+    <g id="s-rm" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="6.5"/><path d="M-3 2.5V-2.5H0.5A1.8 1.8 0 0 1 0.5 1H-3M0 1L2.8 3.5"/></g>
+    <g id="s-th" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-6"/><circle cx="0" cy="-12" r="6"/><text x="0" y="-9.6" font-size="7" text-anchor="middle" stroke="none" fill="currentColor" font-weight="700">T</text></g>
+    <g id="s-co2" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-6"/><rect x="-8" y="-17" width="16" height="11" rx="1.5"/><text x="0" y="-9.2" font-size="6" text-anchor="middle" stroke="none" fill="currentColor" font-weight="700">CO2</text></g>
+    <g id="s-wtw" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-6"/><rect x="-6" y="-18" width="12" height="12"/><text x="0" y="-9.5" font-size="7" text-anchor="middle" stroke="none" fill="currentColor" font-weight="700">V</text></g>
+    <g id="s-vf" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-6"/><rect x="-7" y="-18" width="14" height="12"/><text x="0" y="-9.8" font-size="6" text-anchor="middle" stroke="none" fill="currentColor" font-weight="700">VF</text></g>
+    <g id="s-bel" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-7"/><circle cx="0" cy="-11" r="4"/><circle cx="0" cy="-11" r="1.2" fill="currentColor"/></g>
+    <g id="s-data" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-6M-6 -6L0 -17L6 -6Z"/></g>
+    <g id="s-ll" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-6M-5 -6h10v-10h-10Z"/><text x="0" y="-8.6" font-size="5.6" text-anchor="middle" stroke="none" fill="currentColor" font-weight="700">LL</text></g>
+    <g id="s-bm" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="6.5"/><text x="0" y="2.4" font-size="6.5" text-anchor="middle" stroke="none" fill="currentColor" font-weight="700">BW</text></g>
+    <g id="s-vloerpot-1" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><rect x="-8" y="-17" width="16" height="16"/><path d="M0 -3V-9M-5 -14A5 5 0 0 0 5 -14"/></g>
+    <g id="s-vloerpot-2" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><rect x="-9" y="-17" width="18" height="16"/><path d="M0 -3V-9M-4 -9H4M-7.5 -12.5A3.5 3.5 0 0 0 -0.5 -12.5M0.5 -12.5A3.5 3.5 0 0 0 7.5 -12.5"/></g>
+    <g id="s-vloerpot-2d" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><rect x="-12" y="-17" width="24" height="16"/><path d="M-3 -3V-9M-7 -9H1M-10.5 -12.5A3.5 3.5 0 0 0 -3.5 -12.5M-2.5 -12.5A3.5 3.5 0 0 0 4.5 -12.5"/><path d="M5.5 -4H11L8.25 -10Z"/></g>
+    <g id="s-perilex" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17A5 5 0 0 0 5 -17"/><path d="M-3 -3l6 -2.5M-3 -6l6 -2.5M-3 -9l6 -2.5"/><circle cx="0" cy="-12" r="1.2" fill="currentColor"/></g>
+    <g id="s-sch-w" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="-4" r="4"/><path d="M2.6 -7L8 -18l3.5 2"/><path d="M-2.6 -1L-8 7l-3.5 -2M-9.2 2.6l3 2.2"/></g>
+    <g id="s-sch-k" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="-4" r="4"/><path d="M2.6 -7L8 -18l3.5 2"/><path d="M-2.6 -1L-8 7l-3.5 -2M-2.8 -6.8L2.8 -1.2M2.8 -6.8L-2.8 -1.2"/></g>
+    <g id="s-sch-t" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="-4" r="4"/><path d="M2.6 -7L8 -18l3.5 2"/><path d="M0 -8V-17M-2 -17H2"/></g>
+    <g id="s-sch-dim" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="-4" r="4"/><path d="M2.6 -7L8 -18l3.5 2"/><path d="M4 -11L10 -9M10 -9L8.2 -12.4"/></g>
+    <g id="s-lp-buiten" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-4"/><rect x="-7" y="-16" width="14" height="12"/><path d="M-7 -8H7M-7 -10H7"/></g>
+    <g id="s-lap" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17L5 -7M5 -17L-5 -7"/></g>
+    <g id="s-zonw" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17L5 -7M5 -17L-5 -7"/></g>
+    <g id="s-cai" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-8M-5 -8V-14M-5 -8H5M5 -8V-14"/></g>
+    <g id="s-aard" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-10M-5 -10H5M-3.2 -12.5H3.2M-1.4 -15H1.4"/><circle cx="0" cy="-3.5" r="1.6" fill="currentColor"/></g>
+    <g id="s-ev" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-5"/><rect x="-8" y="-17" width="16" height="12" rx="1.5"/><text x="0" y="-8.8" font-size="6.5" text-anchor="middle" stroke="none" fill="currentColor" font-weight="700">EV</text></g>
+    <g id="s-gk" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-6"/><circle cx="0" cy="-10" r="4"/></g>
+    <g id="s-gong" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-5M-6 -5A6 6 0 0 1 6 -5Z"/></g>
+    <g id="s-kook3f" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17A5 5 0 0 0 5 -17"/><path d="M-3 -3l6 -2.5M-3 -6l6 -2.5M-3 -9l6 -2.5"/><circle cx="0" cy="-12" r="1.2" fill="currentColor"/></g>
+    <g id="s-vloerpot-2c" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><rect x="-12" y="-17" width="24" height="16"/><path d="M-3 -3V-9M-7 -9H1M-10.5 -12.5A3.5 3.5 0 0 0 -3.5 -12.5M-2.5 -12.5A3.5 3.5 0 0 0 4.5 -12.5M5 -4V-9M5 -9H10M10 -9V-4"/></g>
+    <g id="s-vloerpot-2dc" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><rect x="-15" y="-17" width="30" height="16"/><path d="M-6 -3V-9M-10 -9H-2M-13.5 -12.5A3.5 3.5 0 0 0 -6.5 -12.5M-5.5 -12.5A3.5 3.5 0 0 0 1.5 -12.5"/><path d="M2 -4H7L4.5 -10Z"/><path d="M9 -4V-9M9 -9H13M13 -9V-4"/></g>
+    <g id="s-wcd-wd" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17A5 5 0 0 0 5 -17"/></g>
+    <g id="s-wcd-wm" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17A5 5 0 0 0 5 -17"/></g>
+    <g id="s-wcd-er" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17A5 5 0 0 0 5 -17"/></g>
+    <g id="s-wcd-ak" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17A5 5 0 0 0 5 -17"/></g>
+    <g id="s-wcd-kk" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17A5 5 0 0 0 5 -17"/></g>
+    <g id="s-wcd-mv" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17A5 5 0 0 0 5 -17"/></g>
+    <g id="s-wcd-vw" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17A5 5 0 0 0 5 -17"/></g>
+    <g id="s-wcd-combi" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17A5 5 0 0 0 5 -17"/></g>
+    <g id="s-wcd-oven" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17A5 5 0 0 0 5 -17"/></g>
+    <g id="s-wcd-q" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17A5 5 0 0 0 5 -17"/></g>
+    <g id="s-wcd-cd" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17A5 5 0 0 0 5 -17"/></g>
+    <g id="s-wcd-wp" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-12M-5 -17A5 5 0 0 0 5 -17"/><path d="M-3 -3l6 -2.5M-3 -6l6 -2.5M-3 -9l6 -2.5"/></g>
+    <g id="s-mv-in" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="6.5"/><path d="M0 -4V3.5M-2.6 1L0 3.8L2.6 1"/></g>
+    <g id="s-mv-out" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="6.5"/><path d="M0 4V-3.5M-2.6 -1L0 -3.8L2.6 -1"/></g>
+    <pattern id="pat-beton" patternUnits="userSpaceOnUse" width="60" height="60"><rect width="60" height="60" fill="#3a4047"/></pattern>
+    <pattern id="pat-beton-ui" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="scale(.1)"><rect width="60" height="60" fill="#3a4047"/></pattern>
+    <pattern id="pat-cellenbeton" patternUnits="userSpaceOnUse" width="60" height="60"><rect width="60" height="60" fill="#e8edf2"/><path d="M0 60L60 0" stroke="#59616a" stroke-width="5"/></pattern>
+    <pattern id="pat-cellenbeton-ui" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="scale(.1)"><rect width="60" height="60" fill="#e8edf2"/><path d="M0 60L60 0" stroke="#59616a" stroke-width="5"/></pattern>
+    <pattern id="pat-kzs" patternUnits="userSpaceOnUse" width="60" height="60"><rect width="60" height="60" fill="#ffffff"/><path d="M0 60L60 0M0 0L60 60" stroke="#59616a" stroke-width="5"/></pattern>
+    <pattern id="pat-kzs-ui" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="scale(.1)"><rect width="60" height="60" fill="#ffffff"/><path d="M0 60L60 0M0 0L60 60" stroke="#59616a" stroke-width="5"/></pattern>
+    <pattern id="pat-metsel" patternUnits="userSpaceOnUse" width="60" height="60"><rect width="60" height="60" fill="#f2d6cb"/><path d="M0 60L60 0" stroke="#a5482f" stroke-width="7"/></pattern>
+    <pattern id="pat-metsel-ui" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="scale(.1)"><rect width="60" height="60" fill="#f2d6cb"/><path d="M0 60L60 0" stroke="#a5482f" stroke-width="7"/></pattern>
+    <pattern id="pat-gipsblok" patternUnits="userSpaceOnUse" width="60" height="60"><rect width="60" height="60" fill="#fbfbfb"/><circle cx="15" cy="15" r="6" fill="#59616a"/><circle cx="45" cy="45" r="6" fill="#59616a"/></pattern>
+    <pattern id="pat-gipsblok-ui" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="scale(.1)"><rect width="60" height="60" fill="#fbfbfb"/><circle cx="15" cy="15" r="6" fill="#59616a"/><circle cx="45" cy="45" r="6" fill="#59616a"/></pattern>
+    <pattern id="pat-metalstud" patternUnits="userSpaceOnUse" width="60" height="60"><rect width="60" height="60" fill="#eaf2fb"/><path d="M0 30H60" stroke="#3d6fa8" stroke-width="5"/></pattern>
+    <pattern id="pat-metalstud-ui" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="scale(.1)"><rect width="60" height="60" fill="#eaf2fb"/><path d="M0 30H60" stroke="#3d6fa8" stroke-width="5"/></pattern>
+    <pattern id="pat-hsb" patternUnits="userSpaceOnUse" width="60" height="60"><rect width="60" height="60" fill="#f5e6c8"/><path d="M0 0L60 60" stroke="#94692c" stroke-width="5"/></pattern>
+    <pattern id="pat-hsb-ui" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="scale(.1)"><rect width="60" height="60" fill="#f5e6c8"/><path d="M0 0L60 60" stroke="#94692c" stroke-width="5"/></pattern>
+    <pattern id="pat-isolatie" patternUnits="userSpaceOnUse" width="60" height="60"><rect width="60" height="60" fill="#fff6c2"/><path d="M0 30Q15 10 30 30T60 30" fill="none" stroke="#b99400" stroke-width="5"/></pattern>
+    <pattern id="pat-isolatie-ui" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="scale(.1)"><rect width="60" height="60" fill="#fff6c2"/><path d="M0 30Q15 10 30 30T60 30" fill="none" stroke="#b99400" stroke-width="5"/></pattern>
+    <pattern id="pat-afwerking" patternUnits="userSpaceOnUse" width="60" height="60"><rect width="60" height="60" fill="#c5cbd2"/></pattern>
+    <pattern id="pat-afwerking-ui" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="scale(.1)"><rect width="60" height="60" fill="#c5cbd2"/></pattern>
+    <pattern id="pat-overig" patternUnits="userSpaceOnUse" width="60" height="60"><rect width="60" height="60" fill="#8a9199"/></pattern>
+    <pattern id="pat-overig-ui" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="scale(.1)"><rect width="60" height="60" fill="#8a9199"/></pattern>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker>
+   </defs>
+          <g id="lyr-under"></g><g id="lyr-static"></g><g id="lyr-items"></g>
+        </svg>
+        <div class="vctl" role="group" aria-label="Zoomen"><button id="zin" type="button" title="Inzoomen" aria-label="Inzoomen">+</button><button id="zout" type="button" title="Uitzoomen" aria-label="Uitzoomen">−</button><button id="zfit" type="button" title="Passend maken" aria-label="Passend maken">⤢</button><button id="zwin" type="button" title="Zoomvenster: sleep een rechthoek om in te zoomen (Esc = stoppen)" aria-label="Zoomvenster" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="7" stroke-dasharray="2 1.5"/><circle cx="10" cy="10" r="3"/><path d="M12.2 12.2L15 15" stroke-linecap="round"/></svg></button></div>
+        <div id="matleg" class="matleg" hidden></div>
+        <div id="statleg" class="statleg" hidden><span><i style="background:#1e8a3e"></i>Bestaand, blijft</span><span><i style="background:#c8158a"></i>Nieuw</span><span><i style="background:#d91c1c"></i>Vervalt</span></div>
+        <div id="alignbar" class="kidbar roombar" hidden><span class="alax"><span>Verschuiven:</span><button type="button" data-alax="f">Vrij (F)</button><button type="button" data-alax="h">Alleen horizontaal (H)</button><button type="button" data-alax="v">Alleen verticaal (V)</button></span><button type="button" id="al-done" class="primary" hidden>Klaar: alleen verschuiven (Enter)</button></div>
+        <div id="roombar" class="kidbar roombar" hidden><span>Ruimte aanwijzen</span><input id="rb-bnr" type="text" placeholder="Bouwnummer" maxlength="12" aria-label="Bouwnummer"><input id="rb-name" type="text" list="roomnames" placeholder="Ruimtenaam" maxlength="40" aria-label="Ruimtenaam"><button id="rb-draw" type="button" aria-pressed="false" title="Ruimte tekenen door de hoekpunten aan te klikken">Tekenen</button><button id="rb-stop" type="button">Klaar</button></div>
+        <datalist id="roomnames"><option value="Woonkamer"></option><option value="Keuken"></option><option value="Woonkamer/Keuken"></option><option value="Slaapkamer 1"></option><option value="Slaapkamer 2"></option><option value="Slaapkamer 3"></option><option value="Slaapkamer 4"></option><option value="Badkamer"></option><option value="Toilet"></option><option value="Hal"></option><option value="Entree"></option><option value="Gang"></option><option value="Overloop"></option><option value="Berging"></option><option value="Meterkast"></option><option value="Techniek"></option><option value="Berging/Techniek"></option><option value="Wasruimte"></option><option value="Bijkeuken"></option><option value="Werkkamer"></option><option value="Zolder"></option><option value="Trapkast"></option><option value="Buitenberging"></option><option value="Balkon"></option><option value="Loggia"></option></datalist>
+        <div id="kidbar" class="kidbar" hidden><span id="kidtxt"></span><button id="kidstop" type="button">Klaar</button></div>
+        <div id="empty" class="empty"><div>
+          <h1>Sleep de IFC-modellen hierheen</h1>
+          <p>Laad het bouwkundig model (wanden, ruimtes met bouwnummer) en het E-model (wandcontactdozen, schakelaars) samen. Alles blijft in deze browser; er wordt niets geüpload.</p>
+          <div class="row"><label class="btn primary"><input class="vh" type="file" accept=".ifc" multiple onchange="(function(i){const t=document.getElementById('ifc-in');const d=new DataTransfer();for(const f of i.files)d.items.add(f);t.files=d.files;t.dispatchEvent(new Event('change'));i.value='';})(this)">IFC-bestanden kiezen</label></div>
+          <div id="cache"></div>
+        </div></div>
+        <div id="toast" role="status" hidden></div>
+      </div>
+      <div class="status"><span id="hint" class="hint" hidden></span><span class="stxt" id="stxt">Klik op een elektrapunt, optie of wand. Slepen = schuiven, scrollen = zoomen.</span><span class="note" id="snote"></span></div>
+    </div>
+
+    <aside class="side t-opties" id="side">
+      <div class="tabs" role="tablist">
+        <button type="button" class="on" data-tabb="opties" role="tab">Opties</button>
+        <button type="button" data-tabb="lijst" role="tab">Optielijst<span class="cnt" id="tabcnt"></span></button>
+        <button type="button" data-tabb="project" role="tab">Project</button>
+      </div>
+      <section data-tab="opties"><h2>Woning</h2>
+        <div class="fields"><label>Bouwnummer<select id="bnr"></select></label><label>Verdieping<select id="storey"></select></label></div>
+        <div id="woninghint"></div>
+      </section>
+      <section data-tab="opties"><h2>Selectie</h2><div id="selpanel"></div></section>
+      <section data-tab="opties"><h2>Elektra</h2><div id="palette"></div></section>
+      <section data-tab="opties"><h2>Bouwkundig</h2><div id="palette-b"></div></section>
+      <section data-tab="lijst"><div id="optlist"></div></section>
+      <section data-tab="project"><h2>Optielijst</h2><div id="lijst"></div></section>
+      <section data-tab="project"><h2>Ruimtes en bouwnummers</h2><div id="rooms"></div></section>
+      <section data-tab="project"><h2>Modellen</h2><div id="models"></div></section>
+      <section data-tab="project"><h2>Onderleggers</h2><div id="ullist"></div></section>
+      <section data-tab="project"><h2>Instellingen</h2><div id="settings"></div></section>
+    </aside>
+  </div>
+</div>
+
+<div class="dlg" id="dlg" hidden><div class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="acts" id="dlgA"></div></div></div>
+<div class="dlg" id="uitslag" hidden><div class="dlgbox ubox" role="dialog" aria-modal="true" aria-labelledby="uT">
+  <div class="uhead"><h3 id="uT">Wanduitslag</h3><span class="hsp"></span><button type="button" id="uPop" title="Wanduitslag in een los venster openen, bijv. op een tweede scherm">⧉ Los venster</button><button type="button" id="uDraw" aria-pressed="false" title="Sleep in het aanzicht een rechthoek voor het achterhout">Achterhout tekenen</button><button type="button" id="uAdd" title="Voeg 600×400 achterhout toe op 1200 mm; pas de maten daarna aan">+ 600×400</button><button type="button" id="uExp">Exporteren (SVG)</button><button type="button" id="uClose" class="primary">Sluiten</button></div>
+  <p class="muted" id="uInfo"></p>
+  <svg id="usvg" class="usvg" preserveAspectRatio="xMidYMid meet"></svg>
+  <div id="uLeg" class="uleg"></div>
+  <div id="uEdit"></div>
+  <div id="uList"></div>
+</div></div>
+<div class="dlg" id="help" hidden><div class="dlgbox helpbox" role="dialog" aria-modal="true" aria-labelledby="helpT">
+  <h3 id="helpT">Handleiding Kopersopties elektra <span class="muted" style="font-weight:400">v1.34.1</span></h3>
+  <h4>Aan de slag</h4>
+  <ol>
+    <li><b>IFC's laden</b>: het bouwkundig model en het E-model samen (IFC2x3 of IFC4). De tool herkent zelf welk model de elektrapunten levert. Hetzelfde bestand opnieuw laden vervangt het oude.</li>
+    <li><b>Optielijst</b> (tab Project): importeer de Excel-optielijst van het project. Heeft het bestand meer bladen met opties, dan kies je het blad. Codes als AC102 en een kolom Totaal of Verkoopprijs worden herkend. Staat dezelfde optie er meerdere keren in met eigen codes (1e, 2e, 3e extra wcd in de slaapkamer), dan is het één knop en krijgt elke plaatsing de eerstvolgende vrije code. Herkend worden o.a. extra wcd's, lichtpunten (plafond, wand, buitengevel, met of zonder schakelaar), loze leidingen, ruimtethermostaat, verplaatsen, bedraden loze leiding (knop bij een data-/loze-leidingpunt) en CO2-bediening (knop bij de ventilatiebediening). Bouwkundige en installatie-opties zonder plek in de tekening worden overgeslagen. Zonder lijst werk je met een voorbeeldset zonder nummers en prijzen.</li>
+    <li><b>Woning kiezen</b>: kies bouwnummer en verdieping; de tekening zoomt in op die woning. Zijn er geen ruimtes in het model, gebruik dan "Ruimtes aanwijzen".</li>
+    <li><b>Opties vastleggen</b>: klik op een elektrapunt voor verplaatsen, hoogte, enkel → dubbel of vervalt, of kies links een nieuw punt en klik op een wand. Wanden tekenen en (deels) verwijderen staan onder Bouwkundig.</li>
+    <li><b>Bewaren</b>: de app onthoudt niets tussen sessies. Bewaar je werk met <b>Project › Opslaan</b> en zet het terug met <b>Project › Openen</b>.</li>
+  </ol>
+  <h4>Elektrapunten</h4>
+  <ul>
+    <li><b>Hoogte</b>: selecteer een punt en vul de hoogte in mm in; dat wordt een optie hoogte wijzigen. De oorspronkelijke hoogte terugzetten haalt de optie weer weg.</li>
+    <li><b>Gestapelde punten</b> (zelfde plek, andere hoogte): het onderste staat tegen de wand, de hogere haaks ervoor.</li>
+    <li><b>Andere kant van de wand</b>: zit daar op dezelfde plek al een inbouwdoos, dan krijg je een melding en gaat de wijziging niet door.</li>
+    <li><b>Brandwerende wand</b>: een nieuw punt krijgt automatisch een brandwerende inbouwdoos.</li>
+    <li><b>Moeder-kind</b>: kies bij een optie "+ Kind-optie toevoegen" en klik daarna de onderdelen (bijv. een vervallen wand die bij het samenvoegen van kamers hoort).</li>
+  </ul>
+  <h4>Wanden en wanduitslag</h4>
+  <ul>
+    <li>Klik op een wand voor lengte, dikte en hoogte (mm), <b>Wanduitslag</b>, <b>Wand deels verwijderen</b> of <b>Hele wand verwijderen</b>.</li>
+    <li>Bij een verwijderde wand vul je <b>Nieuwe naam samengevoegde ruimte</b> in (bijv. Slaapkamer 1+2); de tekening en de opties in die ruimte krijgen die naam.</li>
+    <li>Plaatsen en verplaatsen klikt vast op het wandvlak aan de kant van de ruimte waar je klikt, ook bij een gevel met binnen- en buitenblad.</li>
+    <li>De wanduitslag toont de kant van het gekozen bouwnummer (knop <b>Andere zijde</b> voor de buren) en alleen het stuk tussen de aansluitende binnenwanden, met maatvoering vanaf die wanden.</li>
+    <li>In de wanduitslag sleep je een wcd of schakelaar naar een andere plek of hoogte, of vul je <b>Van links</b> en <b>Hoogte</b> in. <b>Achterhout tekenen</b> (alleen bij metalstud- en HSB-wanden).</li>
+    <li>Een inbouwdoos moet helemaal in één wand zitten: niet in of tegen een deuropening (minimaal 30 mm vrij van het kozijn) en niet over de naad tussen wanden van verschillend materiaal (grijze streeplijn; bij hetzelfde materiaal mag het wel). Bij verslepen schuift de doos vanzelf naar een goede plek; dozen in het model die dit niet halen worden rood omkaderd.</li>
+    <li>Deuren tonen hun draaicirkel in de plattegrond. In de wanduitslag staat het draairichtingssymbool van deuren en ramen (draai, kiep, draai-kiep; de punt wijst naar de scharnieren, gestreept = draait van je af). Het keukenblok staat gestippeld in plattegrond en wanduitslag.</li>
+    <li><b>Draairichting deur wijzigen:</b> klik op de draaicirkel van een deur en kies <b>Scharnierkant omdraaien</b> en/of <b>Andere kant op draaien</b>. Het symbool klapt om. Schakelaars naast de deur blijven standaard staan. Vink <b>Ook schakelaar(s) verplaatsen</b> aan om ze (en wat op dezelfde plek zit) naar de krukzijde te verplaatsen, op een plek waar de doos helemaal in de wand past; dat wordt een aparte optie verplaatsen met eigen prijs.</li>
+    <li>Een geselecteerd element licht op met een oranje gloed en een pulserende ring.</li>
+    <li>Onder de wanduitslag staat een <b>legenda</b> met de componenten op die wand: aantal, bestaand of kopersoptie, en hoogtes. De legenda gaat mee in <b>Exporteren (SVG)</b>.</li>
+    <li><b>⧉ Los venster</b> zet de wanduitslag in een eigen venster, bijvoorbeeld op een tweede scherm.</li>
+  </ul>
+  <h4>Ruimtes en bouwnummers</h4>
+  <ul>
+    <li><b>Ruimtes aanwijzen</b>: vul bouwnummer en naam in en klik midden in een kamer. Bij het bewegen zie je de gevonden ruimtegrens met m²; deuropeningen worden gedicht, het deursymbool telt niet mee. <b>Tekenen</b> voor een eigen omtrek.</li>
+    <li><b>3D</b>: 3D-weergave met de bouwnummer-box (aan/uit), wanden met sparingen, kozijnen (kozijnhout, glas, deuren), gevelelementen (waterslagen, strips, rekwerk, hekwerken), vloeren, elektrapunten en opties; alles apart aan/uit te zetten. Slepen = draaien, Shift of rechts slepen = schuiven, scrollen = zoomen.</li>
+  </ul>
+  <h4>Onderlegger (PDF of DXF)</h4>
+  <ul>
+    <li><b>Onderlegger laden</b> legt de tekening onder de gekozen bouwlaag. <b>Uitlijnen › Automatisch op deze bouwlaag</b> zoekt schaal (uit de PDF-tekst), draaiing en plek zelf; <b>Met 2 punten</b> doe je het met de hand.</li>
+    <li><b>Uitlijnen › Verschuiven met 1 punt</b>: klik een punt op de PDF en hetzelfde punt in het model; schaal en rotatie blijven. Druk <b>H</b> voor alleen horizontaal, <b>V</b> voor alleen verticaal, <b>F</b> voor vrij (ook als knoppen onder de tekening). In de 2-puntsmethode kun je na punt A op <b>Enter</b> drukken om alleen te verschuiven. Fijn bijstellen: pijltjestoetsen (1 mm, Shift 10 mm, Ctrl 100 mm) als er niets geselecteerd is.</li>
+    <li><b>Uitlijnmonitor</b> (bij de onderlegger): legt elke wijziging van ligging, schaal en rotatie vast met de oorzaak; <b>Log downloaden</b> geeft een tekstbestand.</li>
+    <li><b>Exporteren › Opties als PDF op de verkooptekening</b>: per bouwlaag de originele verkooptekening met de gekozen opties en een kader met de optiestaat.</li>
+    <li><b>Vlak-optie</b> (Soort "vlak" in de optielijst, bijv. sanitair via de showroom): teken een polylijn in badkamer of toilet (Enter = sluiten) en vul de verwijzing naar de offerte in.</li>
+    <li>Met de <b>punaise</b> pin je een onderlegger vast zodat de ligging niet per ongeluk verandert.</li>
+    <li>De ligging (per pagina) gaat mee in Project opslaan; laad de onderlegger met dezelfde bestandsnaam opnieuw en hij komt terug op zijn plek.</li>
+    <li>Boven een onderlegger zijn de ruimtes doorzichtig, zodat de tekening zichtbaar blijft.</li>
+    <li><b>Deur verwijderen</b>: klik op een deur; in het selectiepaneel staat <b>Deur verwijderen</b> (deur en kozijn vervallen, rood). Daarna kies je of het deurgat open blijft of <b>gevuld</b> wordt (wand doorzetten, in het materiaal van een nieuwe wand). Ontbreekt die optie in de lijst, dan maak je hem daar direct aan.</li>
+  <li><b>Nieuwe optie</b> (onderaan de Elektra-knoppen of bij Project → Optielijst): een optie aanmaken die niet in de optielijst staat, met code, omschrijving, prijs, fase en soort (nieuw elektrapunt met symbool, vlak met offerte, bestaand punt wijzigen, deur verwijderen of deurgat vullen). Eigen opties worden in het projectbestand bewaard en zijn daar te wijzigen of te verwijderen.</li>
+  </ul>
+  <h4>Tekenen en zoomen</h4>
+  <ul>
+    <li><b>Snappunten</b> (magneet): eindpunt, midden, kruising, invoegpunt, op lijn en loodrecht, ook op de PDF. <b>F3</b> zet snappen aan of uit, <b>Shift</b> = vrij klikken.</li>
+    <li><b>Zoomen</b>: scrollen, de knoppen + / − / passend, en het <b>zoomvenster</b> eronder (rechthoek slepen = daarop inzoomen).</li>
+  </ul>
+  <h4>Exporteren</h4>
+  <ul>
+    <li><b>Optielijst (CSV)</b> voor Excel en <b>optietekening (SVG)</b> van het huidige beeld.</li>
+    <li><b>Opties als IFC2x3</b>, per woning, per bouwlaag of alle wijzigingen in één bestand: nieuw en gewijzigd in magenta, vervallen in rood (ook verplaatste punten, extra en verwijderde wanden, achterhout en gewijzigde draairichting van deuren), met eigenschappenset BIM_Kopersoptie en een 3D-box per bouwnummer (IfcSpace/IfcZone). De bestanden komen in een zip.</li>
+  </ul>
+  <h4>Sneltoetsen</h4>
+  <ul>
+    <li><b>Esc</b> stopt plaatsen of uitlijnen · <b>Ctrl+Z</b> maakt de laatste wijziging ongedaan · <b>Delete</b> verwijdert de geselecteerde optie · <b>F3</b> snappen aan/uit · <b>Shift</b> vrij klikken.</li>
+  </ul>
+  <h4>Kleuren</h4>
+  <ul>
+    <li><span style="color:#1e8a3e;font-weight:600">groen</span> bestaand, blijft · <span style="color:#c8158a;font-weight:600">magenta</span> nieuw of gewijzigd · <span style="color:#d91c1c;font-weight:600">rood</span> vervalt.</li>
+  </ul>
+  <details class="whatsnew"><summary><h4 style="display:inline">Wat is er nieuw · v1.34.1</h4></summary>
+  <ul><li><b>v1.34.1</b> <span class="muted">14 december 2026</span> — Overgezet naar de repo IFC-Positioneren (apps/kopersopties); systeemlettertypen in plaats van Google Fonts, dus geen netwerkverkeer meer bij het openen</li><li><b>v1.34.0</b> <span class="muted">14 december 2026</span> — Deur verwijderen bij een geselecteerde deur (deur en kozijn vervallen), met de keuze om het deurgat te vullen; beide ook als nieuwe optie aan te maken. 3D: kozijnen en deuren met hun echte vorm en hoogte (kozijn, deurblad, bovenlicht) in plaats van een blok; afdekramen en MV-regelingen tellen niet meer als kozijn</li><li><b>v1.33.0</b> <span class="muted">14 december 2026</span> — Nieuwe optie aanmaken die niet in de optielijst staat: code, omschrijving, prijs, fase en soort (nieuw elektrapunt met symbool, vlak met offerte of punt wijzigen); te wijzigen en te verwijderen bij Project → Optielijst en bewaard in het projectbestand</li><li><b>v1.32.0</b> <span class="muted">14 december 2026</span> — 3D: kozijnen (kozijnhout, glas en deuren) en gevelelementen (waterslagen, strips, rekwerk, hekwerken) uit het bouwkundig model zichtbaar, wanden met sparingen op de plek van de kozijnen; beide apart aan/uit</li><li><b>v1.31.4</b> <span class="muted">14 december 2026</span> — Knop Meten verwijderd uit de werkbalk (was alleen een hulpmiddel bij het uitlijnen)</li><li><b>v1.31.3</b> <span class="muted">14 december 2026</span> — Lange teksten op de knoppen in het selectiepaneel lopen nu terug over meerdere regels in plaats van af te breken</li><li><b>v1.31.2</b> <span class="muted">14 december 2026</span> — Brandwerende inbouwdoos alleen in metalstud- en HSB-wanden: niet meer automatisch of handmatig in prefab beton, kalkzandsteen, cellenbeton e.d.; bestaande keuzes in zo&#x27;n wand worden niet meegeteld en gemeld</li><li><b>v1.31.1</b> <span class="muted">14 december 2026</span> — Maatvoering van een nieuw of verplaatst punt loopt tot het eerste kozijn of de eerste wand, niet meer door een deuropening heen naar de volgende ruimte</li><li><b>v1.31.0</b> <span class="muted">12 december 2026</span> — Automatisch uitlijnen nauwkeuriger: schaal vast op de tekenschaal (bv. 1:50) en rotatie op een veelvoud van 90° als het resultaat daar vlakbij ligt, daarna de ligging zuiver gepast op evenwijdige wandlijnen (bij de verkooptekeningen C003 en C004 nu op de millimeter). MV-ventielen uit het MV-model zichtbaar (toevoer en afvoer, aan/uit bij de weergave-instellingen). PDF laden gebruikt minder geheugen. Uitlijnlog: duidelijkere omschrijving van de actie</li><li><b>v1.30.1</b> <span class="muted">12 december 2026</span> — Uitlijnlog downloaden staat nu ook in het menu Uitlijnen</li><li><b>v1.30.0</b> <span class="muted">12 december 2026</span> — Uitlijnen: &#x27;Verschuiven met 1 punt&#x27; (schaal en rotatie blijven), richting vastzetten (alleen horizontaal H of verticaal V), in de 2-puntsmethode na punt A &#x27;Klaar: alleen verschuiven&#x27; (Enter), en fijn bijstellen met pijltjestoetsen (1 mm, Shift 10, Ctrl 100). Optielijst: nieuwe soorten &#x27;wijzigen&#x27; (bijv. dimmer of kruisschakelaar i.p.v. schakelaar, knop bij het bestaande punt), &#x27;bedraden&#x27; met doelsymbool, &#x27;vlak&#x27; (polylijn tekenen in bijv. badkamer en toilet met verwijzing naar de offerte), kolommen Fase, Hoogte en Toepassen op, verplaatsoptie per soort punt (wand, plafondlichtpunt, rookmelder). 27 nieuwe symbolen naar het renvooi elektra: wissel-, kruis- en trekschakelaar, dimmer, buitenlichtpunt met armatuur, CAI, centraal aardpunt, zonwering, laadpaal, grondkabel, schel, kookaansluiting 3-fase, vloerpotten met CAI, en wcd&#x27;s met toepassing (WD, WM, ER, AK, KK, MV, VW, Combi, oven, Q, CD, WP)</li><li><b>v1.29.0</b> <span class="muted">12 december 2026</span> — Exporteren → Opties als PDF op de verkooptekening: per bouwlaag de originele pagina (vector) met daarop de gekozen opties in de symbolen van de tool en een kader met de optiestaat (code, omschrijving, ruimte, aantal, bedrag, totaal, handtekening); één woning of alle woningen; zonder onderlegger een plattegrond uit het model. Uitlijnmonitor bij de onderlegger: elke wijziging van ligging, schaal of rotatie wordt vastgelegd met oorzaak en verschil, te downloaden als tekstbestand. Twee sluitingsdatums (ruwbouw en afbouw) in plaats van één: opties na de sluitingsdatum van hun fase krijgen de toeslagregel uit de optielijst (elektra en bouwkundig apart); de fase komt uit de optielijst (kolom Fase of kopje Ruwbouw/Afbouw), anders ruwbouw</li><li><b>v1.28.0</b> <span class="muted">12 december 2026</span> — IFC-export: keuze &#x27;Alle wijzigingen&#x27; (alle woningen en bouwlagen in één bestand); ook gewijzigde draairichting van deuren (oude en nieuwe draaicirkel) en de nieuwe elementen (lichtpunten, loze leidingen, thermostaat) gaan mee. Projectnamen uit de app verwijderd</li><li><b>v1.27.7</b> <span class="muted">12 december 2026</span> — Wandvlakken worden per stuk gecontroleerd: een lange (beton)wand verdwijnt niet meer als vlak als er halverwege een tussenwand op aansluit. Daardoor kun je ook op betonwanden uit het constructiemodel elektra plaatsen en verplaatsen en werkt de wanduitslag daar</li><li><b>v1.27.6</b> <span class="muted">12 december 2026</span> — Bij een geselecteerd elektrapunt, wand of deur staat uit welk IFC-model het komt</li><li><b>v1.27.5</b> <span class="muted">12 december 2026</span> — Plaatsen en verplaatsen: klik je op de wand zelf, dan komt het punt aan de kant in de woning (buiten-wcd&#x27;s en buitenlichtpunten juist aan de buitenkant). Constructiemodellen: prefab betonwanden die als proxy of onderdeel zijn gemodelleerd tellen mee als wand, zodat je er elektra op kunt plaatsen en verplaatsen</li><li><b>v1.27.4</b> <span class="muted">12 december 2026</span> — Oude plek van een verplaatst of vervallen elektrapunt (ook schakelaars) is nu rood gestreept in de plattegrond</li><li><b>v1.27.3</b> <span class="muted">12 december 2026</span> — Geselecteerde deur (en deuroptie) licht op. Bij scharnierkant omdraaien gaan alleen de schakelaars mee aan de kant waar de deur naartoe draait, niet die aan de kant waar je vandaan komt</li><li><b>v1.27.2</b> <span class="muted">12 december 2026</span> — Geselecteerd element licht op in de plattegrond: oranje gloed met een pulserende ring (ook bij opties, schakelaar, wanden en wandopties). Draairichting deur: schakelaars naast de deur gaan niet meer standaard mee; aanvinken maakt er een aparte optie verplaatsen van (met eigen prijs)</li><li><b>v1.27.1</b> <span class="muted">9 december 2026</span> — Verplaatsen/plaatsen klikt vast op het wandvlak aan de kant van de ruimte waar je klikt (binnenblad), niet meer op de spouw- of buitenkant van de gevel. Bij Wand verwijderen kun je een nieuwe naam geven aan de samengevoegde ruimte; tekening en opties in die ruimte nemen de naam over</li><li><b>v1.27.0</b> <span class="muted">9 december 2026</span> — Optielijst: codes als AC102 herkend, kolom Totaal als prijs, keuze van het blad bij meer bladen; dezelfde optie met meerdere codes (1e/2e/3e) wordt één knop die de eerstvolgende vrije code per bouwnummer gebruikt; nieuwe opties: extra lichtpunt (plafond, wand, buitengevel; met of zonder nieuwe schakelaar), loze leiding (ook zonwering), ruimtethermostaat, bedraden loze leiding (CAI/data) en CO2-gestuurde bediening; waarschuwing als een optie voor een andere ruimte is</li><li><b>v1.26.0</b> <span class="muted">9 december 2026</span> — Draairichting van deuren en ramen: draaicirkel van deuren in de plattegrond, symbool in de wanduitslag (draai, kiep, draai-kiep; gestreept = draait van je af). Keukenblok gestippeld in plattegrond en wanduitslag. Nieuwe optie &#x27;Draairichting deur wijzigen&#x27; (scharnierkant en/of draairichting omklappen), met de schakelaar(s) naast de deur automatisch meeverplaatst en inbegrepen in de optie</li><li><b>v1.25.1</b> <span class="muted">9 december 2026</span> — Wandnaad telt alleen nog tussen wanden van verschillend materiaal; een doos over de naad van twee wanden van hetzelfde materiaal is toegestaan</li><li><b>v1.25.0</b> <span class="muted">9 december 2026</span> — Wanduitslag: legenda met de componenten op deze wand (aantal, bestaand/kopersoptie/vervalt, hoogtes), plus deur, raam, achterhout en wandnaad; ook in de SVG-export</li><li><b>v1.24.1</b> <span class="muted">9 december 2026</span> — Achterhout wordt alleen aangeboden bij metalstud- en houtskeletwanden (HSB); bij andere wanden zijn de knoppen voor achterhout weg</li><li><b>v1.24.0</b> <span class="muted">9 december 2026</span> — Inbouwdozen moeten helemaal in de wand zitten: niet in een deuropening of op de aansluiting kozijn/wand (min. 30 mm vrij) en niet over het eind van het wandvlak. Slepen in de wanduitslag schuift de doos naast de deur; plaatsen in de plattegrond op zo&#x27;n plek geeft een melding. Dozen in het model die dit niet halen worden in de wanduitslag rood omkaderd en bij selectie gemeld</li><li><b>v1.23.4</b> <span class="muted">9 december 2026</span> — Wanduitslag: deur alleen als de sparing echt in deze wand zit (niet het opengedraaide deurblad van een haakse wand); geen lege deurstreep meer aan het eind van een wandstuk</li><li><b>v1.23.3</b> <span class="muted">9 december 2026</span> — Wanduitslag: deur van een haaks aansluitende wand werd ten onrechte in de uitslag getekend; schakelaar in aanzicht als wip (serie: twee wippen)</li><li><b>v1.23.2</b> <span class="muted">9 december 2026</span> — Dubbele wipschakelaar (serie) = schakelaarsymbool met gespiegelde tweede arm, schakelletters bij elke arm</li><li><b>v1.23</b> <span class="muted">9 december 2026</span> — PDF laden sneller: tekening na ca. 2 s zichtbaar, bouwnummers zoeken op de achtergrond, sneller automatisch uitlijnen; laadtijden per stap zichtbaar bij de onderlegger</li><li><b>v1.22</b> <span class="muted">9 december 2026</span> — Ruimtethermostaat, CO2-sensor, bediening ventilatie (WTW), videofoon, beldrukker, data-aansluiting en bewegingsmelder zichtbaar (aan/uit bij Bouwkundig); vloeren in 3D (aan/uit) en pannen in 3D verbeterd (Shift/Ctrl, rechter- of middelste muisknop, knop Pannen)</li><li><b>v1.21</b> <span class="muted">8 december 2026</span> — Schakelletters bij lichtpunten en schakelaars (uit schakelcode / Switch ID in het IFC), aan/uit bij Bouwkundig; pannen in 3D verbeterd (Shift/Ctrl, rechter- of middelste muisknop, knop Pannen)</li><li><b>v1.20</b> <span class="muted">8 december 2026</span> — Lichtpunten op de wand en in het plafond en rookmelders in het plafond zichtbaar (NEN 5152-symbolen), aan/uit te zetten bij Bouwkundig</li><li><b>v1.19</b> <span class="muted">8 december 2026</span> — PDF koppelen aan bouwnummer: bij een ander bouwnummer wisselt de onderlegger mee (pagina per bouwnummer of één PDF per woning), herkend uit de PDF-tekst of met de hand gekoppeld; voortgangsbalk bij het laden van een PDF; minder geheugengebruik (kleinere pagina-afbeelding, canvas direct vrijgegeven, minder vectorpunten bewaard); positie (X/Y in mm) en rotatie van een onderlegger exact in te vullen, ook als hij vastgepind is; wanduitslag toont alleen de elementen aan de kant van de gekozen ruimte; opslaan met een Opslaan als-venster (verkenner) waar de browser dat toestaat</li><li><b>v1.18.1</b> <span class="muted">8 december 2026</span> — Help bijgewerkt met alle functies, sneltoetsen en kleuren</li><li><b>v1.18</b> <span class="muted">8 december 2026</span> — Wanduitslag: elementen aanklikken, verslepen of via van-links/hoogte aanpassen (wordt optie verplaatsen); wanduitslag in een los venster voor een tweede scherm</li><li><b>v1.17</b> <span class="muted">8 december 2026</span> — Controle bij plaatsen, verplaatsen en hoogte wijzigen: zit er aan de andere kant van de wand al een inbouwdoos op die plek, dan volgt een melding en gaat de wijziging niet door</li><li><b>v1.16</b> <span class="muted">8 december 2026</span> — Wanduitslag van de kant van het gekozen bouwnummer (met knop Andere zijde) en alleen het stuk tussen de aansluitende binnenwanden; gestapelde elektrapunten (zelfde plek, andere hoogte) naast elkaar haaks op de wand; hoogte van een geselecteerd elektrapunt direct aan te passen (in mm)</li><li><b>v1.15</b> <span class="muted">8 december 2026</span> — IFC4 laden: ook IfcIndexedPolyCurve, driehoeksnetten (IfcTriangulatedFaceSet/IfcPolygonalFaceSet), IfcAdvancedBrep en IfcOutlet; niet-rechthoekige wanden krijgen hun echte omtrek</li><li><b>v1.14.1</b> <span class="muted">8 december 2026</span> — Herkenning verbeterd: &#x27;2v&#x27;, &#x27;2 voudig&#x27;, &#x27;tweevoudig&#x27; enz. worden als dubbele wcd herkend (ook 3- en 4-voudig, en &#x27;boven elkaar&#x27; als verticaal)</li><li><b>v1.14</b> <span class="muted">8 december 2026</span> — Onderleggers vastpinnen met de punaise (werkbalk en Project-tab); vastgepinde ligging kan niet per ongeluk wijzigen</li><li><b>v1.13</b> <span class="muted">8 december 2026</span> — Ligging van onderleggers (per pagina) gaat mee in Project opslaan en wordt hersteld bij opnieuw laden</li><li><b>v1.12</b> <span class="muted">8 december 2026</span> — Ruimte aanklikken: de ruimtegrens wordt zelf bepaald uit de wanden en vooraf getoond (met m²); deuropeningen worden gedicht, het deursymbool telt niet mee</li><li><b>v1.11</b> <span class="muted">8 december 2026</span> — Onderlegger automatisch uitlijnen op de gekozen bouwlaag (schaal en bouwnummer uit de PDF-tekst)</li><li><b>v1.10</b> <span class="muted">8 december 2026</span> — Zoomvenster onder Passend maken</li><li><b>v1.9</b> <span class="muted">8 december 2026</span> — De app onthoudt niets meer tussen sessies; bewaren via Project › Opslaan</li><li><b>v1.8</b> <span class="muted">8 december 2026</span> — 3D-weergave met bouwnummer-box (aan/uit) en box per bouwnummer in de IFC-export</li><li><b>v1.7</b> <span class="muted">8 december 2026</span> — Ruimtes doorzichtig boven een onderlegger</li><li><b>v1.6</b> <span class="muted">8 december 2026</span> — Snappunten in een uitklapmenu, met Invoegpunt; voorbeeldoptie Samenvoegen slaapkamers verwijderd</li><li><b>v1.5</b> <span class="muted">8 december 2026</span> — Opties exporteren als IFC2x3 per woning, bouwlaag of blok; fout bij Alleen hoogte wijzigen opgelost</li><li><b>v1.4</b> <span class="muted">8 december 2026</span> — Snappunten: eindpunt, midden, kruising, loodrecht, op lijn, ook op de PDF</li><li><b>v1.3</b> <span class="muted">8 december 2026</span> — Meten in hele millimeters</li><li><b>v1.2</b> <span class="muted">8 december 2026</span> — Uitlijnen met 2 punten: vastklikken op PDF-lijnen en live meedraaien</li><li><b>v1.1</b> <span class="muted">8 december 2026</span> — Wandmaten in hele millimeters</li><li><b>v1.0</b> <span class="muted">5 december 2026</span> — Eerste versie</li></ul></details>
+  <div class="acts"><button type="button" class="primary" data-close="help">Sluiten</button></div>
+</div></div>
+<script type="text/plain" id="wsrc">/*__FILE:apps/kopersopties/ifc-lezer.js__*/</script>
+<script>/*__FILE:apps/kopersopties/ifc-lezer.js__*/</script>
+<script type="module" id="pdfw">/*__FILE:apps/kopersopties/vendor/pdf.worker.min.mjs__*/</script>
+<script type="module">/*__FILE:apps/kopersopties/vendor/pdf.min.mjs__*/</script>
+<script>/*__FILE:apps/kopersopties/vendor/pdf-lib.min.js__*/</script>
+<script>/*__FILE:apps/kopersopties/app.js__*/</script>
+</body>
+</html>

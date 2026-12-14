@@ -7,6 +7,7 @@ assert(P.werkbank && P.werkbank.uit === 'index.html' && P.werkbank.test === 'tes
 for (const [name, prof] of Object.entries(P)) {
   const { html, test } = build(name, prof);
   assert(!/\/\*__[A-Z]+__\*\/|<!--__[A-Z]+__-->/.test(html), `${name}: geen markeringen meer over`);
+  if (prof.pagina.startsWith('apps/')) { assert(!html.includes('window.IfcPos = {'), `${name}: eigen app, zonder plugin-register`); continue; }
   assert(html.includes('window.IfcZip') || html.includes('root.IfcZip'), `${name}: zip ingebouwd`);
   assert(html.includes('window.IfcPos = {'), `${name}: plugin-register aanwezig`);
   const n = (html.match(/IfcPos\.plugin\(/g) || []).length;

@@ -5,6 +5,7 @@
 //   /*__CORE__*/        de IFC-kern (src/core.js); alleen in pagina's die de kern gebruiken
 //   /*__ZIP__*/         src/zip.js (zip met meerdere bestanden)
 //   <!--__PLUGINS__-->  per plugin uit het profiel: zijn bestanden (assets) en plugin.js
+//   /*__FILE:pad__*/    de inhoud van dat bestand (pad vanaf de root van de repo), bijv. in apps/kopersopties/app.html
 const fs = require('fs');
 const path = require('path');
 
@@ -45,13 +46,18 @@ function build(name, prof) {
   if (!prof) throw new Error(`Onbekend profiel: ${name}`);
   const page = read(prof.pagina);
   for (const mk of MARKS) if (page.split(mk).length > 2) throw new Error(`${prof.pagina} bevat ${mk} meer dan één keer`);
-  for (const mk of MARKS.slice(1)) if (!page.includes(mk)) throw new Error(`${prof.pagina} mist ${mk}`);
+  if ((prof.plugins || []).length && !page.includes('<!--__PLUGINS__-->')) throw new Error(`${prof.pagina} mist <!--__PLUGINS__--> maar het profiel heeft plugins`);
   let html = page;
   if (html.includes('/*__CORE__*/')) {
     const core = read('src/core.js').replace("if (typeof module !== 'undefined') module.exports = IFC;", '');
     html = html.replace('/*__CORE__*/', () => core);
   }
   html = html.replace('/*__ZIP__*/', () => read('src/zip.js')).replace('<!--__PLUGINS__-->', () => pluginBlock(prof.plugins || []));
+  html = html.replace(/\/\*__FILE:([A-Za-z0-9_./-]+)__\*\//g, (_, f) => {
+    if (f.includes('..')) throw new Error(`${prof.pagina}: ongeldig pad ${f}`);
+    const txt = read(f); if (/<\/script/i.test(txt)) throw new Error(`${f} bevat </script en kan niet in de pagina`);
+    return txt;
+  });
   let test = null;
   if (prof.test) {
     test = html.replace(/<title>([^<]*)<\/title>/, '<title>TEST · $1</title>')

@@ -1,12 +1,12 @@
-// Draait alle tests in tests/ en daarna die van elke plugin (plugins/<id>/tests/), en stopt met een fout als er één mislukt.
+// Draait alle tests in tests/ en daarna die van elke plugin (plugins/<id>/tests/) en app (apps/<id>/tests/), en stopt met een fout als er één mislukt.
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const js = dir => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort().map(f => path.join(dir, f)) : [];
-const pdir = path.join(root, 'plugins');
-const files = [...js(path.join(root, 'tests')), ...(fs.existsSync(pdir) ? fs.readdirSync(pdir).sort().flatMap(id => js(path.join(pdir, id, 'tests'))) : [])];
+const js = dir => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.js') && !f.startsWith('_')).sort().map(f => path.join(dir, f)) : [];
+const sub = d => { const p = path.join(root, d); return fs.existsSync(p) ? fs.readdirSync(p).sort().flatMap(id => js(path.join(p, id, 'tests'))) : []; };
+const files = [...js(path.join(root, 'tests')), ...sub('plugins'), ...sub('apps')];
 let failed = 0;
 
 for (const f of files) {

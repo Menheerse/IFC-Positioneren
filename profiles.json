@@ -4,14 +4,26 @@
     "pagina": "src/page.html",
     "uit": "index.html",
     "test": "test.html",
-    "plugins": ["ifc2x3"]
+    "plugins": [
+      "ifc2x3"
+    ]
   },
   "ifc4-naar-ifc2x3": {
     "naam": "IFC4 naar IFC2x3",
     "pagina": "plugins/ifc2x3/standalone.html",
     "uit": "ifc4-naar-ifc2x3.html",
     "test": "ifc4-naar-ifc2x3-test.html",
-    "plugins": ["ifc2x3"]
+    "plugins": [
+      "ifc2x3"
+    ]
+  },
+  "kopersopties": {
+    "naam": "Kopersopties elektra",
+    "pagina": "apps/kopersopties/app.html",
+    "uit": "kopersopties.html",
+    "test": "kopersopties-test.html",
+    "plugins": [],
+    "pages": false
   },
   "kern": {
     "naam": "IFC Positioneren zonder plugins",
