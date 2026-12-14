@@ -35,6 +35,12 @@ jobs:
           node-version: 20
       - run: npm test
       - run: npm run build
+      # apps die niet op GitHub Pages horen (profiles.json: "pages": false), bijv. Kopersopties: te downloaden bij deze run
+      - uses: actions/upload-artifact@v4
+        with:
+          name: intern
+          path: dist-intern
+          if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v3
         if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publiceren)
         with:

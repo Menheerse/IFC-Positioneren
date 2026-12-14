@@ -1,0 +1,49 @@
+// Zet een gebouwde of gedownloade Kopersopties-app (één HTML-bestand, bijv. de artifact "Kopersopties elektra")
+// om naar de bronbestanden in apps/kopersopties/. Daarna bouwt `npm run build` hem terug als dist/kopersopties.html.
+// Gebruik: node scripts/split-kopersopties.js pad/naar/kopersopties.html
+// Wat er gebeurt:
+//   - de IFC-lezer (staat twee keer in de pagina: als worker-tekst en als gewone script) -> ifc-lezer.js
+//   - pdf.js (worker en hoofdbestand) en pdf-lib -> vendor/  (externe bibliotheken, ongewijzigd)
+//   - de app zelf -> app.js
+//   - de rest -> app.html, met /*__FILE:pad__*/ op de plek van elk bestand
+//   - het versienummer uit de pagina -> app.json
+const fs = require('fs');
+const path = require('path');
+
+const src = process.argv[2];
+if (!src) { console.error('Gebruik: node scripts/split-kopersopties.js <kopersopties.html>'); process.exit(1); }
+const root = path.join(__dirname, '..'), dir = 'apps/kopersopties';
+let html = fs.readFileSync(src, 'utf8');
+
+// testversie terug naar normaal (zoals scripts/bouw.js die maakt)
+html = html.replace('<title>TEST · ', '<title>').replace(/<span class="ver" style="[^"]*" title="Testversie: nog niet live gezet">TEST<\/span>/, '');
+
+const blocks = [];
+for (const m of html.matchAll(/<script([^>]*)>/g)) {
+  const s = m.index + m[0].length, e = html.indexOf('</script>', s);
+  blocks.push({ attrs: m[1], s, e, body: html.slice(s, e) });
+}
+const pick = (test, what) => { const b = blocks.filter(test); if (b.length < 1) { console.error(`Niet gevonden: ${what}`); process.exit(1); } return b; };
+const lezer = pick(b => b.body.startsWith('/* IFC-lezer (STEP, IFC2x3/IFC4) voor de kopersoptietool'), 'IFC-lezer');
+if (lezer.some(b => b.body !== lezer[0].body)) { console.error('De twee kopieën van de IFC-lezer verschillen; eerst gelijk maken.'); process.exit(1); }
+const files = [
+  ...lezer.map(b => [b, 'ifc-lezer.js']),
+  [pick(b => /id="pdfw"/.test(b.attrs), 'pdf.js-worker')[0], 'vendor/pdf.worker.min.mjs'],
+  [pick(b => /type="module"/.test(b.attrs) && !/id="pdfw"/.test(b.attrs), 'pdf.js')[0], 'vendor/pdf.min.mjs'],
+  [pick(b => b.body.includes('github.com/Hopding/pdf-lib'), 'pdf-lib')[0], 'vendor/pdf-lib.min.js'],
+  [pick(b => b.body.startsWith('/* Kopersopties elektra — hoofdapplicatie */'), 'app')[0], 'app.js'],
+];
+files.sort((a, b) => b[0].s - a[0].s);   // van achter naar voren vervangen, dan blijven de posities kloppen
+fs.mkdirSync(path.join(root, dir, 'vendor'), { recursive: true });
+for (const [b, f] of files) {
+  fs.writeFileSync(path.join(root, dir, f), b.body);
+  html = html.slice(0, b.s) + `/*__FILE:${dir}/${f}__*/` + html.slice(b.e);
+}
+fs.writeFileSync(path.join(root, dir, 'app.html'), html);
+
+const v = /class="ver" title="Versie ([0-9.]+)/.exec(html);
+const meta = path.join(root, dir, 'app.json');
+const app = fs.existsSync(meta) ? JSON.parse(fs.readFileSync(meta, 'utf8')) : { id: 'kopersopties', naam: 'Kopersopties elektra' };
+if (v) app.versie = v[1];
+fs.writeFileSync(meta, JSON.stringify(app, null, 2) + '\n');
+console.log(`${dir}/ bijgewerkt: app.html, app.js, ifc-lezer.js, vendor/ (3 bibliotheken), app.json (versie ${app.versie || '?'})`);

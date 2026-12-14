@@ -53,6 +53,7 @@ De app is een **kern** (IFC lezen, tonen, positioneren, exporteren) met **plugin
 |---|---|---|
 | `werkbank` | `index.html`, `test.html` | ifc2x3 |
 | `ifc4-naar-ifc2x3` | `ifc4-naar-ifc2x3.html`, `ifc4-naar-ifc2x3-test.html` | ifc2x3 (losse app zonder weergave) |
+| `kopersopties` | `dist-intern/kopersopties.html`, `kopersopties-test.html` (niet op GitHub Pages; in Actions te downloaden als *intern*) | eigen app (`apps/kopersopties/`) |
 | `kern` | `kern.html` (alleen op verzoek en in de tests) | geen |
 
 Een plugin staat in `plugins/<id>/`: `plugin.json` (id, naam, versie, bestanden), `plugin.js` en eigen tests in `tests/`. Bij het bouwen komen zijn bestanden als tekst in de pagina (`<script id="plug-<id>-<naam>">`) en daarna `plugin.js`, dat `IfcPos.plugin({ id, init(api) { … }, project: { save, load } })` aanroept. In `init` krijgt de plugin de API van de app:
@@ -69,6 +70,19 @@ Een plugin staat in `plugins/<id>/`: `plugin.json` (id, naam, versie, bestanden)
 
 Het versienummer van een plugin staat alleen in `plugin.json` en verschijnt bij **Over deze app**.
 
+### Eigen apps (`apps/`)
+
+Een app met een heel eigen pagina, zoals **Kopersopties elektra**, staat in `apps/<id>/`: `app.html` (opmaak en HTML) met `/*__FILE:pad__*/` op de plek van elk scriptbestand, de scripts zelf (`app.js`, `ifc-lezer.js`), externe bibliotheken in `vendor/` en `app.json` (naam en versie). De tests staan in `apps/<id>/tests/`.
+
+Wordt de app nog als artifact bijgewerkt, zet die versie dan zo terug in de repo:
+
+```bash
+node scripts/split-kopersopties.js kopersopties.html   # gedownloade artifact -> apps/kopersopties/
+npm test && npm run build                               # controle en dist-intern/kopersopties.html
+```
+
+Bouwen zonder wijzigingen geeft byte voor byte dezelfde pagina terug.
+
 ### Opbouw
 
 | Pad | Inhoud |
@@ -77,9 +91,11 @@ Het versienummer van een plugin staat alleen in `plugin.json` en verschijnt bij 
 | `src/core.js` | IFC-kern: STEP-lezer, index, geometrie (ook CSG voor openingen), eigenschappen, classificaties, systemen, materialen, georeferentie, export. Draait in een Web Worker en ook in Node (voor de tests). |
 | `src/page.html` | De app: opmaak, WebGL2-weergave, bediening, help en de plugin-API. Markeringen: `/*__CORE__*/` (kern), `/*__ZIP__*/` (zip) en `<!--__PLUGINS__-->` (plugins). |
 | `src/zip.js` | Zip met meerdere bestanden, gedeeld door de app en de losse apps. |
+| `apps/kopersopties/` | App Kopersopties elektra: `app.html`, `app.js`, `ifc-lezer.js` (IFC-lezer, draait als worker en in de hoofdthread), `vendor/` (pdf.js, pdf-lib), `app.json` (versie). |
+| `scripts/split-kopersopties.js` | Zet een gedownloade Kopersopties-pagina om naar `apps/kopersopties/`. |
 | `profiles.json` | De bouwprofielen: welke pagina, welke plugins, welke bestanden in `dist/`. |
 | `scripts/bouw.js`, `scripts/build.js` | Bouwen per profiel; `build.js` schrijft naar `dist/`. |
-| `scripts/test.js` | Draait alle bestanden in `tests/` en `plugins/<id>/tests/`. |
+| `scripts/test.js` | Draait alle bestanden in `tests/`, `plugins/<id>/tests/` en `apps/<id>/tests/` (bestanden die met `_` beginnen zijn hulpjes). |
 | `scripts/split-from-artifact.js` | Haalt `src/core.js` en `src/page.html` terug uit een gebouwde `index.html` of `test.html`. |
 | `tests/` | Tests op het ingebouwde voorbeeldmodel: positioneren en samenvoegen, geometrie, opsplitsen, uitsnede, classificatie, systemen, georeferentie en meer. |
 

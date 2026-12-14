@@ -1,0 +1,524 @@
+/* IFC-lezer (STEP, IFC2x3/IFC4) voor de kopersoptietool. Draait in een Web Worker.
+   Haalt alleen op wat de plattegrond nodig heeft: verdiepingen, wand-/elementcontouren,
+   openingen, ruimtes met bouwnummer, elektrapunten en Dalux-blokken. Alle maten naar mm. */
+'use strict';
+let post = (o) => self.postMessage(o);
+const IN_WORKER = typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope;
+if (!IN_WORKER) {
+  // zelfde lezer in de hoofdthread, voor omgevingen waar Web Workers niet mogen
+  let queue = Promise.resolve();
+  window.__ifcParse = (file, id, cb) => { const run = queue.then(() => parseOne(file, id, cb)); queue = run.catch(() => {}); return run; };
+  const parseOne = async (file, id, cb) => {
+    post = cb;
+    const text = await file.text();
+    await new Promise((r) => setTimeout(r, 30));
+    const m = new Model(text, id); const out = m.extract(DEFAULT_RULES); out.name = file.name; return out;
+  };
+}
+if (IN_WORKER) self.onmessage = async (e) => {
+  const { file, rules, id } = e.data;
+  try {
+    post({ type: 'progress', id, msg: 'Bestand lezen', pct: 2 });
+    const text = await file.text();
+    const m = new Model(text, id);
+    const out = m.extract(rules || DEFAULT_RULES);
+    out.name = file.name;
+    post({ type: 'done', id, model: out });
+  } catch (err) {
+    post({ type: 'error', id, message: String((err && err.message) || err) });
+  }
+};
+
+/* ---------- herkenningsregels (eerste match wint) ---------- */
+const DEFAULT_RULES = [
+  { re: 'wipper|inbouwdoos|afdekraam|afdekplaat|blindplaat|bimetal|DaluxIdBlock|sokkel', kind: 'ignore' },
+  { re: 'ventilation valve.*_in\\b|valve_mepcontent_productcode_in|toevoerventiel|inblaasventiel|luna s\\d|dvscp', kind: 'mv-in', mv: 1, ceil: 1 },
+  { re: 'ventilation valve|afvoerventiel|afzuigventiel|luna e\\d|dvsc\\d|air terminal', kind: 'mv-out', mv: 1, ceil: 1 },
+  { re: 'rookmelder|smoke detector|smoke alarm|rook-?/?warmtemelder', kind: 'rm', ceil: 1 },
+  { re: 'thermostaat|thermostat|ruimtevoeler|klokthermostaat', kind: 'th', misc: 1 },
+  { re: 'co2|co₂|co 2', kind: 'co2', misc: 1 },
+  { re: 'wtw|ventilatieschakelaar|standenschakelaar|3-standen|bedieningsschakelaar ventilatie|mv-schakelaar|bedieningspaneel', kind: 'wtw', misc: 1 },
+  { re: 'videofoon|intercom|binnenpost|huistelefoon', kind: 'vf', misc: 1 },
+  { re: 'beldrukker|deurbel|belknop|bel drukker', kind: 'bel', misc: 1 },
+  { re: 'data-?cat|cat ?6|\\butp\\b|connection point_data|data-aansluiting|data aansluiting|datapunt|signaalleiding', kind: 'data', misc: 1 },
+  { re: 'bewegingsmelder|aanwezigheidsdetector|\\bpir\\b', kind: 'bm', misc: 1, ceil: 1 },
+  { re: 'melder|sensor|detector', kind: 'ignore' },
+  { re: 'wandlichtpunt|wandarmatuur|wall light|lighting fixture_wall|wandlamp|wandverlichting', kind: 'lp-wand', lp: 1 },
+  { re: 'centraald|centraaldoos|plafondlichtpunt|plafonddoos|connection point_lighting|lichtpunt|armatuur|lighting fixture|downlight|inbouwspot|noodverlichting', kind: 'lp-plafond', lp: 1, ceil: 1 },
+  { re: 'perilex', kind: 'perilex' },
+  { re: '3611', kind: 'wcd-mk' },
+  { re: '(waterproof|spatwaterdicht|ip4\\d|ip5\\d).*(2f|2-voudig|dubbel|duo)|(2f|2-voudig|dubbel|duo).*(waterproof|spatwaterdicht|ip4\\d|ip5\\d)', kind: 'wcd-2-sw', wcd: 1 },
+  { re: 'waterproof|spatwaterdicht|ip4\\d|ip5\\d|klapdeksel|with lid', kind: 'wcd-1-sw', wcd: 1 },
+  { re: 'compact|2f with earth 3|((?:^|[^0-9a-z])2\\s*-?\\s*(?:f|v|vd|voud(?:ig)?)(?![a-z])|tweevoudig|dubbel|duo).*(boven elkaar|onder elkaar|verticaal)|(boven elkaar|onder elkaar|verticaal).*((?:^|[^0-9a-z])2\\s*-?\\s*(?:f|v|vd|voud(?:ig)?)(?![a-z])|tweevoudig|dubbel|duo)', kind: 'wcd-2v', wcd: 1 },
+  { re: '2 flush-fit|2x doos|2 x doos|2 losse', kind: 'wcd-2x', wcd: 1 },
+  { re: '(?:^|[^0-9a-z])4\\s*-?\\s*(?:f|v|vd|voud(?:ig)?)(?![a-z])|viervoudig', kind: 'wcd-4', wcd: 1 },
+  { re: '(?:^|[^0-9a-z])3\\s*-?\\s*(?:f|v|vd|voud(?:ig)?)(?![a-z])|drievoudig', kind: 'wcd-3', wcd: 1 },
+  { re: '(?:^|[^0-9a-z])2\\s*-?\\s*(?:f|v|vd|voud(?:ig)?)(?![a-z])|tweevoudig|duo|dubbel', kind: 'wcd-2', wcd: 1 },
+  { re: '(?:^|[^0-9a-z])1\\s*-?\\s*(?:f|v|vd|voud(?:ig)?)(?![a-z])|eenvoudig|enkel|socket|wcd|wandcontactdoos|stopcontact', kind: 'wcd-1', wcd: 1 },
+  { re: 'serie|series|2-way|wissel|intermediate|kruis', kind: 'sch-2', sw: 1 },
+  { re: 'switch|schakelaar', kind: 'sch-1', sw: 1 },
+];
+const WCDWORD = /socket|wcd|stopcontact|wandcontactdoos|outlet|3611/i;
+const ELEC_TYPES = new Set(['IFCUNITARYCONTROLELEMENT', 'IFCSENSOR', 'IFCCONTROLLER', 'IFCACTUATOR', 'IFCALARM', 'IFCFLOWINSTRUMENT', 'IFCFLOWTERMINAL', 'IFCBUILDINGELEMENTPROXY', 'IFCFLOWCONTROLLER', 'IFCOUTLET', 'IFCSWITCHINGDEVICE',
+  'IFCELECTRICAPPLIANCE', 'IFCCOMMUNICATIONSAPPLIANCE', 'IFCAUDIOVISUALAPPLIANCE', 'IFCDISTRIBUTIONCONTROLELEMENT', 'IFCDISTRIBUTIONELEMENT', 'IFCFLOWFITTING', 'IFCDISTRIBUTIONFLOWELEMENT']);
+const SOLID_TYPES = new Set(['IFCWALL', 'IFCWALLSTANDARDCASE', 'IFCWALLELEMENTEDCASE', 'IFCCOLUMN', 'IFCCOLUMNSTANDARDCASE',
+  'IFCMEMBER', 'IFCMEMBERSTANDARDCASE', 'IFCPLATE', 'IFCPLATESTANDARDCASE', 'IFCCURTAINWALL']);
+
+class Model {
+  constructor(text, id) {
+    this.id = id;
+    this.T = []; this.A = []; this.cache = new Map(); this.pl = new Map();
+    let i = text.indexOf('DATA;'); if (i < 0) throw new Error('Geen geldig IFC-bestand (DATA-sectie ontbreekt)');
+    const head = text.slice(0, i);
+    const sm = head.match(/FILE_SCHEMA\s*\(\s*\(\s*'([^']+)'/i); this.schema = sm ? sm[1] : '?';
+    const am = head.match(/FILE_NAME\s*\((?:[^,]*,){5}\s*'([^']*)'/i); this.app = am ? am[1] : '';
+    const n = text.length; let last = 0, cnt = 0; let pos = i + 5, acc = null;
+    while (pos < n) {
+      let nl = text.indexOf('\n', pos); if (nl < 0) nl = n;
+      const line = text.slice(pos, nl); pos = nl + 1;
+      if (acc !== null) acc += line; else if (line.charCodeAt(0) === 35) acc = line; else continue;
+      const t = acc.trimEnd(); if (t.charCodeAt(t.length - 1) !== 59) continue;
+      acc = null;
+      const eq = t.indexOf('='); const p = t.indexOf('(', eq); if (eq < 0 || p < 0) continue;
+      const idn = +t.slice(1, eq);
+      this.T[idn] = t.slice(eq + 1, p).trim(); this.A[idn] = t.slice(p + 1, t.lastIndexOf(')'));
+      cnt++;
+      if (pos - last > 8e6) { last = pos; post({ type: 'progress', id, msg: 'Ontleden', pct: 5 + Math.round(55 * pos / n) }); }
+    }
+    this.count = cnt;
+    this.byType = new Map();
+    for (let q = 0; q < this.T.length; q++) { const t = this.T[q]; if (t) { let a = this.byType.get(t); if (!a) this.byType.set(t, a = []); a.push(q); } }
+  }
+  of(t) { return this.byType.get(t) || []; }
+  get(id) {
+    let v = this.cache.get(id); if (v) return v;
+    const s = this.A[id]; if (s === undefined) return null;
+    v = parseArgs(s); this.cache.set(id, v); return v;
+  }
+  type(id) { return this.T[id]; }
+
+  /* ---------- placements (4x4 als [r00,r01,r02,r10,r11,r12,r20,r21,r22,tx,ty,tz]) ---------- */
+  axis3(id) {
+    const a = this.get(id); if (!a) return I();
+    const loc = this.pt(a[0]);
+    const z = a[1] ? norm(this.get(a[1].r)[0]) : [0, 0, 1];
+    let x = a[2] ? norm(this.get(a[2].r)[0]) : (Math.abs(z[2]) > 0.99 ? [1, 0, 0] : [0, 0, 1]);
+    if (this.type(id) === 'IFCAXIS2PLACEMENT2D') {
+      const d = a[1] ? norm(this.get(a[1].r)[0]) : [1, 0];
+      return [d[0], -d[1], 0, d[1], d[0], 0, 0, 0, 1, loc[0], loc[1], 0];
+    }
+    const dz = dot(x, z); x = norm([x[0] - z[0] * dz, x[1] - z[1] * dz, x[2] - z[2] * dz]);
+    const y = cross(z, x);
+    return [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2], loc[0], loc[1], loc[2] || 0];
+  }
+  pt(ref) { if (!ref) return [0, 0, 0]; const p = this.get(ref.r)[0]; return [p[0] || 0, p[1] || 0, p[2] || 0]; }
+  place(id) {
+    if (!id) return I();
+    let M = this.pl.get(id); if (M) return M;
+    const a = this.get(id);
+    if (this.type(id) !== 'IFCLOCALPLACEMENT') { M = I(); this.pl.set(id, M); return M; }
+    const rel = this.axis3(a[1].r);
+    M = a[0] ? mul(this.place(a[0].r), rel) : rel;
+    this.pl.set(id, M); return M;
+  }
+  prodPlace(id) { const a = this.get(id); return a && a[5] ? this.place(a[5].r) : I(); }
+
+  /* ---------- units ---------- */
+  units() {
+    let len = 1, ang = 1;
+    const proj = this.of('IFCPROJECT')[0];
+    const ua = proj && this.get(proj)[8];
+    const list = ua ? this.get(ua.r)[0] : [];
+    for (const u of list) {
+      const t = this.type(u.r), a = this.get(u.r);
+      if (t === 'IFCSIUNIT' && a[1] === 'LENGTHUNIT') len = a[2] === 'MILLI' ? 1 : a[2] === 'CENTI' ? 10 : a[2] === 'DECI' ? 100 : 1000;
+      if (t === 'IFCCONVERSIONBASEDUNIT' && a[1] === 'LENGTHUNIT') { const nm = String(a[2]).toUpperCase(); len = nm.includes('FOOT') ? 304.8 : nm.includes('INCH') ? 25.4 : 1000; }
+      if (t === 'IFCCONVERSIONBASEDUNIT' && a[1] === 'PLANEANGLEUNIT') ang = Math.PI / 180;
+    }
+    return { len, ang };
+  }
+
+  /* ---------- property sets ---------- */
+  buildPsets(want) {
+    this.ps = new Map();
+    for (const r of this.of('IFCRELDEFINESBYPROPERTIES')) {
+      const s = this.A[r];
+      // snelle voorselectie: laatste ref is de pset
+      const a = this.get(r); const objs = a[4] || []; const pd = a[5];
+      if (!pd) { this.cache.delete(r); continue; }
+      for (const o of objs) if (want.has(o.r)) { let l = this.ps.get(o.r); if (!l) this.ps.set(o.r, l = []); l.push(pd.r); }
+      this.cache.delete(r); void s;
+    }
+  }
+  props(o) {
+    const out = {}; const l = this.ps && this.ps.get(o); if (!l) return out;
+    for (const p of l) {
+      if (this.type(p) !== 'IFCPROPERTYSET') continue;
+      const a = this.get(p); const pn = a[2] || '';
+      for (const r of (a[4] || [])) {
+        if (this.type(r.r) !== 'IFCPROPERTYSINGLEVALUE') continue;
+        const b = this.get(r.r); out[pn + '.' + b[0]] = b[2];
+      }
+    }
+    return out;
+  }
+
+  /* ---------- geometrie ---------- */
+  curve(id, U) {
+    const t = this.type(id), a = this.get(id);
+    if (t === 'IFCPOLYLINE') return a[0].map((r) => { const p = this.get(r.r)[0]; return [p[0], p[1]]; });
+    if (t === 'IFCINDEXEDPOLYCURVE') { // IFC4: puntenlijst (bogen worden via hun tussenpunten benaderd)
+      const pl = this.get(a[0].r); const L = pl && pl[0] || []; return L.map((p) => [p[0], p[1]]);
+    }
+    if (t === 'IFCCOMPOSITECURVE') {
+      let pts = [];
+      for (const s of a[0]) {
+        const sa = this.get(s.r); let c = this.curve(sa[2].r, U) || [];
+        if (sa[1] === false) c = c.slice().reverse();
+        pts = pts.concat(c);
+      }
+      return pts;
+    }
+    if (t === 'IFCTRIMMEDCURVE') {
+      const bt = this.type(a[0].r), b = this.get(a[0].r);
+      if (bt === 'IFCLINE') {
+        const p1 = trimPt(this, a[1]), p2 = trimPt(this, a[2]);
+        return p1 && p2 ? [p1, p2] : null;
+      }
+      if (bt === 'IFCCIRCLE' || bt === 'IFCELLIPSE') {
+        const M = this.axis3(b[0].r), r = b[1], r2 = bt === 'IFCELLIPSE' ? b[2] : r;
+        const inv = (p) => { const dx = p[0] - M[9], dy = p[1] - M[10]; return Math.atan2((dx * M[1] + dy * M[4]) / r2, (dx * M[0] + dy * M[3]) / r); };
+        let t1 = trimAng(this, a[1], inv, U), t2 = trimAng(this, a[2], inv, U);
+        if (t1 == null || t2 == null) return null;
+        const ccw = a[3] !== false;
+        if (ccw) { while (t2 <= t1) t2 += 2 * Math.PI; } else { while (t2 >= t1) t2 -= 2 * Math.PI; }
+        const n = Math.max(4, Math.ceil(Math.abs(t2 - t1) / (Math.PI / 16))); const pts = [];
+        for (let k = 0; k <= n; k++) { const th = t1 + (t2 - t1) * k / n; const x = r * Math.cos(th), y = r2 * Math.sin(th); pts.push([M[9] + M[0] * x + M[1] * y, M[10] + M[3] * x + M[4] * y]); }
+        return pts;
+      }
+      return null;
+    }
+    if (t === 'IFCCIRCLE') {
+      const M = this.axis3(a[0].r), r = a[1]; const pts = [];
+      for (let k = 0; k < 24; k++) { const th = k * Math.PI / 12; pts.push([M[9] + M[0] * r * Math.cos(th) + M[1] * r * Math.sin(th), M[10] + M[3] * r * Math.cos(th) + M[4] * r * Math.sin(th)]); }
+      return pts;
+    }
+    return null;
+  }
+  profile(id, U) {
+    const t = this.type(id), a = this.get(id);
+    if (t === 'IFCARBITRARYCLOSEDPROFILEDEF' || t === 'IFCARBITRARYPROFILEDEFWITHVOIDS') return this.curve(a[2].r, U);
+    const P = a[2] ? this.axis3(a[2].r) : I();
+    const tr = (pts) => pts.map(([x, y]) => [P[9] + P[0] * x + P[1] * y, P[10] + P[3] * x + P[4] * y]);
+    if (t === 'IFCCIRCLEPROFILEDEF' || t === 'IFCCIRCLEHOLLOWPROFILEDEF') {
+      const r = a[3], pts = []; for (let k = 0; k < 16; k++) pts.push([r * Math.cos(k * Math.PI / 8), r * Math.sin(k * Math.PI / 8)]); return tr(pts);
+    }
+    if (typeof a[3] === 'number' && typeof a[4] === 'number') { const x = a[3] / 2, y = a[4] / 2; return tr([[-x, -y], [x, -y], [x, y], [-x, y]]); }
+    return null;
+  }
+  // geeft lijst van {poly:[[x,y]...], z0, z1} in wereldcoördinaten (modeleenheden)
+  solids(item, W, U, depth = 0) {
+    const t = this.type(item), a = this.get(item); const out = [];
+    if (depth > 4 || !a) return out;
+    if (t === 'IFCEXTRUDEDAREASOLID' || t === 'IFCEXTRUDEDAREASOLIDTAPERED') {
+      const prof = this.profile(a[0].r, U); if (!prof || prof.length < 2) return out;
+      const M = mul(W, a[1] ? this.axis3(a[1].r) : I());
+      const d = this.get(a[2].r)[0], L = a[3];
+      const dv = [d[0] * L, d[1] * L, (d[2] || 0) * L];
+      const wd = [M[0] * dv[0] + M[1] * dv[1] + M[2] * dv[2], M[3] * dv[0] + M[4] * dv[1] + M[5] * dv[2], M[6] * dv[0] + M[7] * dv[1] + M[8] * dv[2]];
+      const base = prof.map(([x, y]) => ap(M, [x, y, 0]));
+      const top = base.map((p) => [p[0] + wd[0], p[1] + wd[1], p[2] + wd[2]]);
+      const all = base.concat(top);
+      let z0 = Infinity, z1 = -Infinity; for (const p of all) { if (p[2] < z0) z0 = p[2]; if (p[2] > z1) z1 = p[2]; }
+      const vert = Math.abs(wd[2]) > 0.98 * Math.hypot(wd[0], wd[1], wd[2]) && Math.abs(M[8]) > 0.98;
+      out.push({ poly: vert ? base.map((p) => [p[0], p[1]]) : hull(all.map((p) => [p[0], p[1]])), z0, z1 });
+      return out;
+    }
+    if (t === 'IFCBOOLEANCLIPPINGRESULT' || t === 'IFCBOOLEANRESULT') return this.solids(a[1].r, W, U, depth + 1);
+    if (t === 'IFCFACETEDBREP' || t === 'IFCFACETEDBREPWITHVOIDS') {
+      const shell = this.get(a[0].r); const pts = [];
+      for (const f of shell[0]) for (const b of this.get(f.r)[0]) { const lp = this.get(this.get(b.r)[0].r); for (const p of lp[0]) pts.push(ap(W, this.pt(p))); }
+      if (pts.length < 3) return out;
+      let z0 = Infinity, z1 = -Infinity; for (const p of pts) { if (p[2] < z0) z0 = p[2]; if (p[2] > z1) z1 = p[2]; }
+      out.push({ poly: hull(pts.map((p) => [p[0], p[1]])), z0, z1 }); return out;
+    }
+    if (t === 'IFCTRIANGULATEDFACESET' || t === 'IFCPOLYGONALFACESET' || t === 'IFCTRIANGULATEDIRREGULARNETWORK') { // IFC4 driehoeksnetten
+      const pl = this.get(a[0].r); const L = pl && pl[0] || []; const pts = L.map((p) => ap(W, [p[0], p[1], p[2] || 0]));
+      if (pts.length < 3) return out;
+      let z0 = Infinity, z1 = -Infinity; for (const p of pts) { if (p[2] < z0) z0 = p[2]; if (p[2] > z1) z1 = p[2]; }
+      const H = hull(pts.map((p) => [p[0], p[1]]));
+      // niet-convexe vormen (bijv. een L-wand): de onderste driehoeken vormen de plattegrond
+      const idx = t === 'IFCTRIANGULATEDFACESET' ? a[3] : null;
+      if (Array.isArray(idx) && idx.length) {
+        const tol = Math.max(1, (z1 - z0) * 0.01); const tris = [];
+        for (const f of idx) { if (!Array.isArray(f) || f.length < 3) continue; const k3 = f.slice(0, 3); const q = k3.map((k) => pts[k - 1]); if (q.some((v) => !v)) continue; if (q.every((v) => v[2] - z0 < tol)) tris.push(k3); }
+        // omtrek van de onderkant: randen die maar één keer voorkomen, aan elkaar geregen
+        if (tris.length > 1) {
+          const cnt = new Map(); const K = (i, j) => (i < j ? i + ',' + j : j + ',' + i);
+          for (const [i, j, k] of tris) for (const [u, v] of [[i, j], [j, k], [k, i]]) cnt.set(K(u, v), (cnt.get(K(u, v)) || 0) + 1);
+          const nxt = new Map(); for (const [i, j, k] of tris) for (const [u, v] of [[i, j], [j, k], [k, i]]) if (cnt.get(K(u, v)) === 1) nxt.set(u, v);
+          let best = []; const used = new Set();
+          for (const st of nxt.keys()) { if (used.has(st)) continue; const loop = []; let c = st, g = 0; while (c !== undefined && !used.has(c) && g++ < 10000) { used.add(c); loop.push(c); c = nxt.get(c); } if (loop.length > best.length) best = loop; }
+          if (best.length >= 3) { out.push({ poly: best.map((k) => [pts[k - 1][0], pts[k - 1][1]]), z0, z1 }); return out; }
+        }
+      }
+      out.push({ poly: H, z0, z1 }); return out;
+    }
+    if (t === 'IFCADVANCEDBREP' || t === 'IFCADVANCEDBREPWITHVOIDS' || t === 'IFCSHELLBASEDSURFACEMODEL' || t === 'IFCFACEBASEDSURFACEMODEL') {
+      const pts = []; const seen = new Set();
+      const walk = (r, d) => { if (d > 7 || seen.has(r) || pts.length > 20000) return; seen.add(r); const tt = this.type(r), aa = this.get(r); if (!aa) return;
+        if (tt === 'IFCCARTESIANPOINT') { const p = aa[0]; pts.push(ap(W, [p[0], p[1], p[2] || 0])); return; }
+        if (tt === 'IFCAXIS2PLACEMENT3D' || tt === 'IFCDIRECTION' || tt.endsWith('SURFACE') || tt === 'IFCPLANE') return;
+        const go = (v) => { if (v && v.r) walk(v.r, d + 1); else if (Array.isArray(v)) for (const q of v) go(q); }; for (const v of aa) go(v); };
+      walk(item, 0); if (pts.length < 3) return out;
+      let z0 = Infinity, z1 = -Infinity; for (const p of pts) { if (p[2] < z0) z0 = p[2]; if (p[2] > z1) z1 = p[2]; }
+      out.push({ poly: hull(pts.map((p) => [p[0], p[1]])), z0, z1 }); return out;
+    }
+    if (t === 'IFCMAPPEDITEM') {
+      const src = this.get(a[0].r); const O = this.axis3(src[0].r);
+      const tg = this.get(a[1].r); // CartesianTransformationOperator3D(Axis1,Axis2,LocalOrigin,Scale,Axis3)
+      const x = tg[0] ? norm(this.get(tg[0].r)[0]) : [1, 0, 0], y0 = tg[1] ? norm(this.get(tg[1].r)[0]) : [0, 1, 0];
+      const z = tg[4] ? norm(this.get(tg[4].r)[0]) : cross(x, y0); const y = cross(z, x); const o = this.pt(tg[2]); const s = tg[3] || 1;
+      const T = [x[0] * s, y[0] * s, z[0] * s, x[1] * s, y[1] * s, z[1] * s, x[2] * s, y[2] * s, z[2] * s, o[0], o[1], o[2]];
+      const M = mul(mul(W, T), O);
+      const rep = this.get(src[1].r);
+      for (const it of rep[3]) out.push(...this.solids(it.r, M, U, depth + 1));
+      return out;
+    }
+    return out;
+  }
+  body(prod, W, U) {
+    const a = this.get(prod); if (!a || !a[6]) return [];
+    const pds = this.get(a[6].r); const out = []; let axis = null;
+    for (const r of pds[2] || []) {
+      const rep = this.get(r.r); if (!rep) continue;
+      const idn = rep[1];
+      if (idn === 'Body' || idn === 'Facetation' || idn === 'Body-FallBack' || idn === 'Mesh') for (const it of rep[3]) out.push(...this.solids(it.r, W, U));
+      if (idn === 'Axis' && rep[3] && rep[3][0]) { const c = this.curve(rep[3][0].r, U); if (c && c.length >= 2) axis = [ap(W, [c[0][0], c[0][1], 0]), ap(W, [c[c.length - 1][0], c[c.length - 1][1], 0])]; }
+    }
+    return { parts: out, axis };
+  }
+
+  extract(rules) {
+    const U = this.units(); const S = U.len; const id = this.id;
+    post({ type: 'progress', id, msg: 'Verdiepingen en relaties', pct: 62 });
+    const R = rules.map((r) => ({ ...r, rx: new RegExp(r.re, 'i') }));
+    const sc = (v) => Math.round(v * S);
+    // verdiepingen
+    const storeys = this.of('IFCBUILDINGSTOREY').map((s) => {
+      const a = this.get(s); const M = this.place(a[5] && a[5].r);
+      return { id: s, name: a[2] || a[7] || ('Verdieping ' + s), elev: sc(M[11]) };
+    }).sort((p, q) => p.elev - q.elev);
+    // containment
+    const cont = new Map();
+    for (const r of this.of('IFCRELCONTAINEDINSPATIALSTRUCTURE')) { const a = this.get(r); for (const o of a[4] || []) cont.set(o.r, a[5].r); this.cache.delete(r); }
+    const parent = new Map();
+    for (const r of this.of('IFCRELAGGREGATES')) { const a = this.get(r); for (const o of a[5] || []) parent.set(o.r, a[4].r); this.cache.delete(r); }
+
+    // kandidaten verzamelen
+    const want = new Set();
+    const wallLike = new Set(); const elec = [], solids = [], slabIds = [], spaces = this.of('IFCSPACE'), dalux = [];
+    for (const [t, ids] of this.byType) {
+      if (ELEC_TYPES.has(t)) for (const q of ids) {
+        const a = this.get(q); const nm = (a[2] || '') + ' ' + (a[4] || '');
+        if (/DaluxIdBlock/i.test(nm)) { dalux.push(q); want.add(q); continue; }
+        const isW = WCDWORD.test(nm) || t === 'IFCOUTLET';
+        const rule = R.find((r) => r.rx.test(nm) && (!r.wcd || isW));
+        if (!rule || rule.kind === 'ignore') { this.cache.delete(q); continue; }
+        elec.push([q, rule, nm]); if (rule.sw || rule.lp || rule.kind === 'rm') want.add(q);
+      }
+      if (SOLID_TYPES.has(t)) for (const q of ids) { solids.push(q); if (t.startsWith('IFCWALL')) want.add(q); }
+      // constructiemodellen (Tekla e.d.): prefab betonwanden komen vaak als proxy of onderdeel; alleen als de naam op een wand wijst
+      if (t === 'IFCBUILDINGELEMENTPROXY' || t === 'IFCBUILDINGELEMENTPART') for (const q of ids) { const a = this.get(q) || []; const nm = String(a[2] || '') + ' ' + String(a[4] || '') + ' ' + String(a[7] || '');
+        if (/wand|wall|muur|kern|stabiliteit|betonelement|prefab/i.test(nm) && !/punt|licht|lamp|armatuur|contact|doos|leiding|kozijn|deur|raam|meubel|keuken|sanitair|wcd|schakel|vloer|balk|kolom|latei|trap|bordes|tegel|afwerk|plint/i.test(nm)) { solids.push(q); wallLike.add(q); want.add(q); } else this.cache.delete(q); }
+      if (t === 'IFCSLAB' || t === 'IFCSLABSTANDARDCASE' || t === 'IFCSLABELEMENTEDCASE') for (const q of ids) slabIds.push(q);
+    }
+    for (const q of spaces) want.add(q);
+    post({ type: 'progress', id, msg: 'Eigenschappen', pct: 68 });
+    this.buildPsets(want);
+
+    // elektrapunten
+    post({ type: 'progress', id, msg: 'Elektrapunten', pct: 74 });
+    const items = [];
+    for (const [q, rule, nm] of elec) {
+      const a = this.get(q); const M = this.prodPlace(q);
+      // schakelletter(s): schakelcode, schakelcode 2, Switch ID, Schakelletter
+      let code = '';
+      if (rule.sw || rule.lp) { const pr = this.props(q); const vals = [];
+        for (const k of Object.keys(pr)) { const kk = k.split('.').pop().toLowerCase(); if (/^(schakelcode( \d)?|switch id|schakelletter|schakel ?code)$/.test(kk)) { const v = String(pr[k] ?? '').trim(); if (v && v.toLowerCase() !== 'x' && v !== '-' && !vals.includes(v)) vals.push(v); } }
+        code = vals.join('/'); }
+      items.push({ code,
+        guid: a[0], name: a[2] || '', otype: a[4] || '', kind: rule.kind, sw: !!rule.sw, wcd: !!rule.wcd, lp: !!rule.lp, ceil: !!rule.ceil, misc: !!rule.misc, mv: !!rule.mv,
+        bw: /(^|[:_\s])bw(\b|$)/i.test(nm), x: sc(M[9]), y: sc(M[10]), z: sc(M[11]),
+        lx: [M[0], M[3]], ly: [M[1], M[4]], lz: [M[2], M[5]], storey: cont.get(q) || null,
+      });
+    }
+    // Dalux-blokken (bouwnummer + huisnummer)
+    const dx = dalux.map((q) => {
+      const p = this.props(q); const M = this.prodPlace(q);
+      const g = (k) => { for (const key in p) if (key.split('.').pop().toLowerCase() === k) return p[key]; return null; };
+      return { bnr: String(g('bnr') ?? g('bouwnummer') ?? ''), huisnr: String(g('huisnr') ?? g('huisnummer') ?? ''), x: sc(M[9]), y: sc(M[10]), z: sc(M[11]) };
+    }).filter((d) => d.bnr);
+
+    // ruimtes
+    post({ type: 'progress', id, msg: 'Ruimtes', pct: 80 });
+    const sp = [];
+    for (const q of spaces) {
+      const a = this.get(q); const W = this.prodPlace(q); const b = this.body(q, W, U);
+      const part = b.parts && b.parts[0]; if (!part) continue;
+      const p = this.props(q);
+      let bnr = '';
+      for (const key in p) { const k = key.split('.').pop().toLowerCase(); if (/^(brw_)?bouwnummer$|^bnr$|^woningnummer$|^kavelnummer$/.test(k) && p[key] != null && p[key] !== '') { bnr = String(p[key]); break; } }
+      const nmLong = a[7] || '', nm = a[2] || '';
+      let label = nmLong || nm;
+      for (const key in p) if (/identity data\.name$/i.test(key) && p[key]) label = p[key];
+      const gbo = /\bGBO\b/i.test(label) || /\bGBO\b/i.test(nmLong);
+      if (!bnr) { const mm = String(label).match(/^(\d{2,4})\b/) || String(nm).match(/^(\d{2,4})\b/); if (mm && gbo) bnr = mm[1]; }
+      sp.push({ name: String(label), bnr, gbo, poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1), storey: cont.get(q) || null });
+    }
+    // wanden en overige doorsneden
+    post({ type: 'progress', id, msg: 'Wanden', pct: 86 });
+    const walls = [];
+    for (const q of solids) {
+      const t = this.type(q); const W = this.prodPlace(q);
+      const b = this.body(q, W, U); if (!b.parts || !b.parts.length) continue;
+      const isWall = t.startsWith('IFCWALL') || wallLike.has(q);
+      if (wallLike.has(q)) { let z0 = Infinity, z1 = -Infinity; for (const pt of b.parts) { z0 = Math.min(z0, pt.z0); z1 = Math.max(z1, pt.z1); } if (sc(z1) - sc(z0) < 1200) { this.cache.delete(q); continue; } } // alleen staande elementen
+      const p = isWall ? this.props(q) : {};
+      let lb = false, ext = false, fire = '';
+      for (const key in p) { const k = key.split('.').pop(); if (k === 'LoadBearing' && p[key] === true) lb = true; if (k === 'IsExternal' && p[key] === true) ext = true; if (/^FireRating$|brandwerendheid|WBDBO/i.test(k) && p[key]) fire = String(p[key]); }
+      const a = this.get(q);
+      for (const part of b.parts) {
+        if (part.poly.length < 3) continue;
+        walls.push({ t: isWall ? 'w' : 'm', name: a[2] || '', lb, ext, fire, poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1) });
+      }
+      this.cache.delete(q);
+    }
+    // vloeren (alleen voor de 3D-weergave)
+    const slabs = [];
+    for (const q of slabIds) {
+      const W = this.prodPlace(q); const b = this.body(q, W, U); if (!b.parts) continue;
+      for (const part of b.parts) { if (part.poly.length < 3 || sc(part.z1 - part.z0) > 1500) continue; slabs.push({ poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1) }); }
+      this.cache.delete(q);
+    }
+    // openingen (sparingen in wanden) om deurgaten in de doorsnede te tonen
+    post({ type: 'progress', id, msg: 'Openingen', pct: 93 });
+    const openings = [];
+    for (const r of this.of('IFCRELVOIDSELEMENT')) {
+      const a = this.get(r); const o = a[5] && a[5].r; if (!o) continue;
+      const host = this.type(a[4].r); if (!host || !host.startsWith('IFCWALL')) continue;
+      const W = this.prodPlace(o); const b = this.body(o, W, U);
+      for (const part of b.parts || []) if (part.poly.length >= 3) openings.push({ poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1) });
+    }
+    // deuren en ramen: hun contour sluit deuropeningen af bij het aanwijzen van ruimtes
+    post({ type: 'progress', id, msg: 'Deuren en ramen', pct: 96 });
+    const doors = [];
+    for (const T of ['IFCDOOR', 'IFCWINDOW', 'IFCDOORSTANDARDCASE', 'IFCWINDOWSTANDARDCASE']) for (const q of this.of(T)) {
+      try {
+        const W = this.prodPlace(q); const b = this.body(q, W, U); if (!b.parts || !b.parts.length) continue;
+        const pts = []; let z0 = Infinity, z1 = -Infinity; for (const pt of b.parts) { for (const p of pt.poly) pts.push(p); if (pt.z0 < z0) z0 = pt.z0; if (pt.z1 > z1) z1 = pt.z1; }
+        const h = hull(pts); const nm = String((this.get(q) || [])[2] || ''); if (h.length >= 3) doors.push({ poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(z0), z1: sc(z1), t: T.includes('DOOR') ? 'd' : 'w', name: nm, np: b.parts.length });
+      } catch { /* deur zonder bruikbare geometrie */ }
+      this.cache.delete(q);
+    }
+    // kozijnen en gevelelementen voor de 3D-weergave: per onderdeel een omhullende met hoogte
+    post({ type: 'progress', id, msg: 'Kozijnen en gevelelementen', pct: 97 });
+    const facade = []; let nfp = 0;
+    const FCLS = (T, nm) => {
+      if (/draairichting|deurkruk|kruk|symbool|2d|annotat|maatvoer/i.test(nm)) return null;
+      if (/glas|glass|vlakvulling|beglazing/i.test(nm) && !/paneel|panel/i.test(nm)) return 'g';
+      if (T === 'IFCRAILING' || /hekwerk|balustrade|railing|leuning/i.test(nm)) return 'h';
+      if (T === 'IFCMEMBER' || T === 'IFCPLATE' || T.startsWith('IFCWINDOW') || /kozijn|dorpel|mullion|stijl|regel|raam|bovenlicht|aftimmering|vensterbank/i.test(nm)) return T.startsWith('IFCDOOR') ? 'd' : 'k';
+      if (T.startsWith('IFCDOOR')) return /onderdorpel|kozijn/i.test(nm) ? 'k' : 'd';
+      if (/waterslag|strip|zetwerk|rekwerk|bamboe|buitenblad|gevel|lamel|luifel|boeideel|daktrim|trim|bekleding|beplating|gevelpaneel|metselwerk|steenstrip|latei/i.test(nm) && !/spouwlat|constructiehout|isolatie|elektra|leiding/i.test(nm)) return 'f';
+      return null;
+    };
+    for (const T of ['IFCMEMBER', 'IFCPLATE', 'IFCWINDOW', 'IFCWINDOWSTANDARDCASE', 'IFCDOOR', 'IFCDOORSTANDARDCASE', 'IFCRAILING', 'IFCCURTAINWALL', 'IFCCOVERING', 'IFCBUILDINGELEMENTPROXY']) for (const q of this.of(T)) {
+      if (nfp > 400000) break;
+      try {
+        const a = this.get(q) || []; const nm = String(a[2] || '') + ' ' + String(a[4] || ''); const c = FCLS(T, nm); if (!c || (T === 'IFCCOVERING' && c !== 'f')) { if (T === 'IFCBUILDINGELEMENTPROXY') this.cache.delete(q); continue; }
+        const W = this.prodPlace(q); const b = this.body(q, W, U); if (!b.parts || !b.parts.length) { this.cache.delete(q); continue; }
+        const parts = []; let z0 = Infinity, z1 = -Infinity;
+        for (const pt of b.parts.slice(0, 400)) { if (pt.poly.length < 3 || !(pt.z1 > pt.z0)) continue; const h = hull(pt.poly); if (h.length < 3) continue; parts.push({ poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(pt.z0), z1: sc(pt.z1) }); if (pt.z0 < z0) z0 = pt.z0; if (pt.z1 > z1) z1 = pt.z1; }
+        if (parts.length) { facade.push({ c, name: String(a[2] || ''), z0: sc(z0), z1: sc(z1), parts }); nfp += parts.length; }
+      } catch { /* zonder geometrie */ }
+      this.cache.delete(q);
+    }
+    // keukenblok (en ander vast meubilair): contour en hoogte, voor een gestippelde weergave
+    const furn = [];
+    for (const T of ['IFCFURNISHINGELEMENT', 'IFCFURNITURE', 'IFCSYSTEMFURNITUREELEMENT']) for (const q of this.of(T)) {
+      try {
+        const a = this.get(q) || []; const nm = String(a[2] || '') + ' ' + String(a[4] || ''); let ps = {}; try { ps = this.props(q) || {}; } catch { ps = {}; }
+        const all = nm + ' ' + Object.values(ps).join(' '); if (!/keuken|kitchen|aanrecht|73\.10|kook/i.test(all)) { this.cache.delete(q); continue; }
+        const W = this.prodPlace(q); const b = this.body(q, W, U); if (!b.parts || !b.parts.length) continue;
+        const pts = []; let z0 = Infinity, z1 = -Infinity; for (const pt of b.parts) { for (const p of pt.poly) pts.push(p); if (pt.z0 < z0) z0 = pt.z0; if (pt.z1 > z1) z1 = pt.z1; }
+        const h = hull(pts); if (h.length >= 3) furn.push({ poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(z0), z1: sc(z1), name: String(a[2] || ''), parts: b.parts.length > 1 && b.parts.length < 40 ? b.parts.map((pt) => ({ poly: hull(pt.poly).map(([x, y]) => [sc(x), sc(y)]), z0: sc(pt.z0), z1: sc(pt.z1) })) : null });
+      } catch { /* zonder geometrie */ }
+      this.cache.delete(q);
+    }
+    const stName = new Map(storeys.map((s) => [s.id, s]));
+    for (const it of items) { const s = stName.get(it.storey); it.storeyElev = s ? s.elev : null; }
+    const counts = {};
+    for (const it of items) counts[it.kind] = (counts[it.kind] || 0) + 1;
+    post({ type: 'progress', id, msg: 'Klaar', pct: 100 });
+    return { schema: this.schema, app: this.app, entities: this.count, storeys, items, spaces: sp, walls, openings, doors, slabs, furn, facade, dalux: dx, counts };
+  }
+}
+
+/* ---------- hulpfuncties ---------- */
+function I() { return [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]; }
+function mul(A, B) {
+  return [
+    A[0] * B[0] + A[1] * B[3] + A[2] * B[6], A[0] * B[1] + A[1] * B[4] + A[2] * B[7], A[0] * B[2] + A[1] * B[5] + A[2] * B[8],
+    A[3] * B[0] + A[4] * B[3] + A[5] * B[6], A[3] * B[1] + A[4] * B[4] + A[5] * B[7], A[3] * B[2] + A[4] * B[5] + A[5] * B[8],
+    A[6] * B[0] + A[7] * B[3] + A[8] * B[6], A[6] * B[1] + A[7] * B[4] + A[8] * B[7], A[6] * B[2] + A[7] * B[5] + A[8] * B[8],
+    A[0] * B[9] + A[1] * B[10] + A[2] * B[11] + A[9], A[3] * B[9] + A[4] * B[10] + A[5] * B[11] + A[10], A[6] * B[9] + A[7] * B[10] + A[8] * B[11] + A[11]];
+}
+function ap(M, p) { const z = p[2] || 0; return [M[0] * p[0] + M[1] * p[1] + M[2] * z + M[9], M[3] * p[0] + M[4] * p[1] + M[5] * z + M[10], M[6] * p[0] + M[7] * p[1] + M[8] * z + M[11]]; }
+function norm(v) { const l = Math.hypot(v[0], v[1], v[2] || 0) || 1; return [v[0] / l, v[1] / l, (v[2] || 0) / l]; }
+function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+function hull(P) {
+  const pts = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (pts.length < 3) return pts;
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  up.pop(); lo.pop(); return lo.concat(up);
+}
+function trimPt(m, list) { for (const v of list || []) if (v && v.r) { const p = m.get(v.r)[0]; return [p[0], p[1]]; } return null; }
+function trimAng(m, list, inv, U) {
+  for (const v of list || []) if (v && v.r) { const p = m.get(v.r)[0]; return inv([p[0], p[1]]); }
+  for (const v of list || []) if (typeof v === 'number') return v * U.ang;
+  return null;
+}
+
+/* ---------- STEP-argumenten ---------- */
+function parseArgs(s) {
+  let i = 0; const n = s.length;
+  function ws() { while (i < n) { const c = s.charCodeAt(i); if (c === 32 || c === 10 || c === 13 || c === 9) i++; else break; } }
+  function val() {
+    ws(); const c = s[i];
+    if (c === '(') { i++; const arr = []; ws(); while (i < n && s[i] !== ')') { arr.push(val()); ws(); if (s[i] === ',') i++; ws(); } i++; return arr; }
+    if (c === "'") {
+      i++; let out = '';
+      for (;;) { const j = s.indexOf("'", i); if (j < 0) { out += s.slice(i); i = n; break; } if (s[j + 1] === "'") { out += s.slice(i, j + 1); i = j + 2; continue; } out += s.slice(i, j); i = j + 1; break; }
+      return dec(out);
+    }
+    if (c === '#') { i++; let j = i; while (j < n) { const d = s.charCodeAt(j); if (d < 48 || d > 57) break; j++; } const r = +s.slice(i, j); i = j; return { r }; }
+    if (c === '$' || c === '*') { i++; return null; }
+    if (c === '.') { const j = s.indexOf('.', i + 1); const v = s.slice(i + 1, j); i = j + 1; return v === 'T' ? true : v === 'F' ? false : v === 'U' ? null : v; }
+    const cc = s.charCodeAt(i);
+    if ((cc >= 65 && cc <= 90) || (cc >= 97 && cc <= 122)) { const j = s.indexOf('(', i); i = j + 1; const v = val(); ws(); if (s[i] === ')') i++; return v; }
+    let j = i; while (j < n && s[j] !== ',' && s[j] !== ')') j++; const v = parseFloat(s.slice(i, j)); i = j; return v;
+  }
+  const out = []; ws();
+  while (i < n) { out.push(val()); ws(); if (s[i] === ',') i++; else break; }
+  return out;
+}
+function dec(s) {
+  if (s.indexOf('\\') < 0) return s;
+  return s.replace(/\\X2\\([0-9A-F]+)\\X0\\/gi, (_, h) => { let o = ''; for (let k = 0; k < h.length; k += 4) o += String.fromCharCode(parseInt(h.substr(k, 4), 16)); return o; })
+    .replace(/\\X\\([0-9A-F]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/\\S\\(.)/g, (_, ch) => String.fromCharCode(ch.charCodeAt(0) + 128));
+}
