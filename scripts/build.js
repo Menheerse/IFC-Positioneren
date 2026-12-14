@@ -1,31 +1,21 @@
-// Bouwt dist/index.html: src/page.html met src/core.js erin geplakt (één bestand, geen afhankelijkheden).
+// Bouwt elk profiel uit profiles.json naar dist/: per profiel één zelfstandig HTML-bestand, plus een testversie met TEST-label.
+//   werkbank          -> dist/index.html en dist/test.html (IFC Positioneren met plugins)
+//   ifc4-naar-ifc2x3  -> dist/ifc4-naar-ifc2x3.html (+ -test) (losse omzetter)
+// Profielen met "alleenTest": true worden alleen in de tests gebouwd.
+// Eén profiel bouwen: node scripts/build.js werkbank
 const fs = require('fs');
 const path = require('path');
+const { build, profiles } = require('./bouw');
 
-const root = path.join(__dirname, '..');
-const page = fs.readFileSync(path.join(root, 'src', 'page.html'), 'utf8');
-const core = fs.readFileSync(path.join(root, 'src', 'core.js'), 'utf8')
-  .replace("if (typeof module !== 'undefined') module.exports = IFC;", '');
-
-const MARK = '/*__CORE__*/';
-if (page.split(MARK).length !== 2) {
-  console.error(`src/page.html moet precies één keer ${MARK} bevatten.`);
-  process.exit(1);
+const dist = path.join(__dirname, '..', 'dist');
+const all = profiles(), want = process.argv.slice(2);
+fs.mkdirSync(dist, { recursive: true });
+for (const [name, prof] of Object.entries(all)) {
+  if (want.length ? !want.includes(name) : prof.alleenTest) continue;
+  try {
+    const { html, test } = build(name, prof);
+    fs.writeFileSync(path.join(dist, prof.uit), html);
+    console.log(`dist/${prof.uit} gebouwd (${(html.length / 1024).toFixed(0)} kB, profiel ${name}${prof.plugins.length ? ', plugins: ' + prof.plugins.join(', ') : ', zonder plugins'})`);
+    if (test) { fs.writeFileSync(path.join(dist, prof.test), test); console.log(`dist/${prof.test} gebouwd (testversie)`); }
+  } catch (e) { console.error(`Profiel ${name}: ${e.message}`); process.exit(1); }
 }
-
-// IFC4 -> IFC2x3 converter (uit de app 'IFC4 naar IFC2x3') en de schemadata, als tekst in de pagina; pas bij gebruik ingelezen
-const conv = fs.readFileSync(path.join(root, 'src', 'convert.js'), 'utf8');
-const schemas = fs.readFileSync(path.join(root, 'src', 'ifc-schemas.json'), 'utf8');
-for (const mk of ['/*__CONV__*/', '/*__SCHEMAS__*/']) if (page.split(mk).length !== 2) { console.error(`src/page.html moet precies één keer ${mk} bevatten.`); process.exit(1); }
-const out = page.replace(MARK, () => core).replace('/*__CONV__*/', () => conv).replace('/*__SCHEMAS__*/', () => schemas);
-fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
-fs.writeFileSync(path.join(root, 'dist', 'index.html'), out);
-console.log(`dist/index.html gebouwd (${(out.length / 1024).toFixed(0)} kB)`);
-
-// testversie: dezelfde app met een duidelijk TEST-label, voor de aparte test-artifact. Eerst daar testen, dan pas live.
-const test = out
-  .replace('<title>IFC Positioneren</title>', '<title>TEST · IFC Positioneren</title>')
-  .replace('<span class="ver" ', '<span class="ver" style="background:#e8601c;color:#fff;border-color:#e8601c;margin-right:6px" title="Testversie: nog niet live gezet">TEST</span><span class="ver" ');
-if (test === out) { console.error('Testlabel kon niet worden geplaatst.'); process.exit(1); }
-fs.writeFileSync(path.join(root, 'dist', 'test.html'), test);
-console.log('dist/test.html gebouwd (testversie)');

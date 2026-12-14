@@ -1,4 +1,5 @@
 // Haalt src/core.js en src/page.html terug uit een gebouwde index.html (bijvoorbeeld de gepubliceerde app).
+// src/zip.js en de plugins (plugins/<id>/) worden niet teruggeschreven: die staan los in de repo.
 // Gebruik: node scripts/split-from-artifact.js pad/naar/index.html
 const fs = require('fs');
 const path = require('path');
@@ -16,7 +17,17 @@ const coreEnd = e + END.length;
 // bij het bouwen is de export-regel van core.js weggehaald; de lege regel die overblijft hoort bij de kern
 const rest = html[coreEnd] === '\n' ? coreEnd + 1 : coreEnd;
 const core = html.slice(s, coreEnd) + "if (typeof module !== 'undefined') module.exports = IFC;\n";
-const page = html.slice(0, s) + '/*__CORE__*/' + html.slice(rest);
+let page = html.slice(0, s) + '/*__CORE__*/' + html.slice(rest);
+// zip (src/zip.js) en de plugins (plugins/<id>/) staan in hun eigen bestanden: terug naar de markeringen
+const ZS = '/* Zip met meerdere bestanden', ZE = "})(typeof self !== 'undefined' ? self : globalThis);\n";
+const zs = page.indexOf(ZS), ze = zs < 0 ? -1 : page.indexOf(ZE, zs);
+if (zs < 0 || ze < 0) { console.error('Zip-code (src/zip.js) niet gevonden.'); process.exit(1); }
+page = page.slice(0, zs) + '/*__ZIP__*/' + page.slice(ze + ZE.length);
+const PB = '<!--plugins:begin-->', PE = '<!--plugins:end-->', pb = page.indexOf(PB), pe = page.indexOf(PE);
+if (pb < 0 || pe < pb) { console.error('Pluginblok niet gevonden.'); process.exit(1); }
+page = page.slice(0, pb) + '<!--__PLUGINS__-->' + page.slice(pe + PE.length);
+// een testversie (TEST-label) hoort niet in src/page.html
+page = page.replace('<title>TEST · ', '<title>').replace(/<span class="ver" style="[^"]*" title="Testversie: nog niet live gezet">TEST<\/span>/, '');
 const root = path.join(__dirname, '..');
 fs.mkdirSync(path.join(root, 'src'), { recursive: true });
 fs.writeFileSync(path.join(root, 'src', 'core.js'), core);

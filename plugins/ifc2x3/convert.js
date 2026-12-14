@@ -1,4 +1,4 @@
-/* B-IM IFC4 -> IFC2x3 converter engine (overgenomen uit de app "IFC4 naar IFC2x3", versie 1.3.0).
+/* B-IM IFC4 -> IFC2x3 converter engine (plugin ifc2x3; voorheen de losse app "IFC4 naar IFC2x3"). Versie: zie VERSION hieronder en plugin.json.
  * Bron:  IFC4 ADD2 TC1 (4.0.2.1)  -- buildingSMART, ISO 16739-1:2018
  * Doel:  IFC2x3 TC1   (2.3.0.1)  -- buildingSMART, ISO/PAS 16739:2005
  * Schemadata wordt gegenereerd uit de officiele EXPRESS-bestanden (buildingSMART/IFC4.x-development/reference_schemas).
@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
 
-  var VERSION = '1.1.0';
+  var VERSION = '1.3.0';   // zelfde als plugins/ifc2x3/plugin.json (versie); de test controleert dat
   var DERIVED = { d: 1 };
 
   /* ------------------------------------------------------------------ schema helper */
