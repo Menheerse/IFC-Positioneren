@@ -16,3 +16,10 @@ assert(html.includes('/* Zip met meerdere bestanden') && html.indexOf('/* Zip me
 const v = app.versie, esc = v.replace(/\./g, '\\.');
 assert(new RegExp(`title="Versie ${esc},`).test(html) && html.includes(`>v${v}</span></h1>`) && html.includes(`font-weight:400">v${v}</span></h3>`) && html.includes(`Wat is er nieuw · v${v}<`) && html.includes(`<li><b>v${v}</b>`), `versie ${v} uit app.json staat overal in de pagina (kop, help, wat is er nieuw)`);
 assert(test.includes('<title>TEST · Kopersopties elektra</title>') && test.includes('>TEST</span>'), 'testversie met TEST-label');
+
+// scripts moeten geldig JavaScript zijn (een fout in app.js geeft anders pas in de browser een lege app)
+const vm = require('vm'), fs = require('fs'), path = require('path');
+for (const f of ['app.js', 'ifc-lezer.js']) {
+  let ok = true; try { new vm.Script(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), { filename: f }); } catch (e) { ok = false; console.error(e.message); }
+  assert(ok, `${f} is geldig JavaScript`);
+}
