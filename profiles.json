@@ -1,0 +1,23 @@
+{
+  "werkbank": {
+    "naam": "IFC Positioneren",
+    "pagina": "src/page.html",
+    "uit": "index.html",
+    "test": "test.html",
+    "plugins": ["ifc2x3"]
+  },
+  "ifc4-naar-ifc2x3": {
+    "naam": "IFC4 naar IFC2x3",
+    "pagina": "plugins/ifc2x3/standalone.html",
+    "uit": "ifc4-naar-ifc2x3.html",
+    "test": "ifc4-naar-ifc2x3-test.html",
+    "plugins": ["ifc2x3"]
+  },
+  "kern": {
+    "naam": "IFC Positioneren zonder plugins",
+    "pagina": "src/page.html",
+    "uit": "kern.html",
+    "plugins": [],
+    "alleenTest": true
+  }
+}

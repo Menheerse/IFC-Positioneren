@@ -476,7 +476,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 4.99, 9 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v4.99</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 5.00, 14 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.00</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -762,7 +762,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v4.98 · 09-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.00 · 14-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -1158,6 +1158,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <figcaption><b>Model naar 0,0,0</b> haalt een model in RD-coördinaten naar het nulpunt. De hoogte blijft gelijk en de assen draaien niet.</figcaption>
       </figure>
 
+      <p><b>Omzetten naar IFC2x3</b>: het tabblad <b>Omzetten</b> komt van de plugin <i>IFC4 naar IFC2x3</i>. Kies een of meer IFC4- of IFC4.3-bestanden, of tik <b>Geladen IFC4-modellen</b>; je krijgt ze terug als IFC2x3 (bij meer bestanden samen in een zip), met per bestand een kort rapport van wat er is aangepast. Geladen modellen worden omgezet zoals het bestand is, dus zonder verplaatsing; wil je ze op hun nieuwe plek, gebruik dan <b>Samenvoegen als IFC2x3</b> bij Exporteren.</p>
+
       <h3 id="h-gpu">12. Snelheid en videokaart</h3>
       <p>Zware IFC's draaien veel vlotter op een losse videokaart. Op laptops met twee videokaarten gebruikt de browser vaak de zuinige ingebouwde. Nu gebruikt de app: <b id="gpuNow">…</b></p>
       <p>Loopt het geheugen op of crasht de app? Zet dan <button type="button" class="small" id="dbgBtn" title="Toon een klein vak met tellers over het opbouwen en het geheugen; maak er een schermafdruk van voor de ontwikkelaar">Diagnose tonen</button> aan, werk verder tot het misgaat en maak een schermafdruk van het vak rechtsonder.</p>
@@ -1178,7 +1180,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>Zijn de geladen IFC's samen groter dan 500 MB, dan wordt de gevulde weergave alleen binnen de Doorsnedebox opgebouwd (zie 3D-box).</li>
         <li>Systeemkleuren werken alleen voor installaties die in het IFC aan een systeem (IfcSystem) gekoppeld zijn en waarvan het systeemtype in de ingebouwde kleurtabel staat.</li>
         <li>De app kan niet zelf in je mappen kijken; bij Project openen wijs je de IFC's één keer aan. Pas dan ziet de app of een bestand nieuwer of ouder is.</li>
-        <li>Is het klantmodel (of een van de modellen) IFC2X3 en zijn er IFC4- of IFC4.3-modellen bij, dan kun je bij het exporteren kiezen voor <b>Samenvoegen als IFC2x3 (IFC4 eerst omzetten)</b>: de IFC4-modellen worden eerst omgezet naar IFC2x3 (met dezelfde omzetting als de app <i>IFC4 naar IFC2x3</i>: entiteiten die in IFC2x3 niet bestaan krijgen de dichtstbijzijnde IFC2x3-entiteit, IFC4-geometrie wordt vertaald) en daarna samengevoegd tot één IFC2x3-bestand. De IFC2x3-modellen zelf blijven ongewijzigd. Omzetten naar IFC4 kan niet.</li>
+        <li>Is het klantmodel (of een van de modellen) IFC2X3 en zijn er IFC4- of IFC4.3-modellen bij, dan kun je bij het exporteren kiezen voor <b>Samenvoegen als IFC2x3 (IFC4 eerst omzetten)</b>: de IFC4-modellen worden eerst omgezet naar IFC2x3 (met de plugin <i>IFC4 naar IFC2x3</i>, dezelfde omzetting als de losse app: entiteiten die in IFC2x3 niet bestaan krijgen de dichtstbijzijnde IFC2x3-entiteit, IFC4-geometrie wordt vertaald) en daarna samengevoegd tot één IFC2x3-bestand. De IFC2x3-modellen zelf blijven ongewijzigd. Omzetten naar IFC4 kan niet.</li>
         <li><b>Vastgezette boxen en Exporteer per box</b>: zet de 3D-box op een deel van het project (bijvoorbeeld een toren), geef een naam en tik <b>Box vastzetten</b>. Herhaal dat voor elk deel. Om een vastgezette box te wijzigen tik je <b>Bewerk</b> in de lijst, of tik je op de naam van de box in de tekening: de 3D-box springt erop en alles wat je dan sleept of typt (in elk aanzicht) wordt direct in die box vastgelegd. Zolang je bewerkt, staan alle modellen en elementen vast: je kunt alleen de box slepen, pannen, zoomen en van aanzicht wisselen. Tik <b>Klaar</b> als je klaar bent. Per vastgezette box kun je een verschuiving X/Y/Z (mm) opgeven; die geldt voor alle elementen in die box. In de tekening zie je dan de box ook op zijn nieuwe plek (streep-stippellijn, "… na verschuiving") met een pijl van de oude naar de nieuwe plek, zodat je vóór het exporteren kunt controleren waar hij terechtkomt. <b>Exporteer per box</b> maakt per box één samengevoegd bestand, elk model apart, of allebei, samen in één zip. De bestandsnaam begint met de naam van de box en een _, bijvoorbeeld <i>Toren A_samengevoegd.ifc</i> of <i>Toren A_Constructie.ifc</i>. Een element dat in of door meer boxen valt, gaat standaard in elke box mee; vink <i>alleen in de eerste box</i> aan als je dat niet wilt. Het filter (verborgen elementen weglaten) telt mee.</li>
         <li><b>Exporteer als losse IFC's</b> maakt van elk aangevinkt model een eigen IFC op zijn nieuwe plek (verplaatsing, draaiing en het nieuwe nulpunt zijn verwerkt) en zet ze samen in één zip. Elk model houdt zijn eigen IFC-versie; de box en het filter gelden hier niet.</li>
         <li>De 3D-box kiest op het rechthoekige blok om elk object, niet op de exacte vorm.</li>
@@ -1218,8 +1220,12 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 <script id="ifc-core">
 /*__CORE__*/
 </script>
-<script type="text/plain" id="convEngine">/*__CONV__*/</script>
-<script type="application/json" id="convSchemas">/*__SCHEMAS__*/</script>
+<script>/*__ZIP__*/</script>
+<script>
+/* Plugins melden zich hier aan (zie plugins/ en profiles.json); de app start ze als alles geladen is. */
+window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.assign({}, this.meta[p.id] || {}, p)); } };
+</script>
+<!--__PLUGINS__-->
 <script>
 (() => {
   const OX = ['ht', 'tp:', '//schemas.', 'openxml', 'formats.org/'].join('');   // XML-naamruimte van Excel-bestanden (geen internetadres, wordt nooit opgevraagd)
@@ -1246,6 +1252,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   let W = 300, H = 300, dpr = 1, pending = false;
   const dlP = (window.claude && typeof window.claude.use === 'function')
     ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : Promise.resolve(null);
+  // plugins (zie onderaan): aangemelde plugins en hun exportstappen, bijv. 'schema.unify' = IFC4 omzetten naar IFC2x3
+  const PLUG = [], STEPS = new Map(), canUnify = () => STEPS.has('schema.unify');
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const byId = id => S.models.find(m => m.id === id);
@@ -2353,7 +2361,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     for (const md of [...S.models]) freeModel(md); S.models = []; S.shade = false; S.shadeNote = ''; S.typeOff.clear(); S.classOff.clear(); S.sysOff.clear(); S.legSel = null; S.uc = []; S.ucVer++; S.fExp = false; S.fVer++; S.selEl = null; S.elHidden = 0; S.shadeAll = !!(shadeDefault() && gl2()); $('shadeBtn').setAttribute('aria-pressed', S.shadeAll);
     S.models = []; S.baseId = null; S.selId = null; S.colors = 0; S.snap = null; S.mark = null; S.meas = null;
     S.zero = { p: [0, 0, 0], rot: 0 }; S.coords = []; renderCoords(); S.view = 'top'; S.mode = 'select'; S.touched = false; S.zw = false; S.cut = { on: false, set: false, k: 2, pos: 0, flip: false }; S.box = { on: false, set: false, clip: true, exp: true, min: [0, 0, 0], max: [0, 0, 0] }; S.boxes = []; S.boxEdit = -1; S.boxOnce = false; syncBox(); renderBoxes();
-    askNew(false); syncZero(); renderList(); fit();
+    askNew(false); syncZero(); renderList(); fit(); plugLoad({});
     setMsg('Nieuw project gestart. Laad eerst het klantmodel en daarna je losse IFC\u2019s.');
   }
   $('newProj').addEventListener('click', async () => {
@@ -4012,7 +4020,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   const sections = [...document.querySelectorAll('.side > section')];
   const TABS = [['Modellen', [0, 1]], ['Element', [2]], ['Filter', [3]], ['Box', [4]], ['Staat', [6]], ['Toets', [7]], ['Export', [5]]];
   const tabOf = sec => TABS.findIndex(([, l]) => l.includes(sections.indexOf(sec)));
-  let curTab = 0; try { curTab = Math.max(0, Math.min(TABS.length - 1, +(localStorage.getItem('ifcpos.tab') || 0))); } catch (e) {}
+  let curTab = 0, tabWant = 0; try { tabWant = +(localStorage.getItem('ifcpos.tab') || 0); curTab = Math.max(0, Math.min(TABS.length - 1, tabWant)); } catch (e) {}
   const tabBtns = TABS.map(([name], k) => {
     const b = document.createElement('button'); b.type = 'button'; b.role = 'tab'; b.textContent = name; b.title = 'Toon het paneel ' + name;
     b.addEventListener('click', () => showTab(k)); $('tabs').appendChild(b); return b;
@@ -4033,6 +4041,17 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
   showTab(curTab); if (ribTab === 'cut') ribSide('cut');
   // een paneel dat je nodig hebt komt vanzelf voor
   const openSec = el => { const s = el && el.closest('.side > section'); if (!s) return; const k = tabOf(s); if (k !== curTab) showTab(k); else if (TABS[k][1].length > 1) setTimeout(() => showSec(s), 0); };
+  // tabblad van een plugin: een eigen paneel achteraan in de zijbalk
+  function addPluginTab(pid, naam, html, opts) {
+    const sec = document.createElement('section'); sec.id = 'plug-' + pid; sec.innerHTML = html;
+    document.querySelector('.side').appendChild(sec); sections.push(sec);
+    const k = TABS.push([naam, [sections.length - 1]]) - 1;
+    const b = document.createElement('button'); b.type = 'button'; b.role = 'tab'; b.textContent = naam; b.title = (opts && opts.title) || 'Toon het paneel ' + naam;
+    b.addEventListener('click', () => showTab(k)); $('tabs').appendChild(b); tabBtns.push(b);
+    sec._fold = closed => { if (!closed) showTab(k); };
+    if (tabWant === k && ribTab !== 'cut') showTab(k); else sec.classList.toggle('closed', curTab !== k);
+    return sec;
+  }
 
 
   /* --- boomstructuur: model > bouwlaag > elementtype > element --- */
@@ -4399,7 +4418,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       coltab: COLTAB.str ? { name: COLTAB.name, str: COLTAB.str } : null,
       zero: S.zero, box: S.box, boxes: S.boxes, boxOnce: S.boxOnce, cut: S.cut, filter: { typeOff: [...S.typeOff], classOff: [...S.classOff], sysOff: [...S.sysOff], fExp: S.fExp }, colors: S.uc.map(r => ({ label: r.label, rgb: r.rgb, sel: JSON.parse(JSON.stringify(r.sel, (k, v) => v instanceof Set ? [...v] : v)) })),
       report: { on: RP.on, cols: RP.cols, items: RP.items, flat: RP.flat, sort: RP.sort, name: ($('rpName') && $('rpName').value) || '', tpls: rpTpls(), scope: $('qScope').value, group: $('qGroup').value, sub: $('qSub').value },
-      view: { view: S.view, az: S.az, el: S.el, scale: S.scale, tgt: S.tgt, shadeAll: S.shadeAll, ifcCol: S.ifcCol, kinds: S.kinds } };
+      view: { view: S.view, az: S.az, el: S.el, scale: S.scale, tgt: S.tgt, shadeAll: S.shadeAll, ifcCol: S.ifcCol, kinds: S.kinds },
+      plugins: plugSave() };
   }
   async function saveFile(filename, blob) {
     const dl = await dlP;
@@ -4592,6 +4612,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       rpStore(); rpModeSync(); if (typeof rpColsRender === 'function') rpColsRender(); qtoSoon();
     }
     if (P.coltab && P.coltab.str) colTabSet(P.coltab.str, P.coltab.name, true);
+    plugLoad(P.plugins || {});
     if (P.filter) { S.typeOff = new Set(P.filter.typeOff || []); S.classOff = new Set(P.filter.classOff || []); S.sysOff = new Set(P.filter.sysOff || []); S.fExp = !!P.filter.fExp; S.fVer++; }
     if (P.view) {
       const V = P.view; S.view = V.view || 'top'; if (isFinite(V.az)) S.az = V.az; if (isFinite(V.el)) S.el = V.el; if (isFinite(V.scale)) S.scale = V.scale; if (V.tgt) S.tgt = V.tgt.slice();
@@ -4760,7 +4781,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 
   const DISCLAIMER = 'IFC Positioneren is door B-IM Menheerse ontwikkeld voor eigen gebruik. De app wordt aangeboden zoals hij is, zonder garantie op juistheid, volledigheid of geschiktheid voor een bepaald doel. Controleer exports altijd in je eigen BIM-software voordat je ze gebruikt of doorstuurt. Gebruik is op eigen risico; B-IM Menheerse is niet aansprakelijk voor schade die ontstaat door het gebruik van de app of van de bestanden die ermee gemaakt zijn. Je IFC-bestanden blijven op je eigen computer; de app stuurt niets door.';
-  const showAbout = () => { $('pmenu').open = false; choose('Over IFC Positioneren', `Versie ${document.querySelector('.ver').textContent.trim()}.\n\n${DISCLAIMER}`, [{ label: 'Sluiten', value: null, primary: true }]); };
+  const showAbout = () => { $('pmenu').open = false; choose('Over IFC Positioneren', `Versie ${document.querySelector('.ver').textContent.trim()}.${PLUG.length ? `\nPlugins: ${PLUG.map(p => `${p.naam || p.id} ${p.versie || ''}`.trim()).join(', ')}.` : ''}\n\n${DISCLAIMER}`, [{ label: 'Sluiten', value: null, primary: true }]); };
   $('aboutBtn').addEventListener('click', showAbout);
   $('discNote').addEventListener('click', showAbout);
   /* Diagnose: tellers voor het opsporen van geheugenproblemen (alleen op verzoek zichtbaar). */
@@ -5904,7 +5925,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
           const bs = byId(S.baseId);
           if (bs && !bs.demo && m.schema !== bs.m.schema && !(opts && opts.quiet)) {
             setMsg('');
-            const go = allOk || await ask(`${part.name} is ${m.schema}. Het klantmodel (${bs.name}) is ${bs.m.schema}. Je kunt het model gewoon laden, positioneren en meten. Bij het exporteren kies je dan: ${[bs.m.schema, m.schema].includes('IFC2X3') ? 'alles samenvoegen als IFC2x3 (de IFC4-modellen worden dan eerst omgezet), ' : ''}aparte IFC's per versie maken, of alleen de modellen van één versie samenvoegen.`, fi < FL.length - 1 || pk < parts.length - 1);
+            const go = allOk || await ask(`${part.name} is ${m.schema}. Het klantmodel (${bs.name}) is ${bs.m.schema}. Je kunt het model gewoon laden, positioneren en meten. Bij het exporteren kies je dan: ${canUnify() && [bs.m.schema, m.schema].includes('IFC2X3') ? 'alles samenvoegen als IFC2x3 (de IFC4-modellen worden dan eerst omgezet), ' : ''}aparte IFC's per versie maken, of alleen de modellen van één versie samenvoegen.`, fi < FL.length - 1 || pk < parts.length - 1);
             if (go === 'all') allOk = true;
             if (!go) { skipped.push(part.name); try { m.worker.terminate(); } catch (e) {} continue; }
             notes.push(`${part.name} is geladen als ${m.schema}; het klantmodel is ${bs.m.schema}. Bij exporteren krijg je de keuze om per versie een aparte IFC te maken.`);
@@ -6036,60 +6057,14 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
     return hit;
   }
 
-  /* --- IFC4 / IFC4.3 omzetten naar IFC2x3 (engine uit de app 'IFC4 naar IFC2x3'), in een eigen worker, pas bij gebruik --- */
-  let convW = null, convSeq = 0; const convWait = new Map();
-  function convWorker() {
-    if (convW) return convW;
-    const src = $('convEngine').textContent + `
-;let CONV = null;
-self.onmessage = ev => { const d = ev.data;
-  try {
-    if (!CONV) CONV = self.IfcConverter.createConverter(JSON.parse(d.schemas || self.SCH)); if (d.schemas) { self.SCH = d.schemas; if (!d.buf) return; }
-    const u = new Uint8Array(d.buf); let t = ''; for (let i = 0; i < u.length; i += 32768) t += String.fromCharCode.apply(null, u.subarray(i, i + 32768));
-    const r = CONV.convert(t, { fileName: d.name, onProgress: (m, p) => self.postMessage({ id: d.id, progress: p, msg: m }) });
-    const o = new Uint8Array(r.ifc.length); for (let i = 0; i < r.ifc.length; i++) o[i] = r.ifc.charCodeAt(i) & 255;
-    const rep = { sourceSchema: r.report.sourceSchema, messages: r.report.messages.map(m => ({ level: m.level, text: m.text, count: m.count })), mappings: r.report.mappings.filter(x => x.kind !== 'identiek').map(x => ({ from: x.from, to: x.to, count: x.count, kind: x.kind })), errors: r.report.validation ? r.report.validation.errorCount : 0 };
-    self.postMessage({ id: d.id, done: true, buf: o.buffer, report: rep }, [o.buffer]);
-  } catch (e) { self.postMessage({ id: d.id, error: String(e && e.message || e) }); } };`;
-    convW = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
-    convW.onmessage = ev => { const m = ev.data, w = convWait.get(m.id); if (!w) return;
-      if (m.error) { convWait.delete(m.id); w.rej(new Error(m.error)); } else if (m.done) { convWait.delete(m.id); w.res(m); } else if (w.prog) w.prog(m); };
-    convW.onerror = ev => { if (ev && ev.preventDefault) ev.preventDefault(); const err = new Error('Het omzetten naar IFC2x3 is gestopt (meestal te weinig geheugen in de browser). Probeer het met een kleiner model of een 3D-box.'); for (const w of convWait.values()) w.rej(err); convWait.clear(); try { convW.terminate(); } catch (e) {} convW = null; };
-    convW.postMessage({ schemas: $('convSchemas').textContent });
-    return convW;
-  }
-  function convertBytes(buf, name, prog) { return new Promise((res, rej) => { const id = ++convSeq; convWait.set(id, { res, rej, prog }); convWorker().postMessage({ id, buf, name }, [buf]); }); }
+  /* --- IFC4 / IFC4.3 omzetten naar IFC2x3: exportstap 'schema.unify' van de plugin ifc2x3 (plugins/ifc2x3/) --- */
   // zet de gegeven modellen om naar IFC2x3; geeft per model een tijdelijk (onzichtbaar) model terug om mee te exporteren
   async function toIfc2x3(list) {
-    const out = new Map(), reps = [];
-    for (const [k, md] of list.entries()) {
-      setMsg(`${md.name} omzetten van ${md.m.schema} naar IFC2x3 (${k + 1} van ${list.length})…`); await paint();
-      const raw = await rpc(md.m, 'raw', {});
-      const r = await convertBytes(raw.buffer, md.name, p => { if (p.msg) setMsg(`${md.name}: ${p.msg}`); });
-      const tm = await loadModel(new Uint8Array(r.buf), md.name, true);
-      out.set(md, tm); reps.push({ md, rep: r.report });
-    }
-    return { out, reps };
+    const step = STEPS.get('schema.unify'); if (!step) throw new Error('Omzetten naar IFC2x3 zit niet in deze versie van de app.');
+    return step(list);
   }
-  /* zip met meerdere bestanden (deflate waar de browser dat kan) */
-  async function zipMany(files) {
-    const crcT = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; }
-    const parts = [], central = []; let off = 0; const d = new Date();
-    const dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
-    for (const f of files) {
-      const data = f.data instanceof Uint8Array ? f.data : new Uint8Array(await f.data.arrayBuffer()), name = new TextEncoder().encode(f.name);
-      let c = 0xFFFFFFFF; for (let i = 0; i < data.length; i++) c = crcT[(c ^ data[i]) & 255] ^ (c >>> 8); c = (c ^ 0xFFFFFFFF) >>> 0;
-      let body = data, method = 0;
-      if (typeof CompressionStream !== 'undefined') try { const z = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); if (z.length < data.length) { body = z; method = 8; } } catch (e) {}
-      const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, method, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, c, true); h.setUint32(18, body.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
-      parts.push(h.buffer, name, body);
-      const z = new DataView(new ArrayBuffer(46)); z.setUint32(0, 0x02014b50, true); z.setUint16(4, 20, true); z.setUint16(6, 20, true); z.setUint16(8, 0x0800, true); z.setUint16(10, method, true); z.setUint16(12, dt, true); z.setUint16(14, dd, true); z.setUint32(16, c, true); z.setUint32(20, body.length, true); z.setUint32(24, data.length, true); z.setUint16(28, name.length, true); z.setUint32(42, off, true);
-      central.push(z.buffer, name); off += 30 + name.length + body.length;
-    }
-    let cl = 0; for (const x of central) cl += x.byteLength;
-    const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cl, true); e.setUint32(16, off, true);
-    return new Blob([...parts, ...central, e.buffer], { type: 'application/zip' });
-  }
+  /* zip met meerdere bestanden: src/zip.js (gedeeld met de losse apps) */
+  const zipMany = files => IfcZip.zipMany(files);
   async function saveZip(fn, blob) {
     const dl = await dlP;
     if (!dl) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; document.body.appendChild(a); a.click(); a.remove(); return; }
@@ -6190,7 +6165,7 @@ self.onmessage = ev => { const d = ev.data;
     if ((await askCoding(inc)) === null) return;
     let groups = versionGroups(), conv = null;
     if ((how === 'merge' || how === 'both') && groups.length > 1) {
-      const canConv = groups.some(g => g.schema === 'IFC2X3') && groups.every(g => /^IFC(2X3|4|4X3.*)$/.test(g.schema));
+      const canConv = canUnify() && groups.some(g => g.schema === 'IFC2X3') && groups.every(g => /^IFC(2X3|4|4X3.*)$/.test(g.schema));
       const pick = await choose('IFC-versies verschillen', `De modellen hebben verschillende IFC-versies (${groups.map(g => g.schema).join(', ')}). Hoe wil je per box samenvoegen?`,
         [...(canConv ? [{ label: 'Als IFC2x3 (IFC4 eerst omzetten)', value: 'conv', primary: true }] : []), { label: 'Per versie een bestand', value: 'split', primary: !canConv }, { label: 'Annuleren', value: null }]);
       if (!pick) return;
@@ -6237,7 +6212,7 @@ self.onmessage = ev => { const d = ev.data;
       const list = groups.map(g => `${g.schema}: ${[g.base, ...g.others].map(m => m.name).join(', ')}`).join('\n');
       const pick = await choose('IFC-versies verschillen',
         `De aangevinkte modellen hebben verschillende IFC-versies en kunnen niet in één bestand:\n${list}\n\nWat wil je doen? Bij aparte IFC's komt elk bestand op dezelfde coördinaten (ten opzichte van het klantmodel en het gekozen nulpunt), zodat ze in een viewer precies op elkaar passen.`,
-        [...(groups.some(g => g.schema === 'IFC2X3') && groups.every(g => /^IFC(2X3|4|4X3.*)$/.test(g.schema)) ? [{ label: 'Samenvoegen als IFC2x3 (IFC4 eerst omzetten)', value: 'conv', primary: true, title: 'Zet de IFC4-/IFC4.3-modellen om naar IFC2x3 (zoals de app IFC4 naar IFC2x3) en voeg alles samen tot één IFC2x3-bestand' }] : []),
+        [...(canUnify() && groups.some(g => g.schema === 'IFC2X3') && groups.every(g => /^IFC(2X3|4|4X3.*)$/.test(g.schema)) ? [{ label: 'Samenvoegen als IFC2x3 (IFC4 eerst omzetten)', value: 'conv', primary: true, title: 'Zet de IFC4-/IFC4.3-modellen om naar IFC2x3 (zoals de app IFC4 naar IFC2x3) en voeg alles samen tot één IFC2x3-bestand' }] : []),
          { label: `${groups.length} aparte IFC's maken (één per versie)`, value: 'split', title: 'Per IFC-versie één samengevoegd bestand, allemaal op dezelfde plek' },
          { label: `Alleen ${groups[0].schema} exporteren`, value: 'first', title: `Exporteer alleen de ${groups[0].schema}-modellen als één IFC; de andere blijven buiten de export` },
          { label: 'Annuleren', value: null, title: 'Niets exporteren' }]);
@@ -6254,7 +6229,7 @@ self.onmessage = ev => { const d = ev.data;
           const hit = await exportGroup(base0, all.filter(m => m !== base0), name, cutting, md => C.out.get(md));
           if (hit < 0) { setMsg('De box of het filter laat niets over om te exporteren.', 'bad'); return; }
           const warn = C.reps.reduce((t, r) => t + r.rep.messages.filter(m => m.level === 'warn').length, 0), maps = C.reps.reduce((t, r) => t + r.rep.mappings.reduce((a, x) => a + x.count, 0), 0);
-          setMsg(`Klaar: ${name} als IFC2x3. Omgezet: ${C.reps.map(r => `${r.md.name} (${r.rep.sourceSchema})`).join(', ')}${maps ? `; ${maps.toLocaleString('nl-NL')} objecten kregen een andere, passende IFC2x3-entiteit` : ''}${warn ? `, ${warn} aandachtspunten bij het omzetten (zie de app IFC4 naar IFC2x3 voor het volledige rapport)` : ''}. Het klantmodel en de IFC2x3-modellen zijn niet veranderd.`, 'good');
+          setMsg(`Klaar: ${name} als IFC2x3. Omgezet: ${C.reps.map(r => `${r.md.name} (${r.rep.sourceSchema})`).join(', ')}${maps ? `; ${maps.toLocaleString('nl-NL')} objecten kregen een andere, passende IFC2x3-entiteit` : ''}${warn ? `, ${warn} aandachtspunten bij het omzetten (het volledige rapport krijg je in het tabblad Omzetten)` : ''}. Het klantmodel en de IFC2x3-modellen zijn niet veranderd.`, 'good');
         } catch (e) { setMsg('Omzetten of samenvoegen lukte niet: ' + (e && e.message || e), 'bad'); }
         finally { if (C) for (const tm of C.out.values()) try { tm.worker.terminate(); } catch (e) {} }
         return;
@@ -6293,6 +6268,30 @@ self.onmessage = ev => { const d = ev.data;
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', requestDraw);
   new MutationObserver(requestDraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(requestDraw);
+
+  /* --- plugins starten (plugins/<id>/plugin.js, meegebouwd volgens profiles.json). Elke plugin krijgt dezelfde, beperkte toegang tot de app. --- */
+  function plugSave() { const o = {}; for (const p of PLUG) if (p.project && p.project.save) try { const v = p.project.save(); if (v != null) o[p.id] = v; } catch (e) { console.error(e); } return o; }
+  function plugLoad(data) { for (const p of PLUG) if (p.project && p.project.load) try { p.project.load(data[p.id] == null ? null : data[p.id]); } catch (e) { console.error(e); } }
+  const plugApi = id => ({
+    app: 'IFC Positioneren', $, esc, setMsg, paint, choose, fmtSize,
+    asset: name => { const el = $(`plug-${id}-${name}`); return el ? el.textContent : null; },
+    models: () => S.models.filter(md => !md.demo).map(md => ({ name: md.name, schema: md.m.schema, ref: md })),
+    raw: ref => rpc(ref.m, 'raw', {}),
+    loadModel: (bytes, name) => loadModel(bytes, name, true),
+    zipMany, saveZip,
+    saveFiles: async (files, zipName) => {
+      if (files.length === 1) { const d = files[0].data; return save(files[0].name.replace(/\.ifc$/i, ''), d instanceof Blob ? d : [d]); }   // save() verwacht een Blob of een lijst stukken
+      setMsg(`Bezig met inpakken van ${files.length} bestanden…`); await paint();
+      const zb = await zipMany(files); await saveZip(zipName, zb);
+      setMsg(`Opgeslagen: ${zipName} (${fmtSize(zb.size)}) met ${files.map(f => f.name).join(', ')}.`, 'good');
+    },
+    exportStep: (name, fn) => { STEPS.set(name, fn); },
+    addTab: (naam, html, opts) => addPluginTab(id, naam, html, opts),
+  });
+  for (const p of (window.IfcPos && window.IfcPos.plugins) || []) {
+    try { PLUG.push(p); if (p.init) p.init(plugApi(p.id)); }
+    catch (e) { console.error(e); setMsg(`Plugin ${p.naam || p.id} kon niet starten: ${e && e.message || e}`, 'bad'); }
+  }
 })();
 </script>
 </body>

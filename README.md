@@ -9,13 +9,14 @@ Ontwikkeld door B-IM Menheerse voor eigen gebruik. Zie [Disclaimer](#disclaimer)
 - **Laden en positioneren**: meerdere IFC's (IFC2X3 en IFC4) naast een klantmodel; verplaatsen, draaien, punt op punt, uitlijnen, punaise tegen per ongeluk verschuiven.
 - **Ligging bepalen**: verschuiving en draaiing t.o.v. het klantmodel uit de site-plaatsing, een nulpuntobject (bijv. HM_Nulpunt), de georeferentie (IfcMapConversion / ePSet_MapConversion) of gelijke stramienen.
 - **Project opslaan/openen**: met gekoppelde projectmap (Chrome/Edge, File System Access) laadt de app de IFC's automatisch; ontbrekende bestanden opnieuw aanwijzen of uit het project halen.
-- **Exporteren**: één samengevoegde IFC, of alle modellen als losse IFC's op hun nieuwe plek in één zip, met nieuw nulpunt; de oorspronkelijke bytes blijven behouden en de georeferentie schuift mee. Vastgezette 3D-boxen met naam en eigen verschuiving (bijv. per toren); exporteer per box één samengevoegd bestand en/of elk model apart, met de boxnaam vooraan in de bestandsnaam. IFC2X3 en IFC4 samen: de IFC4-modellen worden eerst omgezet naar IFC2x3 (engine uit de app IFC4 naar IFC2x3) en daarna samengevoegd.
+- **Exporteren**: één samengevoegde IFC, of alle modellen als losse IFC's op hun nieuwe plek in één zip, met nieuw nulpunt; de oorspronkelijke bytes blijven behouden en de georeferentie schuift mee. Vastgezette 3D-boxen met naam en eigen verschuiving (bijv. per toren); exporteer per box één samengevoegd bestand en/of elk model apart, met de boxnaam vooraan in de bestandsnaam. IFC2X3 en IFC4 samen: de IFC4-modellen worden eerst omgezet naar IFC2x3 (plugin IFC4 naar IFC2x3) en daarna samengevoegd.
 - **Toets ILS**: controle van een model op de BIM basis ILS (versie 2) of een eigen IDS-bestand, met selectie van de elementen die niet voldoen, een toetsrapport in Excel en een IFC met alleen de afwijkende elementen (rood/oranje).
 - **Staat**: hoeveelhedenstaat of eigen kolommen uit de IFC, met groeperen en (sub)totalen; export naar Excel (.xlsx).
 - **Bekijken**: boven, voor, zij en 3D; gevulde weergave of lijnen; doorsnede en Doorsnedebox met arcering op het snijvlak.
 - **Ordenen**: boom per bouwlaag, systeem of NL-SfB › systeemafkorting; filter op IFC-type, classificatie en systeem; eigenschappen per element.
 - **Kleuren**: kleuren uit de IFC, systeemkleuren (via systeemcode of System Abbreviation), eigen kleuren per element of groep, met legenda.
 - **Meten en coördinaten**: afstanden, X/Y/Z in klantmodel, export en RD.
+- **Omzetten** (plugin IFC4 naar IFC2x3): losse IFC4/IFC4.3-bestanden of geladen modellen omzetten naar IFC2x3, met een kort rapport per bestand.
 - **Projectbestand** (`.ifcpos`): posities, filters, kleuren en instellingen bewaren; melding als een IFC op schijf nieuwer is.
 
 De volledige handleiding zit in de app zelf (knop **Help**).
@@ -39,25 +40,52 @@ Via GitHub Pages (de versie voor belanghebbenden). Zet daarvoor eenmalig in de r
 Vereist: Node.js 18 of nieuwer. Er zijn geen afhankelijkheden.
 
 ```bash
-npm test         # alle tests in tests/
-npm run build    # bouwt dist/index.html (één zelfstandig bestand)
+npm test                    # alle tests in tests/ en plugins/<id>/tests/
+npm run build               # bouwt elk profiel uit profiles.json naar dist/
+node scripts/build.js kern  # alleen één profiel (hier: de app zonder plugins)
 ```
+
+### Kern, plugins en bouwprofielen
+
+De app is een **kern** (IFC lezen, tonen, positioneren, exporteren) met **plugins** die zich via een vaste API aanmelden. Uit dezelfde code bouwt `npm run build` per **profiel** één zelfstandig HTML-bestand:
+
+| Profiel | Bestand(en) in `dist/` | Plugins |
+|---|---|---|
+| `werkbank` | `index.html`, `test.html` | ifc2x3 |
+| `ifc4-naar-ifc2x3` | `ifc4-naar-ifc2x3.html`, `ifc4-naar-ifc2x3-test.html` | ifc2x3 (losse app zonder weergave) |
+| `kern` | `kern.html` (alleen op verzoek en in de tests) | geen |
+
+Een plugin staat in `plugins/<id>/`: `plugin.json` (id, naam, versie, bestanden), `plugin.js` en eigen tests in `tests/`. Bij het bouwen komen zijn bestanden als tekst in de pagina (`<script id="plug-<id>-<naam>">`) en daarna `plugin.js`, dat `IfcPos.plugin({ id, init(api) { … }, project: { save, load } })` aanroept. In `init` krijgt de plugin de API van de app:
+
+| API | Waarvoor |
+|---|---|
+| `addTab(naam, html, opts)` | Eigen tabblad achteraan in de zijbalk; geeft het paneel terug |
+| `exportStep(naam, fn)` | Stap in de exportketen; nu `schema.unify` (IFC4 omzetten bij samenvoegen) |
+| `models()`, `raw(ref)`, `loadModel(bytes, naam)` | Geladen modellen, hun bytes, een tijdelijk model inlezen |
+| `asset(naam)` | Een bestand van de plugin (als tekst) |
+| `saveFiles(files, zipNaam)`, `zipMany`, `saveZip` | Opslaan (in claude.ai via de downloadvraag) |
+| `setMsg`, `paint`, `choose`, `esc`, `fmtSize`, `$` | Meldingen, dialoog, hulpjes |
+| `project.save()` / `project.load(data)` (in de plugin) | Eigen deel `plugins.<id>` in het `.ifcpos`-bestand; `load(null)` bij Nieuw project |
+
+Het versienummer van een plugin staat alleen in `plugin.json` en verschijnt bij **Over deze app**.
 
 ### Opbouw
 
 | Pad | Inhoud |
 |---|---|
-| `src/convert.js`, `src/ifc-schemas.json` | Omzetter IFC4/IFC4.3 → IFC2x3 met de schemadata; wordt pas bij het exporteren in een eigen Web Worker gestart. |
+| `plugins/ifc2x3/` | Plugin IFC4 naar IFC2x3: `convert.js` (engine) en `ifc-schemas.json`, `plugin.js` (tabblad Omzetten en exportstap), `standalone.html` (losse app). Start pas bij gebruik in een eigen Web Worker. |
 | `src/core.js` | IFC-kern: STEP-lezer, index, geometrie (ook CSG voor openingen), eigenschappen, classificaties, systemen, materialen, georeferentie, export. Draait in een Web Worker en ook in Node (voor de tests). |
-| `src/page.html` | De app: opmaak, WebGL2-weergave, bediening, help. Bevat de markering `/*__CORE__*/` waar `core.js` bij het bouwen wordt ingevoegd. |
-| `scripts/build.js` | Voegt `core.js` in `page.html` en schrijft `dist/index.html`. |
-| `scripts/test.js` | Draait alle bestanden in `tests/`. |
-| `scripts/split-from-artifact.js` | Haalt `src/core.js` en `src/page.html` terug uit een gebouwde `index.html`. |
+| `src/page.html` | De app: opmaak, WebGL2-weergave, bediening, help en de plugin-API. Markeringen: `/*__CORE__*/` (kern), `/*__ZIP__*/` (zip) en `<!--__PLUGINS__-->` (plugins). |
+| `src/zip.js` | Zip met meerdere bestanden, gedeeld door de app en de losse apps. |
+| `profiles.json` | De bouwprofielen: welke pagina, welke plugins, welke bestanden in `dist/`. |
+| `scripts/bouw.js`, `scripts/build.js` | Bouwen per profiel; `build.js` schrijft naar `dist/`. |
+| `scripts/test.js` | Draait alle bestanden in `tests/` en `plugins/<id>/tests/`. |
+| `scripts/split-from-artifact.js` | Haalt `src/core.js` en `src/page.html` terug uit een gebouwde `index.html` of `test.html`. |
 | `tests/` | Tests op het ingebouwde voorbeeldmodel: positioneren en samenvoegen, geometrie, opsplitsen, uitsnede, classificatie, systemen, georeferentie en meer. |
 
 ### Uitgangspunten
 
-- Eén zelfstandig HTML-bestand, zonder externe bibliotheken of netwerkverkeer.
+- Eén zelfstandig HTML-bestand per profiel, zonder externe bibliotheken of netwerkverkeer.
 - Snelheid eerst: zware analyses draaien eenmalig in de worker; grote modellen (> 500 MB) worden alleen binnen de Doorsnedebox gevuld opgebouwd.
 - Export wijzigt alleen plaatsingen (en de georeferentie); de rest van het bestand blijft byte voor byte gelijk.
 - Teksten in de app in het Nederlands.

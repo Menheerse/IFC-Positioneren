@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IFC4 naar IFC2x3</title>
+<style>
+/* Losse app uit het bouwprofiel ifc4-naar-ifc2x3: alleen de plugin ifc2x3, zonder weergave. Zelfde kleuren als IFC Positioneren. */
+:root {
+  --paper: #eef0ed; --panel: #ffffff; --ink: #1a2329; --muted: #5b6870; --line: #d3d8d4; --faint: #e4e8e3;
+  --accent: #c24a17; --accent-ink: #ffffff; --good: #1c7a52; --bad: #b3261e;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --paper: #13181b; --panel: #1b2226; --ink: #e5eaec; --muted: #94a2aa; --line: #2f3a40; --faint: #1f282d;
+    --accent: #f08552; --accent-ink: #1a0d06; --good: #5fcf9d; --bad: #ff8a80; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.45 var(--font-body); }
+main { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+h1 { font: 600 24px/1.1 var(--font-body); margin: 0; }
+h2 { font: 600 13px/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0; }
+header p { margin: 0; color: var(--muted); flex-basis: 100%; }
+.ver { font: 500 13px/1 var(--font-mono); color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 3px 6px; vertical-align: 4px; margin-left: 4px; white-space: nowrap; }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sub { margin: 0; color: var(--muted); font-size: 13px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+button, .btn { font: 500 14px/1 var(--font-body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 5px; padding: 9px 12px; cursor: pointer; min-height: 36px; display: inline-flex; align-items: center; gap: 6px; }
+button:hover, .btn:hover { border-color: var(--accent); }
+.btn:focus-within, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.small { padding: 6px 10px; min-height: 32px; font-size: 13px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+footer { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>IFC4 naar IFC2x3 <span class="ver" id="ver"></span></h1>
+    <p>Voor software die alleen IFC2x3 leest. Ontwikkeld door B-IM Menheerse voor eigen gebruik.</p>
+  </header>
+  <section id="plug-root"></section>
+  <footer>De omzetting zoekt voor entiteiten die in IFC2x3 niet bestaan de dichtstbijzijnde IFC2x3-entiteit en vertaalt IFC4-geometrie. Controleer het resultaat altijd in je eigen BIM-software. Aangeboden zoals hij is, zonder garantie.</footer>
+</main>
+<script>/*__ZIP__*/</script>
+<script>
+window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.assign({}, this.meta[p.id] || {}, p)); } };
+</script>
+<!--__PLUGINS__-->
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const paint = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+  const dlP = (window.claude && typeof window.claude.use === 'function') ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : Promise.resolve(null);
+  // opslaan: in claude.ai via de downloadvraag (daar altijd als zip), anders als gewone download
+  async function saveFiles(files, zipName) {
+    const dl = await dlP;
+    if (!dl && files.length === 1) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([files[0].data], { type: 'application/x-step' })); a.download = files[0].name; document.body.appendChild(a); a.click(); a.remove(); return; }
+    const zn = /\.zip$/i.test(zipName) ? zipName : zipName.replace(/\.ifc$/i, '') + '.zip', zb = await IfcZip.zipMany(files);
+    if (dl) await dl.save({ filename: zn, data: zb });
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(zb); a.download = zn; document.body.appendChild(a); a.click(); a.remove(); }
+  }
+  const p = IfcPos.plugins.find(x => x.id === 'ifc2x3');
+  $('ver').textContent = 'v' + ((p && p.versie) || '?');
+  if (!p) { $('plug-root').textContent = 'De plugin IFC4 naar IFC2x3 ontbreekt in deze versie.'; return; }
+  p.init({
+    app: 'IFC4 naar IFC2x3', $, esc, paint, saveFiles, zipMany: IfcZip.zipMany,
+    asset: name => { const el = $(`plug-${p.id}-${name}`); return el ? el.textContent : null; },
+    mount: html => { const r = $('plug-root'); r.innerHTML = html; return r; },
+  });
+})();
+</script>
+</body>
+</html>
