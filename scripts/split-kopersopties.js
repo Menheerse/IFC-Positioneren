@@ -19,12 +19,20 @@ let html = fs.readFileSync(src, 'utf8');
 // testversie terug naar normaal (zoals scripts/bouw.js die maakt)
 html = html.replace('<title>TEST · ', '<title>').replace(/<span class="ver" style="[^"]*" title="Testversie: nog niet live gezet">TEST<\/span>/, '');
 
+// gedeelde bestanden uit de repo (kern, zip) terug naar hun markering; ze worden niet teruggeschreven
+for (const f of ['src/core.js', 'src/zip.js']) {
+  const txt = fs.readFileSync(path.join(root, f), 'utf8');
+  if (html.includes(txt)) html = html.split(txt).join(`/*__FILE:${f}__*/`);
+  else if (html.includes(txt.slice(0, 60))) console.warn(`Let op: ${f} in de pagina wijkt af van de repo; blijft als tekst in app.html staan.`);
+}
 const blocks = [];
 for (const m of html.matchAll(/<script([^>]*)>/g)) {
   const s = m.index + m[0].length, e = html.indexOf('</script>', s);
   blocks.push({ attrs: m[1], s, e, body: html.slice(s, e) });
 }
 const pick = (test, what) => { const b = blocks.filter(test); if (b.length < 1) { console.error(`Niet gevonden: ${what}`); process.exit(1); } return b; };
+// de IFC-lezer staat in de worker-tekst na de kern; alleen het lezer-deel wordt een bestand
+for (const b of blocks) { const k = b.body.indexOf('/* IFC-lezer (STEP, IFC2x3/IFC4) voor de kopersoptietool'); if (k > 0) { b.s += k; b.body = b.body.slice(k); } }
 const lezer = pick(b => b.body.startsWith('/* IFC-lezer (STEP, IFC2x3/IFC4) voor de kopersoptietool'), 'IFC-lezer');
 if (lezer.some(b => b.body !== lezer[0].body)) { console.error('De twee kopieën van de IFC-lezer verschillen; eerst gelijk maken.'); process.exit(1); }
 const files = [
@@ -33,13 +41,12 @@ const files = [
   [pick(b => /type="module"/.test(b.attrs) && !/id="pdfw"/.test(b.attrs), 'pdf.js')[0], 'vendor/pdf.min.mjs'],
   [pick(b => b.body.includes('github.com/Hopding/pdf-lib'), 'pdf-lib')[0], 'vendor/pdf-lib.min.js'],
   [pick(b => b.body.startsWith('/* Kopersopties elektra — hoofdapplicatie */'), 'app')[0], 'app.js'],
-  ...blocks.filter(b => b.body.startsWith('/* Zip met meerdere bestanden')).map(b => [b, '../../src/zip.js']),   // gedeeld; niet terugschrijven
 ];
 files.sort((a, b) => b[0].s - a[0].s);   // van achter naar voren vervangen, dan blijven de posities kloppen
 fs.mkdirSync(path.join(root, dir, 'vendor'), { recursive: true });
 for (const [b, f] of files) {
-  const rel = path.posix.normalize(`${dir}/${f}`);
-  if (!f.startsWith('../')) fs.writeFileSync(path.join(root, rel), b.body);
+  const rel = `${dir}/${f}`;
+  fs.writeFileSync(path.join(root, rel), b.body);
   html = html.slice(0, b.s) + `/*__FILE:${rel}__*/` + html.slice(b.e);
 }
 // regel van de repo: geen netwerkverkeer, dus systeemlettertypen in plaats van Google Fonts (zoals IFC Positioneren)
