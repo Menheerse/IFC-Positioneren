@@ -31,8 +31,8 @@ const WANDMAT = { 'metalstud-100': ['Metalstud met gips, 100 mm', 'metalstud', 1
 function wallPoly(o) { const dx = o.x2 - o.x1, dy = o.y2 - o.y1, L = Math.hypot(dx, dy) || 1; const nx = -dy / L * o.t / 2, ny = dx / L * o.t / 2; return [[o.x1 + nx, o.y1 + ny], [o.x2 + nx, o.y2 + ny], [o.x2 - nx, o.y2 - ny], [o.x1 - nx, o.y1 - ny]]; }
 function optWalls(key) { return P.options.filter((o) => o.kind === 'wall' && o.st === key); }
 /* ---------- optielijst: import uit Excel/CSV; zonder lijst een voorbeeldset ---------- */
-const ROLES = { vlak: 'Vlak (offerte)', wijzig: 'Wijzigen', move: 'Verplaatsen', staffel: 'Verplaatsen (staffel)', dubbel: 'Enkel → dubbel', bij3: 'Enkele erbij (3-voudig raam)', bijsch: 'Wcd naast schakelaar', vier: 'Meterkast → 4-voudig', vervalt: 'Vervalt', add: 'Nieuw punt', bw: 'Brandwerende doos', aardlek: 'Extra aardlekschakelaar', laat: 'Na sluitingsdatum', wand: 'Extra wand', wandweg: 'Wand verwijderen', groep: 'Samengestelde optie', achterhout: 'Achterhout', draairichting: 'Draairichting deur wijzigen', bedraden: 'Loze leiding bedraden', co2: 'CO2-gestuurde bediening' };
-const SHORT = { move: 'verpl.', staffel: 'verpl.', dubbel: 'dubbel', bij3: '+1', bijsch: '+wcd', vier: '4-v', vervalt: 'vervalt', add: 'nieuw', wand: 'wand', wandweg: 'sloop', groep: 'samen', achterhout: 'AH', vlak: 'vlak', wijzig: 'wijz.', draairichting: 'draai', bedraden: 'bedr.', co2: 'CO2' };
+const ROLES = { deurweg: 'Deur verwijderen', deurgat: 'Deurgat vullen', vlak: 'Vlak (offerte)', wijzig: 'Wijzigen', move: 'Verplaatsen', staffel: 'Verplaatsen (staffel)', dubbel: 'Enkel → dubbel', bij3: 'Enkele erbij (3-voudig raam)', bijsch: 'Wcd naast schakelaar', vier: 'Meterkast → 4-voudig', vervalt: 'Vervalt', add: 'Nieuw punt', bw: 'Brandwerende doos', aardlek: 'Extra aardlekschakelaar', laat: 'Na sluitingsdatum', wand: 'Extra wand', wandweg: 'Wand verwijderen', groep: 'Samengestelde optie', achterhout: 'Achterhout', draairichting: 'Draairichting deur wijzigen', bedraden: 'Loze leiding bedraden', co2: 'CO2-gestuurde bediening' };
+const SHORT = { deurweg: 'deur weg', deurgat: 'dicht', move: 'verpl.', staffel: 'verpl.', dubbel: 'dubbel', bij3: '+1', bijsch: '+wcd', vier: '4-v', vervalt: 'vervalt', add: 'nieuw', wand: 'wand', wandweg: 'sloop', groep: 'samen', achterhout: 'AH', vlak: 'vlak', wijzig: 'wijz.', draairichting: 'draai', bedraden: 'bedr.', co2: 'CO2' };
 // voorbeeldset: geen optienummers en geen prijzen
 const EXAMPLE = [
   { role: 'move', desc: 'Wand elektrapunt verplaatsen' },
@@ -52,6 +52,8 @@ const EXAMPLE = [
   { role: 'add', desc: 'Vloerpot met dubbele wcd', sym: 'vloerpot-2', h: 0, free: 1 },
   { role: 'add', desc: 'Vloerpot met dubbele wcd en data', sym: 'vloerpot-2d', h: 0, free: 1 },
   { role: 'bw', desc: 'Brandwerende inbouwdoos' },
+  { role: 'deurweg', desc: 'Binnendeur en kozijn laten vervallen' },
+  { role: 'deurgat', desc: 'Deurgat vullen (wand doorzetten)' },
   { role: 'wand', desc: 'Extra wand' },
   { role: 'wandweg', desc: 'Bestaande wand (deels) verwijderen' },
   { role: 'achterhout', desc: 'Achterhout in metalstud wand' },
@@ -92,7 +94,7 @@ function optDesc(o) { if (o.kind === 'wall') { const e = wandFor(Math.hypot(o.x2
 const optTag = (o) => optCode(o) || SHORT[o.role] || '';
 
 // rol en eigenschappen herkennen uit de omschrijving (kolom "Soort" gaat voor)
-const SOORT = [[/negeer|overslaan/, 'skip'], [/achterhout|regelwerk|versterking/, 'achterhout'], [/draairichting|draaiing|omdraaien/, 'draairichting'], [/samengesteld|pakket|samenvoeg|moeder/, 'groep'], [/staffel/, 'staffel'], [/hoogte|verplaats/, 'move'], [/enkel.*dubbel|→\s*dubbel|naar dubbel/, 'dubbel'], [/3-?voudig|naast dubbel/, 'bij3'], [/naast schakelaar/, 'bijsch'], [/4-?voudig/, 'vier'], [/vervalt|vervallen/, 'vervalt'], [/brandwerend/, 'bw'], [/aardlek/, 'aardlek'], [/sluitingsdatum/, 'laat'], [/sloop|wand.*(weg|verwijder|vervall)/, 'wandweg'], [/vlak|gebied|zone/, 'vlak'], [/bedraden|afmonteren/, 'bedraden'], [/wijzig|vervang|in plaats/, 'wijzig'], [/wand/, 'wand'], [/extra|nieuw|toevoeg|punt/, 'add']];
+const SOORT = [[/negeer|overslaan/, 'skip'], [/deurgat|deuropening|dichtzet/, 'deurgat'], [/deur.*(verwijder|vervall|vervalt|weg)/, 'deurweg'], [/achterhout|regelwerk|versterking/, 'achterhout'], [/draairichting|draaiing|omdraaien/, 'draairichting'], [/samengesteld|pakket|samenvoeg|moeder/, 'groep'], [/staffel/, 'staffel'], [/hoogte|verplaats/, 'move'], [/enkel.*dubbel|→\s*dubbel|naar dubbel/, 'dubbel'], [/3-?voudig|naast dubbel/, 'bij3'], [/naast schakelaar/, 'bijsch'], [/4-?voudig/, 'vier'], [/vervalt|vervallen/, 'vervalt'], [/brandwerend/, 'bw'], [/aardlek/, 'aardlek'], [/sluitingsdatum/, 'laat'], [/sloop|wand.*(weg|verwijder|vervall)/, 'wandweg'], [/vlak|gebied|zone/, 'vlak'], [/bedraden|afmonteren/, 'bedraden'], [/wijzig|vervang|in plaats/, 'wijzig'], [/wand/, 'wand'], [/extra|nieuw|toevoeg|punt/, 'add']];
 function detect(desc, soort, symbool) {
   const d = String(desc || '').toLowerCase(); const so = String(soort || '').toLowerCase().trim();
   let role = null;
@@ -107,6 +109,8 @@ function detect(desc, soort, symbool) {
     else if (/4-?voudig/.test(d) && wcd) role = 'vier';
     else if (/achterhout|houten regel|regelwerk|versterking/.test(d)) role = 'achterhout';
     else if (/draairichting|draaiing/.test(d) && /deur/.test(d)) role = 'draairichting';
+    else if (/deurgat|deuropening/.test(d) || (/deur/.test(d) && /dichtzet|dicht zetten|dichtmaken|vullen/.test(d))) role = 'deurgat';
+    else if (/deur/.test(d) && /verwijder|vervall|vervalt|weghalen/.test(d) && !/draairichting|kruk|beslag/.test(d)) role = 'deurweg';
     else if (/wand/.test(d) && /verwijder|vervall|vervalt|slopen|sloop|weghalen/.test(d)) role = 'wandweg';
     else if (/samenvoeg|samengesteld|pakket|vergroten (van )?(de )?(slaap|woon)kamer/.test(d)) role = 'groep';
     else if (/vervalt|vervallen|laten vervallen/.test(d) && (wcd || /elektra|punt/.test(d))) role = 'vervalt';
@@ -250,7 +254,7 @@ function lijstSjabloon() {
   return '﻿' + rows.map((r) => r.map((v) => (/[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v)).join(';')).join('\r\n');
 }
 /* ---------- eigen (nieuwe) opties die niet in de optielijst staan ---------- */
-const EIGENSOORT = [['add', 'Nieuw elektrapunt (symbool plaatsen)'], ['vlak', 'Vlak tekenen met verwijzing naar offerte'], ['wijzig', 'Bestaand punt wijzigen naar ander symbool']];
+const EIGENSOORT = [['add', 'Nieuw elektrapunt (symbool plaatsen)'], ['vlak', 'Vlak tekenen met verwijzing naar offerte'], ['wijzig', 'Bestaand punt wijzigen naar ander symbool'], ['deurweg', 'Deur verwijderen (deur en kozijn vervallen)'], ['deurgat', 'Deurgat vullen (wand doorzetten)']];
 function eigenSymOpts(sel) { const ks = (SYMDATA.keys || []).filter((k) => !/^mv-/.test(k)); return ['DUBBEL', ...ks].map((k) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(k === 'DUBBEL' ? 'Dubbele wcd (volgens instelling)' : NAMES[k] || (SYMDATA.lab || {})[k] || k)}</option>`).join(''); }
 function eigenForm(e) {
   e = e || { role: 'add', sym: 'wcd-1', h: 300 }; const plc = e.free ? 'vrij' : e.ext ? 'buiten' : 'wand';
@@ -262,6 +266,10 @@ function eigenForm(e) {
   <div class="row2" data-nofor="add"><label>Plaatsing<select id="no-plc"><option value="wand" ${plc === 'wand' ? 'selected' : ''}>Op een binnenwand</option><option value="buiten" ${plc === 'buiten' ? 'selected' : ''}>Op de gevel (buiten)</option><option value="vrij" ${plc === 'vrij' ? 'selected' : ''}>Vrij in de ruimte (plafond, vloer)</option></select></label><label>Hoogte (mm +vl)<input id="no-h" type="number" min="0" max="4000" step="10" value="${e.h ?? 300}"></label></div>
   <div data-nofor="add"><label class="ck"><input id="no-sw" type="checkbox" ${e.sw ? 'checked' : ''}> Inclusief schakelaar</label><label class="ck"><input id="no-ag" type="checkbox" ${e.ag ? 'checked' : ''}> Op aparte groep (telt mee voor de aardlekcontrole)</label></div>
   <label data-nofor="wijzig">Toepassen op<input id="no-on" type="text" value="${esc((e.on || []).join(', '))}" placeholder="bijv. sch, wcd, lp, data"></label>
+  <div data-nofor="deurweg" class="nogat"><label class="ck"><input id="no-gat" type="checkbox" ${CAT.some((q) => q.role === 'deurgat' && q.eigen) ? '' : 'checked'}> Ook optie <b>Deurgat vullen</b> aanmaken</label>
+   <div class="row2"><label>Code deurgat vullen<input id="no-gcode" type="text" maxlength="20" placeholder="bijv. 4.21"></label><label>Prijs deurgat vullen<input id="no-gprice" type="text" inputmode="decimal" placeholder="leeg = n.t.b."></label></div>
+   <p class="muted">Bij een verwijderde deur kies je dan of het deurgat open blijft of gevuld wordt.</p></div>
+  <p class="muted" data-nofor="deurweg deurgat">Daarna klik je op een deur in de tekening; de optie staat in het selectiepaneel.</p>
   <p class="muted" data-nofor="vlak">Na het toevoegen teken je het vlak in de tekening; bij de optie vul je de offerte in.</p>
   <p class="muted" data-nofor="wijzig">De optie verschijnt in het selectiepaneel bij punten van het gekozen type.</p>
   </div>`;
@@ -272,19 +280,20 @@ document.addEventListener('change', (ev) => {
   if (ev.target.id === 'no-sym') { const u = $('#no-symuse'); if (u) u.setAttribute('href', '#s-' + (ev.target.value === 'DUBBEL' ? dubbel() : ev.target.value)); }
   if (ev.target.id === 'no-plc') { const h = $('#no-h'); if (h) h.value = ev.target.value === 'vrij' ? 0 : ev.target.value === 'buiten' ? 400 : 300; }
 });
-async function eigenOptie(eid) {
+async function eigenOptie(eid, preset) {
   const old = eid ? (P.eigen || []).find((q) => q.eid === eid) : null;
-  const pr = dialog(old ? 'Eigen optie wijzigen' : 'Nieuwe optie', eigenForm(old), [{ label: old ? 'Opslaan' : 'Toevoegen', cls: 'primary' }, { label: 'Annuleren' }]);
+  const pr = dialog(old ? 'Eigen optie wijzigen' : 'Nieuwe optie', eigenForm(old || (preset ? { role: preset, desc: preset === 'deurweg' ? 'Binnendeur en kozijn laten vervallen' : preset === 'deurgat' ? 'Deurgat vullen (wand doorzetten)' : '' } : null)), [{ label: old ? 'Opslaan' : 'Toevoegen', cls: 'primary' }, { label: 'Annuleren' }]);
   eigenToggle(); const de = $('#no-desc'); if (de) de.focus();
   const r = await pr; if (r.i !== 0) return;
   const v = (id) => { const el = $('#' + id); return el ? (el.type === 'checkbox' ? el.checked : el.value.trim()) : ''; };
-  const desc = v('no-desc'); if (!desc) { toast('Vul een omschrijving in.'); return eigenOptie(eid); }
+  const desc = v('no-desc'); if (!desc) { toast('Vul een omschrijving in.'); return eigenOptie(eid, preset); }
   const role = v('no-role'); const e = { eid: old ? old.eid : Date.now().toString(36) + Math.random().toString(36).slice(2, 5), role, code: v('no-code'), desc, price: num(v('no-price')) };
   const f = v('no-fase'); if (f) e.fase = f;
   if (role === 'add') { e.sym = v('no-sym') || 'wcd-1'; const plc = v('no-plc'); if (plc === 'vrij') e.free = 1; if (plc === 'buiten') e.ext = 1; const h = num(v('no-h')); e.h = h != null && h >= 0 ? Math.round(h) : (e.free ? 0 : 300); if (v('no-sw')) e.sw = 1; if (v('no-ag')) e.ag = 1; }
   if (role === 'wijzig') { e.to = v('no-sym') || 'sch-dim'; if (e.to === 'DUBBEL') e.to = dubbel(); const on = v('no-on'); if (on) e.on = on.toLowerCase().split(/[\s,;/]+/).filter(Boolean); }
   if (e.code && CAT.some((q) => q.code === e.code && !(old && q.eid === old.eid))) toast(`Let op: optiecode ${e.code} bestaat al in de optielijst.`);
   P.eigen = (P.eigen || []).filter((q) => q.eid !== e.eid).concat([e]);
+  if (role === 'deurweg' && !old && v('no-gat')) P.eigen.push({ eid: e.eid + 'g', role: 'deurgat', code: v('no-gcode'), desc: 'Deurgat vullen (wand doorzetten)', price: num(v('no-gprice')), ...(e.fase ? { fase: e.fase } : {}) });
   // bestaande punten van deze optie volgen een gewijzigde soort niet: alleen code en omschrijving lopen mee via de sleutel
   buildCat(); persist(); renderSide(); renderItems();
   const def = CAT.find((q) => q.eid === e.eid);
@@ -293,6 +302,7 @@ async function eigenOptie(eid) {
   setTab('opties');
   if (role === 'add') { const sym = def.sym === 'DUBBEL' ? dubbel() : def.sym; startMode({ type: 'add', def, sym, hint: def.free ? `${lbl(def)}${def.desc}: klik in de woning (Esc = stoppen)` : `${lbl(def)}${def.desc}: klik op een wand (Esc = stoppen)` }); }
   else if (role === 'vlak') startMode({ type: 'vlak', def, pts: [], marks: [], hint: `${lbl(def)}${def.desc}: klik de hoekpunten van het vlak (Enter of klik op het eerste punt = sluiten, Backspace = punt terug, Esc = stoppen)` });
+  else if (role === 'deurweg' || role === 'deurgat') { const so = UI.sel && UI.sel.o && optById(UI.sel.o); if (role === 'deurgat' && so && so.kind === 'doorrm') { toggleDoorFill(so.id, def.key); toast('Deurgat vullen toegevoegd aan de verwijderde deur.'); } else if (role === 'deurweg' && UI.sel && UI.sel.d) setDoorRm(UI.storey, UI.sel.d, def.key); else toast(`Optie "${desc}" toegevoegd. Klik op een deur; de optie staat in het selectiepaneel.`); }
   else toast(`Optie "${desc}" toegevoegd. Klik op een punt; de optie staat in het selectiepaneel.`);
 }
 async function eigenWeg(eid) {
@@ -303,7 +313,7 @@ async function eigenWeg(eid) {
 }
 function eigenLijst() {
   const es = P.eigen || [];
-  const SK = { add: 'Elektrapunt', vlak: 'Vlak (offerte)', wijzig: 'Punt wijzigen' };
+  const SK = { add: 'Elektrapunt', vlak: 'Vlak (offerte)', wijzig: 'Punt wijzigen', deurweg: 'Deur verwijderen', deurgat: 'Deurgat vullen' };
   return `<h4 class="eigenh">Eigen opties</h4>${es.length ? `<ul class="eigent">${es.map((e) => { const def = CAT.find((q) => q.eid === e.eid); const n = def ? P.options.filter((o) => o.ck === def.key).length : 0;
     return `<li><div class="et">${e.code ? `<b class="code">${esc(e.code)}</b> ` : ''}${esc(e.desc)}</div><div class="em"><span>${SK[e.role] || e.role}${e.fase ? ' · ' + e.fase : ''}${n ? ' · ' + n + '× vastgelegd' : ''} · ${e.price != null ? eur(e.price) : 'n.t.b.'}</span><span><button type="button" class="lnk" data-eigen-edit="${esc(e.eid)}">Wijzigen</button><button type="button" class="lnk danger" data-eigen-del="${esc(e.eid)}">Verwijderen</button></span></div></li>`; }).join('')}</ul>` : '<p class="muted">Nog geen eigen opties. Maak een optie aan die niet in de optielijst staat.</p>'}
   <div class="acts"><button type="button" data-newopt="1">+ Nieuwe optie</button></div>`;
@@ -418,6 +428,37 @@ function doorFrame(L, d) {
   DOORFR.set(d, res); return res;
 }
 const doorOpt = (st, key) => P.options.find((o) => o.kind === 'door' && o.st === st && o.ref === key) || null;
+const doorRm = (st, key) => P.options.find((o) => o.kind === 'doorrm' && o.st === st && o.ref === key) || null;
+// rechthoek van het kozijn (voor deur verwijderen en deurgat vullen)
+function doorRect(st, key) { const d = doorByKey(st, key); const fr = d && doorFrame(G.by[st], d); if (!fr) return null; const { c, t, n, hw } = fr; const th = Math.max(fr.th, 50) / 2;
+  return [[c[0] - t[0] * hw - n[0] * th, c[1] - t[1] * hw - n[1] * th], [c[0] + t[0] * hw - n[0] * th, c[1] + t[1] * hw - n[1] * th], [c[0] + t[0] * hw + n[0] * th, c[1] + t[1] * hw + n[1] * th], [c[0] - t[0] * hw + n[0] * th, c[1] - t[1] * hw + n[1] * th]]; }
+function setDoorRm(st, key, ck) {
+  const d = doorByKey(st, key); const fr = d && doorFrame(G.by[st], d); if (!fr) { toast('Van deze deur is het kozijn niet te bepalen.'); return; }
+  const e = entry(ck) || C('deurweg'); pushUndo();
+  { const od = doorOpt(st, key); if (od) { const ids = new Set([od.id, ...descendants(od.id)]); P.options = P.options.filter((q) => !ids.has(q.id)); } }
+  const sp = spaceAt(st, fr.c[0] + fr.n[0] * 600, fr.c[1] + fr.n[1] * 600) || spaceAt(st, fr.c[0] - fr.n[0] * 600, fr.c[1] - fr.n[1] * 600);
+  const o = { id: newId(), parent: UI.childOf || null, role: 'deurweg', ck: e ? e.key : 'deurweg', code: e ? e.code : '', desc: e ? e.desc : ROLES.deurweg, kind: 'doorrm', ref: key, st, bnr: (sp && sp.bnr) || UI.bnr, room: sp ? sp.name : '', x: Math.round(fr.c[0]), y: Math.round(fr.c[1]), w: Math.round(fr.hw * 2), dname: d.name || '', d: today() };
+  P.options.push(o);
+  save(); select({ o: o.id }); renderPlan();
+}
+function doorFillOf(o, e) { return { id: newId(), parent: o.id, role: 'deurgat', ck: e.key, code: e.code, desc: e.desc, kind: 'doorfill', ref: o.ref, st: o.st, bnr: o.bnr, room: o.room, x: o.x, y: o.y, mat: P.wandMat || 'metalstud-100', d: today() }; }
+function toggleDoorFill(oid, ck) {
+  const o = optById(oid); if (!o) return; pushUndo(); const kid = P.options.find((q) => q.parent === o.id && q.kind === 'doorfill');
+  P.options = P.options.filter((q) => q !== kid); if (!kid || kid.ck !== ck) { const e = entry(ck); if (e) P.options.push(doorFillOf(o, e)); }
+  save(); select({ o: o.id }); renderPlan();
+}
+function doorRmForm(o) {
+  const d = doorByKey(o.st, o.ref); const nm = String(o.dname || (d && d.name) || '').replace(/:\d+$/, '').replace(/^NLRS_\d+_DO_(WB_|UN_)?/, '').replace(/_(gen_)?BRW/, '');
+  const kid = P.options.find((q) => q.parent === o.id && q.kind === 'doorfill'); const gs = CAT.filter((q) => q.role === 'deurgat');
+  const sws = d ? new Set([...doorSwitches(o.st, d, false), ...doorSwitches(o.st, d, true)].filter((it) => it.sw)).size : 0;
+  return `<div class="selh"><svg viewBox="0 0 30 22" class="r"><path d="M3 20H27M5 20V4M5 4A16 16 0 0 1 21 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M8 6L22 18M22 6L8 18" stroke="currentColor" stroke-width="1.8"/></svg><div><b>${esc(lbl({ code: optCode(o) }))}${esc(optDesc(o))}</b><small>${esc(nm || 'deur')} · bnr ${esc(o.bnr)}${o.room ? ' · ' + esc(o.room) : ''}${o.w ? ' · breedte kozijn ' + mm(o.w) + ' mm' : ''}</small></div></div>${srcLine(d && d.src)}
+  <p class="muted">Deur en kozijn vervallen (rood in de tekening).</p>
+  ${gs.length ? `<div class="acts">${gs.map((e) => `<button data-doorfill="${esc(o.id)}" data-ck="${esc(e.key)}" aria-pressed="${!!(kid && kid.ck === e.key)}">${esc(lbl(e))}${esc(e.desc)}${e.price ? ' (' + eur(e.price) + ')' : ''}${kid && kid.ck === e.key ? ' ✓' : ''}</button>`).join('')}</div>
+  <p class="muted">${kid ? `Deurgat wordt gevuld met ${esc((WANDMAT[kid.mat] || [kid.mat])[0])} (materiaal nieuwe wand); klik nogmaals om het deurgat open te laten.` : 'Deurgat blijft open. Kies hierboven om het deurgat te vullen.'}</p>`
+  : `<p class="muted">De optielijst heeft geen optie voor het vullen van het deurgat.</p><div class="acts"><button data-newopt="deurgat">+ Optie deurgat vullen aanmaken</button></div>`}
+  ${sws ? `<p class="muted">${sws} schakelaar(s) naast deze deur: verplaatsen of laten vervallen kies je apart.</p>` : ''}
+  <div class="acts"><button class="danger" data-oact="del" data-id="${o.id}">Optie verwijderen${kid ? ' (met deurgat vullen)' : ''}</button></div>`;
+}
 const doorByKey = (st, key) => ((G.by[st] || {}).doors || []).find((d) => d.key === key) || null;
 // spiegelen in het kozijn: fh = scharnierkant om, fs = andere kant op draaien
 function doorMirror(fr, p, fh, fs) { const vx = p[0] - fr.c[0], vy = p[1] - fr.c[1]; let a = vx * fr.t[0] + vy * fr.t[1], b = vx * fr.n[0] + vy * fr.n[1]; if (fh) a = -a; if (fs) b = -b; return [fr.c[0] + a * fr.t[0] + b * fr.n[0], fr.c[1] + a * fr.t[1] + b * fr.n[1]]; }
@@ -473,7 +514,8 @@ function doorForm(d, o) {
   <div class="acts"><button data-door="fh" data-key="${esc(d ? d.key : o.ref)}" aria-pressed="${fh}">Scharnierkant omdraaien (links ↔ rechts)${fh ? ' ✓' : ''}</button><button data-door="fs" data-key="${esc(d ? d.key : o.ref)}" aria-pressed="${fs}">Andere kant op draaien${fs ? ' ✓' : ''}</button></div>
   <label class="chk"><input type="checkbox" data-door="mv" data-key="${esc(d ? d.key : o.ref)}" ${o ? (o.mv === true ? 'checked' : '') : (UI.doorMv === true ? 'checked' : '')}> Ook schakelaar(s) naast de deur verplaatsen naar de krukzijde (aparte optie verplaatsen)</label>
   <p class="muted">${sws.length ? `${sws.length} punt(en) naast deze deur aan de kant waar hij naartoe draait${o && o.fh && o.mv === true ? `; ${mvN} verplaatst als aparte optie verplaatsen` : o && o.fh ? '; die blijven staan. Vink hierboven aan om ze als aparte optie mee te verplaatsen' : ''}.` : 'Geen schakelaar naast deze deur gevonden.'}${o && o.fs ? ' Bij andere kant op draaien blijven de schakelaars aan deze kant; controleer of ze buiten de draaicirkel vallen.' : ''}</p>
-  ${o ? `<div class="acts"><button class="danger" data-oact="del" data-id="${o.id}">Optie verwijderen</button></div>` : ''}`;
+  ${o ? `<div class="acts"><button class="danger" data-oact="del" data-id="${o.id}">Optie verwijderen</button></div>` : (() => { const rs = CAT.filter((q) => q.role === 'deurweg'); const k = esc(d ? d.key : '');
+    return `<h4 class="subh">Deur verwijderen</h4>${rs.length ? `<div class="acts">${rs.map((e) => `<button data-doorrm="${k}" data-ck="${esc(e.key)}">${esc(lbl(e))}${esc(e.desc)}${e.price ? ' (' + eur(e.price) + ')' : ''}</button>`).join('')}</div>` : `<div class="acts"><button data-newopt="deurweg">+ Optie deur verwijderen aanmaken</button></div>`}`; })()}`;
 }
 
 /* ---------- opbouw van de gecombineerde plattegrond ---------- */
@@ -495,7 +537,7 @@ function rebuild() {
     // vloeren: bij de verdieping waarvan de vloerpas het dichtst bij de bovenkant ligt
     for (const f of m.data.slabs || []) { let best = null, bd = 700; for (const s2 of st) { const d = Math.abs(f.z1 - s2.elev); if (d < bd) { bd = d; best = s2; } } if (!best) continue; const p = flip(f.poly); G.by[best.key].slabs.push({ ...f, poly: p, bb: bb(p) }); }
     for (const w of m.data.openings) { const p = flip(w.poly); p.z0 = w.z0; p.z1 = w.z1; for (const k of cutKeys(w.z0, w.z1)) G.by[k].openings.push(p); }
-    for (const fa of m.data.facade || []) { const t = atZ(fa.z0 + 50); if (!t) continue; const parts = fa.parts.map((q) => ({ ...q, poly: flip(q.poly) })).filter((q) => fa.c === 'f' || fa.c === 'h' || minRect2(q.poly).t <= 450); if (!parts.length) continue; const b = bb(parts.flatMap((q) => q.poly)); G.by[t.key].facade.push({ c: fa.c, name: fa.name, z0: fa.z0, z1: fa.z1, parts, bb: b, src: m.name }); }
+    for (const fa of m.data.facade || []) { const t = atZ(fa.z0 + 50); if (!t) continue; const parts = fa.parts.map((q) => ({ ...q, poly: flip(q.poly), mesh: q.mesh ? q.mesh.map((v, i) => (i % 3 === 1 ? -v : v)) : null })).filter((q) => fa.c === 'f' || fa.c === 'h' || minRect2(q.poly).t <= 450); if (!parts.length) continue; const b = bb(parts.flatMap((q) => q.poly)); G.by[t.key].facade.push({ c: fa.c, name: fa.name, z0: fa.z0, z1: fa.z1, parts, bb: b, src: m.name }); }
     for (const w of m.data.doors || []) { const p = flip(w.poly); const nm = w.name || ''; const ac = DOORACC(nm);
       if (ac) { if (ac === 'skip') continue; const t = atZ(w.z0); if (!t) continue; const b = bb(p); const o = { poly: p, bb: b, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, z0: w.z0, z1: w.z1, name: nm, op: ac === 'op' ? parseOp(nm) : null }; (G.by[t.key][ac === 'op' ? 'ops' : ac] ||= []).push(o); continue; }
       const b0 = bb(p); const o = { poly: p, z0: w.z0, z1: w.z1, t: w.t, name: nm, src: m.name, op: parseOp(nm), key: (nm.match(/:(\d+)$/) || [])[1] ? 'D' + nm.match(/:(\d+)$/)[1] : 'D' + Math.round((b0[0] + b0[2]) / 2) + '_' + Math.round((b0[1] + b0[3]) / 2) }; for (const k of cutKeys(w.z0, w.z1)) G.by[k].doors.push(o); }
@@ -880,7 +922,7 @@ function renderPlan() {
   // keukenblok gestippeld, deuren met hun draaicirkel
   if ((L.furn || []).length) s += `<path class="kitchen" d="${L.furn.map((f) => pathOf(f.poly)).join('')}"/>`;
   { const dp = (L.doors || []).filter(isSwingDoor); const keep = [], chg = [];
-    for (const d of dp) (doorOpt(UI.storey, d.key) ? chg : keep).push(d);
+    for (const d of dp) (doorOpt(UI.storey, d.key) || doorRm(UI.storey, d.key) ? chg : keep).push(d);
     if (keep.length) s += `<path class="dswing" d="${keep.map((d) => pathOf(d.poly)).join('')}"/>`;
     if (chg.length) s += `<path class="dswing old" d="${chg.map((d) => pathOf(d.poly)).join('')}"/>`;
   }
@@ -1455,6 +1497,8 @@ function renderItems() {
     if (o.kind === 'achterhout') { s += achterhoutSvg(o, cls, attr); continue; }
     if (o.kind === 'vlak') { s += vlakSvg(o, cls, attr); continue; }
     if (o.kind === 'door') { const d = doorByKey(o.st, o.ref); const fr = d && doorFrame(G.by[o.st], d); if (fr) { const p = d.poly.map((q) => doorMirror(fr, q, o.fh, o.fs)); s += `<g class="${cls} odoor"${attr}><path d="${pathOf(p)}"/></g>`; s += tag(fr.c[0], fr.c[1], fr.n[0], fr.n[1], optTag(o)); } continue; }
+    if (o.kind === 'doorrm') { const r = doorRect(o.st, o.ref); const d = doorByKey(o.st, o.ref); if (r) { s += `<g class="${cls} odoorrm"${attr}><path d="${pathOf(r)}"/>${d ? `<path class="hit" d="${pathOf(d.poly)}"/>` : ''}</g>`; const fr = doorFrame(G.by[o.st], d); s += tag(fr.c[0], fr.c[1], -fr.n[0], -fr.n[1], optTag(o), 'rm'); } continue; }
+    if (o.kind === 'doorfill') { const r = doorRect(o.st, o.ref); if (r) { const mc = WANDMAT[o.mat] ? WANDMAT[o.mat][1] : 'overig'; s += `<g class="nw ${cls}"${attr}><path class="nwp" fill="url(#pat-${mc})" d="${pathOf(r)}"/><path class="nwo" d="${pathOf(r)}"/></g>`; const fr = doorFrame(G.by[o.st], doorByKey(o.st, o.ref)); s += tag(fr.c[0], fr.c[1], fr.n[0], fr.n[1], optTag(o)); } continue; }
     if (o.kind === 'remove') { s += tag(o.x, o.y, o.dx, o.dy, optTag(o), 'rm'); continue; }
     if (o.kind === 'move') { const it = G.items.get(o.ref); if (it && Math.hypot(it.x - o.x, it.y - o.y) > 60) s += `<path class="arrow" d="M${Math.round(it.x)} ${Math.round(it.y)}L${Math.round(o.x)} ${Math.round(o.y)}" marker-end="url(#ah)"/>`; }
     if (o.sw) { s += `<path class="link" d="M${Math.round(o.x)} ${Math.round(o.y)}L${Math.round(o.sw.x)} ${Math.round(o.sw.y)}"/>`; s += symG('sch-1', o.sw.x, o.sw.y, o.sw.dx, o.sw.dy, cls, { attr, h: o.sw.h !== 1050 ? o.sw.h : null }); }
@@ -1732,7 +1776,7 @@ svg.addEventListener('pointerup', (e) => {
   const t = d.target && d.target.closest ? d.target.closest('[data-u],[data-o]') : null;
   if (t && t.dataset.o) select({ o: t.dataset.o }); else if (t && t.dataset.u) select({ u: t.dataset.u });
   else { const L = G.by[UI.storey]; const w = L && L.walls.find((q) => p.x >= q.bb[0] && p.x <= q.bb[2] && p.y >= q.bb[1] && p.y <= q.bb[3] && pip(p.x, p.y, q.poly));
-    if (w) select({ w, p: [p.x, p.y] }); else { const d = L && (L.doors || []).find((q) => isSwingDoor(q) && pip(p.x, p.y, q.poly)); if (d) { const o = doorOpt(UI.storey, d.key); select(o ? { o: o.id } : { d: d.key }); } else select(null); } }
+    if (w) select({ w, p: [p.x, p.y] }); else { const d = L && (L.doors || []).find((q) => isSwingDoor(q) && pip(p.x, p.y, q.poly)); if (d) { const o = doorOpt(UI.storey, d.key) || doorRm(UI.storey, d.key); select(o ? { o: o.id } : { d: d.key }); } else select(null); } }
 });
 svg.addEventListener('wheel', (e) => { e.preventDefault(); const p = toModel(e); const f = Math.exp(e.deltaY * 0.0015); const [x, y, w, h] = UI.vb; UI.vb = [p.x - (p.x - x) * f, p.y - (p.y - y) * f, w * f, h * f]; setVB(); }, { passive: false });
 /* zoomvenster: rechthoek slepen = daarop inzoomen; klikken = 2× inzoomen rond dat punt */
@@ -2091,6 +2135,8 @@ function renderSel() {
     const o = P.options.find((q) => q.id === s.o); if (!o) { el.innerHTML = ''; return; }
     if (o.kind === 'door') { el.innerHTML = doorForm(doorByKey(o.st, o.ref), o); return; }
     if (o.kind === 'vlak') { el.innerHTML = vlakForm(o); return; }
+    if (o.kind === 'doorrm') { el.innerHTML = doorRmForm(o); return; }
+    if (o.kind === 'doorfill') { const mo = optById(o.parent); if (mo) { el.innerHTML = doorRmForm(mo); return; } }
     if (o.kind === 'achterhout') { el.innerHTML = `<div class="selh"><svg viewBox="0 0 30 18" class="r"><rect x="3" y="4" width="24" height="10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><div><b>${esc(lbl({ code: optCode(o) }))}${esc(optDesc(o))}</b><small>bnr ${esc(o.bnr)} · ${esc(o.room || '')} · ${o.w}×${o.h} mm op ${o.z} mm</small></div></div><div class="acts"><button data-ahopen="${o.id}">Open wanduitslag</button><button class="danger" data-oact="del" data-id="${o.id}">Verwijderen</button></div>${famHtml(o)}`; return; }
     el.innerHTML = o.kind === 'wall' ? wallForm(o) : o.kind === 'demo' ? demoForm(o) : o.kind === 'group' ? groupForm(o) : optForm(o); return;
   }
@@ -2181,7 +2227,9 @@ function renderList() {
 /* ---------- gebeurtenissen ---------- */
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button,[data-gobnr]'); if (!t) return;
-  if (t.dataset.newopt) { eigenOptie(); return; }
+  if (t.dataset.newopt) { eigenOptie(null, t.dataset.newopt !== '1' ? t.dataset.newopt : null); return; }
+  if (t.dataset.doorrm) { setDoorRm(UI.storey, t.dataset.doorrm, t.dataset.ck); return; }
+  if (t.dataset.doorfill) { toggleDoorFill(t.dataset.doorfill, t.dataset.ck); return; }
   if (t.dataset.eigenEdit) { eigenOptie(t.dataset.eigenEdit); return; }
   if (t.dataset.eigenDel) { eigenWeg(t.dataset.eigenDel); return; }
   if (t.dataset.vlakre) { const o = optById(t.dataset.vlakre); const def = o && entry(o.ck); if (o && def) { P.options = P.options.filter((q) => q !== o); startMode({ type: 'vlak', def, pts: [], marks: [], hint: 'Teken het vlak opnieuw (Enter = sluiten)' }); } return; }
@@ -2754,6 +2802,10 @@ function v3Scene() {
       for (const [x, y, z] of [[a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z0], [b[0], b[1], z1], [a[0], a[1], z1]]) list.push(x, y, z, nx, ny, 0, ...c);
       if (edge) { lines.push(a[0], a[1], z0, 0, 0, 1, ...edge, b[0], b[1], z0, 0, 0, 1, ...edge, a[0], a[1], z1, 0, 0, 1, ...edge, b[0], b[1], z1, 0, 0, 1, ...edge, a[0], a[1], z0, 0, 0, 1, ...edge, a[0], a[1], z1, 0, 0, 1, ...edge); } }
   };
+  // driehoeksnet (plan-coördinaten, y naar beneden) direct in de lijst
+  const meshTo = (m, c, list) => { for (let i = 0; i + 8 < m.length; i += 9) { const ax = m[i], ay = -m[i + 1], az = m[i + 2], bx = m[i + 3], by = -m[i + 4], bz = m[i + 5], cx = m[i + 6], cy = -m[i + 7], cz = m[i + 8];
+    const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz); if (l < 1e-9) continue; nx /= l; ny /= l; nz /= l;
+    list.push(ax, ay, az, nx, ny, nz, ...c, bx, by, bz, nx, ny, nz, ...c, cx, cy, cz, nx, ny, nz, ...c); } };
   const cube = (x, y, z, s, c) => prism([[x - s, y - s], [x + s, y - s], [x + s, y + s], [x - s, y + s]], z - s, z + s, c, c[3] < 1 ? tri.t : tri.o);
   const seen = new Set();
   // sparingen voor kozijnen in de wanden: openingen, deuren/ramen en kozijnonderdelen
@@ -2770,12 +2822,13 @@ function v3Scene() {
       for (const pc of v3WallPieces(w, wz0, wz1, cuts)) prism(pc.poly, pc.z0, pc.z1, col(w.ext ? '#b9bfc4' : '#d6dadd'), tri.o); }
     for (const fa of L.facade || []) { if (!inCrop(fa.bb)) continue; const isK = fa.c === 'k' || fa.c === 'g' || fa.c === 'd'; if (isK ? V3.show.kozijn === 0 : V3.show.gevel === 0) continue;
       const c = fa.c === 'g' ? col('#7fb8de', 0.35) : fa.c === 'd' ? col('#efe9dc') : fa.c === 'h' ? col('#3b4147') : fa.c === 'f' ? col(/bamboe|hout/i.test(fa.name) ? '#b08a55' : '#8d969d') : col('#4a535b');
-      for (const pt of fa.parts) prism(pt.poly, pt.z0, pt.z1, c, c[3] < 1 ? tri.t : tri.o); }
+      for (const pt of fa.parts) { if (pt.mesh) meshTo(pt.mesh, c, c[3] < 1 ? tri.t : tri.o); else prism(pt.poly, pt.z0, pt.z1, c, c[3] < 1 ? tri.t : tri.o); } }
     if (V3.show.box) for (const b of (bnr ? [bnr] : [...new Set(L.spaces.filter((q) => q.bnr).map((q) => q.bnr))])) for (const c of bnrContours(k, b)) prism(c.poly, c.z0, c.z1, col('#1f6fd1', b === bnr || !bnr ? 0.22 : 0.1), tri.t, col('#1f6fd1'));
     if (V3.show.items) for (const it of L.items) { if (it.kind === 'ignore' || (crop && !inCrop([it.x, it.y, it.x, it.y]))) continue; cube(it.x, it.y, st.elev + (it.h || 0), 60, col('#1e8a3e')); }
     if (V3.show.opts) for (const o of P.options) { if (o.st !== k || (bnr && o.bnr !== bnr)) continue;
       if (o.kind === 'wall') prism(wallPoly(o), st.elev, st.elev + (o.hw || 2600), col('#c8158a'), tri.o);
       else if (o.kind === 'demo') prism(demoPoly(o), st.elev, st.elev + 2600, col('#d91c1c', 0.45), tri.t);
+      else if (o.kind === 'doorrm' || o.kind === 'doorfill') { const r = doorRect(o.st, o.ref); const d = doorByKey(o.st, o.ref); if (r && d) prism(r, st.elev, Math.max(st.elev + 1800, d.z1), o.kind === 'doorrm' ? col('#d91c1c', 0.45) : col('#c8158a'), o.kind === 'doorrm' ? tri.t : tri.o); }
       else if (o.x != null) { const it = o.ref && G.items.get(o.ref); const c = o.kind === 'remove' ? col('#d91c1c') : col('#c8158a'); const src = o.kind === 'remove' || o.kind === 'change' ? (it || o) : o; cube(src.x, src.y, st.elev + (src.h ?? o.h ?? 0), 90, c); } }
   }
   // middelpunt en afstand
@@ -2923,7 +2976,7 @@ function buildIfc(opts, title, boxes = []) {
   const psets = []; const byBnr = {}; const famGroups = {};
   const addPset = (el, name, props) => { const ps = props.filter((p) => p[2] != null && p[2] !== '').map(([nm, ty, v]) => E(`IFCPROPERTYSINGLEVALUE(${ifcStr(nm)},$,${ty === 'b' ? `IFCBOOLEAN(${v ? '.T.' : '.F.'})` : ty === 'l' ? `IFCLENGTHMEASURE(${fR(v)})` : ty === 'm' ? `IFCMONETARYMEASURE(${fR(v)})` : ty === 't' ? `IFCTEXT(${ifcStr(v)})` : `IFCLABEL(${ifcStr(v)})`},$)`));
     if (!ps.length) return; const pset = E(`IFCPROPERTYSET('${ifcGuid('ps|' + name + el)}',${oh},${ifcStr(name)},$,(${ps.join(',')}))`); psets.push([el, pset]); };
-  const statusOf = (o) => o.kind === 'remove' || o.kind === 'demo' ? 'Vervalt' : o.kind === 'change' || o.kind === 'door' || o.kind === 'vlak' ? 'Gewijzigd' : o.kind === 'move' ? 'Verplaatst' : 'Nieuw';
+  const statusOf = (o) => o.kind === 'remove' || o.kind === 'demo' || o.kind === 'doorrm' ? 'Vervalt' : o.kind === 'change' || o.kind === 'door' || o.kind === 'vlak' ? 'Gewijzigd' : o.kind === 'move' ? 'Verplaatst' : 'Nieuw';
   const optProps = (o, st, extra = []) => {
     const mo = o.parent && optById(o.parent); const it = o.ref && G.items.get(o.ref);
     return [['Bouwnummer', 'x', o.bnr], ['Huisnummer', 'x', G.huis && G.huis[o.bnr]], ['Optiecode', 'x', optTag(o)], ['Omschrijving', 't', optDesc(o)], ['Status', 'x', st], ['Ruimte', 'x', o.room],
@@ -2977,6 +3030,13 @@ function buildIfc(opts, title, boxes = []) {
       const el = E(`IFCMEMBER('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Achterhout`)},${ifcStr(optDesc(o))},'Achterhout in metalstud',${pl},${shape([box(o.w / 2, sgn * 21.5, o.w, 18, 0, o.h)], st)},$)`);
       addPset(el, 'BIM_Kopersoptie', optProps(o, st, [['Breedte', 'l', o.w], ['Hoogte', 'l', o.h], ['Onderkant', 'l', o.z]]));
       els.push(el);
+    } else if (o.kind === 'doorrm' || o.kind === 'doorfill') {
+      const r = doorRect(o.st, o.ref); const d = doorByKey(o.st, o.ref); if (!r || !d) continue; const sE = (G.storeys.find((q) => q.key === o.st) || { elev: 0 }).elev;
+      const pl = E(`IFCLOCALPLACEMENT(${stOf[o.st].pl},${A0})`); const poly = r.map(([x, y]) => [x, -y]); const h = Math.max(1800, Math.round(d.z1 - sE)); const nm = String(d.name || 'deur').replace(/:\d+$/, '');
+      if (o.kind === 'doorrm') { const el = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Deur vervalt`)},${ifcStr(optDesc(o))},'Vervalt – deur en kozijn',${pl},${shape([polySolid(poly, 0, h)], 'Vervalt')},$,$)`);
+        addPset(el, 'BIM_Kopersoptie', optProps(o, 'Vervalt', [['Deur', 'x', nm], ['Breedte kozijn', 'l', o.w]])); els.push(el); }
+      else { const el = E(`IFCWALL('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Deurgat vullen`)},${ifcStr(optDesc(o))},${ifcStr((WANDMAT[o.mat] || [o.mat])[0])},${pl},${shape([polySolid(poly, 0, h)], st)},$)`);
+        addPset(el, 'BIM_Kopersoptie', optProps(o, st, [['Deur', 'x', nm], ['Materiaal', 'x', (WANDMAT[o.mat] || [o.mat])[0]]])); els.push(el); }
     } else if (o.kind === 'door') {
       // draairichting deur gewijzigd: oude draaicirkel (vervalt) en nieuwe draaicirkel als dunne vlakken op de vloer
       const d = doorByKey(o.st, o.ref); const fr = d && doorFrame(G.by[o.st], d); if (!fr) continue;
