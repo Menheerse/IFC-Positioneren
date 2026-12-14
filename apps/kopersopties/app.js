@@ -893,7 +893,11 @@ function symG(sym, x, y, dx, dy, cls, opt = {}) {
   let s = `<g class="${cls}"${opt.attr || ''}><g transform="translate(${Math.round(x)} ${Math.round(y)}) rotate(${th.toFixed(1)}) scale(${k})"><circle class="hit" cx="0" cy="-9" r="12"/><use href="#s-${sym}"/></g>`;
   const at = (lx, ly) => { const c = Math.cos(th * Math.PI / 180), sn = Math.sin(th * Math.PI / 180); return [x + k * (lx * c - ly * sn), y + k * (lx * sn + ly * c)]; };
   const fs = k * 7;
-  const right = [opt.tbv || lab[1], opt.h != null ? 'h=' + opt.h : ''].filter(Boolean).join(' ');
+  // spanning (2x230V, 400V) haaks op de wand, in het verlengde van het symbool; altijd leesbaar (niet op zijn kop)
+  const volt = /^(perilex|kook3f|cee|cee-sw)$/.test(sym) && !opt.tbv ? lab[1] : '';
+  if (volt) { const [tx, ty] = at(0, -25); let a = th - 90, anc = 'start'; while (a > 180) a -= 360; while (a <= -180) a += 360; if (a > 90 || a < -90) { a += 180; anc = 'end'; }
+    s += `<text class="lab" x="${Math.round(tx)}" y="${Math.round(ty)}" font-size="${fs}" text-anchor="${anc}" dominant-baseline="central" transform="rotate(${a.toFixed(1)} ${Math.round(tx)} ${Math.round(ty)})">${esc(volt)}</text>`; }
+  const right = [opt.tbv || (volt ? '' : lab[1]), opt.h != null ? 'h=' + opt.h : ''].filter(Boolean).join(' ');
   // langere tekst (2x230V, h=…) verder van het symbool
   if (right) { const [tx, ty] = at(Math.max(13, 8 + right.length * 2.1), -10); s += `<text class="lab" x="${Math.round(tx)}" y="${Math.round(ty)}" font-size="${fs}" text-anchor="middle">${esc(right)}</text>`; }
   if (opt.code && P.showCode !== false && sym === 'sch-2') { const cs = String(opt.code).split('/'); const pos = cs.length > 1 ? [at(-14, -21), at(14, -21)] : [at(0, -24)];
