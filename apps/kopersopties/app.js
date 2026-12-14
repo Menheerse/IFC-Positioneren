@@ -3083,22 +3083,8 @@ function buildIfc(opts, title, boxes = []) {
   const hdr = `ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ViewDefinition [CoordinationView_V2.0]'),'2;1');\nFILE_NAME(${ifcStr(title + '.ifc')},'${now}',(''),('B-IM Menheerse'),'Kopersopties elektra','Kopersopties elektra','');\nFILE_SCHEMA(('IFC2X3'));\nENDSEC;\nDATA;\n`;
   return { text: hdr + L.join('\n') + '\nENDSEC;\nEND-ISO-10303-21;\n', count, boxes: boxes.length };
 }
-// eenvoudige zip (opgeslagen, niet gecomprimeerd): .ifc mag niet los gedownload worden
-const CRCT = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return t; })();
-function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRCT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
-function makeZip(files) {
-  const enc = new TextEncoder(); const parts = []; const cen = []; let off = 0;
-  const d = new Date(); const dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
-  for (const f of files) {
-    const name = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data; const crc = crc32(data);
-    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, tm, true); h.setUint16(12, dt, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
-    parts.push(new Uint8Array(h.buffer), name, data);
-    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, tm, true); c.setUint16(14, dt, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
-    cen.push(new Uint8Array(c.buffer), name); off += 30 + name.length + data.length;
-  }
-  const csize = cen.reduce((a, b) => a + b.length, 0); const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
-  const all = parts.concat(cen, [new Uint8Array(e.buffer)]); const out = new Uint8Array(all.reduce((a, b) => a + b.length, 0)); let p = 0; for (const a of all) { out.set(a, p); p += a.length; } return out;
-}
+// zip: src/zip.js (gedeeld met IFC Positioneren; gecomprimeerd waar de browser dat kan). .ifc mag niet los gedownload worden
+const makeZip = (files) => IfcZip.zipMany(files);
 async function exportIfc() {
   const ex = P.options.filter((o) => o.st && G.storeys.some((s) => s.key === o.st));
   const allB = [...new Set(G.storeys.flatMap((s) => (G.by[s.key] ? G.by[s.key].spaces : []).filter((q) => q.bnr).map((q) => q.bnr)))];
@@ -3136,7 +3122,7 @@ async function exportIfc() {
     zipName = `${base}_kopersopties_IFC2x3_${sv === '*' ? 'per_bouwlaag' : (sts.find((s) => s.key === sv) || {}).name || sv}.zip`.replace(/[^\w.-]+/g, '_');
   } else { add(`${base}_kopersopties_alle_wijzigingen`, ex, bx(null)); zipName = `${base}_kopersopties_IFC2x3_alle_wijzigingen.zip`; }
   if (!files.length) { toast('Geen opties in deze keuze.'); return; }
-  await download(zipName, makeZip(files));
+  await download(zipName, await makeZip(files));
   window.__lastIfc = files; // voor controle
 }
 
@@ -3350,7 +3336,7 @@ async function exportPdf() {
     }
   } catch (err) { console.error(err); progDone(); toast('PDF maken lukte niet: ' + (err && err.message || err)); return; }
   progDone(); window.__lastPdf = files;
-  if (files.length === 1) await download(files[0].name, files[0].data); else await download(`${fname('')}_kopersopties_PDF.zip`, makeZip(files));
+  if (files.length === 1) await download(files[0].name, files[0].data); else await download(`${fname('')}_kopersopties_PDF.zip`, await makeZip(files));
 }
 
 /* ---------- export ---------- */

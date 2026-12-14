@@ -11,6 +11,7 @@ assert(!/<link[^>]+href="https?:|<script[^>]+src=|fonts\.googleapis|@import\s+ur
 assert((html.match(/IFC-lezer \(STEP, IFC2x3\/IFC4\) voor de kopersoptietool/g) || []).length === 2, 'IFC-lezer twee keer ingebouwd (worker-tekst en hoofdthread), uit één bron');
 assert(/<script type="module" id="pdfw">/.test(html) && html.includes('github.com/Hopding/pdf-lib'), 'pdf.js en pdf-lib ingebouwd');
 assert(html.includes('/* Kopersopties elektra — hoofdapplicatie */'), 'app ingebouwd');
+assert(html.includes('/* Zip met meerdere bestanden') && html.indexOf('/* Zip met meerdere bestanden') < html.indexOf('/* Kopersopties elektra — hoofdapplicatie */'), 'gedeelde zip (src/zip.js) ingebouwd vóór de app');
 const v = app.versie, esc = v.replace(/\./g, '\\.');
 assert(new RegExp(`title="Versie ${esc},`).test(html) && html.includes(`>v${v}</span></h1>`) && html.includes(`font-weight:400">v${v}</span></h3>`) && html.includes(`Wat is er nieuw · v${v}<`) && html.includes(`<li><b>v${v}</b>`), `versie ${v} uit app.json staat overal in de pagina (kop, help, wat is er nieuw)`);
 assert(test.includes('<title>TEST · Kopersopties elektra</title>') && test.includes('>TEST</span>'), 'testversie met TEST-label');

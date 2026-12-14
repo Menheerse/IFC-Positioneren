@@ -6,7 +6,7 @@
     const parts = [], central = []; let off = 0; const d = new Date();
     const dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
     for (const f of files) {
-      const data = f.data instanceof Uint8Array ? f.data : new Uint8Array(await f.data.arrayBuffer()), name = new TextEncoder().encode(f.name);
+      const data = f.data instanceof Uint8Array ? f.data : typeof f.data === 'string' ? new TextEncoder().encode(f.data) : new Uint8Array(await f.data.arrayBuffer()), name = new TextEncoder().encode(f.name);   // data: Uint8Array, tekst (UTF-8) of Blob
       let c = 0xFFFFFFFF; for (let i = 0; i < data.length; i++) c = crcT[(c ^ data[i]) & 255] ^ (c >>> 8); c = (c ^ 0xFFFFFFFF) >>> 0;
       let body = data, method = 0;
       if (typeof CompressionStream !== 'undefined') try { const z = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); if (z.length < data.length) { body = z; method = 8; } } catch (e) {}
