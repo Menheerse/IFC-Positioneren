@@ -33,3 +33,16 @@ const { lezer, eModel, assert } = require('./_hulp');
   const i4 = M4.items.find((q) => q.name === 'WCD enkel met vorm');
   assert(i4 && i4.rep == null && !(M4.geo || {})['9013'], 'driehoeksnet (IFC4) wordt niet overgenomen');
 })().catch(e => { console.error('FAIL', e); process.exitCode = 1; });
+
+// 3D-bibliotheek: elk symbool van de tool heeft een standaardvorm voor de IFC-export
+{
+  const fs = require('fs'), path = require('path'), vm = require('vm');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  const i = src.indexOf('/* ---------- 3D-bibliotheek'), j = src.indexOf('function buildIfc(');
+  const ctx = {}; vm.createContext(ctx); vm.runInContext(src.slice(i, j) + '\nthis.lib3d = lib3d;', ctx);
+  const keys = JSON.parse(src.match(/const SYMDATA = (\{.*?\});\n/s)[1]).keys;
+  const mis = keys.filter((k) => { const P = ctx.lib3d(k); return !P || !P.length || P.some((q) => q.some((v, n) => n && !Number.isFinite(v))); });
+  assert(!mis.length, `alle ${keys.length} symbolen hebben een standaardvorm${mis.length ? ' (mist: ' + mis.join(', ') + ')' : ''}`);
+  const cee = ctx.lib3d('cee'), d = Math.max(...cee.filter((q) => q[0] === 'b').map((q) => q[5] + q[6]));
+  assert(d >= 100, 'CEE 400V is een opbouwkast (minstens 100 mm diep)');
+}

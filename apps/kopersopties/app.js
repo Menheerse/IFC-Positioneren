@@ -2952,6 +2952,51 @@ const fR = (v) => { const r = Math.round(v * 10) / 10; return Number.isInteger(r
 const fD = (v) => { const r = Math.round(v * 1e6) / 1e6; return Number.isInteger(r) ? r + '.' : String(r); };
 const IFCCOL = { Nieuw: [200, 21, 138], Gewijzigd: [200, 21, 138], Verplaatst: [200, 21, 138], Vervalt: [217, 28, 28] };
 
+/* ---------- 3D-bibliotheek: standaardvorm per symbool voor de IFC-export ----------
+   Gebruikt als het model geen element van dezelfde soort heeft. Maten in mm, typische producten (geen merk).
+   Lokaal stelsel: x langs de wand, y van het wandvlak de ruimte in, z omhoog; (0,0,0) = hart van het punt op het wandvlak
+   (plafondpunten: op het plafond, z omlaag negatief; vloerpotten: op de vloer).
+   b = blok naar de ruimte [x, z, breedte, hoogte, y0, diepte]; c = cilinder naar de ruimte [x, z, straal, y0, diepte];
+   zb = staand blok [x, y, breedte, diepte, z0, hoogte]; zc = staande cilinder [x, y, straal, z0, hoogte] */
+const LIB_ALIAS = { 'wcd-s': 'wcd-1', 'wcd-wd': 'wcd-1', 'wcd-wm': 'wcd-1', 'wcd-er': 'wcd-1', 'wcd-ak': 'wcd-1', 'wcd-kk': 'wcd-1', 'wcd-mv': 'wcd-1', 'wcd-vw': 'wcd-1', 'wcd-combi': 'wcd-1', 'wcd-oven': 'wcd-1', 'wcd-q': 'wcd-1', 'wcd-cd': 'wcd-1', 'wcd-wp': 'wcd-1', 'sch-w': 'sch-1', 'sch-k': 'sch-1' };
+function lib3d(sym) {
+  const P = []; const doos = (x = 0, z = 0) => P.push(['c', x, z, 34, -45, 45]); const plaat = (w = 80, h = 80, x = 0, z = 0) => P.push(['b', x, z, w, h, 0, 9]);
+  const wcd = (x = 0, z = 0) => { doos(x, z); P.push(['c', x, z, 20, 9, 4]); }; const wip = (w = 55, x = 0, z = 0) => P.push(['b', x, z, w, 55, 9, 4]);
+  const s = LIB_ALIAS[sym] || sym; let m;
+  if ((m = s.match(/^wcd-([1-4])$/))) { const n = +m[1]; plaat(71 * n + 9); for (let i = 0; i < n; i++) wcd((i - (n - 1) / 2) * 71); }
+  else if (s === 'wcd-2v') { plaat(80, 151); wcd(0, 35.5); wcd(0, -35.5); }
+  else if (s === 'wcd-2x') { plaat(80, 80, -50); plaat(80, 80, 50); wcd(-50); wcd(50); }
+  else if (s === 'wcd-mk') { P.push(['b', 0, 0, 150, 80, 0, 45]); P.push(['c', -35, 0, 20, 45, 4], ['c', 35, 0, 20, 45, 4]); }
+  else if (s === 'wcd-sch') { plaat(151); wcd(-35.5); doos(35.5); wip(55, 35.5); }
+  else if (s === 'wcd-1-sw' || s === 'wcd-2-sw') { const n = s === 'wcd-2-sw' ? 2 : 1; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 86; doos(x); P.push(['b', x, 0, 84, 84, 0, 14], ['b', x, -3, 70, 74, 14, 22]); } }
+  else if (s === 'perilex' || s === 'kook3f') { doos(); plaat(); P.push(['c', 0, 0, s === 'kook3f' ? 30 : 27, 9, 20]); }
+  else if (s === 'cee' || s === 'cee-sw') { const sw = s === 'cee-sw'; P.push(['b', 0, 0, sw ? 95 : 85, sw ? 125 : 115, 0, sw ? 110 : 100], ['c', 0, -12, 30, sw ? 110 : 100, 32], ['b', 0, 36, sw ? 80 : 70, sw ? 30 : 20, sw ? 110 : 100, sw ? 26 : 16]); }
+  else if (s === 'sch-1') { doos(); plaat(); wip(); }
+  else if (s === 'sch-2') { doos(); plaat(); wip(26, -14); wip(26, 14); }
+  else if (s === 'sch-t') { doos(); plaat(); P.push(['c', 0, 0, 6, 9, 12], ['zc', 0, 24, 2, -450, 450]); }
+  else if (s === 'sch-dim') { doos(); plaat(); P.push(['c', 0, 0, 17, 9, 18]); }
+  else if (s === 'wtw') { doos(); plaat(); wip(55); P.push(['b', 0, 16, 30, 6, 13, 2]); }
+  else if (s === 'data') { doos(); plaat(); P.push(['b', -16, 0, 15, 13, 9, 3], ['b', 16, 0, 15, 13, 9, 3]); }
+  else if (s === 'cai') { doos(); plaat(); P.push(['c', -16, 0, 7, 9, 14], ['c', 16, 0, 5, 9, 18]); }
+  else if (s === 'll' || s === 'lap' || s === 'zonw') { doos(); plaat(); if (s === 'zonw') P.push(['b', 0, -20, 24, 16, 9, 14]); if (s === 'lap') P.push(['c', 0, 0, 10, 9, 6]); }
+  else if (s === 'lp-wand') { doos(); P.push(['c', 0, 0, 55, 0, 70]); }
+  else if (s === 'lp-buiten') { doos(); P.push(['b', 0, 0, 120, 120, 0, 12], ['b', 0, -20, 110, 220, 12, 110]); }
+  else if (s === 'lp-plafond') { P.push(['zc', 0, 0, 45, -25, 25], ['zc', 0, 0, 9, -110, 85]); }
+  else if (s === 'rm') { P.push(['zc', 0, 0, 55, -48, 48]); }
+  else if (s === 'mv-in' || s === 'mv-out') { P.push(['zc', 0, 0, 62, -12, 12], ['zc', 0, 0, 45, -40, 28]); }
+  else if (s === 'bm') { doos(); plaat(); P.push(['c', 0, 0, 34, 9, 32]); }
+  else if (s === 'th') { doos(); P.push(['b', 0, 0, 85, 85, 0, 25], ['b', 0, 15, 50, 24, 25, 2]); }
+  else if (s === 'co2') { doos(); P.push(['b', 0, 0, 85, 85, 0, 28], ['c', 0, -15, 12, 28, 2]); }
+  else if (s === 'vf') { doos(); P.push(['b', 0, 0, 120, 200, 0, 25], ['b', 0, 40, 90, 60, 25, 3], ['c', 0, -55, 12, 25, 4]); }
+  else if (s === 'bel') { P.push(['b', 0, 0, 32, 85, 0, 20], ['c', 0, -10, 9, 20, 5]); }
+  else if (s === 'gong') { P.push(['b', 0, 0, 120, 120, 0, 55]); }
+  else if (s === 'aard') { P.push(['b', 0, 0, 150, 90, 0, 55]); }
+  else if (s === 'ev') { P.push(['b', 0, 0, 280, 400, 0, 130], ['c', 0, -110, 38, 130, 22], ['b', 0, 110, 120, 50, 130, 3]); }
+  else if (s === 'gk') { P.push(['b', 0, 0, 90, 90, 0, 60], ['zc', 0, 30, 10, -500, 455]); }
+  else if (/^vloerpot/.test(s)) { P.push(['zb', 0, 0, 250, 250, -90, 90], ['zb', 0, 0, 262, 262, 0, 6]); }
+  else return null;
+  return P;
+}
 function buildIfc(opts, title, boxes = []) {
   const L = []; let n = 0; const E = (s) => { n++; L.push(`#${n}=${s};`); return '#' + n; };
   const ts = Math.floor(Date.now() / 1000);
@@ -3002,6 +3047,22 @@ function buildIfc(opts, title, boxes = []) {
     const mi = E(`IFCMAPPEDITEM(${map},${E(`IFCCARTESIANTRANSFORMATIONOPERATOR3D($,$,${P0},${fD(gm.U || 1)},$)`)})`); E(`IFCSTYLEDITEM(${mi},(${styleOf(stl)}),$)`);
     return E(`IFCPRODUCTDEFINITIONSHAPE($,$,(${E(`IFCSHAPEREPRESENTATION(${body},'Body','MappedRepresentation',(${mi}))`)}))`);
   };
+  // vormen uit de 3D-bibliotheek
+  const libSolid = (q) => {
+    const [t] = q;
+    if (t === 'b' || t === 'c') { const [, x, z, a1, a2, a3, a4] = q; const p2 = E(`IFCAXIS2PLACEMENT2D(${pt2(0, 0)},$)`);
+      const pr = t === 'b' ? E(`IFCRECTANGLEPROFILEDEF(.AREA.,$,${p2},${fR(a1)},${fR(a2)})`) : E(`IFCCIRCLEPROFILEDEF(.AREA.,$,${p2},${fR(a1)})`);
+      const y0 = t === 'b' ? a3 : a2, d = t === 'b' ? a4 : a3;
+      return E(`IFCEXTRUDEDAREASOLID(${pr},${E(`IFCAXIS2PLACEMENT3D(${pt3(x, y0, z)},${dir3(0, 1, 0)},${dir3(1, 0, 0)})`)},${DZ},${fR(d)})`); }
+    if (t === 'zb') { const [, x, y, w, d, z0, h] = q; return box(x, y, w, d, z0, h); }
+    const [, x, y, r, z0, h] = q; const pr = E(`IFCCIRCLEPROFILEDEF(.AREA.,$,${E(`IFCAXIS2PLACEMENT2D(${pt2(x, y)},$)`)},${fR(r)})`);
+    return E(`IFCEXTRUDEDAREASOLID(${pr},${E(`IFCAXIS2PLACEMENT3D(${pt3(0, 0, z0)},$,$)`)},${DZ},${fR(h)})`);
+  };
+  const libMemo = {};
+  const libShape = (sym, stl) => { const k = stl + '|' + sym; if (!libMemo[k]) { const P = lib3d(sym); if (!P) return null; const sols = P.map(libSolid); for (const s of sols) E(`IFCSTYLEDITEM(${s},(${styleOf(stl)}),$)`);
+      libMemo[k] = E(`IFCREPRESENTATIONMAP(${A0},${E(`IFCSHAPEREPRESENTATION(${body},'Body','SweptSolid',(${sols.join(',')}))`)})`); }
+    const mi = E(`IFCMAPPEDITEM(${libMemo[k]},${E(`IFCCARTESIANTRANSFORMATIONOPERATOR3D($,$,${P0},1.,$)`)})`); E(`IFCSTYLEDITEM(${mi},(${styleOf(stl)}),$)`);
+    return E(`IFCPRODUCTDEFINITIONSHAPE($,$,(${E(`IFCSHAPEREPRESENTATION(${body},'Body','MappedRepresentation',(${mi}))`)}))`); };
   const elevOf = (k) => (G.storeys.find((s) => s.key === k) || { elev: 0 }).elev || 0;
   // plaatsing met de assen van het origineel, eventueel om de z-as gedraaid (th, wereld, radialen); x, y in planassen
   const placeR = (k, x, y, z, R, th) => { const c = Math.cos(th || 0), s = Math.sin(th || 0); const rz = (v) => [c * v[0] - s * v[1], s * v[0] + c * v[1], v[2]];
@@ -3009,7 +3070,7 @@ function buildIfc(opts, title, boxes = []) {
     return E(`IFCLOCALPLACEMENT(${stOf[k].pl},${E(`IFCAXIS2PLACEMENT3D(${pt3(x, -y, z)},${dir3(az[0], az[1], az[2])},${dir3(ax[0], ax[1], ax[2])})`)})`); };
   // voorbeeldelement met dezelfde soort uit het model (voor nieuwe punten): het dichtstbij op dezelfde bouwlaag
   const tplBy = {}; for (const it of G.items.values()) if (it.rep != null && it.R && gmOf(it.model)) (tplBy[it.kind] ||= []).push(it);
-  const findTpl = (sym, st, x, y) => { const c = tplBy[sym]; if (!c) return null; let best = null, bd = Infinity; for (const it of c) { const d = (it.st === st ? 0 : 1e9) + Math.hypot(it.x - x, it.y - y); if (d < bd) { bd = d; best = it; } } return best; };
+  const findTpl = (sym, st, x, y) => { const c = tplBy[sym] || tplBy[LIB_ALIAS[sym]]; if (!c) return null; let best = null, bd = Infinity; for (const it of c) { const d = (it.st === st ? 0 : 1e9) + Math.hypot(it.x - x, it.y - y); if (d < bd) { bd = d; best = it; } } return best; };
   // verdiepingen
   const stKeys = [...new Set(opts.map((o) => o.st).concat(boxes.map((b) => b.st)))].sort((a, b) => G.storeys.findIndex((s) => s.key === a) - G.storeys.findIndex((s) => s.key === b)); const stOf = {}; const cont = {};
   for (const k of stKeys) {
@@ -3032,7 +3093,7 @@ function buildIfc(opts, title, boxes = []) {
   };
   const SYMW = (sym) => /^vloerpot/.test(sym) ? 250 : /-4$/.test(sym) ? 284 : /-3$|wcd-sch/.test(sym) ? 213 : /-2|perilex|kook3f/.test(sym) ? 142 : 71;
   const SYMN = { 'wcd-1': 'Wandcontactdoos enkel', 'wcd-2': 'Wandcontactdoos dubbel', 'wcd-2v': 'Wandcontactdoos dubbel (verticaal)', 'wcd-2x': 'Wandcontactdoos 2× enkel', 'wcd-3': 'Wandcontactdoos 3-voudig', 'wcd-mk': 'Wandcontactdoos meterkast', 'wcd-4': 'Wandcontactdoos 4-voudig', 'wcd-1-sw': 'Wandcontactdoos enkel spatwaterdicht', 'wcd-2-sw': 'Wandcontactdoos dubbel spatwaterdicht', 'sch-1': 'Schakelaar enkelpolig', 'sch-2': 'Schakelaar serie', 'wcd-sch': 'Wandcontactdoos met schakelaar', 'wcd-s': 'Wandcontactdoos geschakeld', 'vloerpot-1': 'Vloerpot enkele wcd', 'vloerpot-2': 'Vloerpot dubbele wcd', 'vloerpot-2d': 'Vloerpot dubbele wcd en data', perilex: 'Perilex 2x230V (kookgroep, 2 groepen)', kook3f: 'Perilex 400V (3-fase)', cee: 'CEE-form 400V', 'cee-sw': 'CEE-form 400V waterdicht', 'lp-plafond': 'Lichtpunt plafond', 'lp-wand': 'Lichtpunt wand', ll: 'Loze leiding', th: 'Ruimtethermostaat', co2: 'CO2-bediening', data: 'Data/CAI', rm: 'Rookmelder' };
-  const symName = (sym) => SYMN[sym] || sym;
+  const symName = (sym) => SYMN[sym] || NAMES[sym] || sym;
   const point = (o, st, sym, x, y, h, dx, dy, key, isSw, tpl) => {
     const vp = /^vloerpot/.test(sym); const w = SYMW(sym);
     if (tpl === undefined) tpl = findTpl(sym, o.st, x, y);
@@ -3042,10 +3103,10 @@ function buildIfc(opts, title, boxes = []) {
       const th = -(Math.atan2(dy || 0, dx || 0) - Math.atan2(tpl.dy || 0, tpl.dx || 0));
       const zr = (vp ? 0 : h) + ((tpl.z - elevOf(tpl.st)) - (tpl.h || 0));
       pl = placeR(o.st, x, y, zr, tpl.R, th); shp = geoShape(gm, tpl.rep, st);
-    } else { pl = place(o.st, x, y, vp ? 0 : h, -dy || 1, dx || 0); shp = shape([vp ? box(0, 0, w, w, -80, 80) : box(0, 25, w, 50, -35, 70)], st); } // lokale x langs de wand, -y = de ruimte in
+    } else { pl = place(o.st, x, y, vp ? 0 : h, -dy || 1, dx || 0); shp = libShape(sym, st) || shape([vp ? box(0, 0, w, w, -80, 80) : box(0, 25, w, 50, -35, 70)], st); } // lokale x langs de wand, +y = de ruimte in
     const ent = isSw || /^(sch|th|co2)/.test(sym) ? 'IFCFLOWCONTROLLER' : sym === 'll' ? 'IFCFLOWSEGMENT' : 'IFCFLOWTERMINAL';
     const el = E(`${ent}('${ifcGuid(key)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}${symName(sym)}`)},${ifcStr(optDesc(o))},${ifcStr(st + ' – ' + symName(sym))},${pl},${shp},$)`);
-    addPset(el, 'BIM_Kopersoptie', optProps(o, st, [['Symbool', 'x', symName(sym)], ['Montagehoogte', 'l', vp ? 0 : h], ['Vorm', 'x', gm ? `origineel uit ${tpl.model} (${String(tpl.name || '').replace(/:\d+$/, '')})` : 'schematisch blok (geen voorbeeld in het model)']]));
+    addPset(el, 'BIM_Kopersoptie', optProps(o, st, [['Symbool', 'x', symName(sym)], ['Montagehoogte', 'l', vp ? 0 : h], ['Vorm', 'x', gm ? `origineel uit ${tpl.model} (${String(tpl.name || '').replace(/:\d+$/, '')})` : lib3d(sym) ? 'standaardvorm uit de 3D-bibliotheek van de tool' : 'schematisch blok']]));
     return el;
   };
   let count = 0;
