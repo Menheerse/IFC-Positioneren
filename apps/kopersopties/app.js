@@ -547,7 +547,7 @@ function rebuild() {
     for (const fa of m.data.facade || []) { const t = atZ(fa.z0 + 50); if (!t) continue; const parts = fa.parts.map((q) => ({ ...q, poly: flip(q.poly), mesh: q.mesh ? q.mesh.map((v, i) => (i % 3 === 1 ? -v : v)) : null })).filter((q) => fa.c === 'f' || fa.c === 'h' || minRect2(q.poly).t <= 450); if (!parts.length) continue; const b = bb(parts.flatMap((q) => q.poly)); G.by[t.key].facade.push({ c: fa.c, name: fa.name, z0: fa.z0, z1: fa.z1, parts, bb: b, src: m.name }); }
     for (const w of m.data.doors || []) { const p = flip(w.poly); const nm = w.name || ''; const ac = DOORACC(nm);
       if (ac) { if (ac === 'skip') continue; const t = atZ(w.z0); if (!t) continue; const b = bb(p); const o = { poly: p, bb: b, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, z0: w.z0, z1: w.z1, name: nm, t: w.t, op: ac === 'op' ? parseOp(nm) : null }; (G.by[t.key][ac === 'op' ? 'ops' : ac] ||= []).push(o); continue; }
-      const b0 = bb(p); const o = { poly: p, z0: w.z0, z1: w.z1, t: w.t, name: nm, src: m.name, op: parseOp(nm), key: (nm.match(/:(\d+)$/) || [])[1] ? 'D' + nm.match(/:(\d+)$/)[1] : 'D' + Math.round((b0[0] + b0[2]) / 2) + '_' + Math.round((b0[1] + b0[3]) / 2) }; for (const k of cutKeys(w.z0, w.z1)) G.by[k].doors.push(o); }
+      const b0 = bb(p); const o = { poly: p, z0: w.z0, z1: w.z1, t: w.t, name: nm, src: m.name, rep: w.rep, R: w.R, org: w.org, op: parseOp(nm), key: (nm.match(/:(\d+)$/) || [])[1] ? 'D' + nm.match(/:(\d+)$/)[1] : 'D' + Math.round((b0[0] + b0[2]) / 2) + '_' + Math.round((b0[1] + b0[3]) / 2) }; for (const k of cutKeys(w.z0, w.z1)) G.by[k].doors.push(o); }
     // draairichting in gevelkozijnen: het plattegrondsymbool uit het model (blad en draaicirkel), bij de bouwlaag van het kozijn
     for (const k of m.data.swings || []) { const t = atZ(k.z); if (t) G.by[t.key].kswing.push({ ...k, lines: k.lines.map(flip) }); }
     for (const fu of m.data.furn || []) { const t = atZ(fu.z0 + 50); if (!t) continue; const p = flip(fu.poly); G.by[t.key].furn.push({ ...fu, poly: p, bb: bb(p), parts: fu.parts ? fu.parts.map((q) => ({ ...q, poly: flip(q.poly) })) : null }); }
@@ -2981,6 +2981,35 @@ function buildIfc(opts, title, boxes = []) {
   const shape = (solids, st) => { for (const s of solids) E(`IFCSTYLEDITEM(${s},(${styleOf(st)}),$)`); const sr = E(`IFCSHAPEREPRESENTATION(${body},'Body','SweptSolid',(${solids.join(',')}))`); return E(`IFCPRODUCTDEFINITIONSHAPE($,$,(${sr}))`); };
   const box = (cx, cy, w, d, z0, h) => { const p2 = E(`IFCAXIS2PLACEMENT2D(${pt2(cx, cy)},$)`); const pr = E(`IFCRECTANGLEPROFILEDEF(.AREA.,$,${p2},${fR(w)},${fR(d)})`); return E(`IFCEXTRUDEDAREASOLID(${pr},${E(`IFCAXIS2PLACEMENT3D(${pt3(0, 0, z0)},$,$)`)},${DZ},${fR(h)})`); };
   const polySolid = (poly, z0, h) => { const pts = poly.map(([x, y]) => pt2(x, y)); const pl = E(`IFCPOLYLINE((${pts.concat([pts[0]]).join(',')}))`); const pr = E(`IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,${pl})`); return E(`IFCEXTRUDEDAREASOLID(${pr},${E(`IFCAXIS2PLACEMENT3D(${pt3(0, 0, z0)},$,$)`)},${DZ},${fR(h)})`); };
+  // originele vorm uit het bronmodel: de STEP-regels worden overgenomen (met nieuwe nummers) in een IfcRepresentationMap,
+  // per element een IfcMappedItem met de eenheid van het bronmodel als schaal en de statuskleur
+  const gmOf = (name) => { const m = M.find((q) => q.name === name); return m && m.data && m.data.geo ? m.data : null; };
+  const geoMemo = new Map();
+  const reRefs = (txt, f) => { let out = '', i = 0, q = false; while (i < txt.length) { const ch = txt[i];
+      if (ch === "'") { q = !q; out += ch; i++; continue; }
+      if (!q && ch === '#') { let j = i + 1; while (j < txt.length && txt[j] >= '0' && txt[j] <= '9') j++; if (j > i + 1) { out += f(+txt.slice(i + 1, j)); i = j; continue; } }
+      out += ch; i++; } return out; };
+  const copyGeo = (gm, id, stl) => {
+    const k = stl + '|' + gm.name + '|' + id; if (geoMemo.has(k)) return geoMemo.get(k);
+    const txt = gm.geo[id]; if (txt == null) return body; // context → die van dit bestand
+    const ref = E(reRefs(txt, (r) => copyGeo(gm, r, stl))); geoMemo.set(k, ref);
+    if (/^IFCSHAPEREPRESENTATION\s*\(/i.test(txt)) { const m = txt.match(/\(([^()]*)\)\s*\)\s*$/); if (m) for (const r of m[1].match(/#\d+/g) || []) E(`IFCSTYLEDITEM(${copyGeo(gm, +r.slice(1), stl)},(${styleOf(stl)}),$)`); }
+    return ref;
+  };
+  const geoShape = (gm, rid, stl) => {
+    const k = 'map|' + stl + '|' + gm.name + '|' + rid; let map = geoMemo.get(k);
+    if (!map) { map = E(`IFCREPRESENTATIONMAP(${A0},${copyGeo(gm, rid, stl)})`); geoMemo.set(k, map); }
+    const mi = E(`IFCMAPPEDITEM(${map},${E(`IFCCARTESIANTRANSFORMATIONOPERATOR3D($,$,${P0},${fD(gm.U || 1)},$)`)})`); E(`IFCSTYLEDITEM(${mi},(${styleOf(stl)}),$)`);
+    return E(`IFCPRODUCTDEFINITIONSHAPE($,$,(${E(`IFCSHAPEREPRESENTATION(${body},'Body','MappedRepresentation',(${mi}))`)}))`);
+  };
+  const elevOf = (k) => (G.storeys.find((s) => s.key === k) || { elev: 0 }).elev || 0;
+  // plaatsing met de assen van het origineel, eventueel om de z-as gedraaid (th, wereld, radialen); x, y in planassen
+  const placeR = (k, x, y, z, R, th) => { const c = Math.cos(th || 0), s = Math.sin(th || 0); const rz = (v) => [c * v[0] - s * v[1], s * v[0] + c * v[1], v[2]];
+    const ax = rz([R[0], R[3], R[6]]), az = rz([R[2], R[5], R[8]]);
+    return E(`IFCLOCALPLACEMENT(${stOf[k].pl},${E(`IFCAXIS2PLACEMENT3D(${pt3(x, -y, z)},${dir3(az[0], az[1], az[2])},${dir3(ax[0], ax[1], ax[2])})`)})`); };
+  // voorbeeldelement met dezelfde soort uit het model (voor nieuwe punten): het dichtstbij op dezelfde bouwlaag
+  const tplBy = {}; for (const it of G.items.values()) if (it.rep != null && it.R && gmOf(it.model)) (tplBy[it.kind] ||= []).push(it);
+  const findTpl = (sym, st, x, y) => { const c = tplBy[sym]; if (!c) return null; let best = null, bd = Infinity; for (const it of c) { const d = (it.st === st ? 0 : 1e9) + Math.hypot(it.x - x, it.y - y); if (d < bd) { bd = d; best = it; } } return best; };
   // verdiepingen
   const stKeys = [...new Set(opts.map((o) => o.st).concat(boxes.map((b) => b.st)))].sort((a, b) => G.storeys.findIndex((s) => s.key === a) - G.storeys.findIndex((s) => s.key === b)); const stOf = {}; const cont = {};
   for (const k of stKeys) {
@@ -3004,13 +3033,19 @@ function buildIfc(opts, title, boxes = []) {
   const SYMW = (sym) => /^vloerpot/.test(sym) ? 250 : /-4$/.test(sym) ? 284 : /-3$|wcd-sch/.test(sym) ? 213 : /-2|perilex|kook3f/.test(sym) ? 142 : 71;
   const SYMN = { 'wcd-1': 'Wandcontactdoos enkel', 'wcd-2': 'Wandcontactdoos dubbel', 'wcd-2v': 'Wandcontactdoos dubbel (verticaal)', 'wcd-2x': 'Wandcontactdoos 2× enkel', 'wcd-3': 'Wandcontactdoos 3-voudig', 'wcd-mk': 'Wandcontactdoos meterkast', 'wcd-4': 'Wandcontactdoos 4-voudig', 'wcd-1-sw': 'Wandcontactdoos enkel spatwaterdicht', 'wcd-2-sw': 'Wandcontactdoos dubbel spatwaterdicht', 'sch-1': 'Schakelaar enkelpolig', 'sch-2': 'Schakelaar serie', 'wcd-sch': 'Wandcontactdoos met schakelaar', 'wcd-s': 'Wandcontactdoos geschakeld', 'vloerpot-1': 'Vloerpot enkele wcd', 'vloerpot-2': 'Vloerpot dubbele wcd', 'vloerpot-2d': 'Vloerpot dubbele wcd en data', perilex: 'Perilex 2x230V (kookgroep, 2 groepen)', kook3f: 'Perilex 400V (3-fase)', cee: 'CEE-form 400V', 'cee-sw': 'CEE-form 400V waterdicht', 'lp-plafond': 'Lichtpunt plafond', 'lp-wand': 'Lichtpunt wand', ll: 'Loze leiding', th: 'Ruimtethermostaat', co2: 'CO2-bediening', data: 'Data/CAI', rm: 'Rookmelder' };
   const symName = (sym) => SYMN[sym] || sym;
-  const point = (o, st, sym, x, y, h, dx, dy, key, isSw) => {
+  const point = (o, st, sym, x, y, h, dx, dy, key, isSw, tpl) => {
     const vp = /^vloerpot/.test(sym); const w = SYMW(sym);
-    const pl = place(o.st, x, y, vp ? 0 : h, -dy || 1, dx || 0); // lokale x langs de wand, -y = de ruimte in
-    const sol = vp ? box(0, 0, w, w, -80, 80) : box(0, 25, w, 50, -35, 70);
+    if (tpl === undefined) tpl = findTpl(sym, o.st, x, y);
+    const gm = tpl && tpl.rep != null && tpl.R ? gmOf(tpl.model) : null;
+    let pl, shp;
+    if (gm) { // originele vorm: assen van het voorbeeld, gedraaid naar de nieuwe wand; hoogte ten opzichte van de montagehoogte
+      const th = -(Math.atan2(dy || 0, dx || 0) - Math.atan2(tpl.dy || 0, tpl.dx || 0));
+      const zr = (vp ? 0 : h) + ((tpl.z - elevOf(tpl.st)) - (tpl.h || 0));
+      pl = placeR(o.st, x, y, zr, tpl.R, th); shp = geoShape(gm, tpl.rep, st);
+    } else { pl = place(o.st, x, y, vp ? 0 : h, -dy || 1, dx || 0); shp = shape([vp ? box(0, 0, w, w, -80, 80) : box(0, 25, w, 50, -35, 70)], st); } // lokale x langs de wand, -y = de ruimte in
     const ent = isSw || /^(sch|th|co2)/.test(sym) ? 'IFCFLOWCONTROLLER' : sym === 'll' ? 'IFCFLOWSEGMENT' : 'IFCFLOWTERMINAL';
-    const el = E(`${ent}('${ifcGuid(key)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}${symName(sym)}`)},${ifcStr(optDesc(o))},${ifcStr(st + ' – ' + symName(sym))},${pl},${shape([sol], st)},$)`);
-    addPset(el, 'BIM_Kopersoptie', optProps(o, st, [['Symbool', 'x', symName(sym)], ['Montagehoogte', 'l', vp ? 0 : h]]));
+    const el = E(`${ent}('${ifcGuid(key)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}${symName(sym)}`)},${ifcStr(optDesc(o))},${ifcStr(st + ' – ' + symName(sym))},${pl},${shp},$)`);
+    addPset(el, 'BIM_Kopersoptie', optProps(o, st, [['Symbool', 'x', symName(sym)], ['Montagehoogte', 'l', vp ? 0 : h], ['Vorm', 'x', gm ? `origineel uit ${tpl.model} (${String(tpl.name || '').replace(/:\d+$/, '')})` : 'schematisch blok (geen voorbeeld in het model)']]));
     return el;
   };
   let count = 0;
@@ -3018,10 +3053,12 @@ function buildIfc(opts, title, boxes = []) {
     const st = statusOf(o); const els = [];
     if (o.kind === 'add' || o.kind === 'move' || o.kind === 'change' || o.kind === 'remove') {
       const it = o.ref && G.items.get(o.ref);
-      if (o.kind === 'move' && it) els.push(point(o, 'Vervalt', it.kind, it.x, it.y, it.h, it.dx, it.dy, o.id + '|oud'));
+      if (o.kind === 'move' && it) els.push(point(o, 'Vervalt', it.kind, it.x, it.y, it.h, it.dx, it.dy, o.id + '|oud', false, it));
       const sym = o.kind === 'remove' ? (it ? it.kind : o.sym) : o.sym;
       const src = o.kind === 'remove' || o.kind === 'change' ? (it || o) : o;
-      els.push(point(o, st, sym, src.x, src.y, src.h != null ? src.h : o.h, src.dx, src.dy, o.id));
+      // eigen vorm: bij verplaatsen en vervallen het element zelf, bij wijzigen een voorbeeld van het nieuwe symbool (anders het element zelf)
+      const tp = it && (o.kind === 'remove' || (o.kind === 'move' && (!o.sym || o.sym === it.kind))) ? it : o.kind === 'change' ? (findTpl(sym, o.st, src.x, src.y) || (it && it.kind === sym ? it : null)) : undefined;
+      els.push(point(o, st, sym, src.x, src.y, src.h != null ? src.h : o.h, src.dx, src.dy, o.id, false, tp));
       if (o.sw) els.push(point(o, st, 'sch-1', o.sw.x, o.sw.y, o.sw.h || 1050, o.sw.dx, o.sw.dy, o.id + '|sch', true));
     } else if (o.kind === 'wall') {
       const Lw = Math.hypot(o.x2 - o.x1, o.y2 - o.y1); const pl = place(o.st, o.x1, o.y1, 0, o.x2 - o.x1, o.y2 - o.y1);
@@ -3051,7 +3088,8 @@ function buildIfc(opts, title, boxes = []) {
     } else if (o.kind === 'doorrm' || o.kind === 'doorfill') {
       const r = doorRect(o.st, o.ref); const d = doorByKey(o.st, o.ref); if (!r || !d) continue; const sE = (G.storeys.find((q) => q.key === o.st) || { elev: 0 }).elev;
       const pl = E(`IFCLOCALPLACEMENT(${stOf[o.st].pl},${A0})`); const poly = r.map(([x, y]) => [x, -y]); const h = Math.max(1800, Math.round(d.z1 - sE)); const nm = String(d.name || 'deur').replace(/:\d+$/, '');
-      if (o.kind === 'doorrm') { const el = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Deur vervalt`)},${ifcStr(optDesc(o))},'Vervalt – deur en kozijn',${pl},${shape([polySolid(poly, 0, h)], 'Vervalt')},$,$)`);
+      const dgm = d.rep != null && d.R && d.org ? gmOf(d.src) : null;
+      if (o.kind === 'doorrm') { const el = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Deur vervalt`)},${ifcStr(optDesc(o))},'Vervalt – deur en kozijn',${dgm ? placeR(o.st, d.org[0], -d.org[1], d.org[2] - sE, d.R, 0) : pl},${dgm ? geoShape(dgm, d.rep, 'Vervalt') : shape([polySolid(poly, 0, h)], 'Vervalt')},$,$)`);
         addPset(el, 'BIM_Kopersoptie', optProps(o, 'Vervalt', [['Deur', 'x', nm], ['Breedte kozijn', 'l', o.w]])); els.push(el); }
       else { const el = E(`IFCWALL('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Deurgat vullen`)},${ifcStr(optDesc(o))},${ifcStr((WANDMAT[o.mat] || [o.mat])[0])},${pl},${shape([polySolid(poly, 0, h)], st)},$)`);
         addPset(el, 'BIM_Kopersoptie', optProps(o, st, [['Deur', 'x', nm], ['Materiaal', 'x', (WANDMAT[o.mat] || [o.mat])[0]]])); els.push(el); }

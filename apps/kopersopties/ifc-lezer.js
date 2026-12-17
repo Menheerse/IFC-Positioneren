@@ -70,6 +70,8 @@ const SOLID_TYPES = new Set(['IFCWALL', 'IFCWALLSTANDARDCASE', 'IFCWALLELEMENTED
   'IFCMEMBER', 'IFCMEMBERSTANDARDCASE', 'IFCPLATE', 'IFCPLATESTANDARDCASE', 'IFCCURTAINWALL']);
 
 const UTF8 = new TextDecoder('utf-8');
+// geometrie-entiteiten die in IFC2x3 bestaan en dus mee kunnen naar de IFC2x3-export
+const GEO_OK = /^IFC(SHAPEREPRESENTATION|MAPPEDITEM|REPRESENTATIONMAP|CARTESIANTRANSFORMATIONOPERATOR3D(NONUNIFORM)?|AXIS2PLACEMENT3D|AXIS2PLACEMENT2D|AXIS1PLACEMENT|CARTESIANPOINT|DIRECTION|VECTOR|LINE|POLYLINE|CIRCLE|ELLIPSE|TRIMMEDCURVE|COMPOSITECURVE|COMPOSITECURVESEGMENT|OFFSETCURVE2D|EXTRUDEDAREASOLID|REVOLVEDAREASOLID|SURFACECURVESWEPTAREASOLID|SWEPTDISKSOLID|FACETEDBREP|FACETEDBREPWITHVOIDS|CLOSEDSHELL|OPENSHELL|CONNECTEDFACESET|FACE|FACEBOUND|FACEOUTERBOUND|POLYLOOP|SHELLBASEDSURFACEMODEL|FACEBASEDSURFACEMODEL|ARBITRARYCLOSEDPROFILEDEF|ARBITRARYPROFILEDEFWITHVOIDS|ARBITRARYOPENPROFILEDEF|RECTANGLEPROFILEDEF|ROUNDEDRECTANGLEPROFILEDEF|RECTANGLEHOLLOWPROFILEDEF|CIRCLEPROFILEDEF|CIRCLEHOLLOWPROFILEDEF|ELLIPSEPROFILEDEF|ISHAPEPROFILEDEF|LSHAPEPROFILEDEF|TSHAPEPROFILEDEF|USHAPEPROFILEDEF|CSHAPEPROFILEDEF|ZSHAPEPROFILEDEF|DERIVEDPROFILEDEF|BOOLEANRESULT|BOOLEANCLIPPINGRESULT|HALFSPACESOLID|POLYGONALBOUNDEDHALFSPACE|BOXEDHALFSPACE|BOUNDINGBOX|PLANE|CSGSOLID|BLOCK|RIGHTCIRCULARCYLINDER|RIGHTCIRCULARCONE|SPHERE|GEOMETRICSET|GEOMETRICCURVESET|SURFACEOFLINEAREXTRUSION|SURFACEOFREVOLUTION|CURVEBOUNDEDPLANE)$/;
 class Model {
   constructor(bytes, id) {
     this.id = id; this.cache = new Map(); this.pl = new Map();
@@ -331,6 +333,29 @@ class Model {
     return { parts: out, axis };
   }
 
+  /* ---------- originele vorm (Body) als STEP-tekst, voor de IFC-export van opties ----------
+     Verzamelt de vorm van een element met alles waar die naar verwijst (representatie, mapped items, solids, punten),
+     alleen geometrie die ook in IFC2x3 bestaat. De contexten worden in de export vervangen door die van het exportbestand. */
+  geoRep(q, G) {
+    const a = this.get(q); if (!a || !a[6] || !a[6].r) return null;
+    const pds = this.get(a[6].r); const reps = (pds && pds[2]) || []; let pick = null;
+    for (const r of reps) { if (!r || !r.r || this.type(r.r) !== 'IFCSHAPEREPRESENTATION') continue; const idf = String((this.get(r.r) || [])[1] || '');
+      if (idf === 'Body') { pick = r.r; break; } if (!pick && !/axis|footprint|box|annotation|plan|profile|clearance|lighting|survey/i.test(idf)) pick = r.r; }
+    if (!pick) return null;
+    const tmp = new Map(); const stack = [pick];
+    while (stack.length) {
+      const id = stack.pop(); if (tmp.has(id) || G.has(id)) continue; const t = this.type(id) || '';
+      if (t === 'IFCGEOMETRICREPRESENTATIONCONTEXT' || t === 'IFCGEOMETRICREPRESENTATIONSUBCONTEXT') continue;
+      if (!GEO_OK.test(t) || (/SHAPEPROFILEDEF$/.test(t) && !/2X3/i.test(this.schema || ''))) return null; // IFC4-profielen hebben extra kenmerken
+      const s = this.S[id]; if (s == null) return null; let txt = UTF8.decode(this.b.subarray(s, this.E[id])); txt = txt.slice(txt.indexOf('=') + 1).trim(); if (txt.endsWith(';')) txt = txt.slice(0, -1);
+      tmp.set(id, txt); if (tmp.size > 40000) return null;
+      const walk = (v) => { if (Array.isArray(v)) { for (const x of v) walk(x); } else if (v && typeof v === 'object' && v.r) stack.push(v.r); };
+      walk(this.get(id));
+    }
+    for (const [k, v] of tmp) G.set(k, v);
+    return pick;
+  }
+
   extract(rules) {
     const U = this.units(); const S = U.len; const id = this.id;
     post({ type: 'progress', id, msg: 'Verdiepingen en relaties', pct: 62 });
@@ -371,7 +396,7 @@ class Model {
 
     // elektrapunten
     post({ type: 'progress', id, msg: 'Elektrapunten', pct: 74 });
-    const items = [];
+    const items = []; const geo = new Map();
     for (const [q, rule, nm] of elec) {
       const a = this.get(q); const M = this.prodPlace(q);
       // schakelletter(s): schakelcode, schakelcode 2, Switch ID, Schakelletter
@@ -383,6 +408,7 @@ class Model {
         guid: a[0], name: a[2] || '', otype: a[4] || '', kind: rule.kind, sw: !!rule.sw, wcd: !!rule.wcd, lp: !!rule.lp, ceil: !!rule.ceil, misc: !!rule.misc, mv: !!rule.mv,
         bw: /(^|[:_\s])bw(\b|$)/i.test(nm), x: sc(M[9]), y: sc(M[10]), z: sc(M[11]),
         lx: [M[0], M[3]], ly: [M[1], M[4]], lz: [M[2], M[5]], storey: cont.get(q) || null,
+        R: M.slice(0, 9), rep: (() => { try { return this.geoRep(q, geo); } catch { return null; } })(),
       });
     }
     // Dalux-blokken (bouwnummer + huisnummer)
@@ -452,7 +478,7 @@ class Model {
         if (/draairichting/i.test(nm)) { const fp = this.footprint(q, W, U); if (fp) swings.push({ name: nm, t: T.includes('DOOR') ? 'd' : 'w', z: sc(W[11]), lines: fp.map((l) => l.map(([x, y]) => [sc(x), sc(y)])) }); }
         const b = this.body(q, W, U); if (!b.parts || !b.parts.length) continue;
         const pts = []; let z0 = Infinity, z1 = -Infinity; for (const pt of b.parts) { for (const p of pt.poly) pts.push(p); if (pt.z0 < z0) z0 = pt.z0; if (pt.z1 > z1) z1 = pt.z1; }
-        const h = hull(pts); if (h.length >= 3) doors.push({ poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(z0), z1: sc(z1), t: T.includes('DOOR') ? 'd' : 'w', name: nm, np: b.parts.length });
+        const h = hull(pts); if (h.length >= 3) doors.push({ poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(z0), z1: sc(z1), t: T.includes('DOOR') ? 'd' : 'w', name: nm, np: b.parts.length, R: W.slice(0, 9), org: [sc(W[9]), sc(W[10]), sc(W[11])], rep: T.includes('DOOR') ? (() => { try { return this.geoRep(q, geo); } catch { return null; } })() : null });
       } catch { /* deur zonder bruikbare geometrie */ }
       this.cache.delete(q);
     }
@@ -497,7 +523,7 @@ class Model {
     const counts = {};
     for (const it of items) counts[it.kind] = (counts[it.kind] || 0) + 1;
     post({ type: 'progress', id, msg: 'Klaar', pct: 100 });
-    return { schema: this.schema, app: this.app, entities: this.count, storeys, items, spaces: sp, walls, openings, doors, swings, slabs, furn, facade, dalux: dx, counts };
+    return { schema: this.schema, app: this.app, entities: this.count, storeys, items, spaces: sp, walls, openings, doors, swings, slabs, furn, facade, dalux: dx, counts, U: S, geo: Object.fromEntries(geo) };
   }
 }
 
