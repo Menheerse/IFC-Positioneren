@@ -1248,10 +1248,10 @@ const IFC = (() => {
 
   /* Uitsnede: een nieuw bestand zonder de opgegeven objecten. Relaties worden opgeschoond en alles
      waar daarna niets meer naar verwijst (vormen, eigenschappen, typen) vervalt, zodat het bestand echt kleiner wordt. */
-  function filter(m, dropIds) {
+  function filter(m, dropIds, opts) {
     const R = new Set(dropIds), N = m.maxId + 1, b = m.bytes, mark = new Uint8Array(N);
     const tpos = id => { const e = m.ends[id]; let q = m.starts[id]; while (q < e && b[q] !== 61) q++; q++; while (b[q] === 32 || b[q] === 10 || b[q] === 13 || b[q] === 9) q++; return q; };
-    const rels = [], inverse = [], layers = [], always = [];
+    const rels = [], inverse = [], layers = [], always = []; let gridPl = false;
     for (let id = 1; id < N; id++) {
       if (!m.starts[id]) continue;
       const q = tpos(id);
@@ -1259,6 +1259,7 @@ const IFC = (() => {
       else if (is(b, q, 'IFCSTYLEDITEM(') || is(b, q, 'IFCMAPCONVERSION(')) inverse.push([id, 0]);
       else if (is(b, q, 'IFCMATERIALDEFINITIONREPRESENTATION(') || is(b, q, 'IFCSHAPEASPECT(')) inverse.push([id, 1]);
       else if (is(b, q, 'IFCPRESENTATIONLAYER')) layers.push(id);
+      else if (is(b, q, 'IFCGRIDPLACEMENT(')) gridPl = true;
       else if (is(b, q, 'IFCMATERIALPROPERTIES(') || is(b, q, 'IFCEXTENDEDMATERIALPROPERTIES(')) always.push(id);
     }
     // een sparing verdwijnt samen met het object waar hij in zit
@@ -1294,6 +1295,82 @@ const IFC = (() => {
         const pl = ref(e.args[5]); if (pl && typeIs(m, pl, 'IFCLOCALPLACEMENT') && under(pl)) R.add(id);
       }
     }
+    // stramien bijknippen (uitsnede met een box): assen die het gebied niet raken vallen weg, de rest wordt ingekort tot het gebied.
+    // opts.gridClip.poly = rechthoek (tegen de klok in) in bestandscoördinaten in mm. Niet als elementen via de assen geplaatst zijn.
+    const gridRw = new Map(); let gNext = N;
+    const gc = opts && opts.gridClip;
+    if (gc && gc.poly && m.gridIds.length && !gridPl) {
+      const P = gc.poly, f = m.f, tmpMemo = !m.memo; if (tmpMemo) m.memo = new Map();
+      const clip = (a, c) => {
+        let t0 = 0, t1 = 1; const dx = c[0] - a[0], dy = c[1] - a[1];
+        for (let i = 0; i < P.length; i++) {
+          const p = P[i], q = P[(i + 1) % P.length], nx = p[1] - q[1], ny = q[0] - p[0];
+          const nm = nx * (a[0] - p[0]) + ny * (a[1] - p[1]), dn = nx * dx + ny * dy;
+          if (Math.abs(dn) < 1e-12) { if (nm < 0) return null; continue; }
+          const t = -nm / dn; if (dn > 0) { if (t > t0) t0 = t; } else if (t < t1) t1 = t;
+          if (t0 > t1) return null;
+        }
+        return [t0, t1];
+      };
+      for (const gid of m.gridIds) {
+        const g = entity(m, gid); if (!g) continue;
+        const W = placementMatrix(m, ref(g.args[5]), 0), lists = [], gone = new Set();
+        let changed = false;
+        for (const k of [7, 8, 9]) {
+          if (k >= g.args.length || g.args[k] === '$') { lists.push(null); continue; }
+          const kept = [];
+          for (const aid of refs(g.args[k])) {
+            const ax = entity(m, aid), cid = ax && ref(ax.args[1]), cu = cid && entity(m, cid);
+            if (!cu || cu.type !== 'IFCPOLYLINE') { kept.push(aid); continue; }
+            const pids = refs(cu.args[0]);
+            const w = pids.map(pid => { const v = rot(W, coords(m, pid)); return [(v[0] + W[9]) * f, (v[1] + W[10]) * f, (v[2] + W[11]) * f]; });
+            const out = []; let same = true;
+            for (let i = 0; i + 1 < w.length; i++) {
+              const c = clip(w[i], w[i + 1]); if (!c) { same = false; continue; }
+              if (c[0] > 1e-9 || c[1] < 1 - 1e-9) same = false;
+              const at = t => [0, 1, 2].map(j => w[i][j] + (w[i + 1][j] - w[i][j]) * t);
+              const a = at(c[0]), z = at(c[1]), l = out[out.length - 1];
+              if (!l || Math.hypot(l[0] - a[0], l[1] - a[1]) > 1e-6) out.push(a);
+              out.push(z);
+            }
+            const len = out.length > 1 ? Math.hypot(out[out.length - 1][0] - out[0][0], out[out.length - 1][1] - out[0][1]) : 0;
+            if (len < 1) { R.add(aid); gone.add(cid); changed = true; continue; }
+            kept.push(aid);
+            if (same) continue;
+            changed = true;
+            const dim = (entity(m, pids[0]).args[0].match(/,/g) || []).length + 1, ids = [];
+            let txt = '';
+            for (const q of out) {
+              const v = [q[0] / f - W[9], q[1] / f - W[10], q[2] / f - W[11]];
+              const loc = [W[0] * v[0] + W[1] * v[1] + W[2] * v[2], W[3] * v[0] + W[4] * v[1] + W[5] * v[2], W[6] * v[0] + W[7] * v[1] + W[8] * v[2]];
+              const n = gNext++; ids.push(n); txt += `\n#${n}=IFCCARTESIANPOINT((${loc.slice(0, dim).map(num).join(',')}));`;
+            }
+            gridRw.set(cid, `#${cid}=IFCPOLYLINE((${ids.map(x => '#' + x).join(',')}));` + txt);
+            for (const pid of pids) R.add(pid);
+          }
+          lists.push(kept);
+        }
+        if (!lists[0] || !lists[0].length || !lists[1] || !lists[1].length) { R.add(gid); continue; }
+        if (!changed) continue;
+        const a = g.args.slice();
+        // eigen tekening van het stramien (lijnenset met dezelfde aslijnen): weggevallen lijnen eruit
+        const pds = ref(a[6]) && entity(m, ref(a[6]));
+        if (pds && gone.size) for (const rid of refs(pds.args[2])) {
+          const rep = entity(m, rid); if (!rep) continue;
+          for (const iid of refs(rep.args[3])) {
+            const it = entity(m, iid); if (!it || !/^IFCGEOMETRIC(CURVE)?SET$/.test(it.type)) continue;
+            const el = refs(it.args[0]), keep = el.filter(x => !gone.has(x));
+            if (keep.length === el.length) continue;
+            for (const x of el) if (gone.has(x)) R.add(x);
+            if (keep.length) gridRw.set(iid, `#${iid}=${it.type}((${keep.map(x => '#' + x).join(',')}));`); else a[6] = '$';
+          }
+        }
+        a[7] = '(' + lists[0].map(x => '#' + x).join(',') + ')'; a[8] = '(' + lists[1].map(x => '#' + x).join(',') + ')';
+        if (lists[2]) a[9] = lists[2].length ? '(' + lists[2].map(x => '#' + x).join(',') + ')' : '$';
+        gridRw.set(gid, `#${gid}=${g.type}(${a.join(',')});`);
+      }
+      if (tmpMemo) m.memo = null;
+    }
     // een type (met zijn eigen vormen) of een systeem/groep gaat alleen mee als minstens één van zijn objecten meegaat
     const users = new Map();
     for (const id of rels) {
@@ -1306,7 +1383,7 @@ const IFC = (() => {
     }
     for (const [host, live] of users) if (!live) R.add(host);
     for (const id of R) if (id < N) mark[id] = 2;
-    const rewrite = new Map(), roots = always.slice();
+    const rewrite = new Map(gridRw), roots = always.slice();
     for (const id of rels) {
       const e = entity(m, id); if (!e) continue;
       let drop = false, changed = false;
@@ -1324,7 +1401,7 @@ const IFC = (() => {
       else { roots.push(id); if (changed) rewrite.set(id, `#${id}=${e.type}(${e.args.join(',')});`); }
     }
     if (m.projectId) roots.push(m.projectId);
-    for (const id of m.gridIds) roots.push(id);
+    for (const id of m.gridIds) if (!R.has(id)) roots.push(id);
     for (const id of m.rootedIds) if (!R.has(id)) { const e = entity(m, id); if (e && e.args.length > 5 && typeIs(m, ref(e.args[5]), 'IFCLOCALPLACEMENT')) roots.push(id); }
     const stack = [];
     const walk = start => {

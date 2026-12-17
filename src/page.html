@@ -476,7 +476,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 5.00, 14 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.00</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 5.01, 17 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.01</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -695,6 +695,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
           <label class="check" for="b-clip"><input type="checkbox" id="b-clip" checked>Beeld knippen op de box (doorsnedebox)</label>
           <label class="check" for="b-exp"><input type="checkbox" id="b-exp" checked>Bij exporteren alleen wat in of door de box valt</label>
           <label class="check" for="b-mk" title="Objecten zoals 'Project nulpunt' of 'HM_Nulpunt' gaan mee in de uitsnede, ook als ze buiten de box liggen. Zo kun je later controleren of het model goed ligt."><input type="checkbox" id="b-mk" checked>Nulpuntobjecten altijd meenemen, ook buiten de box</label>
+          <label class="check" for="b-grid" title="Alleen de stramienassen die door de box lopen gaan mee, ingekort tot de box plus 1 m rondom. Zo schuift bij Exporteer per box alleen het stramien van dat deel mee."><input type="checkbox" id="b-grid" checked>Stramien bijknippen tot de box</label>
           <label class="check" for="b-shade"><input type="checkbox" id="b-shade">Objecten in de box gevuld tonen (shaded)</label>
           <div class="row"><button type="button" class="small" id="boxSel" title="Zet de box om het gekozen model">Box om gekozen model</button><button type="button" class="small" id="boxAll" title="Zet de box om alle modellen">Box om alles</button><button type="button" class="small" id="boxEdit" title="Pas de box aan door de handvatten in de tekening te slepen">Box slepen in tekening</button></div>
           <p class="sub" id="boxinfo" aria-live="polite"></p>
@@ -762,7 +763,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.00 · 14-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.01 · 17-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -1047,7 +1048,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>Tik op <b>Exporteer uitsnede als IFC</b>.</li>
       </ol>
       <p>Alle objecten die in de box vallen of hem snijden gaan mee, als hele objecten, met wat erbij hoort (bouwlagen, types, eigenschappen, aansluitpunten). Wat alleen bij weggelaten objecten hoort, valt weg; zo blijft de uitsnede klein. Laad de uitsnede daarna als nieuw project om er vlot mee te werken.</p>
-      <p><b>Doorsnedebox</b> (zoals in Revit): met de knop <b>Doorsnedebox</b> in de werkbalk zie je alleen wat binnen de 3D-box valt; de rest van het model wordt weggeknipt, ook bij selecteren. Staat de box nog niet aan, dan zet de app hem om de zichtbare modellen en schakelt naar 3D en de functie 3D-box. Aanpassen gaat zoals in Revit: sleep de oranje <b>pijl op een vlak</b> om die kant te verschuiven, het <b>ronde knopje</b> in het midden om de box over de vloer te verplaatsen en het knopje erboven om hem in hoogte te verplaatsen. In Boven, Voor en Zij sleep je de randen en hoeken. Met <b>Zet 3D-box over dit element</b> (tabblad Element) zet je de box rond je selectie, net als 'Selectiebox' in Revit. Nogmaals op Doorsnedebox (of op 3D-box) tikken zet de box uit en toont weer alles; tik je hem later weer aan, dan komt de box op dezelfde plek en in dezelfde maat terug. In het tabblad Box kies je los of het beeld geknipt wordt en of de export alleen de inhoud van de box bevat. Met <b>Nulpuntobjecten altijd meenemen</b> (standaard aan) gaan objecten zoals 'Project nulpunt' ook mee als ze buiten de box liggen.</p>
+      <p><b>Doorsnedebox</b> (zoals in Revit): met de knop <b>Doorsnedebox</b> in de werkbalk zie je alleen wat binnen de 3D-box valt; de rest van het model wordt weggeknipt, ook bij selecteren. Staat de box nog niet aan, dan zet de app hem om de zichtbare modellen en schakelt naar 3D en de functie 3D-box. Aanpassen gaat zoals in Revit: sleep de oranje <b>pijl op een vlak</b> om die kant te verschuiven, het <b>ronde knopje</b> in het midden om de box over de vloer te verplaatsen en het knopje erboven om hem in hoogte te verplaatsen. In Boven, Voor en Zij sleep je de randen en hoeken. Met <b>Zet 3D-box over dit element</b> (tabblad Element) zet je de box rond je selectie, net als 'Selectiebox' in Revit. Nogmaals op Doorsnedebox (of op 3D-box) tikken zet de box uit en toont weer alles; tik je hem later weer aan, dan komt de box op dezelfde plek en in dezelfde maat terug. In het tabblad Box kies je los of het beeld geknipt wordt en of de export alleen de inhoud van de box bevat. Met <b>Nulpuntobjecten altijd meenemen</b> (standaard aan) gaan objecten zoals 'Project nulpunt' ook mee als ze buiten de box liggen. Met <b>Stramien bijknippen tot de box</b> (standaard aan) gaan alleen de stramienassen mee die door de box lopen, ingekort tot de box plus 1 m rondom. Bij Exporteer per box schuift dan alleen het stramien van dat deel mee met de verschuiving van de box.</p>
       <figure class="hfig">
         <svg class="hsvg" viewBox="0 0 560 200" role="img" aria-label="De 3D-box en zijn knoppen">
           <path class="ln ds" d="M220 120L150 160M220 120L400 120M220 120L220 40"/>
@@ -3078,7 +3079,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
         else if (d.fn === 'ilsExport') { const keep = new Set(d.cols.map(c => c[0])), X = IFC.load(IFC.filter(M, M.prodIds.filter(p => !keep.has(p))).bytes, M.name); res = new Blob(IFC.colourExport(X, d.cols, d.rules)); }
         else if (d.fn === 'propCat') res = IFC.propCatalog(M);
         else if (d.fn === 'propVals') { const r = IFC.propValues(M, d.pids, d.keys); post({ type: 'reply', rid: d.rid, res: r }, [r.n.buffer]); return; }
-        else if (d.fn === 'prep') { const X = d.drop ? IFC.load(IFC.filter(M, d.drop).bytes, M.name) : M; IFC.setCoding(X, d.coding ? d.coding.filter(x => X.starts[x.pid]) : null); X.elMove = new Map((d.moves || []).map(([id, x, y, z]) => [id, [x / X.f, y / X.f, z / X.f]])); EM.set(d.key, X); res = { maxId: X.maxId + 4 * X.elMove.size, roots: X.roots.length, projectId: X.projectId }; }
+        else if (d.fn === 'prep') { const X = d.drop ? IFC.load(IFC.filter(M, d.drop, { gridClip: d.grid }).bytes, M.name) : M; IFC.setCoding(X, d.coding ? d.coding.filter(x => X.starts[x.pid]) : null); X.elMove = new Map((d.moves || []).map(([id, x, y, z]) => [id, [x / X.f, y / X.f, z / X.f]])); EM.set(d.key, X); res = { maxId: X.maxId + 4 * X.elMove.size, roots: X.roots.length, projectId: X.projectId }; }
         else if (d.fn === 'other') { const r = IFC.mergeOther(EM.get(d.key), d.T, d.salt, d.name, d.offset, d.baseProj); res = { blob: new Blob(r.parts), ctx: r.ctx }; }
         else if (d.fn === 'base') { const B = IFC.mergeBase(EM.get(d.key), d.T, d.ctx, d.hasOthers); res = { head: new Blob(B.head), marker: B.marker ? new Blob([B.marker]) : null, tail: new Blob(B.tail) }; }
         else if (d.fn === 'elmesh') {   // randen van één element (voor snappen in 3D)
@@ -3918,7 +3919,13 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
       if (inB(B, x0, x1, y0, y1, z0, z1) && !(fx && fx.prod[i]) && !(prev && prev.some(Q => inB(Q, x0, x1, y0, y1, z0, z1)))) hit++;
       else if (!(mk && mk.has(m.prodIds[i]) && !(fx && fx.prod[i]))) drop.push(m.prodIds[i]);
     }
-    return { drop, hit, total: m.prodIds.length };
+    // stramien bijknippen tot de box (plus 1 m rondom), in de coördinaten van het bestand
+    let grid = null;
+    if (S.boxGrid && m.grids && m.grids.length) {
+      const g = 1000, X = [B.min[0] - g, B.max[0] + g], Y = [B.min[1] - g, B.max[1] + g];
+      grid = { poly: [[X[0], Y[0]], [X[1], Y[0]], [X[1], Y[1]], [X[0], Y[1]]].map(([x, y]) => { const dx = x - t.o[0], dy = y - t.o[1]; return [t.c * dx + t.s * dy, -t.s * dx + t.c * dy]; }) };
+    }
+    return { drop, hit, total: m.prodIds.length, grid };
   }
   // georeferentie (met de nulpuntobjecten) van de modellen ophalen voordat de uitsnede wordt bepaald
   async function ensureGeo(list) { if (!S.boxMk) return; await Promise.all(list.map(md => md.m.geo ? null : (md.m.geoReq || (md.m.geoReq = rpc(md.m, 'georef', {}).then(r => { md.m.geo = r; }, () => { md.m.geo = {}; }))).catch(() => {}))); }
@@ -3947,6 +3954,8 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
   $('b-clip').addEventListener('change', e => { S.box.clip = e.target.checked; syncBox(); requestDraw(); });
   $('b-exp').addEventListener('change', e => { S.box.exp = e.target.checked; syncBox(); renderIssues(); });
   S.boxMk = true; try { S.boxMk = localStorage.getItem('ifcpos.boxmk') !== '0'; } catch (e) {} $('b-mk').checked = S.boxMk;
+  S.boxGrid = true; try { S.boxGrid = localStorage.getItem('ifcpos.boxgrid') !== '0'; } catch (e) {} $('b-grid').checked = S.boxGrid;
+  $('b-grid').addEventListener('change', e => { S.boxGrid = e.target.checked; try { localStorage.setItem('ifcpos.boxgrid', S.boxGrid ? '1' : '0'); } catch (x) {} });
   $('b-mk').addEventListener('change', e => { S.boxMk = e.target.checked; try { localStorage.setItem('ifcpos.boxmk', S.boxMk ? '1' : '0'); } catch (x) {} });
   // knop Doorsnedebox: box aan en knippen, of knippen uit (de box blijft dan staan)
   $('boxClip').addEventListener('click', () => {
@@ -6040,11 +6049,11 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
       const sel = cutting ? exportSelect(md) : null;
       if (cutting && md !== base && !sel.hit) continue;
       if (sel) hit += sel.hit;
-      items.push({ md, key: 'x' + (++rpcSeq), drop: sel ? sel.drop : null, T: fileMatrix(md) });
+      items.push({ md, key: 'x' + (++rpcSeq), drop: sel ? sel.drop : null, grid: sel && sel.grid, T: fileMatrix(md) });
     }
     if (cutting && !hit) return -1;
     try {
-      const info = await Promise.all(items.map(it => rpc(MM(it.md), 'prep', { key: it.key, drop: it.drop, moves: [], coding: codingOf(it.md) })));
+      const info = await Promise.all(items.map(it => rpc(MM(it.md), 'prep', { key: it.key, drop: it.drop || (it.grid ? [] : null), grid: it.grid, moves: [], coding: codingOf(it.md) })));
       const after = (k) => it => info[k].maxId + (it.T ? 4 * info[k].roots : 0);
       let running = after(0)(items[0]);
       const offs = items.slice(1).map((it, j) => { const o = running; running += after(j + 1)(it); return o; });
