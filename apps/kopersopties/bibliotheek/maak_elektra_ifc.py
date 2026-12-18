@@ -108,6 +108,7 @@ def opbouw(kol, rij):
         for x, y in pos:
             v.w(rh(INZET, INZET, x, y), 46, 6, "wit", ci(20, x, y)); v.w(ci(20, x, y), 41, 1, "wit2")
             for s in (-1, 1): v.w(ci(2.6, x+s*9.5, y, 12), 41.5, .5, "donker")
+            for s in (-1, 1): v.w(rh(5, 3, x, y+s*17.5), 45, 4, "metaal")     # aardcontacten
     return f
 
 def spatwater(n):
@@ -136,6 +137,7 @@ def vloerpot(n, *extra):
         for x in ([0] if n == 1 else [-27, 27]):
             v.z(rh(50, 50, x, 18), -45, 8, "wit", ci(20, x, 18)); v.z(ci(20, x, 18), -45, 2, "wit2")
             for s in (-1, 1): v.z(ci(2.6, x+s*9.5, 18, 12), -43, .6, "donker")
+            for s in (-1, 1): v.z(rh(5, 3, x, 18+s*17.5), -43, 5, "metaal")   # aardcontacten
         for i, e in enumerate(extra):
             x = (i-(len(extra)-1)/2)*44
             v.z(rh(40, 30, x, -30), -45, 8, "wit")
