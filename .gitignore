@@ -8,3 +8,4 @@ dist/
 Thumbs.db
 !tests/data/*.ifc
 dist-intern/
+!apps/kopersopties/bibliotheek/elektra_bibliotheek.ifc
