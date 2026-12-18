@@ -364,7 +364,45 @@ const K = () => +P.schaal || 12;
 /* ---------- worker ---------- */
 const wurl = URL.createObjectURL(new Blob([$('#wsrc').textContent], { type: 'text/javascript' }));
 let mid = 0;
+/* ---------- bibliotheek-IFC: eigen of merkobjecten als vorm voor de IFC-export ----------
+   Volgorde in de export: voorbeeld uit het model → bibliotheek-IFC → ingebouwde 3D-bibliotheek.
+   Afspraak voor de objecten: 0,0,0 = hart op het wandvlak (plafond/vloer: op het plafond- of vloervlak), voorkant naar -Y, boven = +Z.
+   Wordt niet onthouden tussen sessies, wel bewaard in het projectbestand. */
+let LIBS = [];
+const libSym = (it, fname) => { const K = SYMDATA.keys; for (const k of it.keys) { const q = k.trim().toLowerCase(); if (K.includes(q)) return q; } const f = fname.replace(/\.ifc$/i, '').toLowerCase(); return K.includes(f) ? f : ''; };
+async function loadLib(files) {
+  let n = 0, skip = 0; const fout = [];
+  for (const f of files) {
+    try {
+      const d = await window.__ifcLib(f); const one = d.items.length === 1; skip += d.skip;
+      if (!d.items.length) { fout.push(f.name); continue; }
+      const lib = { name: f.name, U: d.U, geo: d.geo, items: d.items.map((it) => ({ name: it.name, rep: it.rep, sym: libSym(it, one ? f.name : '') })) };
+      const seen = new Set(); for (const it of lib.items) { if (it.sym && seen.has(it.sym)) it.sym = ''; seen.add(it.sym); }
+      LIBS = LIBS.filter((l) => l.name !== f.name).concat(lib); n += lib.items.filter((it) => it.sym).length;
+    } catch { fout.push(f.name); }
+  }
+  DIRTY = true; renderLibs();
+  toast(!n && files.length > fout.length ? 'Bibliotheek geladen, maar geen symbool herkend. Kies het symbool bij Project › Bibliotheek.' : `${n} objecten uit de bibliotheek gekoppeld aan een symbool${skip ? `, ${skip} zonder bruikbare vorm` : ''}${fout.length ? '. Geen bruikbare vormen in: ' + fout.join(', ') : ''}`);
+}
+// laatst geladen bestand gaat voor; daarna hetzelfde product onder een ander symbool
+function libItem(sym) { for (const s of [sym, LIB_ALIAS[sym]]) if (s) for (let i = LIBS.length - 1; i >= 0; i--) { const it = LIBS[i].items.find((q) => q.sym === s); if (it) return { lib: LIBS[i], it }; } return null; }
+function renderLibs() {
+  const el = $('#libs'); if (!el) return; const K = SYMDATA.keys; const nm = (k) => `${NAMES[k] || k} (${k})`;
+  const opts = K.map((k) => [k, nm(k)]).sort((a, b) => a[1].localeCompare(b[1], 'nl'));
+  const heeft = new Set(LIBS.flatMap((l) => l.items.map((i) => i.sym))); const mist = LIBS.length ? K.filter((k) => !heeft.has(k) && !heeft.has(LIB_ALIAS[k])) : [];
+  el.innerHTML = LIBS.map((l, i) => `<div class="mdl"><div class="mn" title="${esc(l.name)}">${esc(l.name)}</div><div class="mi">${l.items.filter((q) => q.sym).length} van ${l.items.length} objecten gekoppeld</div>
+    <details><summary>Koppeling bekijken of wijzigen</summary>${l.items.map((q, j) => `<label>${esc(q.name)}<select data-libi="${i}" data-libj="${j}"><option value="">niet gekoppeld</option>${opts.map(([k, t]) => `<option value="${k}" ${k === q.sym ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`).join('')}</details>
+    <div class="mc"><button class="lnk" data-libdel="${i}">verwijderen</button></div></div>`).join('')
+  + (mist.length ? `<p class="muted">Nog zonder bibliotheekobject (krijgen de standaardvorm): ${mist.map((k) => esc(NAMES[k] || k)).join(', ')}.</p>` : '')
+  + '<label class="btn small" title="IFC met losse objecten. Koppelt automatisch op het symbool in Tag, ObjectType, eigenschap Symbool of de bestandsnaam (bijv. cee.ifc)"><input class="vh" id="lib-in" type="file" accept=".ifc" multiple>Bibliotheek laden (IFC)</label>';
+}
+document.addEventListener('change', (e) => { const t = e.target; if (!t || !t.matches) return;
+  if (t.id === 'lib-in') { const f = [...t.files]; t.value = ''; if (f.length) loadLib(f); return; }
+  if (t.matches('select[data-libi]')) { const l = LIBS[+t.dataset.libi]; if (t.value) for (const q of l.items) if (q.sym === t.value) q.sym = ''; l.items[+t.dataset.libj].sym = t.value; DIRTY = true; const open = t.closest('.mdl'); const ix = +t.dataset.libi; renderLibs(); if (open) { const d = $('#libs').querySelectorAll('details')[ix]; if (d) d.open = true; } } });
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-libdel]'); if (b) { LIBS.splice(+b.dataset.libdel, 1); DIRTY = true; renderLibs(); } });
+
 function loadIFC(file) {
+  if (/bibliotheek/i.test(file.name)) { loadLib([file]); return; }
   const id = ++mid; const m = { id, name: file.name, size: file.size, show: true, items: false, status: 'Laden', pct: 0, data: null };
   const old = M.findIndex((q) => q.name === file.name); if (old >= 0) M.splice(old, 1); // zelfde bestand opnieuw = vervangen, niet dubbel
   M.push(m); renderModels();
@@ -3041,10 +3079,12 @@ function buildIfc(opts, title, boxes = []) {
     if (/^IFCSHAPEREPRESENTATION\s*\(/i.test(txt)) { const m = txt.match(/\(([^()]*)\)\s*\)\s*$/); if (m) for (const r of m[1].match(/#\d+/g) || []) E(`IFCSTYLEDITEM(${copyGeo(gm, +r.slice(1), stl)},(${styleOf(stl)}),$)`); }
     return ref;
   };
-  const geoShape = (gm, rid, stl) => {
+  let omOps = null; // bibliotheekobjecten kijken naar -Y, de export rekent met +y = de ruimte in: halve slag om de z-as
+  const geoShape = (gm, rid, stl, om) => {
     const k = 'map|' + stl + '|' + gm.name + '|' + rid; let map = geoMemo.get(k);
     if (!map) { map = E(`IFCREPRESENTATIONMAP(${A0},${copyGeo(gm, rid, stl)})`); geoMemo.set(k, map); }
-    const mi = E(`IFCMAPPEDITEM(${map},${E(`IFCCARTESIANTRANSFORMATIONOPERATOR3D($,$,${P0},${fD(gm.U || 1)},$)`)})`); E(`IFCSTYLEDITEM(${mi},(${styleOf(stl)}),$)`);
+    if (om && !omOps) omOps = `${dir3(-1, 0, 0)},${dir3(0, -1, 0)}`;
+    const mi = E(`IFCMAPPEDITEM(${map},${E(`IFCCARTESIANTRANSFORMATIONOPERATOR3D(${om ? omOps : '$,$'},${P0},${fD(gm.U || 1)},$)`)})`); E(`IFCSTYLEDITEM(${mi},(${styleOf(stl)}),$)`);
     return E(`IFCPRODUCTDEFINITIONSHAPE($,$,(${E(`IFCSHAPEREPRESENTATION(${body},'Body','MappedRepresentation',(${mi}))`)}))`);
   };
   // vormen uit de 3D-bibliotheek
@@ -3098,15 +3138,15 @@ function buildIfc(opts, title, boxes = []) {
     const vp = /^vloerpot/.test(sym); const w = SYMW(sym);
     if (tpl === undefined) tpl = findTpl(sym, o.st, x, y);
     const gm = tpl && tpl.rep != null && tpl.R ? gmOf(tpl.model) : null;
-    let pl, shp;
+    let pl, shp; const bl = gm ? null : libItem(sym);
     if (gm) { // originele vorm: assen van het voorbeeld, gedraaid naar de nieuwe wand; hoogte ten opzichte van de montagehoogte
       const th = -(Math.atan2(dy || 0, dx || 0) - Math.atan2(tpl.dy || 0, tpl.dx || 0));
       const zr = (vp ? 0 : h) + ((tpl.z - elevOf(tpl.st)) - (tpl.h || 0));
       pl = placeR(o.st, x, y, zr, tpl.R, th); shp = geoShape(gm, tpl.rep, st);
-    } else { pl = place(o.st, x, y, vp ? 0 : h, -dy || 1, dx || 0); shp = libShape(sym, st) || shape([vp ? box(0, 0, w, w, -80, 80) : box(0, 25, w, 50, -35, 70)], st); } // lokale x langs de wand, +y = de ruimte in
+    } else { pl = place(o.st, x, y, vp ? 0 : h, -dy || 1, dx || 0); shp = (bl && geoShape({ ...bl.lib, name: 'bibliotheek|' + bl.lib.name }, bl.it.rep, st, true)) || libShape(sym, st) || shape([vp ? box(0, 0, w, w, -80, 80) : box(0, 25, w, 50, -35, 70)], st); } // lokale x langs de wand, +y = de ruimte in
     const ent = isSw || /^(sch|th|co2)/.test(sym) ? 'IFCFLOWCONTROLLER' : sym === 'll' ? 'IFCFLOWSEGMENT' : 'IFCFLOWTERMINAL';
     const el = E(`${ent}('${ifcGuid(key)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}${symName(sym)}`)},${ifcStr(optDesc(o))},${ifcStr(st + ' – ' + symName(sym))},${pl},${shp},$)`);
-    addPset(el, 'BIM_Kopersoptie', optProps(o, st, [['Symbool', 'x', symName(sym)], ['Montagehoogte', 'l', vp ? 0 : h], ['Vorm', 'x', gm ? `origineel uit ${tpl.model} (${String(tpl.name || '').replace(/:\d+$/, '')})` : lib3d(sym) ? 'standaardvorm uit de 3D-bibliotheek van de tool' : 'schematisch blok']]));
+    addPset(el, 'BIM_Kopersoptie', optProps(o, st, [['Symbool', 'x', symName(sym)], ['Montagehoogte', 'l', vp ? 0 : h], ['Vorm', 'x', gm ? `origineel uit ${tpl.model} (${String(tpl.name || '').replace(/:\d+$/, '')})` : bl ? `bibliotheek ${bl.lib.name} (${bl.it.name})` : lib3d(sym) ? 'standaardvorm uit de 3D-bibliotheek van de tool' : 'schematisch blok']]));
     return el;
   };
   let count = 0;
@@ -3507,7 +3547,7 @@ async function saveProject() {
     if (r.i !== 0) return; P.project = (r.v || '').trim() || 'project'; persist(); renderSettings();
   }
   P.ifcs = M.filter((m) => m.data).map((m) => m.name); P.opgeslagen = today(); persist();
-  if (await download(fname('.kopersopties.json'), JSON.stringify({ format: 'kopersopties-elektra', versie: 1, ...P }, null, 1)) !== false) DIRTY = false;
+  if (await download(fname('.kopersopties.json'), JSON.stringify({ format: 'kopersopties-elektra', versie: 1, ...P, ...(LIBS.length ? { bibliotheek: LIBS } : {}) }, null, 1)) !== false) DIRTY = false;
 }
 $('#ex-json').onclick = saveProject;
 $('#newProj').onclick = async () => {
@@ -3518,7 +3558,7 @@ $('#newProj').onclick = async () => {
   if (r.i < 0 || (n && r.i === 2) || (!n && r.i === 1)) return;
   if (n && r.i === 0) await saveProject();
   P = { project: '', sluit: '', groepen: '', dubbel: P.dubbel || 'wcd-2', schaal: P.schaal || 12, lijst: null, options: [], underlays: {}, wandMat: P.wandMat, mat: P.mat ?? true, maat: P.maat };
-  M.length = 0; for (const k of Object.keys(UL)) delete UL[k]; UI.bnr = ''; UI.sel = null; UI.storey = null; UI.vb = null; UI.undo = []; stopKids(); if (UI.mode) endMode();
+  M.length = 0; LIBS = []; renderLibs(); for (const k of Object.keys(UL)) delete UL[k]; UI.bnr = ''; UI.sel = null; UI.storey = null; UI.vb = null; UI.undo = []; stopKids(); if (UI.mode) endMode();
   await clearCache(); buildCat(); persist(); rebuild(); renderModels(); renderSettings(); renderUL(); renderCache(); setTab('project');
   toast('Nieuw project gestart. Laad de IFC-modellen en de optielijst.');
 };
@@ -3528,7 +3568,7 @@ $('#im-json').addEventListener('change', async (e) => {
   try {
     const d = JSON.parse(await f.text()); if (!Array.isArray(d.options)) throw 0;
     if (P.options.length) { const r = await dialog('Project openen', `<p>Het huidige project (${P.options.length} opties) wordt vervangen door <b>${esc(d.project || f.name)}</b>.</p>`, [{ label: 'Openen', cls: 'primary' }, { label: 'Annuleren' }]); if (r.i !== 0) return; }
-    pushUndo(); P = { ...d, underlays: d.underlays || {} }; delete P.format; delete P.versie; P.options = P.options || []; if (P.mat === undefined) P.mat = true;
+    pushUndo(); P = { ...d, underlays: d.underlays || {} }; delete P.format; delete P.versie; LIBS = Array.isArray(d.bibliotheek) ? d.bibliotheek.filter((l) => l && l.geo && Array.isArray(l.items)) : []; delete P.bibliotheek; renderLibs(); P.options = P.options || []; if (P.mat === undefined) P.mat = true;
     buildCat(); persist(); rebuild(); renderSettings(); renderUL();
     const need = (d.ifcs || []).filter((n) => !M.some((m) => m.name === n));
     const needU = Object.keys(P.underlays).filter((n) => !UL[n]);
@@ -3572,8 +3612,8 @@ drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
 drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('drag'); for (const f of e.dataTransfer.files) { if (/\.ifc$/i.test(f.name)) loadIFC(f); else if (/\.(dxf|dwg|pdf)$/i.test(f.name)) { const dt = new DataTransfer(); dt.items.add(f); const inp = $('#dxf-in'); inp.files = dt.files; inp.dispatchEvent(new Event('change')); } } });
 new ResizeObserver(() => { if (UI.vb) { fitView(); setVB(); } }).observe(svg);
 
-renderModels(); renderSettings(); renderSide(); renderUL(); renderPlan(); renderCache(); setTab('opties');
+renderModels(); renderLibs(); renderSettings(); renderSide(); renderUL(); renderPlan(); renderCache(); setTab('opties');
 clearCache(); // eerder bewaarde modellen uit oudere versies opruimen
 document.addEventListener('click', (e) => { if (!e.target.closest('details.pmenu, details.xmenu')) closeMenus(); });
-window.__ko = { eigenOptie, eigenWeg, V3, v3Build, dimsFor, exportPdf, pdfPageFor, snap, spaceAt0, spaceAt, roomRename, commitCut, setDoorOpt, doorFrame, doorSwitches, doorOpt, ueBad, doorHit, uitslagData, US: () => US, CAT: () => CAT, readXlsx, rowsToCat, detect, bwAt, dimsFor, detectRoom, select, faceAt, openUitslag, get P() { return P; }, M, G, UI, rebuild, setBnr, itemAction, startMode, commitPlace, placeAt, snap, calc, backToBack, ueMove, openUitslag, faceAt, autoAlign, startRooms, doorBar, doorGap, wallSides, wallFace, snapPt, exportIfc, buildIfc, makeZip, UL, startAlign, pdfSnap, ulToPlan, planToUl, solve2 };
+window.__ko = { loadLib, libItem, get LIBS() { return LIBS; }, eigenOptie, eigenWeg, V3, v3Build, dimsFor, exportPdf, pdfPageFor, snap, spaceAt0, spaceAt, roomRename, commitCut, setDoorOpt, doorFrame, doorSwitches, doorOpt, ueBad, doorHit, uitslagData, US: () => US, CAT: () => CAT, readXlsx, rowsToCat, detect, bwAt, dimsFor, detectRoom, select, faceAt, openUitslag, get P() { return P; }, M, G, UI, rebuild, setBnr, itemAction, startMode, commitPlace, placeAt, snap, calc, backToBack, ueMove, openUitslag, faceAt, autoAlign, startRooms, doorBar, doorGap, wallSides, wallFace, snapPt, exportIfc, buildIfc, makeZip, UL, startAlign, pdfSnap, ulToPlan, planToUl, solve2 };
 }

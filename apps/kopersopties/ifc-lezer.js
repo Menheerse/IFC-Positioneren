@@ -16,6 +16,8 @@ if (!IN_WORKER) {
     await new Promise((r) => setTimeout(r, 30));
     const m = new Model(bytes, id); const out = m.extract(DEFAULT_RULES); out.name = file.name; return out;
   };
+  // bibliotheek-IFC: alleen de vormen van de objecten, niet als model in de plattegrond
+  window.__ifcLib = (file) => { const run = queue.then(async () => { post = () => {}; const out = new Model(new Uint8Array(await file.arrayBuffer()), 0).library(); out.name = file.name; return out; }); queue = run.catch(() => {}); return run; };
 }
 if (IN_WORKER) self.onmessage = async (e) => {
   const { file, rules, id } = e.data;
@@ -354,6 +356,24 @@ class Model {
     }
     for (const [k, v] of tmp) G.set(k, v);
     return pick;
+  }
+
+  /* ---------- bibliotheek-IFC ----------
+     Elk geplaatst object met een bruikbare vorm, met de teksten waaraan het symbool te herkennen is
+     (Tag, ObjectType, eigenschap Symbool, naam). De plaatsing van het object telt niet mee: de vorm staat in zijn eigen stelsel. */
+  library() {
+    const U = this.units().len, geo = new Map(), items = [], ids = new Set(); let skip = 0;
+    for (const r of this.of('IFCRELCONTAINEDINSPATIALSTRUCTURE')) for (const o of this.get(r)[4] || []) ids.add(o.r);
+    this.buildPsets(ids);
+    const str = (v) => (typeof v === 'string' ? v : v && typeof v.v === 'string' ? v.v : '');
+    for (const q of ids) {
+      const a = this.get(q); if (!a || !a[6]) continue;
+      let rep = null; try { rep = this.geoRep(q, geo); } catch { /* vorm niet te lezen */ }
+      if (rep == null) { skip++; continue; }
+      const pr = this.props(q); const ps = Object.keys(pr).filter((k) => /\.symbool$/i.test(k)).map((k) => str(pr[k]));
+      items.push({ name: str(a[2]) || str(a[4]) || 'object ' + q, keys: [...ps, str(a[7]), str(a[4]), str(a[2])].filter(Boolean), rep });
+    }
+    return { schema: this.schema, U, items, skip, geo: Object.fromEntries(geo) };
   }
 
   extract(rules) {
