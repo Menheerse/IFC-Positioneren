@@ -34,6 +34,14 @@ jobs:
         with:
           node-version: 20
       - run: npm test
+      # onafhankelijke controle van de exports met IfcOpenShell
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tests/ifcopenshell/requirements.txt
+      - run: pip install -r tests/ifcopenshell/requirements.txt
+      - run: npm run test:ifc
       - run: npm run build
       # apps die niet op GitHub Pages horen (profiles.json: "pages": false), bijv. Kopersopties: te downloaden bij deze run
       - uses: actions/upload-artifact@v4

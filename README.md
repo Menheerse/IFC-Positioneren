@@ -41,9 +41,22 @@ Vereist: Node.js 18 of nieuwer. Er zijn geen afhankelijkheden.
 
 ```bash
 npm test                    # alle tests in tests/ en plugins/<id>/tests/
+npm run test:ifc            # controle van de exports met IfcOpenShell (zie hieronder)
 npm run build               # bouwt elk profiel uit profiles.json naar dist/
 node scripts/build.js kern  # alleen één profiel (hier: de app zonder plugins)
 ```
+
+### Controle van de exports met IfcOpenShell
+
+`tests/ifcopenshell/` maakt met de echte exportcode bestanden van verzonnen testmodellen (positioneren, samenvoegen, uitsnede, omzetter en Kopersopties) en laat IfcOpenShell die onafhankelijk beoordelen: schema en WHERE-regels, aantal velden per regel, tekencodering, unieke GlobalId's, berekenbare vormen en de plek van elk object (op 1 mm). Dit draait ook bij elke push. Vereist Python 3.10 of nieuwer; de apps zelf hebben het niet nodig.
+
+```bash
+pip install -r tests/ifcopenshell/requirements.txt
+npm run test:ifc
+python3 tests/ifcopenshell/controle.py mijn-export.ifc   # een eigen bestand controleren, blijft op je computer
+```
+
+Bevindingen die nog niet zijn opgelost, staan in `BEKEND` bovenaan `controle.py`. Ze worden getoond, maar laten de test niet mislukken.
 
 ### Kern, plugins en bouwprofielen
 
@@ -96,6 +109,7 @@ Bouwen zonder wijzigingen geeft byte voor byte dezelfde pagina terug.
 | `profiles.json` | De bouwprofielen: welke pagina, welke plugins, welke bestanden in `dist/`. |
 | `scripts/bouw.js`, `scripts/build.js` | Bouwen per profiel; `build.js` schrijft naar `dist/`. |
 | `scripts/test.js` | Draait alle bestanden in `tests/`, `plugins/<id>/tests/` en `apps/<id>/tests/` (bestanden die met `_` beginnen zijn hulpjes). |
+| `tests/ifcopenshell/` | Onafhankelijke controle van de exports met IfcOpenShell (Python). |
 | `scripts/split-from-artifact.js` | Haalt `src/core.js` en `src/page.html` terug uit een gebouwde `index.html` of `test.html`. |
 | `tests/` | Tests op het ingebouwde voorbeeldmodel: positioneren en samenvoegen, geometrie, opsplitsen, uitsnede, classificatie, systemen, georeferentie en meer. |
 

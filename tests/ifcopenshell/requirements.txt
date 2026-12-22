@@ -1,0 +1,3 @@
+# pytest is nodig voor de WHERE-regels in ifcopenshell.validate
+ifcopenshell==0.9.0.post1
+pytest>=8,<10
