@@ -5,7 +5,8 @@
     "uit": "index.html",
     "test": "test.html",
     "plugins": [
-      "ifc2x3"
+      "ifc2x3",
+      "toets"
     ]
   },
   "ifc4-naar-ifc2x3": {
@@ -15,6 +16,15 @@
     "test": "ifc4-naar-ifc2x3-test.html",
     "plugins": [
       "ifc2x3"
+    ]
+  },
+  "ifc-toets": {
+    "naam": "IFC-toets en verkleiner",
+    "pagina": "plugins/toets/standalone.html",
+    "uit": "ifc-toets.html",
+    "test": "ifc-toets-test.html",
+    "plugins": [
+      "toets"
     ]
   },
   "kopersopties": {

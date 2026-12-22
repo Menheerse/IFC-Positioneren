@@ -17,6 +17,7 @@ Ontwikkeld door B-IM Menheerse voor eigen gebruik. Zie [Disclaimer](#disclaimer)
 - **Kleuren**: kleuren uit de IFC, systeemkleuren (via systeemcode of System Abbreviation), eigen kleuren per element of groep, met legenda.
 - **Meten en coördinaten**: afstanden, X/Y/Z in klantmodel, export en RD.
 - **Omzetten** (plugin IFC4 naar IFC2x3): losse IFC4/IFC4.3-bestanden of geladen modellen omzetten naar IFC2x3, met een kort rapport per bestand.
+- **Verkleinen** (plugin IFC-toets en verkleiner): bestanden (.ifc, .ifczip, .zip) of geladen modellen toetsen aan het IFC-schema (IFC2x3, IFC4, IFC4.3) en verkleinen zonder informatieverlies; het nieuwe bestand wordt opnieuw ingelezen en vergeleken met het origineel. Met rapport (HTML).
 - **Projectbestand** (`.ifcpos`): posities, filters, kleuren en instellingen bewaren; melding als een IFC op schijf nieuwer is.
 
 De volledige handleiding zit in de app zelf (knop **Help**).
@@ -48,7 +49,7 @@ node scripts/build.js kern  # alleen één profiel (hier: de app zonder plugins)
 
 ### Controle van de exports met IfcOpenShell
 
-`tests/ifcopenshell/` maakt met de echte exportcode bestanden van verzonnen testmodellen (positioneren, samenvoegen, uitsnede, omzetter en Kopersopties) en laat IfcOpenShell die onafhankelijk beoordelen: schema en WHERE-regels, aantal velden per regel, tekencodering, unieke GlobalId's, berekenbare vormen en de plek van elk object (op 1 mm). Dit draait ook bij elke push. Vereist Python 3.10 of nieuwer; de apps zelf hebben het niet nodig.
+`tests/ifcopenshell/` maakt met de echte exportcode bestanden van verzonnen testmodellen (positioneren, samenvoegen, uitsnede, omzetter, verkleiner en Kopersopties) en laat IfcOpenShell die onafhankelijk beoordelen: schema en WHERE-regels, aantal velden per regel, tekencodering, unieke GlobalId's, berekenbare vormen en de plek van elk object (op 1 mm). Dit draait ook bij elke push. Vereist Python 3.10 of nieuwer; de apps zelf hebben het niet nodig.
 
 ```bash
 pip install -r tests/ifcopenshell/requirements.txt
@@ -64,8 +65,9 @@ De app is een **kern** (IFC lezen, tonen, positioneren, exporteren) met **plugin
 
 | Profiel | Bestand(en) in `dist/` | Plugins |
 |---|---|---|
-| `werkbank` | `index.html`, `test.html` | ifc2x3 |
+| `werkbank` | `index.html`, `test.html` | ifc2x3, toets |
 | `ifc4-naar-ifc2x3` | `ifc4-naar-ifc2x3.html`, `ifc4-naar-ifc2x3-test.html` | ifc2x3 (losse app zonder weergave) |
+| `ifc-toets` | `ifc-toets.html`, `ifc-toets-test.html` | toets (losse app zonder weergave) |
 | `kopersopties` | `dist-intern/kopersopties.html`, `kopersopties-test.html` (niet op GitHub Pages; in Actions te downloaden als *intern*) | eigen app (`apps/kopersopties/`) |
 | `kern` | `kern.html` (alleen op verzoek en in de tests) | geen |
 
@@ -77,7 +79,7 @@ Een plugin staat in `plugins/<id>/`: `plugin.json` (id, naam, versie, bestanden)
 | `exportStep(naam, fn)` | Stap in de exportketen; nu `schema.unify` (IFC4 omzetten bij samenvoegen) |
 | `models()`, `raw(ref)`, `loadModel(bytes, naam)` | Geladen modellen, hun bytes, een tijdelijk model inlezen |
 | `asset(naam)` | Een bestand van de plugin (als tekst) |
-| `saveFiles(files, zipNaam)`, `zipMany`, `saveZip` | Opslaan (in claude.ai via de downloadvraag) |
+| `saveFiles(files, zipNaam)`, `saveFile(naam, blob)`, `zipMany`, `saveZip` | Opslaan (in claude.ai via de downloadvraag); `saveFile` voor één bestand dat geen IFC is |
 | `setMsg`, `paint`, `choose`, `esc`, `fmtSize`, `$` | Meldingen, dialoog, hulpjes |
 | `project.save()` / `project.load(data)` (in de plugin) | Eigen deel `plugins.<id>` in het `.ifcpos`-bestand; `load(null)` bij Nieuw project |
 
@@ -101,6 +103,7 @@ Bouwen zonder wijzigingen geeft byte voor byte dezelfde pagina terug.
 | Pad | Inhoud |
 |---|---|
 | `plugins/ifc2x3/` | Plugin IFC4 naar IFC2x3: `convert.js` (engine) en `ifc-schemas.json`, `plugin.js` (tabblad Omzetten en exportstap), `standalone.html` (losse app). Start pas bij gebruik in een eigen Web Worker. |
+| `plugins/toets/` | Plugin IFC-toets en verkleiner: `engine.js` (rekenkern op bytes: lezen, toetsen, samenvoegen, vergelijken), `worker.js` (zip lezen, starten), `schemas.json`, `rapport.js` (rapport als HTML), `plugin.js` (tabblad Verkleinen), `standalone.html` (losse app), `voorbeeld.txt` (testmodel met ingebouwde fouten). |
 | `src/core.js` | IFC-kern: STEP-lezer, index, geometrie (ook CSG voor openingen), eigenschappen, classificaties, systemen, materialen, georeferentie, export. Draait in een Web Worker en ook in Node (voor de tests). |
 | `src/page.html` | De app: opmaak, WebGL2-weergave, bediening, help en de plugin-API. Markeringen: `/*__CORE__*/` (kern), `/*__ZIP__*/` (zip) en `<!--__PLUGINS__-->` (plugins). |
 | `src/zip.js` | Zip met meerdere bestanden, gedeeld door de app en de losse apps. |

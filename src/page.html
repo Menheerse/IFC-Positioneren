@@ -332,6 +332,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 .status .note { padding: 0; flex: none; white-space: nowrap; max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
 .tabs { display: flex; flex-wrap: wrap; gap: 0; overflow-x: auto; border-bottom: 1px solid var(--line); background: var(--panel); border-radius: 6px 6px 0 0; position: sticky; top: 0; z-index: 4; scrollbar-width: none; }
 .tabs button { flex: 1 1 auto; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; min-height: 38px; padding: 0 2px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.tabs:has(> button:nth-child(9)) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* 8 zichtbare tabbladen (plus Box, verborgen): twee rijen van vier */
 .tabs button.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
 .side { display: flex; flex-direction: column; gap: 10px; }
 .side > * { flex: none; }
@@ -476,7 +477,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 5.01, 17 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.01</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 5.02, 22 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.02</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -763,7 +764,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.01 · 17-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.02 · 22-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -1160,6 +1161,9 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       </figure>
 
       <p><b>Omzetten naar IFC2x3</b>: het tabblad <b>Omzetten</b> komt van de plugin <i>IFC4 naar IFC2x3</i>. Kies een of meer IFC4- of IFC4.3-bestanden, of tik <b>Geladen IFC4-modellen</b>; je krijgt ze terug als IFC2x3 (bij meer bestanden samen in een zip), met per bestand een kort rapport van wat er is aangepast. Geladen modellen worden omgezet zoals het bestand is, dus zonder verplaatsing; wil je ze op hun nieuwe plek, gebruik dan <b>Samenvoegen als IFC2x3</b> bij Exporteren.</p>
+
+      <p><b>IFC toetsen en verkleinen</b>: het tabblad <b>Verkleinen</b> komt van de plugin <i>IFC-toets en verkleiner</i>. Kies bestanden (.ifc, .ifczip of .zip) of tik <b>Geladen modellen</b>. De app toetst elk model aan het IFC-schema (IFC2x3, IFC4 en IFC4.3), voegt gegevens samen die exact gelijk zijn, leest het nieuwe bestand opnieuw in en vergelijkt het met het origineel. Zijn er verschillen, dan krijg je het nieuwe bestand niet. <b>Rapport bekijken</b> toont de bevindingen, wat er is aangepast en waar de omvang vandaan komt. Je geladen modellen in het project veranderen niet, en geladen modellen worden getoetst zoals het bestand is, dus zonder verplaatsing.</p>
+      <p><b>Afronden op 0,001 mm</b> en <b>Typen zonder object weg</b> maken het bestand nog kleiner, maar laten iets vervallen; ze staan daarom standaard uit. Is een model groter dan 256 MB, dan meldt de app dat de officiële validatie van buildingSMART is geannuleerd en gaat de rest gewoon door. Dit is een andere toets dan het tabblad <b>Toets</b>, dat de afspraken van de BIM basis ILS of een IDS-bestand controleert.</p>
 
       <h3 id="h-gpu">12. Snelheid en videokaart</h3>
       <p>Zware IFC's draaien veel vlotter op een losse videokaart. Op laptops met twee videokaarten gebruikt de browser vaak de zuinige ingebouwde. Nu gebruikt de app: <b id="gpuNow">…</b></p>
@@ -6287,7 +6291,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
     models: () => S.models.filter(md => !md.demo).map(md => ({ name: md.name, schema: md.m.schema, ref: md })),
     raw: ref => rpc(ref.m, 'raw', {}),
     loadModel: (bytes, name) => loadModel(bytes, name, true),
-    zipMany, saveZip,
+    zipMany, saveZip, saveFile,
     saveFiles: async (files, zipName) => {
       if (files.length === 1) { const d = files[0].data; return save(files[0].name.replace(/\.ifc$/i, ''), d instanceof Blob ? d : [d]); }   // save() verwacht een Blob of een lijst stukken
       setMsg(`Bezig met inpakken van ${files.length} bestanden…`); await paint();

@@ -5,6 +5,7 @@ const root = path.join(__dirname, '..', '..');
 const IFC = require('../../src/core.js');
 const C = require('../../plugins/ifc2x3/convert.js');
 const schemas = require('../../plugins/ifc2x3/ifc-schemas.json');
+const toets = require('../../plugins/toets/engine.js'), toetsSchemas = require('../../plugins/toets/schemas.json');
 const uit = process.argv[2];
 if (!uit) { console.error('Gebruik: node tests/ifcopenshell/maak-exports.js <map>'); process.exit(1); }
 fs.mkdirSync(uit, { recursive: true });
@@ -39,6 +40,15 @@ function kern() {
   for (const k of Object.keys(om)) schrijf(`omzetter-${k}.ifc`, om[k], { schema: 'IFC2X3', delen: [{ bron: `bron-${k}.ifc` }] });
   schrijf('omzetter-samen.ifc', IFC.merge(laad(new Uint8Array(om.klant), 'k.ifc'), null, [{ m: laad(new Uint8Array(om.trap), 't.ifc'), T: draai, salt: 1, name: 'trap' }]),
     { schema: 'IFC2X3', delen: [{ bron: 'bron-klant.ifc' }, { bron: 'bron-trap.ifc', T: draai }] });
+}
+
+/* ---------- plugin IFC-toets en verkleiner ---------- */
+function verkleinen() {
+  const klein = (b, opt) => { const r = toets.run(new Uint8Array(b), toetsSchemas, opt, () => {}); if (!r.out) throw new Error('verkleinen gaf geen bestand'); return Buffer.from(r.out); };
+  for (const k of ['klant', 'trap']) {
+    schrijf(`verkleind-${k}.ifc`, klein(IFC.demo(k), {}), { schema: 'IFC4', delen: [{ bron: `bron-${k}.ifc` }] });
+    schrijf(`verkleind-afgerond-${k}.ifc`, klein(IFC.demo(k), { round: true }), { schema: 'IFC4', delen: [{ bron: `bron-${k}.ifc` }] });
+  }
 }
 
 /* ---------- Kopersopties elektra ---------- */
@@ -125,6 +135,7 @@ async function kopersopties() {
 
 (async () => {
   kern();
+  verkleinen();
   await kopersopties();
   fs.copyFileSync(path.join(root, 'apps/kopersopties/bibliotheek/elektra_bibliotheek.ifc'), path.join(uit, 'elektra_bibliotheek.ifc'));
   lijst.push({ bestand: 'elektra_bibliotheek.ifc', schema: 'IFC2X3' });
