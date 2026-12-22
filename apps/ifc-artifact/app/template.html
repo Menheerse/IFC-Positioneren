@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IFC4 naar IFC2x3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: rustig, technisch, vakmatig — een gereedschap voor BIM-coördinatoren
+   IDEA: de app gedraagt zich als een transmittal/overdrachtsformulier van een bouwmodel
+   PICTURE: de dropzone met het B-IM bouwblok dat van IFC4 naar IFC2x3 "kantelt"
+   COLOUR and TYPE: B-IM huisstijl — inkt #0E2F45, oranje #E5702A, grond #F4F5F6; Space Grotesk + Inter
+   LAYOUT: logo-balk, werkvlak (drop + opties), resultaten, rapport, toelichting */
+:root{color-scheme:light dark;
+--bg:light-dark(#F4F5F6,#0A1B27);--card:light-dark(#FFFFFF,#102737);--ink:light-dark(#0E2F45,#E8EEF2);--mut:light-dark(#56626C,#9DB0BE);
+--line:light-dark(#DCE1E5,#21394A);--acc:#E5702A;--acc-ink:light-dark(#B4521A,#F39A5E);--ok:light-dark(#1F7A4D,#5CC495);--warn:light-dark(#9A5B00,#F0B45A);--err:light-dark(#B3261E,#FF8A80);
+--face1:light-dark(#0E2F45,#FFFFFF);--face2:light-dark(rgba(14,47,69,.8),rgba(255,255,255,.72));--gap:light-dark(#F4F5F6,#0A1B27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand{font-family:'Space Grotesk',Inter,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:18px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:16px;color:var(--ink);text-decoration:none}
+.wm{display:inline-flex;flex-direction:column;gap:7px}
+.wm .b{display:flex;align-items:center;gap:2px;font:700 40px/.78 'Space Grotesk',sans-serif;letter-spacing:-.035em}
+.wm .m{display:flex;justify-content:space-between;font:600 11px/1 'Space Grotesk',sans-serif}
+.wm .s{font:500 11.5px/1.2 Inter,sans-serif;color:var(--mut);margin-top:2px}
+.std{display:flex;gap:8px;flex-wrap:wrap;font-size:13px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap;color:var(--mut)}
+.pill b{color:var(--ink);font-weight:600}
+main .band{padding-block:clamp(24px,4vw,44px)}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+.lead{color:var(--mut);margin:0 0 24px;max-width:62ch}
+.work{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.work{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+#drop,.dropz{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;min-height:300px;border:2px dashed var(--line);border-radius:14px;background:var(--card);padding:28px;cursor:pointer;transition:border-color .15s,background .15s}
+#drop.over,.dropz.over{border-color:var(--acc);background:light-dark(#FFF6F0,#1A2E3C)}
+#drop:focus-visible,.dropz:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+#drop h2,.dropz h2{margin:0;font-size:22px}
+#drop p,.dropz p{margin:0;color:var(--mut);font-size:15px}
+.flow{display:flex;align-items:center;gap:18px}
+.tag{font:700 15px 'Space Grotesk',sans-serif;border-radius:8px;padding:6px 10px;border:1.5px solid var(--ink)}
+.tag.to{background:var(--ink);color:var(--card)}
+.arrow{color:var(--acc)}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.opts h3{margin:0 0 12px;font-size:17px}
+.opt{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;font-size:15px}
+.opt input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:var(--acc);flex:none}
+.opt small{display:block;color:var(--mut);font-size:13px}
+label.blk{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+select{width:100%;min-height:44px;font:16px Inter,sans-serif;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;margin-bottom:14px}
+#jobs{display:grid;gap:14px;margin-top:20px}
+.job{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.job .hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.job .fn{font:600 17px 'Space Grotesk',sans-serif;overflow-wrap:anywhere}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.stat{color:var(--mut);font-size:14px;margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font:700 clamp(20px,3vw,26px)/1.1 'Space Grotesk',sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mut)}
+.good{color:var(--ok)}.bad{color:var(--err)}.wrn{color:var(--warn)}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+ul.msgs{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:14px}
+ul.msgs li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.lv{font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.lv.warn{background:light-dark(#FCEFD9,#3A2C12);color:var(--warn)}.lv.info{background:light-dark(#E6EEF3,#17324A);color:var(--mut)}
+.ids{color:var(--mut);font-size:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.err{color:var(--err);font-size:14px;margin-top:8px}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:720px){.rules{grid-template-columns:minmax(0,1fr)}}
+.rules h3{margin:0 0 6px;font-size:16px}
+.rules p{margin:0;color:var(--mut);font-size:14.5px}
+h2.sec{font-size:24px;margin:0 0 16px}
+footer{color:var(--mut);font-size:13px;padding-block:28px;border-top:1px solid var(--line)}
+footer a{color:var(--acc-ink)}
+.hdr-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.appver{display:inline-flex;align-items:center;min-height:40px;padding:0 10px;border-radius:999px;border:1px solid var(--line);font:600 13px Inter,sans-serif;color:var(--mut);background:var(--card);cursor:pointer}.appver:hover{color:var(--ink);border-color:var(--ink)}
+.vlog{margin:6px 0 0;padding-left:0;list-style:none}.vlog li{margin:4px 0}.vlog b{font-variant-numeric:tabular-nums}
+.help{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px}
+.help svg{flex:none}
+dialog{border:1px solid var(--line);border-radius:16px;padding:0;max-width:min(640px,calc(100vw - 32px));width:100%;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(14,47,69,.25)}
+dialog::backdrop{background:rgba(10,27,39,.55)}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.dlg-h h2{margin:0;font-size:22px}
+.dlg-b{padding:18px 22px 22px;max-height:70vh;overflow:auto;font-size:15px}
+.dlg-b h3{font-size:16px;margin:18px 0 6px}.dlg-b h3:first-child{margin-top:0}
+.dlg-b p,.dlg-b li{color:var(--mut)}.dlg-b p{margin:0}
+.dlg-b ol,.dlg-b ul{margin:0;padding-inline-start:22px;display:grid;gap:4px}
+.dlg-b strong{color:var(--ink)}
+.x{min-width:44px;padding:0;border-radius:999px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:0 0 22px;flex-wrap:wrap}
+.tab{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font:600 16px 'Space Grotesk',Inter,sans-serif;padding:0 14px;color:var(--mut)}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.panel[hidden]{display:none}
+.checks{display:grid;gap:4px;margin-top:10px}
+.crow{display:grid;grid-template-columns:28px 92px minmax(0,1fr) auto;gap:10px;align-items:start;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.crow .ic{font:700 15px/1.3 Inter,sans-serif;text-align:center}
+.crow code{font:600 12.5px 'Space Grotesk',monospace;color:var(--mut);white-space:nowrap}
+.crow .cnt{font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.crow details{margin:4px 0 0;border:0;padding:0}
+.crow summary{min-height:24px;font-weight:500;color:var(--acc-ink);font-size:13px}
+.crow ul{margin:6px 0 0;padding-inline-start:18px;font-size:13px;color:var(--mut);display:grid;gap:2px}
+.crow small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.pass{color:var(--ok)}.nvt{color:var(--mut)}
+.grp{margin-top:18px}
+.grp h4{margin:0 0 4px;font:600 16px 'Space Grotesk',sans-serif;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.grp h4 span{font:500 13px Inter,sans-serif;color:var(--mut)}
+.idsfiles{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px}
+.chip button{min-height:28px;min-width:28px;padding:0;border:0;font-size:16px;line-height:1}
+.mini{min-height:36px;padding:0 12px;font-size:14px}
+@media(max-width:600px){.crow{grid-template-columns:24px minmax(0,1fr) auto}.crow code{grid-column:2}.crow .ttl{grid-column:2/4}}
+.chap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:600px){.chap{grid-template-columns:minmax(0,1fr)}}
+.chap .kpi b{font-size:22px}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--ok)}
+.fix{display:block;margin-top:4px;font-size:13px;color:var(--ink)}
+.fix::before{content:"Advies: ";font-weight:600;color:var(--acc-ink)}
+.slots{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
+@media(max-width:700px){.slots{grid-template-columns:minmax(0,1fr)}.swap{justify-self:center}}
+.slot{min-height:200px;gap:10px}
+.slot .lab{font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.02em;color:var(--mut)}
+.slot .fnm{font:600 16px 'Space Grotesk',sans-serif;overflow-wrap:anywhere}
+.slot.set{border-style:solid;border-color:var(--ink)}
+.swap{align-self:center;min-width:44px;padding:0 10px}
+.optgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.optgrid .opt{margin-bottom:8px}
+.bars{display:grid;gap:6px;margin-top:8px}
+.brow{display:grid;grid-template-columns:120px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px}
+.brow .bt{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.brow .bt i{display:block;height:100%;background:var(--acc)}
+.brow .bn{text-align:right;font-variant-numeric:tabular-nums}
+.pill2{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;white-space:nowrap}
+.pill2.changed{background:light-dark(#FCEFD9,#3A2C12);color:var(--warn)}.pill2.added{background:light-dark(#E3F3EA,#12301F);color:var(--ok)}.pill2.removed{background:light-dark(#FBE4E2,#3A1A18);color:var(--err)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+.filters select,.filters input{min-height:44px;font:15px Inter,sans-serif;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+.filters input{flex:1 1 220px}
+.citem{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
+.citem>summary{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;cursor:pointer;min-height:36px;font-weight:400}
+.citem .cn{overflow-wrap:anywhere}.citem .cn small{display:block;color:var(--mut);font-size:12.5px}
+.citem .cc{font-size:12.5px;color:var(--mut);text-align:right}
+.citem table{font-size:13px;margin:6px 0 4px}
+.citem td.o{color:var(--err)}.citem td.nw{color:var(--ok)}
+.v3{position:relative;margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(light-dark(#F7F8F9,#0C2231),light-dark(#E6EAED,#132C3D))}
+.v3:fullscreen{border-radius:0;border:0}
+.v3c{display:block;width:100%;height:min(62vh,560px);min-height:340px;touch-action:none;outline:none;cursor:grab}
+.v3:fullscreen .v3c{height:100vh}
+.v3c:focus-visible{box-shadow:inset 0 0 0 3px var(--acc)}
+.v3 .lg{position:absolute;left:10px;top:10px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;max-width:calc(100% - 20px)}
+.v3 .lg[open]>summary{margin-bottom:4px}.v3 .lg label{display:flex;align-items:center;gap:8px;min-height:30px;cursor:pointer}
+.v3 .lg input{width:18px;height:18px;accent-color:var(--ink);margin:0}
+.v3 .lg select{font:13px Inter,sans-serif;min-height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 4px}
+.v3 .dot{width:12px;height:12px;border-radius:3px;flex:none}
+.v3 .tb{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:50%}
+.v3 .tb button{min-height:38px;min-width:38px;padding:0 10px;font-size:13px;background:color-mix(in srgb,var(--card) 92%,transparent)}
+.v3 .cut{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:8px;font-size:13px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.v3 .cut input{width:140px;accent-color:var(--acc)}
+.v3 .inf{position:absolute;left:10px;bottom:10px;max-width:min(420px,calc(100% - 20px));max-height:45%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.v3 .inf b{font:600 15px 'Space Grotesk',sans-serif;display:block;overflow-wrap:anywhere}
+.v3 .inf table{font-size:12.5px;margin-top:6px}.v3 .inf td{padding:3px 6px}
+.v3 .inf .x{position:absolute;right:6px;top:6px;min-height:30px;min-width:30px;padding:0;border:0;background:none;font-size:18px}
+.v3 .hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:12px;color:var(--mut);pointer-events:none;white-space:nowrap}
+@media(max-width:700px){.v3 .tb{max-width:none;left:auto;top:auto;bottom:56px}.v3 .cut input{width:90px}.v3 .hint{display:none}.v3 .lg{font-size:12px}}
+.v3note{font-size:13px;color:var(--mut);margin-top:6px}
+.stk{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:12px;background:var(--line)}.stk i{display:block;height:100%}
+.citem.flash>summary{background:light-dark(#E6EEF8,#17324A);border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){.bar i,#drop{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="logo" aria-label="B-IM Menheerse — Bouw- en Informatiemanagement">
+  <svg width="58" height="58" viewBox="0 0 200 200" aria-hidden="true">
+   <polygon points="100,20 169.3,60 100,100 30.7,60" fill="#E5702A"/>
+   <polygon points="30.7,60 100,100 100,180 30.7,140" style="fill:var(--face1)"/>
+   <polygon points="100,100 169.3,60 169.3,140 100,180" style="fill:var(--face2)"/>
+   <g style="stroke:var(--gap)" fill="none">
+    <line x1="30.7" y1="86.7" x2="100" y2="126.7" stroke-width="3.5"/><line x1="30.7" y1="113.3" x2="100" y2="153.3" stroke-width="3.5"/>
+    <line x1="100" y1="126.7" x2="169.3" y2="86.7" stroke-width="3.5"/><line x1="100" y1="153.3" x2="169.3" y2="113.3" stroke-width="3.5"/>
+    <polyline points="30.7,60 100,100 169.3,60" stroke-width="6"/><line x1="100" y1="100" x2="100" y2="180" stroke-width="6"/>
+   </g>
+  </svg>
+  <div class="wm">
+   <div class="b"><span>B</span><svg width="12" height="14" viewBox="0 0 38 44" aria-hidden="true" style="margin:0 1px"><polygon points="2,28 36,8 36,22 2,42" fill="#E5702A"/></svg><span>IM</span></div>
+   <div class="m"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></div>
+   <div class="s">Bouw- en Informatiemanagement</div>
+  </div>
+ </div>
+ <div class="hdr-r">
+ <div class="std" aria-label="Ondersteunde schemaversies">
+  <span class="pill">Bron <b>IFC4 ADD2 TC1</b> · 4.0.2.1</span>
+  <span class="pill">Bron <b>IFC4.3 ADD2</b> · 4.3.2.0</span>
+  <span class="pill">Doel <b>IFC2x3 TC1</b> · 2.3.0.1</span>
+ </div>
+ <button type="button" class="appver" id="appVer" title="Versie-informatie">v–</button>
+ <button type="button" class="help" id="helpBtn" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg>Help</button>
+ </div>
+</div></header>
+
+<dialog id="helpDlg" aria-labelledby="helpT">
+ <div class="dlg-h"><h2 id="helpT">Hoe werkt deze app?</h2><button type="button" class="x" id="helpClose" aria-label="Help sluiten"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+ <div class="dlg-b">
+  <h3>Wat doet de app?</h3>
+  <p>De app doet drie dingen: een IFC4- of IFC4.3-model <strong>omzetten</strong> naar IFC2x3, twee IFC-modellen <strong>vergelijken</strong>, en een IFC-model <strong>toetsen</strong> aan de eisen van buildingSMART, de BIM basis ILS en IDS. Bij omzetten zet de app een IFC4- of IFC4.3-model om naar <strong>IFC2x3</strong>, voor partijen of software die nog geen IFC4 kunnen inlezen. Welk schema je bestand gebruikt, herkent de app zelf. De conversie draait in je eigen browser: <strong>het model wordt nergens naartoe gestuurd</strong>.</p>
+  <h3>Zo gebruik je het</h3>
+  <ol>
+   <li>Sleep één of meer <strong>.ifc</strong>-bestanden in het vak, of klik op <strong>Bestand kiezen</strong>.</li>
+   <li>Kies eventueel de instellingen rechts. De standaardinstellingen zijn geschikt voor normale coördinatie.</li>
+   <li>Wacht tot de balk vol is en klik op <strong>Download</strong>. Je krijgt een .zip met het IFC2x3-bestand en een conversierapport.</li>
+  </ol>
+  <h3>De resultaten lezen</h3>
+  <ul>
+   <li><strong>Schemafouten</strong>: het aantal fouten bij de controle tegen het officiële IFC2x3-schema. Dit hoort 0 te zijn.</li>
+   <li><strong>Aandachtspunten</strong>: informatie die is aangepast of vervallen, omdat IFC2x3 die niet kent. Lees deze even door.</li>
+   <li><strong>Klassen die wijzigen</strong>: welke objecten een andere IFC2x3-klasse krijgen, bijvoorbeeld een leidingsegment dat een algemeen "flow segment" wordt.</li>
+  </ul>
+  <h3>Goed om te weten</h3>
+  <ul>
+   <li>IFC2x3 is ouder en kent minder dan IFC4. Sommige details vervallen daarom, zoals het subtype van een wand of deur (PredefinedType), NURBS-geometrie en kleur per vlak. Het rapport noemt precies wat er vervalt.</li>
+   <li>Georeferentie blijft behouden in de property sets <em>ePSet_MapConversion</em> en <em>ePSet_ProjectedCRS</em> op de site.</li>
+   <li>Bij IFC4.3 (infra) wordt een brug, weg of spoorlijn een "gebouw" en worden de delen "bouwlagen"; nieuwe infra-objecten worden proxy's met de oorspronkelijke klasse in ObjectType. Alignments verliezen hun segmentgeometrie, en objecten die alleen langs de alignment geplaatst zijn zonder berekende positie verliezen hun plaatsing.</li>
+   <li>IFC4 en IFC4.3 worden ondersteund; de ingetrokken IFC4.1/4.2 niet. Een .ifczip pak je eerst uit.</li>
+   <li>Heel grote modellen (ruim boven 150 MB) kunnen de browser zwaar belasten.</li>
+   <li>Controleer het resultaat altijd even in je viewer of in de software van de ontvanger.</li>
+  </ul>
+  <h3>Toetsen</h3>
+  <ol>
+   <li>Er zijn twee aparte toetsen. <strong>buildingSMART-toets</strong>: validatie van syntax, schema en regels van buildingSMART, eventueel met je eigen IDS-bestanden. <strong>BIM basis ILS</strong>: de Nederlandse basisafspraken, per hoofdstuk met advies.</li>
+   <li>Sleep een IFC-model in het vak. IFC2x3, IFC4 en IFC4.3 werken allemaal. Bij de buildingSMART-toets kun je IDS-bestanden in hetzelfde vak slepen of toevoegen met <strong>IDS toevoegen</strong>.</li>
+   <li>Per onderdeel zie je welke regels voldoen (✓), welke niet (✗ fout, ! waarschuwing) en welke niet van toepassing zijn (–). Klik een regel open om de betreffende objecten te zien, met hun #nummer in het IFC-bestand.</li>
+   <li>Met <strong>Download rapport</strong> sla je het volledige toetsrapport op als HTML-bestand, dat je kunt delen of printen.</li>
+  </ol>
+  <p style="margin-top:8px">Na een conversie kun je het IFC2x3-resultaat direct toetsen met <strong>buildingSMART-toets</strong> of <strong>ILS-toets</strong>. Deze toets vervangt de officiële buildingSMART Validation Service niet, maar vindt vooraf de meeste problemen.</p>
+  <h3>Vergelijken</h3>
+  <ol>
+   <li>Open <strong>Vergelijken</strong> en zet het oude model in <strong>Model A</strong> en het nieuwe in <strong>Model B</strong>. Met de pijltjesknop wissel je ze om.</li>
+   <li>Kies rechts wat je wilt vergelijken en klik op <strong>Vergelijk modellen</strong>. Is het hele model verschoven, of wil je de hoogte negeren? Zet dan bij <strong>Positie controleren op</strong> de assen X, Y en/of Z uit, of zet <strong>Positie</strong> helemaal uit.</li>
+   <li>Je ziet hoeveel objecten ongewijzigd, gewijzigd, toegevoegd en verwijderd zijn, per soort wijziging en per IFC-klasse. Daaronder staat de lijst met objecten: filter en zoek, en klap een object open voor oud → nieuw.</li>
+   <li>In de <strong>3D-weergave</strong> zie je beide modellen over elkaar: grijs is ongewijzigd, oranje gewijzigd, groen toegevoegd en rood verwijderd. De oude vorm of positie van gewijzigde objecten staat er doorzichtig rood bij. Sleep om te draaien, sleep met de rechtermuisknop of Shift om te schuiven en scroll om te zoomen. Klik een object aan voor de details; met <strong>Toon in 3D</strong> in de lijst ga je andersom. Met de schuif <strong>Doorsnede</strong> kijk je per hoogte in het gebouw. De filters boven de lijst gelden ook voor de 3D-weergave.</li>
+   <li>Met <strong>Nieuwe vergelijking</strong> maak je beide vakken en de resultaten leeg om opnieuw te beginnen. Download eerst het rapport als je het wilt bewaren.</li>
+   <li>Download het rapport als HTML (met een afbeelding van de 3D-weergave) of de lijst als CSV (voor Excel).</li>
+  </ol>
+  <p style="margin-top:8px">Vergelijk bij voorkeur twee versies uit hetzelfde programma en hetzelfde IFC-schema. Tussen schema's (bijvoorbeeld IFC4 tegenover IFC2x3) tonen klasse en geometrie ook de verschillen die door de conversie ontstaan.</p>
+  <h3>Eerst proberen?</h3>
+  <p>Klik op <strong>Voorbeeld IFC4</strong> of <strong>Voorbeeld IFC4.3</strong> om te zien hoe een conversie eruitziet, of op <strong>Voorbeeld toetsen</strong> onder Toetsen.</p>
+  <h3 id="versies">Versie <span class="vnum"></span></h3>
+  <p class="vdate"></p>
+  <ul class="vlog"></ul>
+ </div>
+</dialog>
+
+<main>
+<section class="band"><div class="wrap">
+ <h1>IFC-modellen omzetten, toetsen en vergelijken</h1>
+ <p class="lead">Zet IFC4- en IFC4.3-modellen om naar IFC2x3 TC1, toets een model aan de eisen van buildingSMART, de BIM basis ILS en je eigen IDS-bestanden, of vergelijk twee versies van een model. Alles draait in je browser; het model wordt nergens naartoe gestuurd.</p>
+ <div class="tabs" role="tablist" aria-label="Onderdelen">
+  <button class="tab" role="tab" id="tabConv" aria-controls="pConv" aria-selected="true" type="button">Converteren</button>
+  <button class="tab" role="tab" id="tabChk" aria-controls="pChk" aria-selected="false" type="button" tabindex="-1">buildingSMART-toets</button>
+  <button class="tab" role="tab" id="tabIls" aria-controls="pIls" aria-selected="false" type="button" tabindex="-1">BIM basis ILS</button>
+  <button class="tab" role="tab" id="tabCmp" aria-controls="pCmp" aria-selected="false" type="button" tabindex="-1">Vergelijken</button>
+ </div>
+ <div class="panel" id="pConv" role="tabpanel" aria-labelledby="tabConv">
+ <div class="work">
+  <div>
+   <div id="drop" tabindex="0" role="button" aria-describedby="dropHelp">
+    <div class="flow" aria-hidden="true"><span class="tag">IFC4 · 4.3</span><svg class="arrow" width="44" height="16" viewBox="0 0 44 16"><path d="M0 8h38M32 2l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span class="tag to">IFC2x3</span></div>
+    <h2>Sleep .ifc-bestanden hierheen</h2>
+    <p id="dropHelp">of klik om te kiezen · meerdere bestanden tegelijk mogelijk</p>
+    <div class="row" style="justify-content:center">
+     <button class="pri" type="button" id="pick">Bestand kiezen</button>
+     <button type="button" id="demo">Voorbeeld IFC4</button>
+     <button type="button" id="demo43">Voorbeeld IFC4.3</button>
+    </div>
+    <input type="file" id="file" accept=".ifc,.IFC" multiple class="sr" tabindex="-1">
+   </div>
+  </div>
+  <aside class="card opts" aria-labelledby="optT">
+   <h3 id="optT">Instellingen</h3>
+   <label class="blk" for="mvd">ViewDefinition in header</label>
+   <select id="mvd">
+    <option value="CoordinationView_V2.0">CoordinationView_V2.0 (aanbevolen)</option>
+    <option value="CoordinationView">CoordinationView (1.0)</option>
+    <option value="FMHandOverView">FMHandOverView (COBie)</option>
+    <option value="StructuralAnalysisView">StructuralAnalysisView</option>
+   </select>
+   <label class="opt"><input type="checkbox" id="optCls" checked><span>Oorspronkelijke klasse vastleggen in ObjectType<small>Bij generalisatie, bv. IfcPipeSegment → IfcFlowSegment, komt "IfcPipeSegment.RIGIDSEGMENT" in ObjectType (alleen als dat leeg is).</small></span></label>
+   <label class="opt"><input type="checkbox" id="optBrep"><span>Tessellatie altijd als Brep<small>Standaard worden open meshes IfcFaceBasedSurfaceModel en gesloten meshes IfcFacetedBrep.</small></span></label>
+   <label class="opt"><input type="checkbox" id="optRep" checked><span>Conversierapport meeleveren<small>Een .md-rapport in hetzelfde zip-bestand.</small></span></label>
+  </aside>
+ </div>
+ <div id="jobs" aria-live="polite"></div>
+ </div>
+ <div class="panel" id="pChk" role="tabpanel" aria-labelledby="tabChk" hidden>
+  <div class="work">
+   <div>
+    <div id="drop2" class="dropz" tabindex="0" role="button" aria-describedby="drop2Help">
+     <div class="flow" aria-hidden="true"><span class="tag">IFC2x3 · 4 · 4.3</span><svg class="arrow" width="44" height="16" viewBox="0 0 44 16"><path d="M0 8h38M32 2l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span class="tag to">Rapport</span></div>
+     <h2>Sleep een .ifc-model hierheen voor de buildingSMART-toets</h2>
+     <p id="drop2Help">IFC2x3, IFC4 en IFC4.3 · .ids-bestanden mag je hier ook neerzetten</p>
+     <div class="row" style="justify-content:center">
+      <button class="pri" type="button" id="pick2">Model kiezen</button>
+      <button type="button" id="demoChk">Voorbeeld toetsen</button>
+     </div>
+     <input type="file" id="file2" accept=".ifc,.IFC,.ids,.IDS,.xml" multiple class="sr" tabindex="-1">
+    </div>
+   </div>
+   <aside class="card opts" aria-labelledby="chkT">
+    <h3 id="chkT">Wat toetsen?</h3>
+    <label class="opt"><input type="checkbox" id="cBsi" checked><span>buildingSMART-validatie<small>Syntax, schema (EXPRESS), WHERE-regels en de normatieve regels en praktijkregels van de buildingSMART Validation Service.</small></span></label>
+    <label class="opt"><input type="checkbox" id="cIds" checked><span>IDS-bestanden<small>buildingSMART IDS 1.0: toets op de eisen uit je eigen .ids-bestanden.</small></span></label>
+    <div class="idsfiles" id="idsList"><span class="stat" style="margin:0">Nog geen IDS geladen</span></div>
+    <div class="row"><button type="button" class="mini" id="pickIds">IDS toevoegen</button><input type="file" id="fileIds" accept=".ids,.IDS,.xml" multiple class="sr" tabindex="-1"></div>
+   </aside>
+  </div>
+  <div id="cjobs" aria-live="polite" style="display:grid;gap:14px;margin-top:20px"></div>
+ </div>
+ <div class="panel" id="pIls" role="tabpanel" aria-labelledby="tabIls" hidden>
+  <div class="work">
+   <div>
+    <div id="drop3" class="dropz" tabindex="0" role="button" aria-describedby="drop3Help">
+     <div class="flow" aria-hidden="true"><span class="tag">IFC2x3 · 4 · 4.3</span><svg class="arrow" width="44" height="16" viewBox="0 0 44 16"><path d="M0 8h38M32 2l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span class="tag to">BIM basis ILS</span></div>
+     <h2>Sleep een .ifc-model hierheen voor de ILS-toets</h2>
+     <p id="drop3Help">Toetst de afspraken uit BIM basis ILS versie 2, hoofdstuk 3 en 4</p>
+     <div class="row" style="justify-content:center">
+      <button class="pri" type="button" id="pick3">Model kiezen</button>
+      <button type="button" id="demoIls">Voorbeeld toetsen</button>
+     </div>
+     <input type="file" id="file3" accept=".ifc,.IFC" multiple class="sr" tabindex="-1">
+    </div>
+   </div>
+   <aside class="card opts" aria-labelledby="ilsT">
+    <h3 id="ilsT">Instellingen ILS-toets</h3>
+    <label class="blk" for="oLim">3.2 Maximale afstand tot nulpunt (m)</label>
+    <input id="oLim" type="number" min="1" step="1" value="1000" style="width:100%;min-height:44px;font:16px Inter,sans-serif;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;margin-bottom:14px">
+    <label class="opt"><input type="checkbox" id="oName" checked><span>3.1 Bestandsnaam controleren<small>Controleert of de naam uit ten minste drie delen met een underscore bestaat. Zet uit als het BIM-uitvoeringsplan een ander formaat voorschrijft.</small></span></label>
+    <label class="opt"><input type="checkbox" id="oWarn" checked><span>Waarschuwingen tonen<small>Afspraken "waar van toepassing" (bv. LoadBearing, IsExternal, FireRating). Uitzetten toont alleen de harde afspraken.</small></span></label>
+   </aside>
+  </div>
+  <div id="ijobs" aria-live="polite" style="display:grid;gap:14px;margin-top:20px"></div>
+ </div>
+ <div class="panel" id="pCmp" role="tabpanel" aria-labelledby="tabCmp" hidden>
+  <div class="work">
+   <div>
+    <div class="slots">
+     <div class="dropz slot" id="slotA" tabindex="0" role="button" aria-label="Model A (oud) kiezen"><span class="lab">MODEL A · OUD</span><span class="fnm" id="nameA">Sleep een .ifc hierheen</span><p id="infoA">of klik om te kiezen</p><input type="file" id="fileA" accept=".ifc,.IFC" class="sr" tabindex="-1"></div>
+     <button type="button" class="swap" id="swapAB" aria-label="Model A en B omwisselen" title="Omwisselen"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4"/></svg></button>
+     <div class="dropz slot" id="slotB" tabindex="0" role="button" aria-label="Model B (nieuw) kiezen"><span class="lab">MODEL B · NIEUW</span><span class="fnm" id="nameB">Sleep een .ifc hierheen</span><p id="infoB">of klik om te kiezen</p><input type="file" id="fileB" accept=".ifc,.IFC" class="sr" tabindex="-1"></div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="pri" type="button" id="runCmp" disabled>Vergelijk modellen</button><button type="button" id="demoCmp">Voorbeeld vergelijken</button><button type="button" id="newCmp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Nieuwe vergelijking</button></div>
+   </div>
+   <aside class="card opts" aria-labelledby="cmpT">
+    <h3 id="cmpT">Wat vergelijken?</h3>
+    <div class="optgrid" id="cmpCats">
+     <label class="opt"><input type="checkbox" value="Attributen" checked><span>Attributen</span></label>
+     <label class="opt"><input type="checkbox" value="Klasse" checked><span>IFC-klasse</span></label>
+     <label class="opt"><input type="checkbox" value="Type" checked><span>Type</span></label>
+     <label class="opt"><input type="checkbox" value="Eigenschappen" checked><span>Eigenschappen</span></label>
+     <label class="opt"><input type="checkbox" value="Classificatie" checked><span>Classificatie</span></label>
+     <label class="opt"><input type="checkbox" value="Materiaal" checked><span>Materiaal</span></label>
+     <label class="opt"><input type="checkbox" value="Bouwlaag" checked><span>Bouwlaag</span></label>
+     <label class="opt"><input type="checkbox" value="Positie" checked><span>Positie</span></label>
+     <label class="opt"><input type="checkbox" value="Geometrie" checked><span>Geometrie</span></label>
+    </div>
+    <fieldset id="posAx" style="border:0;padding:0;margin:4px 0 10px"><legend class="blk" style="padding:0">Positie controleren op</legend>
+     <div class="row" style="gap:6px 14px;margin:6px 0 0">
+      <label class="opt" style="margin:0"><input type="checkbox" value="x" checked><span>X</span></label>
+      <label class="opt" style="margin:0"><input type="checkbox" value="y" checked><span>Y</span></label>
+      <label class="opt" style="margin:0"><input type="checkbox" value="z" checked><span>Z (hoogte)</span></label>
+      <label class="opt" style="margin:0"><input type="checkbox" value="rot" checked><span>Draaiing</span></label>
+     </div>
+     <small class="stat" style="display:block;margin:4px 0 0">Zet X, Y en Z uit als het model als geheel is verschoven, bijvoorbeeld naar een ander nulpunt.</small>
+    </fieldset>
+    <label class="blk" for="posTol">Tolerantie positie (mm)</label>
+    <input id="posTol" type="number" min="0" step="0.1" value="1" style="width:100%;min-height:44px;font:16px Inter,sans-serif;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;margin-bottom:14px">
+    <label class="opt"><input type="checkbox" id="cmpTag" checked><span>Ook koppelen op Tag<small>Objecten met een nieuwe GlobalId maar dezelfde klasse en Tag (bv. Revit ElementId) gelden als hetzelfde object.</small></span></label>
+    <label class="opt"><input type="checkbox" id="cmp3d" checked><span>3D-weergave maken<small>Toont beide modellen in 3D met de wijzigingen in kleur.</small></span></label>
+    <label class="opt"><input type="checkbox" id="cmpOpen"><span>Sparingen meenemen<small>IfcOpeningElement en andere uitsparingen.</small></span></label>
+   </aside>
+  </div>
+  <div id="kjobs" aria-live="polite" style="display:grid;gap:14px;margin-top:20px"></div>
+ </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2 class="sec">Wat de vergelijking doet</h2>
+ <div class="rules" style="margin-bottom:28px">
+  <div class="card"><h3>Objecten koppelen</h3><p>Objecten in model A en B worden aan elkaar gekoppeld op hun GlobalId. Objecten met een nieuwe GlobalId kunnen optioneel ook op klasse plus Tag worden gekoppeld, zoals het ElementId dat Revit in Tag zet. Wat alleen in B staat, is <b>toegevoegd</b>; wat alleen in A staat, is <b>verwijderd</b>. Vergeleken worden alle objecten (IfcProduct): bouwdelen, installaties, ruimten, bouwlagen en het terrein. Uitsparingen tellen alleen mee als je dat aanzet.</p></div>
+  <div class="card"><h3>Wat telt als wijziging</h3><p><b>Attributen</b> (Name, Description, ObjectType, Tag, LongName, PredefinedType), <b>klasse</b>, <b>type-object</b>, <b>eigenschappen en hoeveelheden</b> (ook geërfd van het type), <b>classificatie</b>, <b>materiaal</b> (inclusief laagdikten), <b>bouwlaag</b>, <b>positie</b> (verplaatsing boven de tolerantie en draaiing; per as X, Y, Z en draaiing aan of uit te zetten) en <b>geometrie</b>. De 3D-weergave toont alle objecten van model B en de verwijderde objecten uit model A, met de wijzigingen in kleur. Geometrie wordt vergeleken met een vingerafdruk van de vorm, los van de #nummers in het bestand. Elke wijziging toont de oude en de nieuwe waarde.</p></div>
+ </div>
+ <h2 class="sec">Wat de toetsing doet</h2>
+ <div class="rules" style="margin-bottom:28px">
+  <div class="card"><h3>buildingSMART-validatie</h3><p>Opgezet zoals de officiële buildingSMART Validation Service. <b>Syntax</b> (STEP) en <b>schema</b>: entiteiten, attributen, typen, enumeraties, verwijzingen, inverse relaties en unieke GlobalIds, volgens de officiële EXPRESS-schema's. Daarnaast <b>WHERE-regels</b>, letterlijk overgenomen uit het EXPRESS-schema, zoals de waarde van IfcPositiveLengthMeasure groter dan 0, RepresentationType die past bij de geometrie, en PredefinedType USERDEFINED met ObjectType. Ten slotte de <b>normatieve regels</b> en <b>praktijkregels</b> met dezelfde codes als bij buildingSMART (IFC101, PJS003, SPS002, GEM001, PSE001 …), inclusief de referentietabellen voor standaard property sets en hoeveelheden.</p></div>
+  <div class="card"><h3>BIM basis ILS (eigen tabblad)</h3><p>Een aparte toets op de afspraken uit BIM basis ILS versie 2 (BIM Loket), per hoofdstuk: bestandsnaam, nulpunt en lokale positie, naamgeving en toekenning van bouwlagen, juiste entiteiten en PredefinedType, Name en Type, viercijferige NL-SfB-code, standaard property sets, dubbelingen, ruimten en zones, systemen, LoadBearing, IsExternal, FireRating, bouwfysica en materiaal. Harde afspraken tellen als fout, afspraken "waar van toepassing" als waarschuwing. Per afspraak staat erbij wat je moet aanpassen; het rapport is apart te downloaden.</p></div>
+  <div class="card"><h3>IDS (Information Delivery Specification)</h3><p>Laad een of meer .ids-bestanden (IDS 1.0) en toets per specificatie welke objecten wel en niet voldoen. Alle facetten worden ondersteund: entity, attribute, property, classification, material en partOf, met waarde-restricties, toleranties en eenheden. De engine slaagt voor alle 334 officiële IDS-testgevallen van buildingSMART.</p></div>
+  <div class="card"><h3>Wat dit niet vervangt</h3><p>Niet alle WHERE-regels uit de schema's zijn opgenomen. Regels die rekenwerk aan geometrie vragen, zoals doorsnijdingen, zelfdoorsnijdende vlakken en de rekenregels voor alignments in IFC4.3, ontbreken. EPSG-codes worden alleen op hun vorm gecontroleerd. Voor een officieel resultaat gebruik je <a href="https://validate.buildingsmart.org">validate.buildingsmart.org</a>; deze toets is bedoeld om vooraf snel de meeste problemen te vinden.</p></div>
+ </div>
+ <h2 class="sec">Wat de converter doet</h2>
+ <div class="rules">
+  <div class="card"><h3>Entiteiten en attributen</h3><p>Elk attribuut wordt op naam overgezet volgens de officiële EXPRESS-schema's. Nieuwe IFC4-attributen (bv. PredefinedType op IfcWall, Formula op hoeveelheden) vervallen; in IFC2x3 verplichte attributen krijgen een geldige standaardwaarde. Klassen die in IFC2x3 niet bestaan worden gegeneraliseerd naar het dichtstbijzijnde supertype (IfcFurniture → IfcFurnishingElement, IfcChimney → IfcBuildingElementProxy).</p></div>
+  <div class="card"><h3>Geometrie</h3><p>IfcTriangulatedFaceSet en IfcPolygonalFaceSet worden IfcFacetedBrep of IfcFaceBasedSurfaceModel. IfcIndexedPolyCurve wordt IfcPolyline, met bogen benaderd in segmenten van circa 10°. Ontbrekende profielposities worden aangevuld. NURBS (IfcAdvancedBrep) bestaat niet in IFC2x3 en vervalt met melding.</p></div>
+  <div class="card"><h3>Typen, materialen, stijlen</h3><p>IfcDoorType/IfcWindowType worden IfcDoorStyle/IfcWindowStyle. Property sets aan typen gaan naar HasPropertySets. Profiel- en constituentensets worden IfcMaterial of IfcMaterialList. Stijlen worden verpakt in IfcPresentationStyleAssignment; transparantie blijft behouden.</p></div>
+  <div class="card"><h3>IFC4.3 (infra)</h3><p>IfcBridge, IfcRoad, IfcRailway en IfcMarineFacility worden IfcBuilding; hun delen (IfcBridgePart enz.) worden IfcBuildingStorey. Nieuwe infra-elementen (IfcCourse, IfcRail, IfcBearing, IfcEarthworksFill…) worden IfcBuildingElementProxy met de oorspronkelijke klasse in ObjectType. IfcLinearPlacement wordt IfcLocalPlacement via de berekende CartesianPosition. Alignment-segmenten en clothoïden bestaan niet in IFC2x3 en vervallen.</p></div>
+  <div class="card"><h3>Relaties, georeferentie, waarden</h3><p>Poorten via IfcRelNests worden IfcRelConnectsPortToElement. IfcMapConversion/IfcProjectedCRS worden ePSet_MapConversion en ePSet_ProjectedCRS op IfcSite, conform de buildingSMART-handleiding voor georeferentie. Nieuwe waardetypen (IfcPositiveInteger, IfcDate, IfcURIReference) worden omgezet naar hun IFC2x3-equivalent.</p></div>
+ </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ Schema's: officiële EXPRESS-bestanden <b>IFC4_ADD2_TC1.exp</b> (ISO 16739-1:2018) en <b>IFC2X3_TC1.exp</b> (ISO/PAS 16739:2005) uit <a href="https://github.com/buildingSMART/IFC4.x-development/tree/master/reference_schemas">buildingSMART/IFC4.x-development</a>; IFC4X3_ADD2 (ISO 16739-1:2024) via de daaruit gegenereerde schemadefinitie van <a href="https://github.com/IfcOpenShell/IfcOpenShell">IfcOpenShell</a>. Versiestatus volgens <a href="https://technical.buildingsmart.org/standards/ifc/ifc-schema-specifications/">buildingSMART IFC Schema Specifications</a>. IFC4.1/4.2 (ingetrokken) worden niet ondersteund. B-IM IFC-app versie <span id="ver"></span> · B-IM Menheerse.
+</div></footer>
+
+<script type="application/json" id="schemas">/*SCHEMAS*/</script>
+<script type="application/json" id="rulesData">/*RULES*/</script>
+<script type="text/plain" id="engineSrc">/*ENGINE*/</script>
+<script type="text/plain" id="sampleIfc">/*SAMPLE*/</script>
+<script type="text/plain" id="sampleIfc43">/*SAMPLE43*/</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n.toLocaleString('nl-NL');
+
+/* ---------- worker: engine + schema + zip, los van de UI-thread */
+const workerSrc = $('#engineSrc').textContent + `
+;const SCHEMAS = JSON.parse(${JSON.stringify($('#schemas').textContent)});
+const RULES = JSON.parse(${JSON.stringify($('#rulesData').textContent)});
+const CONV = self.IfcConverter.createConverter(SCHEMAS);
+const CHK = self.IfcChecker.createChecker(SCHEMAS, RULES);
+const CMP = self.IfcComparer.createComparer(CHK);
+const IDSC = self.IdsChecker.createIdsChecker(RULES);
+const LASTOUT = new Map();
+function slim(v){ const o = Object.assign({}, v); delete o.model; return o; }
+function runChecks(text, name, opts, id){
+ const prog=(m,p)=>self.postMessage({id,progress:p,msg:m});
+ const out={name, bsi:null, ils:null, ids:[]};
+ prog('Model inlezen en valideren…',0.1);
+ const v=CHK.validate(text,{onProgress:(m,p)=>prog(m,0.1+p*0.6)});
+ out.sid=v.sid; out.schema=v.schema; out.header=v.header; out.counts=v.counts; out.fatal=v.fatal||null;
+ if(opts.bsi) out.bsi=slim(v);
+ if(v.model){
+  if(opts.ils){ prog('BIM basis ILS…',0.75); out.ils=self.IlsChecker.runIls(v.model,{fileName:name,bsi:v,originLimit:opts.originLimit,checkFileName:opts.checkFileName}); }
+  (opts.ids||[]).forEach((f,k)=>{ prog('IDS '+f.name+'…',0.8+0.15*k/Math.max(1,opts.ids.length)); try{ const ids=self.IdsChecker.parseIds(f.text); const r=IDSC.run(v.model,ids); r.file=f.name; out.ids.push(r);}catch(e){ out.ids.push({file:f.name,error:String(e.message||e),specs:[]}); } });
+ }
+ if(!opts.bsi && v.fatal) out.bsi=slim(v);
+ return JSON.parse(JSON.stringify(out));
+}
+function decode(u8){let s='';for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return s;}
+function encode(s){const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u;}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+async function deflate(u){if(typeof CompressionStream==='undefined')return null;try{const cs=new CompressionStream('deflate-raw');const out=new Response(new Blob([u]).stream().pipeThrough(cs)).arrayBuffer();return new Uint8Array(await out);}catch(e){return null;}}
+async function zip(files){const parts=[],central=[];let off=0;const d=new Date();const dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+ for(const f of files){const name=new TextEncoder().encode(f.name);const crc=crc32(f.data);const comp=await deflate(f.data);const method=comp&&comp.length<f.data.length?8:0;const body=method?comp:f.data;
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,method,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,body.length,true);h.setUint32(22,f.data.length,true);h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+  parts.push(new Uint8Array(h.buffer),name,body);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,method,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,body.length,true);c.setUint32(24,f.data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+  central.push(new Uint8Array(c.buffer),name);off+=30+name.length+body.length;}
+ const csize=central.reduce((a,b)=>a+b.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csize,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...central,new Uint8Array(e.buffer)]);}
+function reportMd(name,outName,r){const L=[];L.push('# Conversierapport '+r.sourceSchema+' → IFC2x3','','| | |','|---|---|','| Bronbestand | '+name+' |','| Resultaat | '+outName+' |','| Bronschema | '+r.sourceSchema+' ('+r.sourceLabel+') |','| Doelschema | IFC2X3 (IFC2x3 TC1, 2.3.0.1) |','| Entiteiten in / uit | '+r.inCount+' / '+r.outCount+' |','| Schemavalidatie IFC2X3 TC1 | '+(r.validation?r.validation.checked+' gecontroleerd, '+r.validation.errorCount+' fouten':'overgeslagen')+' |','| B-IM IFC-app | versie '+APP.version+' |','| Converter-engine | v'+r.version+', '+r.seconds.toFixed(1)+' s, '+new Date().toLocaleString('nl-NL')+' |','');
+ L.push('## Meldingen','');r.messages.forEach(m=>L.push('- **'+(m.level==='warn'?'Let op':'Info')+'** '+m.text+(m.count>1?' ('+m.count+'×)':'')+(m.ids.length?' — bv. #'+m.ids.slice(0,5).join(', #'):'')));
+ L.push('','## Klassen die wijzigen','','| IFC4 | IFC2x3 | Aantal | Soort |','|---|---|--:|---|');r.mappings.filter(x=>x.kind!=='identiek').forEach(x=>L.push('| '+x.from+' | '+(x.to||'—')+' | '+x.count+' | '+x.kind+' |'));
+ if(r.validation&&r.validation.errors.length){L.push('','## Validatiefouten','');r.validation.errors.forEach(e=>L.push('- '+e));}
+ return L.join('\\n');}
+self.onmessage=async ev=>{const {id,name,buf,opts,cmd}=ev.data;
+ if(cmd==='compare'){ try{
+   const r=CMP.compare(decode(new Uint8Array(ev.data.bufA)),decode(new Uint8Array(ev.data.bufB)),Object.assign({},opts,{onProgress:(m,p)=>self.postMessage({id,progress:p,msg:m})}));
+   const tr = r.mesh && r.mesh.pos ? [r.mesh.pos.buffer, r.mesh.oid.buffer] : [];
+   self.postMessage({id,done:true,cmp:r}, tr);
+ }catch(e){self.postMessage({id,error:String(e&&e.message||e)});} return; }
+ if(cmd==='check'||cmd==='checkConverted'){ try{
+   const text = cmd==='check' ? decode(new Uint8Array(buf)) : LASTOUT.get(ev.data.src);
+   if(!text) throw new Error('Het geconverteerde bestand is niet meer beschikbaar; converteer opnieuw.');
+   const r=runChecks(text,name,opts,id); self.postMessage({id,done:true,check:r});
+ }catch(e){self.postMessage({id,error:String(e&&e.message||e)});} return; }
+ try{
+ const text=decode(new Uint8Array(buf));
+ const base=name.replace(/\\.ifc$/i,'');const outName=base+'_IFC2X3.ifc';
+ const res=CONV.convert(text,Object.assign({},opts,{fileName:outName,onProgress:(m,p)=>self.postMessage({id,progress:p,msg:m})}));
+ const files=[{name:outName,data:encode(res.ifc)}];
+ LASTOUT.set(id,res.ifc); if(LASTOUT.size>4) LASTOUT.delete(LASTOUT.keys().next().value);
+ if(opts.withReport)files.push({name:base+'_conversierapport.md',data:new TextEncoder().encode(reportMd(name,outName,res.report))});
+ self.postMessage({id,progress:.98,msg:'Zip-bestand maken…'});
+ const z=await zip(files);
+ self.postMessage({id,done:true,report:res.report,zip:z,zipName:base+'_IFC2X3.zip',ifcBytes:files[0].data.length});
+}catch(e){self.postMessage({id,error:String(e&&e.message||e)});}};`;
+const worker = new Worker(URL.createObjectURL(new Blob([workerSrc], {type: 'text/javascript'})));
+const APP = { version: '1.6.1', date: '3 december 2026' };
+const VLOG = [
+ ['1.6.1', 'Knop Nieuwe vergelijking staat altijd in beeld.'],
+ ['1.6.0', 'Versienummer en versiegeschiedenis in de app en in alle rapporten.'],
+ ['1.5.1', 'Knop Nieuwe vergelijking.'],
+ ['1.5.0', '3D-weergave van de vergelijking met kleuren per status, doorsnede, aanklikken van objecten en een afbeelding in het rapport.'],
+ ['1.4.1', 'Positie per as (X, Y, Z) en draaiing apart aan of uit te zetten bij het vergelijken.'],
+ ['1.4.0', 'Twee IFC-modellen vergelijken, met rapport (HTML) en lijst (CSV).'],
+ ['1.3.0', 'BIM basis ILS (versie 2) als aparte toets naast de buildingSMART-toets.'],
+ ['1.2.0', 'Modeltoetsing: buildingSMART-validatie, IDS-bestanden en BIM basis ILS.'],
+ ['1.1.0', 'Ondersteuning voor IFC4.3 ADD2 als bron, helpknop en logo.'],
+ ['1.0.0', 'Eerste versie: IFC4 omzetten naar IFC2x3 TC1.']
+];
+$('#ver').textContent = APP.version;
+$('#appVer').textContent = 'v' + APP.version;
+$('#helpDlg .vnum').textContent = APP.version;
+$('#helpDlg .vdate').textContent = 'Bijgewerkt op ' + APP.date + '. Eerdere versies:';
+$('#helpDlg .vlog').innerHTML = VLOG.map(v => `<li><b>${v[0]}</b> — ${v[1]}</li>`).join('');
+$('#appVer').addEventListener('click', () => { $('#helpBtn').click(); setTimeout(() => { const h = $('#versies'); if (h) h.scrollIntoView({ block: 'start' }); }, 50); });
+
+let downloads = null;
+if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
+
+const jobs = new Map(); let seq = 0;
+worker.onmessage = ev => {
+ const m = ev.data, j = jobs.get(m.id); if (!j) return;
+ if (j.kind === 'check') { onCheckMsg(j, m); return; }
+ if (j.kind === 'cmp') { onCmpMsg(j, m); return; }
+ if (m.error) { j.el.querySelector('.bar i').style.width = '100%'; j.el.querySelector('.bar i').style.background = 'var(--err)'; j.el.querySelector('.st').innerHTML = '<span class="bad">' + esc(m.error) + '</span>'; return; }
+ if (!m.done) { j.el.querySelector('.bar i').style.width = Math.round(m.progress * 100) + '%'; j.el.querySelector('.st').textContent = m.msg; return; }
+ j.zip = m.zip; j.zipName = m.zipName;
+ render(j, m.report, m.ifcBytes);
+};
+
+function addFiles(list) {
+ for (const f of list) {
+  if (!/\.ifc$/i.test(f.name)) { notice(f.name + ': alleen .ifc-bestanden (STEP) worden ondersteund. Pak een .ifczip eerst uit.'); continue; }
+  const id = ++seq, el = document.createElement('article');
+  el.className = 'job';
+  el.innerHTML = `<div class="hd"><div class="fn">${esc(f.name)}</div><span class="stat" style="margin:0">${fmt(Math.round(f.size / 1024))} kB</span></div><div class="bar"><i></i></div><div class="stat st">In wachtrij…</div><div class="res"></div>`;
+  $('#jobs').prepend(el);
+  jobs.set(id, {el, name: f.name, id});
+  f.arrayBuffer().then(buf => worker.postMessage({id, name: f.name, buf, opts: {viewDefinition: $('#mvd').value, keepClassInObjectType: $('#optCls').checked, tessellationAsBrep: $('#optBrep').checked, withReport: $('#optRep').checked}}, [buf]));
+ }
+}
+function notice(t) { const el = document.createElement('div'); el.className = 'job'; el.innerHTML = '<span class="bad">' + esc(t) + '</span>'; $('#jobs').prepend(el); }
+
+function render(j, r, bytes) {
+ const v = r.validation, warns = r.messages.filter(m => m.level === 'warn').reduce((a, m) => a + m.count, 0);
+ const changed = r.mappings.filter(x => x.kind !== 'identiek');
+ j.el.querySelector('.bar i').style.width = '100%';
+ j.el.querySelector('.st').innerHTML = `Klaar in ${r.seconds.toFixed(1).replace('.', ',')} s · ${fmt(Math.round(bytes / 1024))} kB IFC2x3`;
+ j.el.querySelector('.res').innerHTML = `
+  <div class="kpis">
+   <div class="kpi"><b>${fmt(r.inCount)}</b><span>entiteiten IFC4</span></div>
+   <div class="kpi"><b>${fmt(r.outCount)}</b><span>entiteiten IFC2x3</span></div>
+   <div class="kpi"><b class="${v && v.errorCount ? 'bad' : 'good'}">${v ? fmt(v.errorCount) : '—'}</b><span>schemafouten IFC2X3 TC1</span></div>
+   <div class="kpi"><b class="${warns ? 'wrn' : 'good'}">${fmt(warns)}</b><span>aandachtspunten</span></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="pri dl" type="button">Download ${esc(j.zipName)}</button><button class="tst" type="button">buildingSMART-toets</button><button class="tsi" type="button">ILS-toets</button><span class="stat dlmsg" style="margin:0"></span></div>
+  <details ${warns ? 'open' : ''}><summary>Meldingen (${r.messages.length})</summary><ul class="msgs">${r.messages.map(m => `<li><span class="lv ${m.level}">${m.level === 'warn' ? 'Let op' : 'Info'}</span><span>${esc(m.text)}${m.count > 1 ? ' <span class="ids">(' + m.count + '×)</span>' : ''}${m.ids.length ? ' <span class="ids">bv. #' + m.ids.slice(0, 4).join(', #') + '</span>' : ''}</span></li>`).join('')}</ul></details>
+  ${changed.length ? `<details><summary>Klassen die wijzigen (${changed.length})</summary><div class="scroll"><table><thead><tr><th>IFC4</th><th>IFC2x3</th><th class="n">Aantal</th><th>Soort</th></tr></thead><tbody>${changed.map(x => `<tr><td>${esc(x.from)}</td><td>${esc(x.to || '— (vervalt)')}</td><td class="n">${fmt(x.count)}</td><td>${esc(x.kind)}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
+  ${v && v.errors.length ? `<details open><summary class="bad">Validatiefouten (${fmt(v.errorCount)})</summary><ul class="msgs">${v.errors.slice(0, 50).map(e => `<li><span class="lv warn">Fout</span><span>${esc(e)}</span></li>`).join('')}</ul></details>` : ''}`;
+ j.el.querySelector('.dl').addEventListener('click', () => save(j));
+ j.el.querySelector('.tst').addEventListener('click', () => { selectTab('chk'); startCheck({ name: j.name.replace(/\.ifc$/i, '') + '_IFC2X3.ifc', src: j.id }, 'bsi'); });
+ j.el.querySelector('.tsi').addEventListener('click', () => { selectTab('ils'); startCheck({ name: j.name.replace(/\.ifc$/i, '') + '_IFC2X3.ifc', src: j.id }, 'ils'); });
+}
+
+async function save(j) {
+ const msg = j.el.querySelector('.dlmsg');
+ msg.textContent = '';
+ if (downloads) {
+  try { await downloads.save({filename: j.zipName, data: j.zip}); msg.textContent = 'Opgeslagen.'; }
+  catch (e) { msg.textContent = e && e.code === 'declined' ? 'Download geannuleerd.' : 'Downloaden lukt hier niet (' + (e && e.code || 'onbekend') + '). Open de app in een browser.'; }
+  return;
+ }
+ const a = document.createElement('a'); a.href = URL.createObjectURL(j.zip); a.download = j.zipName;
+ document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+const dlg = $('#helpDlg');
+$('#helpBtn').addEventListener('click', () => { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } });
+$('#helpClose').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+/* ---------- tabbladen */
+const TABS = { conv: ['#tabConv', '#pConv', '#'], chk: ['#tabChk', '#pChk', '#toetsen'], ils: ['#tabIls', '#pIls', '#ils'], cmp: ['#tabCmp', '#pCmp', '#vergelijken'] };
+function selectTab(k) {
+ Object.keys(TABS).forEach(x => { const on = x === k; $(TABS[x][0]).setAttribute('aria-selected', on); $(TABS[x][0]).tabIndex = on ? 0 : -1; $(TABS[x][1]).hidden = !on; });
+ try { history.replaceState(null, '', TABS[k][2]); } catch (e) {}
+}
+Object.keys(TABS).forEach(k => $(TABS[k][0]).addEventListener('click', () => selectTab(k)));
+document.querySelector('.tabs').addEventListener('keydown', e => {
+ if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+ const keys = Object.keys(TABS), cur = keys.findIndex(k => $(TABS[k][0]).getAttribute('aria-selected') === 'true');
+ const nx = keys[(cur + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length]; selectTab(nx); $(TABS[nx][0]).focus();
+});
+if (location.hash === '#toetsen') selectTab('chk'); else if (location.hash === '#ils') selectTab('ils'); else if (location.hash === '#vergelijken') selectTab('cmp');
+
+/* ---------- toetsen */
+const idsFiles = [];
+function renderIdsList() {
+ const el = $('#idsList');
+ if (!idsFiles.length) { el.innerHTML = '<span class="stat" style="margin:0">Nog geen IDS geladen</span>'; return; }
+ el.innerHTML = idsFiles.map((f, k) => `<span class="chip">${esc(f.name)}<button type="button" data-k="${k}" aria-label="${esc(f.name)} verwijderen">×</button></span>`).join('');
+ el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { idsFiles.splice(+b.dataset.k, 1); renderIdsList(); }));
+}
+async function addIds(list) { for (const f of list) { const text = await f.text(); if (!/<(\w+:)?ids[\s>]/.test(text)) { notice2(f.name + ' is geen IDS-bestand'); continue; } idsFiles.push({ name: f.name, text }); } renderIdsList(); }
+function notice2(t) { const el = document.createElement('div'); el.className = 'job'; el.innerHTML = '<span class="bad">' + esc(t) + '</span>'; $('#cjobs').prepend(el); }
+function checkOpts(mode) {
+ if (mode === 'ils') return { bsi: false, ils: true, ids: [], originLimit: Math.max(1, +$('#oLim').value || 1000), checkFileName: $('#oName').checked };
+ return { bsi: $('#cBsi').checked, ils: false, ids: $('#cIds').checked ? idsFiles.slice() : [] };
+}
+function startCheck(src, mode) {
+ mode = mode || 'bsi';
+ const id = ++seq, el = document.createElement('article');
+ el.className = 'job';
+ el.innerHTML = `<div class="hd"><div class="fn">${esc(src.name)}</div><span class="stat" style="margin:0">${src.file ? fmt(Math.round(src.file.size / 1024)) + ' kB' : 'geconverteerd resultaat'}</span></div><div class="bar"><i></i></div><div class="stat st">In wachtrij…</div><div class="res"></div>`;
+ $(mode === 'ils' ? '#ijobs' : '#cjobs').prepend(el);
+ const j = { el, name: src.name, kind: 'check', mode, showWarn: mode !== 'ils' || $('#oWarn').checked }; jobs.set(id, j);
+ const opts = checkOpts(mode);
+ if (src.file) src.file.arrayBuffer().then(buf => worker.postMessage({ cmd: 'check', id, name: src.name, buf, opts }, [buf]));
+ else worker.postMessage({ cmd: 'checkConverted', id, name: src.name, src: src.src, opts });
+}
+function addCheckFiles(list) {
+ const ids = [...list].filter(f => /\.(ids|xml)$/i.test(f.name)), ifcs = [...list].filter(f => /\.ifc$/i.test(f.name));
+ [...list].filter(f => !/\.(ids|xml|ifc)$/i.test(f.name)).forEach(f => notice2(f.name + ': alleen .ifc en .ids worden ondersteund'));
+ addIds(ids).then(() => ifcs.forEach(f => startCheck({ name: f.name, file: f }, 'bsi')));
+}
+function onCheckMsg(j, m) {
+ const bar = j.el.querySelector('.bar i'), st = j.el.querySelector('.st');
+ if (m.error) { bar.style.width = '100%'; bar.style.background = 'var(--err)'; st.innerHTML = '<span class="bad">' + esc(m.error) + '</span>'; return; }
+ if (!m.done) { bar.style.width = Math.round(m.progress * 100) + '%'; st.textContent = m.msg; return; }
+ bar.style.width = '100%'; j.check = m.check; (j.mode === 'ils' ? renderIls : renderCheck)(j, m.check);
+}
+const ICON = { pass: ['✓', 'pass'], nvt: ['–', 'nvt'], fail: ['✗', 'bad'], warn: ['!', 'wrn'], invalid: ['✗', 'bad'] };
+function iconFor(r) { return r.status === 'fail' ? (r.sev === 'waarschuwing' ? ICON.warn : ICON.fail) : ICON[r.status] || ICON.nvt; }
+function ruleRows(rules) {
+ return rules.map(r => { const [ic, cl] = iconFor(r); const ok = r.checked ? `${fmt(Math.max(0, r.checked - r.fails))}/${fmt(r.checked)}` : 'n.v.t.';
+  return `<div class="crow"><span class="ic ${cl}" aria-label="${r.status === 'pass' ? 'voldoet' : r.status === 'nvt' ? 'niet van toepassing' : r.sev === 'waarschuwing' ? 'waarschuwing' : 'fout'}">${ic}</span><code>${esc(r.code)}</code><div class="ttl">${esc(r.title)}${r.info ? `<small>${esc(r.info)}</small>` : ''}${r.fix && r.status === 'fail' ? `<span class="fix">${esc(r.fix)}</span>` : ''}${r.examples && r.examples.length ? `<details><summary>${fmt(r.fails)} bevinding${r.fails === 1 ? '' : 'en'} bekijken</summary><ul>${r.examples.map(x => `<li>${esc(x)}</li>`).join('')}${r.fails > r.examples.length ? `<li>… en ${fmt(r.fails - r.examples.length)} meer</li>` : ''}</ul></details>` : ''}</div><span class="cnt">${ok}</span></div>`; }).join('');
+}
+function sumLine(list) { const e = list.filter(r => r.status === 'fail' && r.sev === 'fout').length, w = list.filter(r => r.status === 'fail' && r.sev === 'waarschuwing').length, p = list.filter(r => r.status === 'pass').length; return `<span>${p} voldoen · <b class="${e ? 'bad' : 'good'}">${e} fout</b> · <b class="${w ? 'wrn' : 'good'}">${w} waarschuwing${w === 1 ? '' : 'en'}</b></span>`; }
+function renderCheck(j, c) {
+ const st = j.el.querySelector('.st');
+ st.textContent = `${c.sid || 'onbekend schema'} · ${c.counts && c.counts.instances ? fmt(c.counts.instances) + ' instanties' : ''}${c.header && c.header.system ? ' · ' + c.header.system : ''}${c.header && c.header.mvd ? ' · ' + c.header.mvd : ''}`;
+ let html = '';
+ const all = [];
+ if (c.bsi) { const cats = ['Syntaxis', 'Schema', 'WHERE-regels', 'Normatieve regels', 'Praktijkregels']; cats.forEach(cat => { const rs = c.bsi.results.filter(r => r.cat === cat); if (!rs.length) return; all.push(...rs); html += `<section class="grp"><h4>buildingSMART · ${esc(cat)} ${sumLine(rs)}</h4><div class="checks">${ruleRows(rs)}</div></section>`; }); if (c.fatal) html += `<p class="err">De toetsing is gestopt: ${c.fatal === 'syntax' ? 'het bestand is geen geldig STEP-bestand' : 'het schema wordt niet ondersteund (alleen IFC2X3, IFC4 en IFC4X3_ADD2)'}.</p>`; }
+ if (c.ils) { all.push(...c.ils.results); html += `<section class="grp"><h4>BIM basis ILS v2 ${sumLine(c.ils.results)}</h4><div class="checks">${ruleRows(c.ils.results)}</div></section>`; }
+ (c.ids || []).forEach(r => {
+  if (r.error) { html += `<section class="grp"><h4>IDS · ${esc(r.file)}</h4><p class="err">${esc(r.error)}</p></section>`; return; }
+  const rows = r.specs.map(s => ({ code: s.identifier || 'IDS', title: s.name, info: [s.description, s.note, s.versionNote].filter(Boolean).join(' · ') + (s.facets.length ? (s.description || s.note ? ' · ' : '') + 'Eisen: ' + s.facets.join('; ') : ''), sev: 'fout', status: s.status === 'invalid' ? 'fail' : s.status, checked: s.applicable, fails: s.failed, examples: s.failures.map(f => f.label + ': ' + f.msgs.join('; ')) }));
+  all.push(...rows);
+  html += `<section class="grp"><h4>IDS · ${esc(r.title || r.file)} ${sumLine(rows)}</h4><div class="checks">${ruleRows(rows)}</div></section>`;
+ });
+ const errs = all.filter(r => r.status === 'fail' && r.sev === 'fout').length, warns = all.filter(r => r.status === 'fail' && r.sev === 'waarschuwing').length, ok = all.filter(r => r.status === 'pass').length;
+ j.el.querySelector('.res').innerHTML = `<div class="kpis"><div class="kpi"><b class="good">${fmt(ok)}</b><span>regels voldoen</span></div><div class="kpi"><b class="${errs ? 'bad' : 'good'}">${fmt(errs)}</b><span>regels met fouten</span></div><div class="kpi"><b class="${warns ? 'wrn' : 'good'}">${fmt(warns)}</b><span>waarschuwingen</span></div><div class="kpi"><b>${c.bsi && c.bsi.seconds !== undefined ? c.bsi.seconds.toFixed(1).replace('.', ',') + ' s' : '—'}</b><span>toetsduur</span></div></div>
+  <div class="row" style="margin-top:14px"><button class="pri rdl" type="button">Download rapport (.html)</button><span class="stat rmsg" style="margin:0"></span></div>${html}`;
+ j.el.querySelector('.rdl').addEventListener('click', () => saveReport(j));
+}
+const CHAPTERS = { '3': 'Hoofdstuk 3 · Modelafspraken', '4': 'Hoofdstuk 4 · Informatie in het model' };
+function ilsRules(j, c) { return (c.ils ? c.ils.results : []).filter(r => j.showWarn || r.sev === 'fout'); }
+function renderIls(j, c) {
+ const st = j.el.querySelector('.st');
+ st.textContent = `${c.sid || 'onbekend schema'}${c.ils ? ' · ' + fmt(c.ils.objects) + ' objecten getoetst' : ''}${c.header && c.header.system ? ' · ' + c.header.system : ''}`;
+ if (!c.ils) { j.el.querySelector('.res').innerHTML = `<p class="err">De ILS-toets kon niet worden uitgevoerd: ${c.fatal === 'syntax' ? 'het bestand is geen geldig STEP-bestand' : 'het schema wordt niet ondersteund (alleen IFC2X3, IFC4 en IFC4X3_ADD2)'}.</p>`; return; }
+ const rs = ilsRules(j, c), appl = rs.filter(r => r.status !== 'nvt');
+ const ok = appl.filter(r => r.status === 'pass').length, errs = rs.filter(r => r.status === 'fail' && r.sev === 'fout').length, warns = rs.filter(r => r.status === 'fail' && r.sev === 'waarschuwing').length;
+ const chap = Object.keys(CHAPTERS).map(k => { const cr = rs.filter(r => r.chapter === k && r.status !== 'nvt'); const p = cr.filter(r => r.status === 'pass').length; const pct = cr.length ? Math.round(100 * p / cr.length) : 0;
+  return `<div class="kpi"><b>${p} / ${cr.length}</b><span>${CHAPTERS[k]}: afspraken voldoen</span><div class="meter" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`; }).join('');
+ let html = '';
+ Object.keys(CHAPTERS).forEach(k => { const cr = rs.filter(r => r.chapter === k); if (cr.length) html += `<section class="grp"><h4>${CHAPTERS[k]} ${sumLine(cr)}</h4><div class="checks">${ruleRows(cr)}</div></section>`; });
+ j.el.querySelector('.res').innerHTML = `<div class="kpis"><div class="kpi"><b class="${ok === appl.length ? 'good' : ''}">${ok} / ${appl.length}</b><span>afspraken voldoen</span></div><div class="kpi"><b class="${errs ? 'bad' : 'good'}">${errs}</b><span>harde afspraken niet gehaald</span></div><div class="kpi"><b class="${warns ? 'wrn' : 'good'}">${j.showWarn ? warns : '—'}</b><span>waarschuwingen</span></div><div class="kpi"><b>${fmt(c.ils.objects)}</b><span>objecten getoetst</span></div></div>
+  <div class="chap">${chap}</div>
+  <div class="row" style="margin-top:14px"><button class="pri rdl" type="button">Download ILS-rapport (.html)</button><span class="stat rmsg" style="margin:0"></span></div>${html}`;
+ j.el.querySelector('.rdl').addEventListener('click', () => saveReport(j));
+}
+function ilsReportHtml(j, c) {
+ const rs = ilsRules(j, c), appl = rs.filter(r => r.status !== 'nvt'), ok = appl.filter(r => r.status === 'pass').length;
+ const body = Object.keys(CHAPTERS).map(k => { const cr = rs.filter(r => r.chapter === k); if (!cr.length) return '';
+  return `<h2>${CHAPTERS[k]}</h2><table><thead><tr><th></th><th>Nr.</th><th>Afspraak</th><th class="n">Voldoet</th></tr></thead><tbody>${cr.map(r => { const [ic] = iconFor(r); return `<tr><td>${ic}</td><td>${esc(r.code)}</td><td>${esc(r.title)}${r.info ? `<div class="i">${esc(r.info)}</div>` : ''}${r.fix && r.status === 'fail' ? `<div class="f"><b>Advies:</b> ${esc(r.fix)}</div>` : ''}${r.examples && r.examples.length ? `<ul>${r.examples.map(x => `<li>${esc(x)}</li>`).join('')}${r.fails > r.examples.length ? `<li>… en ${r.fails - r.examples.length} meer</li>` : ''}</ul>` : ''}</td><td class="n">${r.checked ? (r.checked - Math.min(r.fails, r.checked)) + '/' + r.checked : 'n.v.t.'}</td></tr>`; }).join('')}</tbody></table>`; }).join('');
+ return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BIM basis ILS-toetsrapport ${esc(c.name)}</title><style>body{font:15px/1.5 Inter,system-ui,sans-serif;color:#0E2F45;max-width:1000px;margin:0 auto;padding:32px 20px}h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:30px 0 8px;border-bottom:2px solid #E5702A;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid #DCE1E5}td.n,th.n{text-align:right;white-space:nowrap}.i{color:#56626C;font-size:12.5px}.f{font-size:13px;margin-top:3px}.f b{color:#B4521A}ul{margin:4px 0 0;padding-left:18px;color:#56626C;font-size:12.5px}.meta{color:#56626C}.score{font-size:20px;font-weight:700;margin:14px 0 0}.brand{font-weight:700;letter-spacing:-.02em}.brand span{color:#E5702A}@media print{h2{break-after:avoid}tr{break-inside:avoid}}</style></head><body><div class="brand">B<span>/</span>IM MENHEERSE</div><h1>BIM basis ILS-toetsrapport</h1><p class="meta">${esc(c.name)} · ${esc(c.sid || '')} · ${c.ils.objects} objecten · ${esc((c.header && c.header.system) || '')} · getoetst op ${new Date().toLocaleString('nl-NL')} tegen BIM basis ILS versie 2 (BIM Loket) met B-IM IFC-app ${APP.version}${j.showWarn ? '' : ' · alleen harde afspraken'}.</p><p class="score">${ok} van ${appl.length} afspraken voldoen</p>${body}<p class="meta" style="margin-top:28px">Eigen interpretatie van de afspraken; NL-SfB-codes zijn alleen op formaat gecontroleerd en doorsnijdingen niet. Stem drempels en naamgeving af in het BIM-uitvoeringsplan.</p></body></html>`;
+}
+function reportHtml(c) {
+ const sec = [];
+ const rowsT = rs => `<table><thead><tr><th></th><th>Code</th><th>Regel</th><th class="n">Voldoet</th></tr></thead><tbody>${rs.map(r => { const [ic] = iconFor(r); return `<tr><td>${ic}</td><td>${esc(r.code)}</td><td>${esc(r.title)}${r.info ? `<div class="i">${esc(r.info)}</div>` : ''}${r.examples && r.examples.length ? `<ul>${r.examples.map(x => `<li>${esc(x)}</li>`).join('')}${r.fails > r.examples.length ? `<li>… en ${r.fails - r.examples.length} meer</li>` : ''}</ul>` : ''}</td><td class="n">${r.checked ? (r.checked - Math.min(r.fails, r.checked)) + '/' + r.checked : 'n.v.t.'}</td></tr>`; }).join('')}</tbody></table>`;
+ if (c.bsi) ['Syntaxis', 'Schema', 'WHERE-regels', 'Normatieve regels', 'Praktijkregels'].forEach(cat => { const rs = c.bsi.results.filter(r => r.cat === cat); if (rs.length) sec.push(`<h2>buildingSMART · ${cat}</h2>` + rowsT(rs)); });
+ if (c.ils) sec.push('<h2>BIM basis ILS v2</h2>' + rowsT(c.ils.results));
+ (c.ids || []).forEach(r => { if (r.error) { sec.push(`<h2>IDS · ${esc(r.file)}</h2><p>${esc(r.error)}</p>`); return; } sec.push(`<h2>IDS · ${esc(r.title || r.file)}</h2>` + rowsT(r.specs.map(s => ({ code: s.identifier || 'IDS', title: s.name, info: [s.note, s.versionNote].filter(Boolean).join(' · ') + (s.facets.length ? ' Eisen: ' + s.facets.join('; ') : ''), sev: 'fout', status: s.status === 'invalid' ? 'fail' : s.status, checked: s.applicable, fails: s.failed, examples: s.failures.map(f => f.label + ': ' + f.msgs.join('; ')) })))); });
+ return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Toetsrapport ${esc(c.name)}</title><style>body{font:15px/1.5 Inter,system-ui,sans-serif;color:#0E2F45;max-width:1000px;margin:0 auto;padding:32px 20px}h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:30px 0 8px;border-bottom:2px solid #E5702A;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid #DCE1E5}td.n,th.n{text-align:right;white-space:nowrap}.i{color:#56626C;font-size:12.5px}ul{margin:4px 0 0;padding-left:18px;color:#56626C;font-size:12.5px}.meta{color:#56626C}.brand{font-weight:700;letter-spacing:-.02em}.brand span{color:#E5702A}@media print{h2{break-after:avoid}tr{break-inside:avoid}}</style></head><body><div class="brand">B<span>/</span>IM MENHEERSE</div><h1>Toetsrapport ${esc(c.name)}</h1><p class="meta">${esc(c.sid || '')} · ${c.counts && c.counts.instances ? c.counts.instances + ' instanties · ' : ''}${esc((c.header && c.header.system) || '')} · getoetst op ${new Date().toLocaleString('nl-NL')} met B-IM IFC-app ${APP.version}. Deze toets is opgezet volgens de buildingSMART Validation Service, maar vervangt die niet.</p>${sec.join('')}</body></html>`;
+}
+async function saveReport(j) {
+ const msg = j.el.querySelector('.rmsg'); const ils = j.mode === 'ils';
+ const name = j.name.replace(/\.ifc$/i, '') + (ils ? '_ILS-toetsrapport.html' : '_toetsrapport.html'); const html = ils ? ilsReportHtml(j, j.check) : reportHtml(j.check);
+ if (downloads) { try { await downloads.save({ filename: name, data: html }); msg.textContent = 'Opgeslagen.'; } catch (e) { msg.textContent = e && e.code === 'declined' ? 'Download geannuleerd.' : 'Downloaden lukt hier niet (' + (e && e.code || 'onbekend') + ').'; } return; }
+ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const drop2 = $('#drop2'), inp2 = $('#file2'), inpIds = $('#fileIds');
+$('#pick2').addEventListener('click', e => { e.stopPropagation(); inp2.click(); });
+drop2.addEventListener('click', () => inp2.click());
+drop2.addEventListener('keydown', e => { if (e.target === drop2 && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); inp2.click(); } });
+inp2.addEventListener('change', () => { addCheckFiles(inp2.files); inp2.value = ''; });
+['dragenter', 'dragover'].forEach(t => drop2.addEventListener(t, e => { e.preventDefault(); drop2.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop2.addEventListener(t, e => { e.preventDefault(); drop2.classList.remove('over'); }));
+drop2.addEventListener('drop', e => addCheckFiles(e.dataTransfer.files));
+$('#pickIds').addEventListener('click', () => inpIds.click());
+inpIds.addEventListener('change', () => { addIds(inpIds.files); inpIds.value = ''; });
+$('#demoChk').addEventListener('click', e => { e.stopPropagation(); startCheck({ name: 'voorbeeld_B-IM_IFC4.ifc', file: new File([$('#sampleIfc').textContent.trim()], 'voorbeeld_B-IM_IFC4.ifc') }, 'bsi'); });
+const drop3 = $('#drop3'), inp3 = $('#file3');
+function addIlsFiles(list) { [...list].forEach(f => { if (/\.ifc$/i.test(f.name)) startCheck({ name: f.name, file: f }, 'ils'); else { const el = document.createElement('div'); el.className = 'job'; el.innerHTML = '<span class="bad">' + esc(f.name) + ': alleen .ifc-bestanden</span>'; $('#ijobs').prepend(el); } }); }
+$('#pick3').addEventListener('click', e => { e.stopPropagation(); inp3.click(); });
+drop3.addEventListener('click', () => inp3.click());
+drop3.addEventListener('keydown', e => { if (e.target === drop3 && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); inp3.click(); } });
+inp3.addEventListener('change', () => { addIlsFiles(inp3.files); inp3.value = ''; });
+['dragenter', 'dragover'].forEach(t => drop3.addEventListener(t, e => { e.preventDefault(); drop3.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop3.addEventListener(t, e => { e.preventDefault(); drop3.classList.remove('over'); }));
+drop3.addEventListener('drop', e => addIlsFiles(e.dataTransfer.files));
+$('#demoIls').addEventListener('click', e => { e.stopPropagation(); startCheck({ name: 'voorbeeld_B-IM_IFC4.ifc', file: new File([$('#sampleIfc').textContent.trim()], 'voorbeeld_B-IM_IFC4.ifc') }, 'ils'); });
+
+/*VIEWER*/
+/* ---------- vergelijken */
+const cmpFiles = { A: null, B: null };
+function newCompare() {
+ jobs.forEach(j => { if (j.kind === 'cmp' && j.viewer) { j.viewer.destroy(); j.viewer = null; } });
+ jobs.forEach((j, id) => { if (j.kind === 'cmp') jobs.delete(id); });
+ activeViewerJob = null; $('#kjobs').innerHTML = '';
+ cmpFiles.A = null; cmpFiles.B = null; showSlot('A'); showSlot('B');
+ $('#pCmp').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('#slotA').focus({ preventScroll: true });
+}
+function showSlot(k) { const f = cmpFiles[k]; $('#slot' + k).classList.toggle('set', !!f); $('#name' + k).textContent = f ? f.name : 'Sleep een .ifc hierheen'; $('#info' + k).textContent = f ? fmt(Math.round(f.size / 1024)) + ' kB · klik om te vervangen' : 'of klik om te kiezen'; $('#runCmp').disabled = !(cmpFiles.A && cmpFiles.B); }
+['A', 'B'].forEach(k => {
+ const slot = $('#slot' + k), inpK = $('#file' + k);
+ slot.addEventListener('click', e => { if (e.target !== inpK) inpK.click(); });
+ slot.addEventListener('keydown', e => { if (e.target === slot && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); inpK.click(); } });
+ inpK.addEventListener('change', () => { if (inpK.files[0]) { cmpFiles[k] = inpK.files[0]; showSlot(k); } inpK.value = ''; });
+ ['dragenter', 'dragover'].forEach(t => slot.addEventListener(t, e => { e.preventDefault(); slot.classList.add('over'); }));
+ ['dragleave', 'drop'].forEach(t => slot.addEventListener(t, e => { e.preventDefault(); slot.classList.remove('over'); }));
+ slot.addEventListener('drop', e => { const fs = [...e.dataTransfer.files].filter(f => /\.ifc$/i.test(f.name)); if (fs.length >= 2) { cmpFiles.A = fs[0]; cmpFiles.B = fs[1]; showSlot('A'); showSlot('B'); } else if (fs[0]) { cmpFiles[k] = fs[0]; showSlot(k); } });
+});
+(() => { const pc = $('#cmpCats').querySelector('input[value="Positie"]'), axs = [...$('#posAx').querySelectorAll('input')];
+ const sync = () => { axs.forEach(c => { c.disabled = !pc.checked; }); $('#posTol').disabled = !pc.checked; };
+ pc.addEventListener('change', sync); axs.forEach(c => c.addEventListener('change', () => { if (axs.every(x => !x.checked)) { pc.checked = false; axs.forEach(x => { x.checked = true; }); sync(); } })); sync(); })();
+$('#swapAB').addEventListener('click', () => { const x = cmpFiles.A; cmpFiles.A = cmpFiles.B; cmpFiles.B = x; showSlot('A'); showSlot('B'); });
+function cmpOpts() { const ignore = {}; $('#cmpCats').querySelectorAll('input').forEach(c => { if (!c.checked) ignore[c.value] = true; }); const ax = {}; $('#posAx').querySelectorAll('input').forEach(c => { ax[c.value] = c.checked; });
+ if (!ax.x && !ax.y && !ax.z && !ax.rot) ignore.Positie = true;
+ return { ignore, axes: { x: ax.x, y: ax.y, z: ax.z }, rotation: ax.rot, posTol: Math.max(0, +$('#posTol').value || 0) || 0.001, geometry: $('#cmp3d').checked, matchTag: $('#cmpTag').checked, includeOpenings: $('#cmpOpen').checked }; }
+async function startCompare(fa, fb) {
+ const id = ++seq, el = document.createElement('article'); el.className = 'job';
+ el.innerHTML = `<div class="hd"><div class="fn">${esc(fa.name)} → ${esc(fb.name)}</div><span class="stat" style="margin:0">${fmt(Math.round(fa.size / 1024))} kB · ${fmt(Math.round(fb.size / 1024))} kB</span></div><div class="bar"><i></i></div><div class="stat st">In wachtrij…</div><div class="res"></div>`;
+ $('#kjobs').prepend(el);
+ const j = { el, kind: 'cmp', nameA: fa.name, nameB: fb.name }; jobs.set(id, j);
+ const [bufA, bufB] = await Promise.all([fa.arrayBuffer(), fb.arrayBuffer()]);
+ worker.postMessage({ cmd: 'compare', id, bufA, bufB, opts: Object.assign(cmpOpts(), { nameA: fa.name, nameB: fb.name }) }, [bufA, bufB]);
+}
+$('#newCmp').addEventListener('click', newCompare);
+$('#runCmp').addEventListener('click', () => { if (cmpFiles.A && cmpFiles.B) startCompare(cmpFiles.A, cmpFiles.B); });
+$('#demoCmp').addEventListener('click', () => {
+ const a = $('#sampleIfc').textContent.trim();
+ const b = a.replace("'Wand-001'", "'Wand-001 (aangepast)'").replace("#56=IFCPROPERTYSINGLEVALUE('FireRating',$,IFCLABEL('60 min'),$);", "#56=IFCPROPERTYSINGLEVALUE('FireRating',$,IFCLABEL('90 min'),$);").replace("#64=IFCEXTRUDEDAREASOLID(#63,#23,#21,2700.);", "#64=IFCEXTRUDEDAREASOLID(#63,#23,#21,3000.);").replace(/^#101=IFCCHIMNEY.*\n/m, '').replace(',#101,', ',').replace('ENDSEC;\nEND-ISO', "#9001=IFCSLAB('3vB2YO$MX4xv5uCqZZG05x',#5,'Vloer begane grond',$,$,#88,$,$,.FLOOR.);\nENDSEC;\nEND-ISO");
+ cmpFiles.A = new File([a], 'voorbeeld_v1.ifc'); cmpFiles.B = new File([b], 'voorbeeld_v2.ifc'); showSlot('A'); showSlot('B');
+ startCompare(cmpFiles.A, cmpFiles.B);
+});
+function onCmpMsg(j, m) {
+ const bar = j.el.querySelector('.bar i'), st = j.el.querySelector('.st');
+ if (m.error) { bar.style.width = '100%'; bar.style.background = 'var(--err)'; st.innerHTML = '<span class="bad">' + esc(m.error) + '</span>'; return; }
+ if (!m.done) { bar.style.width = Math.round(m.progress * 100) + '%'; st.textContent = m.msg; return; }
+ bar.style.width = '100%'; j.cmp = m.cmp; renderCmp(j);
+}
+const SLAB = { changed: 'Gewijzigd', added: 'Toegevoegd', removed: 'Verwijderd' };
+function renderCmp(j) {
+ const r = j.cmp, c = r.counts, tot = c.same + c.changed + c.added + c.removed;
+ j.el.querySelector('.st').textContent = `A: ${r.a.sid} · ${fmt(r.a.total)} objecten${r.a.system ? ' · ' + r.a.system : ''} — B: ${r.b.sid} · ${fmt(r.b.total)} objecten${r.b.system ? ' · ' + r.b.system : ''}`;
+ const cats = Object.keys(r.byCat).sort((x, y) => r.byCat[y] - r.byCat[x]); const maxC = Math.max(1, ...cats.map(k => r.byCat[k]));
+ const cls = r.byClass.filter(x => x.changed + x.added + x.removed);
+ const stA = r.a.storeys.map(s => s.name + (s.elev !== null ? ' (' + s.elev + ' m)' : '')).join(', '), stB = r.b.storeys.map(s => s.name + (s.elev !== null ? ' (' + s.elev + ' m)' : '')).join(', ');
+ j.el.querySelector('.res').innerHTML = `${r.crossSchema ? `<p class="stat" style="margin-top:10px">Let op: de modellen hebben een verschillend schema (${esc(r.a.sid)} tegenover ${esc(r.b.sid)}). Verschillen in klasse en geometrie kunnen door de conversie komen; zet die categorieën uit om ze te negeren.</p>` : ''}
+  <div class="kpis"><div class="kpi"><b>${fmt(c.same)}</b><span>ongewijzigd</span></div><div class="kpi"><b class="${c.changed ? 'wrn' : 'good'}">${fmt(c.changed)}</b><span>gewijzigd</span></div><div class="kpi"><b class="${c.added ? 'good' : ''}">${fmt(c.added)}</b><span>toegevoegd</span></div><div class="kpi"><b class="${c.removed ? 'bad' : ''}">${fmt(c.removed)}</b><span>verwijderd</span></div></div>
+  <div class="stk" role="img" aria-label="Verdeling: ${fmt(c.same)} ongewijzigd, ${fmt(c.changed)} gewijzigd, ${fmt(c.added)} toegevoegd, ${fmt(c.removed)} verwijderd">${[['same', '#C4CAD0'], ['changed', '#E5702A'], ['added', '#26A060'], ['removed', '#D64040']].map(x => tot && c[x[0]] ? `<i style="width:${100 * c[x[0]] / tot}%;background:${x[1]}"></i>` : '').join('')}</div>
+  ${r.tagMatched ? `<p class="stat">${fmt(r.tagMatched)} objecten met een nieuwe GlobalId zijn via klasse en Tag gekoppeld.</p>` : ''}
+  <div class="row" style="margin-top:14px"><button class="pri cdl" type="button">Download rapport (.html)</button><button class="ccsv" type="button">Download lijst (.csv)</button><button class="ncmp" type="button">Nieuwe vergelijking</button><span class="stat cmsg" style="margin:0"></span></div>
+  <div class="v3wrap"></div>
+  ${cats.length ? `<section class="grp"><h4>Gewijzigde objecten per soort wijziging</h4><div class="bars">${cats.map(k => `<div class="brow"><span>${esc(k)}</span><div class="bt" aria-hidden="true"><i style="width:${Math.round(100 * r.byCat[k] / maxC)}%"></i></div><span class="bn">${fmt(r.byCat[k])}</span></div>`).join('')}</div></section>` : ''}
+  ${cls.length ? `<section class="grp"><h4>Per IFC-klasse</h4><div class="scroll"><table><thead><tr><th>Klasse</th><th class="n">A</th><th class="n">B</th><th class="n">Gewijzigd</th><th class="n">Toegevoegd</th><th class="n">Verwijderd</th></tr></thead><tbody>${cls.slice(0, 40).map(x => `<tr><td>${esc(x.cls)}</td><td class="n">${fmt(x.a)}</td><td class="n">${fmt(x.b)}</td><td class="n">${fmt(x.changed)}</td><td class="n">${fmt(x.added)}</td><td class="n">${fmt(x.removed)}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
+  ${stA !== stB ? `<section class="grp"><h4>Bouwlagen</h4><p class="stat">A: ${esc(stA || '—')}<br>B: ${esc(stB || '—')}</p></section>` : ''}
+  ${tot === c.same ? '<p class="stat" style="margin-top:14px"><b class="good">Geen verschillen gevonden</b> met de gekozen instellingen.</p>' : `<section class="grp"><h4>Objecten</h4>
+  <div class="filters"><select class="fS" aria-label="Filter op status"><option value="">Alle wijzigingen</option><option value="changed">Gewijzigd (${fmt(c.changed)})</option><option value="added">Toegevoegd (${fmt(c.added)})</option><option value="removed">Verwijderd (${fmt(c.removed)})</option></select><select class="fC" aria-label="Filter op soort"><option value="">Alle soorten</option>${cats.map(k => `<option>${esc(k)}</option>`).join('')}</select><input class="fQ" type="search" placeholder="Zoek op naam, klasse, bouwlaag of GlobalId" aria-label="Zoeken"></div>
+  <div class="clist"></div><div class="row"><button type="button" class="more mini" hidden>Meer tonen</button></div>${r.truncated ? '<p class="stat">De lijst is ingekort tot 30.000 objecten.</p>' : ''}</section>`}`;
+ r.items.forEach((x, i) => { x._i = i; });
+ setup3d(j);
+ j.el.querySelector('.cdl').addEventListener('click', () => saveCmp(j, 'html'));
+ j.el.querySelector('.ncmp').addEventListener('click', newCompare);
+ j.el.querySelector('.ccsv').addEventListener('click', () => saveCmp(j, 'csv'));
+ const list = j.el.querySelector('.clist'); if (!list) return;
+ let shown = 0, filtered = [];
+ j.reveal = idx => {
+  let pos = filtered.indexOf(r.items[idx]);
+  if (pos < 0) { j.el.querySelector('.fS').value = ''; j.el.querySelector('.fC').value = ''; j.el.querySelector('.fQ').value = ''; apply(); pos = filtered.indexOf(r.items[idx]); }
+  while (pos >= shown && shown < filtered.length) more();
+  const el = list.querySelector('[data-i="' + idx + '"]'); if (!el) return;
+  list.querySelectorAll('.flash').forEach(x => x.classList.remove('flash'));
+  el.open = true; el.classList.add('flash'); el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+ };
+ function apply() {
+  const s = j.el.querySelector('.fS').value, k = j.el.querySelector('.fC').value, q = j.el.querySelector('.fQ').value.trim().toLowerCase();
+  filtered = r.items.filter(i => (!s || i.s === s) && (!k || i.cats.indexOf(k) >= 0) && (!q || [i.name, i.cls, i.storey, i.gid].join(' ').toLowerCase().indexOf(q) >= 0));
+  list.innerHTML = ''; shown = 0; more();
+  if (j.viewer) { const act = s || k || q; const set = act ? new Set(filtered.map(x => x._i)) : null; j.viewer.set({ match: set ? (it => set.has(it)) : null }); }
+ }
+ function more() {
+  const part = filtered.slice(shown, shown + 150); shown += part.length;
+  list.insertAdjacentHTML('beforeend', part.map(i => `<details class="citem" data-i="${i._i}"><summary><span><span class="pill2 ${i.s}">${SLAB[i.s]}</span></span><span class="cn">${esc(i.name || '(zonder naam)')}<small>${esc(i.cls)}${i.storey ? ' · ' + esc(i.storey) : ''} · ${esc(i.gid || '')}${i.ida ? ' · A #' + i.ida : ''}${i.idb ? ' · B #' + i.idb : ''}</small></span><span class="cc">${i.s === 'changed' ? esc(i.cats.join(', ')) : ''}</span></summary>${i.changes.length ? `<div class="scroll"><table><thead><tr><th>Soort</th><th>Wat</th><th>A (oud)</th><th>B (nieuw)</th></tr></thead><tbody>${i.changes.map(x => `<tr><td>${esc(x.cat)}</td><td>${esc(x.key)}</td><td class="o">${esc(x.a)}</td><td class="nw">${esc(x.b)}</td></tr>`).join('')}</tbody></table></div>${i.more ? `<p class="stat">… en ${i.more} wijzigingen meer</p>` : ''}` : `<p class="stat">${i.s === 'added' ? 'Alleen in model B.' : 'Alleen in model A.'}</p>`}${j.viewer ? `<button type="button" class="mini s3d" data-i="${i._i}" style="margin-top:6px">Toon in 3D</button>` : ''}</details>`).join(''));
+  const b = j.el.querySelector('.more'); b.hidden = shown >= filtered.length; b.textContent = 'Meer tonen (' + fmt(filtered.length - shown) + ')';
+ }
+ j.el.querySelector('.more').addEventListener('click', more);
+ list.addEventListener('click', e => { const b = e.target.closest('.s3d'); if (!b || !j.viewer) return; if (j.viewer.selectItem(+b.dataset.i)) j.el.querySelector('.v3').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+ ['change', 'input'].forEach(ev => j.el.querySelectorAll('.fS,.fC,.fQ').forEach(x => x.addEventListener(ev, apply)));
+ apply();
+}
+let activeViewerJob = null;
+const V3COL = { changed: '#E5702A', added: '#26A060', removed: '#D64040', old: 'rgba(214,64,64,.35)', same: '#C4CAD0' };
+function setup3d(j) {
+ const r = j.cmp, wrap = j.el.querySelector('.v3wrap'), g = r.mesh;
+ if (!wrap) return;
+ if (!g) { wrap.innerHTML = ''; return; }
+ if (g.error || !g.objs || !g.objs.length) { wrap.innerHTML = `<p class="v3note">3D-weergave niet beschikbaar${g.error ? ': ' + esc(g.error) : ' (geen geometrie gevonden)'}.</p>`; return; }
+ if (activeViewerJob && activeViewerJob !== j && activeViewerJob.viewer) { const pj = activeViewerJob; pj.viewer.destroy(); pj.viewer = null; const pw = pj.el.querySelector('.v3wrap'); pw.innerHTML = '<button type="button" class="v3open" style="margin-top:14px">3D-weergave openen</button>'; pw.querySelector('.v3open').addEventListener('click', () => setup3d(pj)); }
+ activeViewerJob = j;
+ const c = r.counts, nOld = g.objs.filter(o => o.s === 'old').length, hasSp = g.objs.some(o => o.cls === 'IfcSpace');
+ wrap.innerHTML = `<div class="v3">
+  <details class="lg" ${matchMedia('(max-width:700px)').matches ? '' : 'open'}><summary style="font-weight:600;cursor:pointer;min-height:28px">Legenda</summary>
+   <label><input type="checkbox" data-k="changed" checked><span class="dot" style="background:${V3COL.changed}"></span>Gewijzigd (${fmt(c.changed)})</label>
+   <label><input type="checkbox" data-k="added" checked><span class="dot" style="background:${V3COL.added}"></span>Toegevoegd (${fmt(c.added)})</label>
+   <label><input type="checkbox" data-k="removed" checked><span class="dot" style="background:${V3COL.removed}"></span>Verwijderd (${fmt(c.removed)})</label>
+   ${nOld ? `<label><input type="checkbox" data-k="old" checked><span class="dot" style="background:${V3COL.old};outline:1px dashed ${V3COL.removed}"></span>Oude vorm/positie</label>` : ''}
+   <label><span class="dot" style="background:${V3COL.same}"></span>Ongewijzigd <select data-k="same" aria-label="Ongewijzigde objecten"><option value="normal">tonen</option><option value="ghost">doorzichtig</option><option value="hidden">verbergen</option></select></label>
+   ${hasSp ? '<label><input type="checkbox" data-k="spaces">Ruimten</label>' : ''}
+  </details>
+  <div class="tb"><button type="button" data-v="home" title="Alles in beeld">Passend</button><button type="button" data-v="top" title="Bovenaanzicht">Boven</button><button type="button" data-v="front" title="Vooraanzicht">Voor</button><button type="button" data-v="iso" title="3D-aanzicht">3D</button><button type="button" data-v="fs" title="Volledig scherm" aria-label="Volledig scherm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+  <label class="cut">Doorsnede<input type="range" min="0" max="1000" value="1000" aria-label="Hoogte doorsnede"><span class="cutv">uit</span></label>
+  <div class="inf" hidden></div>
+ </div>${g.truncated ? '<p class="v3note">Het model is te groot om volledig te tonen; een deel van de objecten ontbreekt in de 3D-weergave.</p>' : ''}<p class="v3note">Slepen: draaien · rechtermuisknop of Shift + slepen: schuiven · scrollen of knijpen: zoomen · klik: object kiezen · dubbelklik: inzoomen. Sparingen worden niet uit wanden en vloeren gesneden. ${g.noGeom ? fmt(g.noGeom) + ' objecten zonder 3D-vorm (bijv. terrein, gebouw, bouwlagen) worden niet getoond.' : ''}</p>`;
+ const host = wrap.querySelector('.v3'), inf = host.querySelector('.inf');
+ let v = null;
+ try { v = createCmpViewer(host, g, { onSelect: (o, k, fromView) => showInfo(o, fromView) }); } catch (e) { v = null; console.warn(e); }
+ if (!v) { host.innerHTML = '<p class="v3note" style="padding:14px">Deze browser ondersteunt geen WebGL2; de 3D-weergave kan niet worden getoond.</p>'; return; }
+ j.viewer = v; host.insertBefore(host.querySelector('canvas'), host.firstChild);
+ function showInfo(o, fromView) {
+  if (!o) { inf.hidden = true; return; }
+  const it = o.item >= 0 ? r.items[o.item] : null, s = o.s === 'old' ? 'changed' : o.s;
+  inf.innerHTML = `<button type="button" class="x" aria-label="Sluiten">×</button><span class="pill2 ${s === 'same' ? '' : s}" ${s === 'same' ? 'style="background:var(--line)"' : ''}>${o.s === 'old' ? 'Oude versie (A)' : s === 'same' ? 'Ongewijzigd' : SLAB[s]}</span><b>${esc(o.name || '(zonder naam)')}</b><span class="stat" style="margin:0">${esc(o.cls)}${o.storey ? ' · ' + esc(o.storey) : ''}<br>${esc(o.gid || '')}</span>
+   ${it && it.changes.length ? `<table><tbody>${it.changes.slice(0, 6).map(x => `<tr><td>${esc(x.key)}</td><td style="color:var(--err)">${esc(x.a)}</td><td style="color:var(--ok)">${esc(x.b)}</td></tr>`).join('')}</tbody></table>${it.changes.length > 6 ? `<span class="stat">… en ${it.changes.length - 6 + (it.more || 0)} meer</span>` : ''}` : ''}
+   ${it ? '<div class="row" style="margin-top:8px"><button type="button" class="mini tol">Toon in lijst</button></div>' : ''}`;
+  inf.hidden = false;
+  inf.querySelector('.x').addEventListener('click', () => v.select(-1));
+  const tl = inf.querySelector('.tol'); if (tl) tl.addEventListener('click', () => j.reveal && j.reveal(o.item));
+ }
+ host.querySelectorAll('.lg input[data-k]').forEach(x => x.addEventListener('change', () => v.set({ [x.dataset.k]: x.checked })));
+ host.querySelector('.lg select').addEventListener('change', e => v.set({ same: e.target.value }));
+ host.querySelectorAll('.tb button').forEach(b => b.addEventListener('click', () => { const k = b.dataset.v; if (k === 'home') v.home(); else if (k === 'fs') { if (document.fullscreenElement) document.exitFullscreen(); else if (host.requestFullscreen) host.requestFullscreen().catch(() => {}); } else v.view(k); }));
+ const rng = host.querySelector('.cut input'), cutv = host.querySelector('.cutv'), z0 = v.bb[2], z1 = v.bb[5];
+ rng.addEventListener('input', () => { const f = +rng.value / 1000; if (f >= 0.999) { v.clip(1e9); cutv.textContent = 'uit'; } else { const z = z0 + (z1 - z0) * f; v.clip(z); cutv.textContent = (z + g.offset[2]).toFixed(1) + ' m'; } });
+ const fS = j.el.querySelector('.fS'); if (fS) fS.dispatchEvent(new Event('change'));
+}
+function cmpCsv(r) {
+ const q = v => '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"';
+ const rows = [['Status', 'GlobalId', 'Klasse', 'Naam', 'Bouwlaag', 'Soort', 'Wat', 'A (oud)', 'B (nieuw)', '#A', '#B'].map(q).join(';')];
+ r.items.forEach(i => { if (!i.changes.length) rows.push([SLAB[i.s], i.gid, i.cls, i.name, i.storey, '', '', '', '', i.ida || '', i.idb || ''].map(q).join(';')); else i.changes.forEach(x => rows.push([SLAB[i.s], i.gid, i.cls, i.name, i.storey, x.cat, x.key, x.a, x.b, i.ida || '', i.idb || ''].map(q).join(';'))); });
+ return '﻿' + rows.join('\r\n');
+}
+function cmpHtml(j) {
+ const r = j.cmp, c = r.counts;
+ const sec = s => r.items.filter(i => i.s === s);
+ const tbl = items => items.length ? `<table><thead><tr><th>Object</th><th>Soort</th><th>Wat</th><th>A (oud)</th><th>B (nieuw)</th></tr></thead><tbody>${items.map(i => i.changes.length ? i.changes.map((x, k) => `<tr>${k === 0 ? `<td rowspan="${i.changes.length}"><b>${esc(i.name || '(zonder naam)')}</b><div class="i">${esc(i.cls)}${i.storey ? ' · ' + esc(i.storey) : ''}<br>${esc(i.gid)}</div></td>` : ''}<td>${esc(x.cat)}</td><td>${esc(x.key)}</td><td class="o">${esc(x.a)}</td><td class="nw">${esc(x.b)}</td></tr>`).join('') : `<tr><td><b>${esc(i.name || '(zonder naam)')}</b><div class="i">${esc(i.cls)}${i.storey ? ' · ' + esc(i.storey) : ''}<br>${esc(i.gid)}</div></td><td colspan="4"></td></tr>`).join('')}</tbody></table>` : '<p class="i">Geen.</p>';
+ return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Modelvergelijking ${esc(j.nameA)} - ${esc(j.nameB)}</title><style>body{font:15px/1.5 Inter,system-ui,sans-serif;color:#0E2F45;max-width:1100px;margin:0 auto;padding:32px 20px}h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:30px 0 8px;border-bottom:2px solid #E5702A;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;vertical-align:top;padding:5px 8px;border-bottom:1px solid #DCE1E5}td.n,th.n{text-align:right}.i{color:#56626C;font-size:12px}.o{color:#B3261E}.nw{color:#1F7A4D}.k{display:flex;gap:28px;flex-wrap:wrap;margin:16px 0}.k b{display:block;font-size:26px}.meta{color:#56626C}.brand{font-weight:700;letter-spacing:-.02em}.brand span{color:#E5702A}@media print{h2{break-after:avoid}tr{break-inside:avoid}}</style></head><body><div class="brand">B<span>/</span>IM MENHEERSE</div><h1>Modelvergelijking</h1><p class="meta">A (oud): ${esc(j.nameA)} · ${esc(r.a.sid)} · ${r.a.total} objecten<br>B (nieuw): ${esc(j.nameB)} · ${esc(r.b.sid)} · ${r.b.total} objecten<br>Vergeleken op ${new Date().toLocaleString('nl-NL')} met B-IM IFC-app ${APP.version}</p>${j.viewer ? `<figure style="margin:18px 0"><img src="${j.viewer.snapshot()}" alt="3D-weergave van de vergelijking" style="width:100%;border:1px solid #DCE1E5;border-radius:10px;background:#EEF1F3"><figcaption class="i">Grijs: ongewijzigd · oranje: gewijzigd · groen: toegevoegd · rood: verwijderd</figcaption></figure>` : ''}<div class="k"><div><b>${c.same}</b>ongewijzigd</div><div><b>${c.changed}</b>gewijzigd</div><div><b>${c.added}</b>toegevoegd</div><div><b>${c.removed}</b>verwijderd</div></div>
+ <h2>Per IFC-klasse</h2><table><thead><tr><th>Klasse</th><th class="n">A</th><th class="n">B</th><th class="n">Gewijzigd</th><th class="n">Toegevoegd</th><th class="n">Verwijderd</th></tr></thead><tbody>${r.byClass.map(x => `<tr><td>${esc(x.cls)}</td><td class="n">${x.a}</td><td class="n">${x.b}</td><td class="n">${x.changed}</td><td class="n">${x.added}</td><td class="n">${x.removed}</td></tr>`).join('')}</tbody></table>
+ <h2>Gewijzigd (${c.changed})</h2>${tbl(sec('changed'))}<h2>Toegevoegd (${c.added})</h2>${tbl(sec('added'))}<h2>Verwijderd (${c.removed})</h2>${tbl(sec('removed'))}</body></html>`;
+}
+async function saveCmp(j, kind) {
+ const msg = j.el.querySelector('.cmsg');
+ const base = j.nameA.replace(/\.ifc$/i, '') + '_vs_' + j.nameB.replace(/\.ifc$/i, '');
+ const name = base + (kind === 'csv' ? '_vergelijking.csv' : '_vergelijking.html'), data = kind === 'csv' ? cmpCsv(j.cmp) : cmpHtml(j);
+ if (downloads) { try { await downloads.save({ filename: name, data }); msg.textContent = 'Opgeslagen.'; } catch (e) { msg.textContent = e && e.code === 'declined' ? 'Download geannuleerd.' : 'Downloaden lukt hier niet (' + (e && e.code || 'onbekend') + ').'; } return; }
+ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: kind === 'csv' ? 'text/csv' : 'text/html' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+const drop = $('#drop'), inp = $('#file');
+$('#pick').addEventListener('click', e => { e.stopPropagation(); inp.click(); });
+drop.addEventListener('click', () => inp.click());
+drop.addEventListener('keydown', e => { if (e.target === drop && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); inp.click(); } });
+inp.addEventListener('change', () => { addFiles(inp.files); inp.value = ''; });
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+$('#demo').addEventListener('click', e => { e.stopPropagation(); addFiles([new File([$('#sampleIfc').textContent.trim()], 'voorbeeld_B-IM_IFC4.ifc')]); });
+$('#demo43').addEventListener('click', e => { e.stopPropagation(); addFiles([new File([$('#sampleIfc43').textContent.trim()], 'voorbeeld_B-IM_IFC4X3.ifc')]); });
+}
+</script>
+</body>
+</html>

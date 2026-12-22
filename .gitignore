@@ -9,3 +9,6 @@ Thumbs.db
 !tests/data/*.ifc
 dist-intern/
 !apps/kopersopties/bibliotheek/elektra_bibliotheek.ifc
+!apps/ifc-artifact/test/*.ifc
+apps/ifc-artifact/app/index.html
+apps/ifc-artifact/test/shots/
