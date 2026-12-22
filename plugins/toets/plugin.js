@@ -13,8 +13,11 @@
 <style>
   .tv-opt { display: grid; gap: 6px; margin: 10px 0; }
   .tv-opt .check { align-items: flex-start; font-size: 13px; }
-  .tv-opt .check input { margin: 2px 0 0; accent-color: var(--accent); }
+  .tv-opt .check input { flex: none; margin: 2px 0 0; accent-color: var(--accent); }
   .tv-opt small { display: block; color: var(--muted); font-size: 12px; }
+  .tv-uit { font-size: 12.5px; }
+  .tv-uit summary { cursor: pointer; font-size: 13px; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
+  .tv-uit p { margin: 6px 0; max-width: 70ch; } .tv-uit ul { margin: 6px 0; padding-left: 18px; max-width: 70ch; }
   .tv-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
   .tv-list li { border: 1px solid var(--line); border-left: 4px solid var(--navy); border-radius: 6px; padding: 8px 10px; font-size: 13px; display: grid; gap: 6px; }
   .tv-list li.bad { border-left-color: var(--bad); }
@@ -33,8 +36,24 @@
 </div>
 <div class="tv-opt">
   <label class="check"><input type="checkbox" data-tv="round"><span>Afronden op 0,001 mm<small>Kleiner bestand; de georeferentie blijft exact.</small></span></label>
-  <label class="check"><input type="checkbox" data-tv="types"><span>Typen zonder object weg<small>Handig bij uitsneden. Haalt wel informatie weg.</small></span></label>
+  <label class="check"><input type="checkbox" data-tv="types"><span>Ongebruikte typen verwijderen<small>Voor uitsneden: haalt typen weg die nergens in het model geplaatst zijn.</small></span></label>
   <label class="check"><input type="checkbox" data-tv="onlyCheck"><span>Alleen toetsen<small>Geen nieuw bestand, wel een rapport.</small></span></label>
+  <details class="tv-uit">
+    <summary>Uitleg bij deze keuzes</summary>
+    <p><b>Ongebruikte typen verwijderen</b></p>
+    <p>Een <i>type</i> is de bibliotheekversie, bijvoorbeeld "Overheaddeur 4000 × 4500". Een <i>object</i> is een deur die echt in het model staat. Maak je een uitsnede, dan blijven vaak ook de typen in het bestand waarvan geen enkel object meer over is, met hun volledige vorm. Dat kan het grootste deel van het bestand zijn.</p>
+    <ul>
+      <li><b>Verdwijnt:</b> die ongebruikte typen, met hun vorm en eigenschappen.</li>
+      <li><b>Blijft gelijk:</b> alles wat in het model staat: objecten, plaats, vorm, eigenschappen en de typen die wel gebruikt zijn.</li>
+      <li><b>Aanzetten:</b> bij een uitsnede die je deelt of bekijkt.</li>
+      <li><b>Uit laten:</b> bij een compleet model, of als iemand de ongebruikte typen nog nodig heeft.</li>
+    </ul>
+    <p>Het rapport noemt hoeveel typen zijn verwijderd. Je originele bestand verandert niet.</p>
+    <p><b>Afronden op 0,001 mm</b></p>
+    <p>Coördinaten staan vaak met 15 cijfers in het bestand. Afronden op een duizendste millimeter zie je niet en scheelt ruimte. De georeferentie en punten waar afronden een fout zou geven, blijven exact.</p>
+    <p><b>Alleen toetsen</b></p>
+    <p>Je krijgt alleen het rapport; er wordt geen kleiner bestand gemaakt.</p>
+  </details>
 </div>
 <ul class="tv-list" data-tv="list" aria-live="polite"></ul>`;
 

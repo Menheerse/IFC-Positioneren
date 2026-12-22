@@ -477,7 +477,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 5.03, 22 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.03</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 5.04, 22 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.04</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -764,7 +764,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.03 · 22-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.04 · 22-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -1186,7 +1186,8 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>De vergelijking met buildingSMART en de controle van verkleinde testmodellen met IfcOpenShell draaien opnieuw bij elke wijziging van de app.</li>
       </ul>
       <p><b>Wat niet wordt getoetst</b>: de meeste formele WHERE-regels uit het schema, zichzelf snijdende vlakken en de regels voor wegen, spoor en georeferentie. De toets is daarom geen officiële certificering. Voor een officieel oordeel upload je het bestand zelf bij de <a href="https://validate.buildingsmart.org/" target="_blank" rel="noopener">validatieservice van buildingSMART</a>. Die neemt bestanden tot 256 MB aan; is je model groter, dan meldt de app dat de officiële validatie is geannuleerd en gaat de rest gewoon door.</p>
-      <p><b>Verkleinen zonder verlies</b>: gegevens die exact gelijk zijn, komen nog één keer in het bestand. De app leest het nieuwe bestand daarna opnieuw in, vergelijkt het met het origineel en toetst het nog eens. Bij verschillen of nieuwe fouten krijg je het niet. <b>Afronden op 0,001 mm</b> en <b>Typen zonder object weg</b> maken het nog kleiner, maar laten iets vervallen; ze staan daarom standaard uit.</p>
+      <p><b>Verkleinen zonder verlies</b>: gegevens die exact gelijk zijn, komen nog één keer in het bestand. De app leest het nieuwe bestand daarna opnieuw in, vergelijkt het met het origineel en toetst het nog eens. Bij verschillen of nieuwe fouten krijg je het niet. <b>Afronden op 0,001 mm</b> en <b>Ongebruikte typen verwijderen</b> maken het nog kleiner, maar laten iets vervallen; ze staan daarom standaard uit.</p>
+      <p><b>Ongebruikte typen verwijderen</b>: een type is de bibliotheekversie van bijvoorbeeld een deur, een object is de deur die echt in het model staat. In een uitsnede blijven vaak typen achter waarvan geen enkel object meer over is, met hun volledige vorm. Met dit vinkje verdwijnen alleen die typen, met hun vorm en eigenschappen. Alles wat in het model staat blijft gelijk. Zet het aan bij een uitsnede die je deelt of bekijkt; laat het uit bij een compleet model, of als iemand de ongebruikte typen nog nodig heeft.</p>
       <p>Dit is een andere toets dan het tabblad <b>Toets</b>, dat de afspraken van de BIM basis ILS of een IDS-bestand controleert.</p>
 
       <h3 id="h-gpu">12. Snelheid en videokaart</h3>
