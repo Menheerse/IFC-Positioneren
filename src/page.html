@@ -477,7 +477,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 5.05, 22 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.05</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 5.06, 22 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.06</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -713,7 +713,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <h2>Exporteren</h2>
         <p class="sub" id="incnote"></p>
         <ul id="issues"></ul>
-        <div class="row"><button type="button" class="primary" id="exportAll" title="Voeg alle modellen samen tot één IFC-bestand en download het">Exporteer als één IFC</button><button type="button" id="exportBoxes" title="Exporteer per vastgezette box wat erin of erdoor valt, met de verschuiving van die box. De bestandsnaam begint met de naam van de box.">Exporteer per box</button><button type="button" id="exportLoose" title="Exporteer elk aangevinkt model als een eigen IFC, op zijn nieuwe plek (verplaatsing, draaiing en nieuw nulpunt verwerkt), samen in één zip">Exporteer als losse IFC's</button></div>
+        <div class="row"><button type="button" class="primary" id="exportAll" title="Voeg alle modellen samen tot één IFC-bestand en download het">Exporteer als één IFC</button><button type="button" id="exportBoxes" title="Exporteer per vastgezette box wat erin of erdoor valt, met de verschuiving van die box. De bestandsnaam begint met de naam van de box.">Exporteer per box</button><button type="button" id="looseBtn" hidden title="Bekijk welke losse regels bij de laatste uitsnede zijn opgeruimd">Rapport uitsnede</button><button type="button" id="exportLoose" title="Exporteer elk aangevinkt model als een eigen IFC, op zijn nieuwe plek (verplaatsing, draaiing en nieuw nulpunt verwerkt), samen in één zip">Exporteer als losse IFC's</button></div>
         <details class="xfold" id="zeroFold"><summary>Nulpunt van de export <span class="n" id="zeroSum">niet verschoven (0, 0, 0)</span></summary>
         <div class="fields">
           <label for="z-x">Nieuw nulpunt X (mm)<input type="number" id="z-x" step="1" inputmode="decimal" value="0"></label>
@@ -764,7 +764,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.05 · 22-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.06 · 22-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -1049,7 +1049,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>Tik op <b>Exporteer uitsnede als IFC</b>.</li>
       </ol>
       <p>Alle objecten die in de box vallen of hem snijden gaan mee, als hele objecten, met wat erbij hoort (bouwlagen, types, eigenschappen, aansluitpunten). Wat alleen bij weggelaten objecten hoort, valt weg; zo blijft de uitsnede klein. Laad de uitsnede daarna als nieuw project om er vlot mee te werken.</p>
-      <p><b>Doorsnedebox</b> (zoals in Revit): met de knop <b>Doorsnedebox</b> in de werkbalk zie je alleen wat binnen de 3D-box valt; de rest van het model wordt weggeknipt, ook bij selecteren. Staat de box nog niet aan, dan zet de app hem om de zichtbare modellen en schakelt naar 3D en de functie 3D-box. Aanpassen gaat zoals in Revit: sleep de oranje <b>pijl op een vlak</b> om die kant te verschuiven, het <b>ronde knopje</b> in het midden om de box over de vloer te verplaatsen en het knopje erboven om hem in hoogte te verplaatsen. In Boven, Voor en Zij sleep je de randen en hoeken. Met <b>Zet 3D-box over dit element</b> (tabblad Element) zet je de box rond je selectie, net als 'Selectiebox' in Revit. Nogmaals op Doorsnedebox (of op 3D-box) tikken zet de box uit en toont weer alles; tik je hem later weer aan, dan komt de box op dezelfde plek en in dezelfde maat terug. In het tabblad Box kies je los of het beeld geknipt wordt en of de export alleen de inhoud van de box bevat. Met <b>Nulpuntobjecten altijd meenemen</b> (standaard aan) gaan objecten zoals 'Project nulpunt' ook mee als ze buiten de box liggen. Met <b>Stramien bijknippen tot de box</b> (standaard aan) gaan alleen de stramienassen mee die door de box lopen, ingekort tot de box plus 1 m rondom. Bij Exporteer per box schuift dan alleen het stramien van dat deel mee met de verschuiving van de box.</p>
+      <p><b>Doorsnedebox</b> (zoals in Revit): met de knop <b>Doorsnedebox</b> in de werkbalk zie je alleen wat binnen de 3D-box valt; de rest van het model wordt weggeknipt, ook bij selecteren. Staat de box nog niet aan, dan zet de app hem om de zichtbare modellen en schakelt naar 3D en de functie 3D-box. Aanpassen gaat zoals in Revit: sleep de oranje <b>pijl op een vlak</b> om die kant te verschuiven, het <b>ronde knopje</b> in het midden om de box over de vloer te verplaatsen en het knopje erboven om hem in hoogte te verplaatsen. In Boven, Voor en Zij sleep je de randen en hoeken. Met <b>Zet 3D-box over dit element</b> (tabblad Element) zet je de box rond je selectie, net als 'Selectiebox' in Revit. Nogmaals op Doorsnedebox (of op 3D-box) tikken zet de box uit en toont weer alles; tik je hem later weer aan, dan komt de box op dezelfde plek en in dezelfde maat terug. In het tabblad Box kies je los of het beeld geknipt wordt en of de export alleen de inhoud van de box bevat. Met <b>Nulpuntobjecten altijd meenemen</b> (standaard aan) gaan objecten zoals 'Project nulpunt' ook mee als ze buiten de box liggen. Met <b>Stramien bijknippen tot de box</b> (standaard aan) gaan alleen de stramienassen mee die door de box lopen, ingekort tot de box plus 1 m rondom. Bij Exporteer per box schuift dan alleen het stramien van dat deel mee met de verschuiving van de box. Een uitsnede (box of filter) ruimt ook <b>losse regels</b> op: regels in de IFC waar niets naar verwijst en die dus bij geen enkel element horen, zoals sommige hoeveelheden uit Revit. Is er iets opgeruimd, dan zit er een rapport bij in de zip, in dezelfde vorm als bij Verkleinen: het aantal per soort en de verwijderde regels. Met de knop <b>Rapport uitsnede</b> bij Export bekijk je het meteen.</p>
       <figure class="hfig">
         <svg class="hsvg" viewBox="0 0 560 200" role="img" aria-label="De 3D-box en zijn knoppen">
           <path class="ln ds" d="M220 120L150 160M220 120L400 120M220 120L220 40"/>
@@ -3109,7 +3109,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
         else if (d.fn === 'ilsExport') { const keep = new Set(d.cols.map(c => c[0])), X = IFC.load(IFC.filter(M, M.prodIds.filter(p => !keep.has(p))).bytes, M.name); res = new Blob(IFC.colourExport(X, d.cols, d.rules)); }
         else if (d.fn === 'propCat') res = IFC.propCatalog(M);
         else if (d.fn === 'propVals') { const r = IFC.propValues(M, d.pids, d.keys); post({ type: 'reply', rid: d.rid, res: r }, [r.n.buffer]); return; }
-        else if (d.fn === 'prep') { const X = d.drop ? IFC.load(IFC.filter(M, d.drop, { gridClip: d.grid }).bytes, M.name) : M; IFC.setCoding(X, d.coding ? d.coding.filter(x => X.starts[x.pid]) : null); X.elMove = new Map((d.moves || []).map(([id, x, y, z]) => [id, [x / X.f, y / X.f, z / X.f]])); EM.set(d.key, X); res = { maxId: X.maxId + 4 * X.elMove.size, roots: X.roots.length, projectId: X.projectId }; }
+        else if (d.fn === 'prep') { const FL = d.drop && IFC.filter(M, d.drop, { gridClip: d.grid, report: true }), X = FL ? IFC.load(FL.bytes, M.name) : M; IFC.setCoding(X, d.coding ? d.coding.filter(x => X.starts[x.pid]) : null); X.elMove = new Map((d.moves || []).map(([id, x, y, z]) => [id, [x / X.f, y / X.f, z / X.f]])); EM.set(d.key, X); res = { maxId: X.maxId + 4 * X.elMove.size, roots: X.roots.length, projectId: X.projectId, loose: FL && FL.loose && FL.loose.n ? FL.loose : null }; }
         else if (d.fn === 'other') { const r = IFC.mergeOther(EM.get(d.key), d.T, d.salt, d.name, d.offset, d.baseProj); res = { blob: new Blob(r.parts), ctx: r.ctx }; }
         else if (d.fn === 'base') { const B = IFC.mergeBase(EM.get(d.key), d.T, d.ctx, d.hasOthers, d.app); res = { head: new Blob(B.head), marker: B.marker ? new Blob([B.marker]) : null, tail: new Blob(B.tail) }; }
         else if (d.fn === 'elmesh') {   // randen van één element (voor snappen in 3D)
@@ -6004,17 +6004,43 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
     }
     return out;
   }
-  const movesNote = ex => { if (!ex.length) return ''; const n = ex.reduce((a, x) => a + x.n, 0), f = ex.map(x => x.name + '.ifc').join(' en '); return n === 1 ? ` Het verplaatste element staat in de export op zijn oorspronkelijke plek; de nieuwe plek zit, rood, in ${f}.` : ` De ${n} verplaatste elementen staan in de export op hun oorspronkelijke plek; hun nieuwe plek zit, rood, in ${f}.`; };
+  /* Rapport van de losse regels die bij een uitsnede zijn opgeruimd: zelfde opmaak als bij Verkleinen (plugins/toets/rapport.js).
+     Het gaat als HTML mee in de zip en is met de knop Rapport uitsnede te bekijken. list = [{ name, conv, loose }] per model. */
+  const looseSum = list => list.reduce((a, x) => a + x.loose.n, 0);
+  let LOOSE_HTML = '', looseDlg = null;
+  function looseReport(naam, list, bestanden) {
+    const RP = window.IfcRapport; if (!RP) return null;   // bouwprofiel zonder de plugin toets
+    LOOSE_HTML = RP.uitsnede({ naam, modellen: list, bestanden }); $('looseBtn').hidden = false;
+    return new Blob([RP.pagina('Rapport uitsnede ' + naam, 'IFC Positioneren ' + appVer() + ' · ' + new Date().toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' }), LOOSE_HTML)], { type: 'text/html' });
+  }
+  const looseReset = () => { LOOSE_HTML = ''; LOOSE_N = 0; $('looseBtn').hidden = true; };
+  $('looseBtn').addEventListener('click', () => {
+    if (!looseDlg) {
+      looseDlg = document.createElement('div'); looseDlg.className = 'dlg'; looseDlg.id = 'looseDlg'; looseDlg.hidden = true;
+      looseDlg.innerHTML = '<div class="helpbox" style="max-width:1040px" role="dialog" aria-modal="true" aria-label="Rapport uitsnede"><div class="helphead"><h2>Rapport uitsnede</h2><button type="button" title="Sluit het rapport">Sluiten</button></div><div class="helpbody" tabindex="0" style="padding-top:16px"><div></div></div></div>';
+      document.body.appendChild(looseDlg);
+      const close = () => { looseDlg.hidden = true; $('looseBtn').focus(); };
+      looseDlg.querySelector('button').addEventListener('click', close);
+      looseDlg.addEventListener('click', e => { if (e.target === looseDlg) close(); });
+      looseDlg.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    }
+    const h = looseDlg.querySelector('.helpbody > div'), sr = h.shadowRoot || h.attachShadow({ mode: 'open' });
+    sr.innerHTML = `<style>${window.IfcRapport.css}</style><div class="rapport">${LOOSE_HTML}</div>`;
+    looseDlg.hidden = false; looseDlg.querySelector('.helpbody').scrollTop = 0; looseDlg.querySelector('button').focus();
+  });
+  const extOf = x => x.ext || '.ifc';
+  const looseNote = n => n ? ` ${n.toLocaleString('nl-NL')} losse ${n === 1 ? 'regel' : 'regels'} zonder verwijzing opgeruimd${LOOSE_HTML ? '; het rapport zit in de zip (knop Rapport uitsnede om het te bekijken)' : ''}.` : '';
+  const movesNote = ex0 => { const ex = ex0.filter(x => !x.ext); if (!ex.length) return ''; const n = ex.reduce((a, x) => a + x.n, 0), f = ex.map(x => x.name + '.ifc').join(' en '); return n === 1 ? ` Het verplaatste element staat in de export op zijn oorspronkelijke plek; de nieuwe plek zit, rood, in ${f}.` : ` De ${n} verplaatste elementen staan in de export op hun oorspronkelijke plek; hun nieuwe plek zit, rood, in ${f}.`; };
   async function save(name, data, extra) {
     const dl = await dlP, src = data instanceof Blob ? data : new Blob(data);
     if (extra && extra.length) {   // meerdere bestanden: samen in één zip
-      const files = [{ name: name + '.ifc', data: src }, ...extra.map(x => ({ name: x.name + '.ifc', data: x.data }))];
+      const files = [{ name: name + '.ifc', data: src }, ...extra.map(x => ({ name: x.name + extOf(x), data: x.data }))];
       try {
         setMsg(`Bezig met inpakken van ${files.length} bestanden…`); await paint();
         const zb = await zipMany(files);
         if (!dl) { const a = document.createElement('a'); a.href = URL.createObjectURL(zb); a.download = name + '.zip'; document.body.appendChild(a); a.click(); a.remove(); }
         else await dl.save({ filename: name + '.zip', data: zb });
-        setMsg(`Opgeslagen: ${name}.zip (${fmtSize(zb.size)}), met ${files.map(f => f.name).join(' en ')}.${movesNote(extra)}`, 'good');
+        setMsg(`Opgeslagen: ${name}.zip (${fmtSize(zb.size)}), met ${files.map(f => f.name).join(' en ')}.${movesNote(extra)}${looseNote(extra.reduce((a, x) => a + (x.loose || 0), 0))}`, 'good');
       } catch (e) { setMsg(e && e.code === 'declined' ? 'Opslaan geannuleerd. Er is niets opgeslagen.' : 'Opslaan lukte niet' + (e && e.message ? ': ' + e.message : '.'), 'bad'); }
       return;
     }
@@ -6071,6 +6097,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
   }
   /* Eén groep modellen (zelfde IFC-versie) samenvoegen tot één bestand. Geeft het aantal objecten in de uitsnede terug, of -1 als er niets te exporteren viel. */
   const appVer = () => (/v[\d.]+/.exec($('helpTitle').textContent) || [''])[0];   // niet uit de kop: daar staat in de testversie ook TEST
+  let LOOSE_N = 0;   // losse regels die bij de laatste exportGroup zijn opgeschoond (voor de melding)
   async function exportGroup(base, others, name, cutting, mOf, sink) {
     const MM = md => (mOf && mOf(md)) || md.m;   // bij omzetten naar IFC2x3: het omgezette model, met de plek en verplaatsingen van het origineel
     let hit = 0;
@@ -6092,7 +6119,10 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
       const B = await rpc(MM(base), 'base', { key: items[0].key, T: items[0].T, ctx: outs.flatMap(o => o.ctx), hasOthers: outs.length > 0, app: 'IFC Positioneren ' + appVer() });
       const blob = new Blob([B.head, ...(B.marker ? [B.marker] : []), ...outs.map(o => o.blob), B.tail]);
       const ex = await movesFiles(items.map(it => ({ md: it.md, drop: it.drop })), name);
-      if (sink) { sink(name, blob); for (const x of ex) sink(x.name, x.data); } else await save(name, blob, ex);
+      const loose = items.map((it, j) => ({ id: it.md.id, name: it.md.name, conv: MM(it.md) !== it.md.m, loose: info[j].loose })).filter(x => x.loose);
+      LOOSE_N = looseSum(loose);
+      if (sink) { sink(name, blob); for (const x of ex) sink(x.name, x.data); for (const x of loose) sink.loose.set(x.id + (x.conv ? 'c' : ''), x); }
+      else { const rap = loose.length && looseReport(name, loose, [name + '.ifc']); if (rap) ex.push({ name: name + '_rapport', ext: '.html', data: rap, loose: LOOSE_N }); await save(name, blob, ex); }
     } finally { for (const it of items) rpc(MM(it.md), 'unprep', { key: it.key }).catch(() => {}); }
     return hit;
   }
@@ -6212,7 +6242,9 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
       if (pick === 'conv') conv = true;
     }
     const b = $('exportBoxes'); b.disabled = true;
+    looseReset();
     const files = [], used = new Set(), sink = (nm, blob) => { let n = nm, k = 2; while (used.has(n)) n = nm + '_' + k++; used.add(n); files.push({ name: n + '.ifc', data: blob }); };
+    sink.loose = new Map();   // per model één keer: de losse regels zijn voor elke box gelijk
     const empty = []; let C = null;
     try {
       if (conv) C = await toIfc2x3(inc.filter(md => md.m.schema !== 'IFC2X3'));
@@ -6236,10 +6268,12 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
       }
       EXPBOX = null;
       if (!files.length) { setMsg('Geen enkele box raakt een element van de aangevinkte modellen.', 'bad'); return; }
-      setMsg(`Zip maken met ${files.length} IFC's…`); await paint();
+      const nIfc = files.length, ifcs = files.map(f => f.name), lo = [...sink.loose.values()];
+      const rap = lo.length && looseReport('per box', lo, ifcs); if (rap) files.push({ name: 'rapport_uitsnede.html', data: rap });
+      setMsg(`Zip maken met ${nIfc} IFC's…`); await paint();
       const base = exportBase(), fn = stem(base ? base.name : 'modellen') + '_per_box.zip', zb = await zipMany(files);
       await saveZip(fn, zb);
-      setMsg(`Opgeslagen: ${fn} (${fmtSize(zb.size)}) met ${files.length} IFC's: ${files.map(f => f.name).join(', ')}.${empty.length ? ` In ${empty.join(', ')} viel niets.` : ''}`, 'good');
+      setMsg(`Opgeslagen: ${fn} (${fmtSize(zb.size)}) met ${nIfc} IFC's: ${ifcs.join(', ')}.${empty.length ? ` In ${empty.join(', ')} viel niets.` : ''}${looseNote(looseSum(lo))}`, 'good');
     } catch (e) { setMsg(e && e.code === 'declined' ? 'Opslaan geannuleerd.' : 'Exporteren per box lukte niet: ' + (e && e.message || e), 'bad'); }
     finally { EXPBOX = null; b.disabled = false; if (C) for (const tm of C.out.values()) try { tm.worker.terminate(); } catch (e) {} }
   });
@@ -6261,7 +6295,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
       if (pick === 'conv') {
         if (cutting && included().some(o => !o.m.geomDone)) { setMsg('De vormen worden nog ingelezen. Wacht tot de melding onder de tekening weg is en exporteer dan opnieuw.', 'bad'); return; }
         const all = included(), base0 = exportBase(), todo = all.filter(md => md.m.schema !== 'IFC2X3');
-        let C = null;
+        let C = null; looseReset();
         try {
           C = await toIfc2x3(todo);
           const name = stem(base0.name) + '_samengevoegd_IFC2X3' + (zeroSet() ? '_nieuw_nulpunt' : '') + (cutting ? (boxExp() ? '_uitsnede' : '_gefilterd') : '');
@@ -6269,13 +6303,14 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
           const hit = await exportGroup(base0, all.filter(m => m !== base0), name, cutting, md => C.out.get(md));
           if (hit < 0) { setMsg('De box of het filter laat niets over om te exporteren.', 'bad'); return; }
           const warn = C.reps.reduce((t, r) => t + r.rep.messages.filter(m => m.level === 'warn').length, 0), maps = C.reps.reduce((t, r) => t + r.rep.mappings.reduce((a, x) => a + x.count, 0), 0);
-          setMsg(`Klaar: ${name} als IFC2x3. Omgezet: ${C.reps.map(r => `${r.md.name} (${r.rep.sourceSchema})`).join(', ')}${maps ? `; ${maps.toLocaleString('nl-NL')} objecten kregen een andere, passende IFC2x3-entiteit` : ''}${warn ? `, ${warn} aandachtspunten bij het omzetten (het volledige rapport krijg je in het tabblad Omzetten)` : ''}. Het klantmodel en de IFC2x3-modellen zijn niet veranderd.`, 'good');
+          setMsg(`Klaar: ${name} als IFC2x3. Omgezet: ${C.reps.map(r => `${r.md.name} (${r.rep.sourceSchema})`).join(', ')}${maps ? `; ${maps.toLocaleString('nl-NL')} objecten kregen een andere, passende IFC2x3-entiteit` : ''}${warn ? `, ${warn} aandachtspunten bij het omzetten (het volledige rapport krijg je in het tabblad Omzetten)` : ''}. Het klantmodel en de IFC2x3-modellen zijn niet veranderd.${looseNote(LOOSE_N)}`, 'good');
         } catch (e) { setMsg('Omzetten of samenvoegen lukte niet: ' + (e && e.message || e), 'bad'); }
         finally { if (C) for (const tm of C.out.values()) try { tm.worker.terminate(); } catch (e) {} }
         return;
       }
     }
     if (cutting && included().some(o => !o.m.geomDone)) { setMsg('De vormen worden nog ingelezen. Wacht tot de melding onder de tekening weg is en exporteer dan opnieuw.', 'bad'); return; }
+    looseReset();
     const split = groups.length > 1, done = [], empty = [];
     try {
       for (const g of groups) {
@@ -6283,12 +6318,12 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
         let name = stem(g.base.name) + (g.others.length ? '_samengevoegd' : '') + (zeroSet() ? '_nieuw_nulpunt' : '') + (cutting ? (boxExp() ? '_uitsnede' : '_gefilterd') : '') + (split ? '_' + g.schema : '');
         setMsg(`Bezig met exporteren${split ? ` van de ${g.schema}-modellen` : ''} (${n} ${n === 1 ? 'model' : 'modellen'})…`); await paint();
         const hit = await exportGroup(g.base, g.others, name, cutting);
-        if (hit < 0) empty.push(g.schema); else done.push({ g, name, hit });
+        if (hit < 0) empty.push(g.schema); else done.push({ g, name, hit, loose: LOOSE_N });
       }
     } catch (e) { setMsg('Samenvoegen lukte niet: ' + e.message, 'bad'); return; }
     if (!done.length) { setMsg(boxExp() ? 'De box raakt geen enkel zichtbaar object. Verplaats of vergroot de box, of pas het filter aan.' : 'Het filter verbergt alle elementen. Zet minstens één type of code aan.', 'bad'); return; }
     if (split) setMsg(`Klaar: ${done.length} ${done.length === 1 ? 'bestand' : 'bestanden'} gemaakt, ${done.map(d => `${d.name} (${d.g.schema}, ${1 + d.g.others.length} ${d.g.others.length ? 'modellen' : 'model'})`).join(' en ')}.${empty.length ? ` Voor ${empty.join(', ')} viel niets binnen de box of het filter.` : ''} Ze liggen op dezelfde coördinaten.`, 'good');
-    else if (cutting) setMsg(`${boxExp() ? 'Uitsnede' : 'Gefilterd'} geëxporteerd: ${done[0].hit.toLocaleString('nl-NL')} objecten.`, 'good');
+    else if (cutting) setMsg(`${boxExp() ? 'Uitsnede' : 'Gefilterd'} geëxporteerd: ${done[0].hit.toLocaleString('nl-NL')} objecten.${looseNote(done[0].loose)}`, 'good');
   });
 
   /* --- start met twee voorbeeldmodellen --- */

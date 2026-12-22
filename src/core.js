@@ -1453,7 +1453,35 @@ const IFC = (() => {
       out.set(t, o); o += t.length; out[o++] = 10;
     }
     out.set(end, o);
-    return { bytes: out, kept, total: m.count };
+    return { bytes: out, kept, total: m.count, loose: opts && opts.report ? looseRows(m, mark, R, rewrite.keys(), [inverse.map(x => x[0]), layers, rels]) : null };
+  }
+  /* Losse regels die bij een uitsnede vervallen: regels waar in het bronbestand niets naar verwijst en die dus nooit aan een
+     element vastzaten (bijv. hoeveelheden die Revit buiten elke hoeveelhedenset wegschrijft). Weggelaten objecten, relaties en
+     aanhangsels tellen niet mee. Een regel die nog wordt gebruikt is per definitie gemarkeerd; alleen wat vervalt wordt bekeken.
+     n = losse regels, sub = regels die alleen daaronder hingen, items = details (hooguit LOOSE_MAX). */
+  const LOOSE_MAX = 5000;
+  function looseRows(m, mark, R, rewritten, skipLists) {
+    const N = m.maxId + 1, cnt = new Uint32Array(N), skip = new Uint8Array(N), out = { n: 0, sub: 0, items: [], groups: [] };
+    for (const l of skipLists) for (const id of l) skip[id] = 1;
+    for (const id of R) if (id < N) skip[id] = 1;
+    const count = id => { for (const r of frefs(m, id)) if (r < N) cnt[r]++; };
+    for (let id = 1; id < N; id++) if (m.starts[id] && mark[id] !== 1) count(id);
+    for (const id of rewritten) if (id < N) count(id);
+    const G = new Map();
+    for (let top = 1; top < N; top++) {
+      if (!m.starts[top] || mark[top] === 1 || cnt[top] || skip[top]) continue;
+      skip[top] = 1; let sub = 0; const st = [top];
+      while (st.length) for (const r of frefs(m, st.pop())) if (r < N && m.starts[r] && mark[r] !== 1 && cnt[r] && !--cnt[r] && !skip[r]) { skip[r] = 1; sub++; st.push(r); }
+      const e = entity(m, top); if (!e) continue;
+      const a = e.args, rooted = /^'[0-9A-Za-z_$]{22}'$/.test(a[0] || ''), nm = rooted ? a[2] : a.find(x => x[0] === "'"), name = unq(nm || '');
+      const raw = /^IFCQUANTITY/.test(e.type) ? a[3] : e.type === 'IFCPROPERTYSINGLEVALUE' ? (/^\w+\((.*)\)$/.exec(a[2]) || [0, a[2]])[1] : '';
+      const v = raw && raw !== '$' ? (raw[0] === "'" ? unq(raw) : isFinite(+raw) ? +raw : raw) : '';
+      out.n++; out.sub += sub;
+      const k = e.type + '\u0001' + name, g = G.get(k); if (g) g.n++; else G.set(k, { type: e.type, name, n: 1 });
+      if (out.items.length < LOOSE_MAX) out.items.push({ id: top, type: e.type, name, value: v, sub });
+    }
+    out.groups = [...G.values()].sort((x, y) => y.n - x.n || (x.type + x.name < y.type + y.name ? -1 : 1));
+    return out;
   }
 
   /* Tekst uit een IFC-string: aanhalingstekens weg en \X2\…\X0\, \X\hh en \S\ omzetten. */
