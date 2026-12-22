@@ -1,7 +1,7 @@
 {
   "id": "ifc2x3",
   "naam": "IFC4 naar IFC2x3",
-  "versie": "1.3.0",
+  "versie": "1.4.0",
   "beschrijving": "Zet IFC4 en IFC4.3 om naar IFC2x3 TC1: exportstap schema.unify bij samenvoegen en het tabblad Omzetten.",
   "main": "plugin.js",
   "assets": {

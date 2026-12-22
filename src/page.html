@@ -477,14 +477,14 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 5.06, 22 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.06</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 5.07, 22 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.07</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
       <button type="button" role="tab" data-rib="cut" aria-selected="false" title="Knippen en weergave: 3D-box, doorsnedebox, gevuld, kleuren en doorsnede">Knippen</button>
     </nav>
     <span class="hsp"></span>
-    <label class="btn primary small" id="fileBtn" title="Kies een of meer IFC-bestanden om te laden. Het eerste wordt het klantmodel, de rest zijn losse modellen om te positioneren"><input class="vh" type="file" id="file" multiple><span id="fileLbl">IFC's laden</span></label>
+    <label class="btn primary small" id="fileBtn" title="Kies een of meer IFC-bestanden (.ifc, .ifczip of .zip) om te laden. Het eerste wordt het klantmodel, de rest zijn losse modellen om te positioneren"><input class="vh" type="file" id="file" multiple><span id="fileLbl">IFC's laden</span></label>
     <details class="pmenu" id="pmenu"><summary class="btn small" title="Nieuw project, project opslaan of openen">Project <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu" role="menu">
         <button type="button" role="menuitem" id="newProj" title="Begin opnieuw: alle geladen modellen worden gewist (je krijgt eerst een vraag ter bevestiging)">Nieuw project</button>
@@ -764,7 +764,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.06 · 22-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.07 · 22-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -847,6 +847,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <figcaption>Voorbeeld van het venster na <b>Project › Project openen</b> (namen en paden zijn verzonnen).</figcaption>
       </figure>
       <p><b>Uitleg bij de knoppen</b>: ga met de muis op een knop staan; na een korte pauze verschijnt wat hij doet.</p>
+      <p><b>IFCzip</b>: je kunt ook een .ifczip of .zip kiezen of slepen. De app pakt hem uit in de browser en laadt elke IFC die erin zit als eigen model; andere bestanden in de zip worden overgeslagen. Dat werkt ook met de zips die deze app zelf maakt, en bij <b>Project openen</b> en <b>Omzetten</b>. Een model in ifcXML kan de app niet lezen. Voor de grootte telt het uitgepakte bestand: een kleine zip kan een zwaar model zijn.</p>
       <p><b>Grootte</b>: samen mag je tot 2,5 GB aan IFC's laden. Is een bestand groter dan 500 MB, dan meldt de app dat het eigenlijk te zwaar is: het laden duurt dan lang en niet alles past gevuld. Lever dan liever een lichtere versie aan (per bouwdeel of discipline) of maak een uitsnede met de 3D-box. Is het maximum bereikt, dan staat dat op de knop <b>IFC's laden</b>; je kunt pas weer laden als je een model verwijdert.</p>
       <p><b>IFC-versie</b>: heeft een bestand een andere IFC-versie dan het klantmodel (bijvoorbeeld IFC4 naast IFC2X3), dan vraagt de app of je het toch wilt laden. Laad je meerdere bestanden tegelijk, dan laadt <b>Alle laden</b> dit en alle volgende bestanden met een andere versie zonder het steeds opnieuw te vragen. Je kunt het gewoon positioneren en meten; bij exporteren kies je wat er gebeurt (zie Exporteren).</p>
       <p>Bestanden worden op de achtergrond ingelezen: je kunt ondertussen doorwerken en het model verschijnt stap voor stap. Onder de tekening staat hoe ver dat is.</p>
@@ -4430,10 +4431,11 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
   async function dirGet(P) { for (const k of dirKeys(P)) { try { const h = await idb('readonly', st => st.get(k)); if (h) return h; } catch (e) {} } return null; }
   async function dirPut(P, h) { for (const k of dirKeys(P)) try { await idb('readwrite', st => st.put(h, k)); } catch (e) {} }
   async function dirPerm(h, ask) { try { const o = { mode: 'read' }; if (await h.queryPermission(o) === 'granted') return true; return ask ? (await h.requestPermission(o)) === 'granted' : false; } catch (e) { return false; } }
-  async function dirIfcs(h, depth = 12, path = '') {   // alle .ifc in de map en alle submappen
+  const IFCZIP = /\.(ifc|ifczip|zip)$/i;
+  async function dirIfcs(h, depth = 12, path = '') {   // alle .ifc, .ifczip en .zip in de map en alle submappen
     const out = [];
     for await (const [name, e] of h.entries()) {
-      if (e.kind === 'file' && /\.ifc$/i.test(name)) { const f = await e.getFile(); out.push(f); }
+      if (e.kind === 'file' && IFCZIP.test(name)) { const f = await e.getFile(); out.push(f); }
       else if (e.kind === 'directory' && depth > 0 && !name.startsWith('.')) out.push(...await dirIfcs(e, depth - 1, path + name + '/'));
     }
     return out;
@@ -4527,9 +4529,9 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
         const st = !pk ? `<span class="st bad">${scanned ? `niet gevonden in ${esc(scanned)}` : 'nog niet gekozen'}</span>`
           : pk.removed ? '<span class="st">wordt uit het project gehaald</span>'
           : pk.status === 'ok' ? `<span class="st ok">gevonden${pk.file.name !== x.name ? ` als ${esc(pk.file.name)}` : ''}</span>` : `<span class="st ${pk.age < 0 ? 'bad' : 'warn'}">${esc(verText(x, pk.file, pk.age))}${pk.file.name !== x.name ? ` (als ${esc(pk.file.name)})` : ''}</span>`;
-        const act = !pk ? `<span class="pact"><label class="btn small" title="Wijs de nieuwe plek van ${esc(x.name)} aan"><input class="vh" type="file" data-pf="${k}" accept=".ifc,.IFC">Nieuwe locatie…</label><button type="button" class="small" data-prm="${k}" title="Open het project zonder dit bestand; bij de volgende keer opslaan hoort het er niet meer bij">Uit project halen</button></span>`
+        const act = !pk ? `<span class="pact"><label class="btn small" title="Wijs de nieuwe plek van ${esc(x.name)} aan"><input class="vh" type="file" data-pf="${k}" accept=".ifc,.ifczip,.zip,.IFC">Nieuwe locatie…</label><button type="button" class="small" data-prm="${k}" title="Open het project zonder dit bestand; bij de volgende keer opslaan hoort het er niet meer bij">Uit project halen</button></span>`
           : pk.removed ? `<span class="pact"><button type="button" class="small" data-pun="${k}" title="Toch weer meenemen">Terugzetten</button></span>`
-          : pk.status !== 'ok' ? `<span class="pact"><label class="btn small" title="Kies een ander bestand voor ${esc(x.name)}"><input class="vh" type="file" data-pf="${k}" accept=".ifc,.IFC">Ander bestand…</label></span>` : '';
+          : pk.status !== 'ok' ? `<span class="pact"><label class="btn small" title="Kies een ander bestand voor ${esc(x.name)}"><input class="vh" type="file" data-pf="${k}" accept=".ifc,.ifczip,.zip,.IFC">Ander bestand…</label></span>` : '';
         const pth = x.path ? `<span class="ppath"><code>${esc(x.path)}</code><button type="button" class="small" data-pcopy="${k}" title="Kopieer het volledige pad; plak het in het veld Bestandsnaam van het bestandsvenster om dit bestand direct te openen">Kopieer pad</button></span>` : '';
         return `<li><span>${esc(x.name)} <span class="st">(${fmtSize(x.size)})</span></span>${st}${pth}${act}</li>`; }).join('');
       const miss = P.files.length - picked.size, gone = [...picked.values()].filter(x => x.removed).length;
@@ -4539,7 +4541,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
         ${P.folder ? `<div class="path"><code>${esc(P.folder)}</code><button type="button" class="small" id="pj-copy" title="Kopieer het pad; plak het in het bestandsvenster om direct in de map te staan">Kopieer pad</button></div>` : ''}
         <p class="sub">Kies hieronder de IFC's van dit project (je mag de hele map selecteren; overbodige bestanden worden overgeslagen). ${P.folder ? 'Plak het gekopieerde pad bovenin het bestandsvenster om direct in de juiste map te staan.' : ''}</p>
         <ul class="plist">${rows}</ul>
-        <div class="row">${fsOK ? `<button type="button" class="small primary" id="pj-dir" title="Kies de map met de IFC's; de app zoekt de bestanden zelf op, ook in alle submappen, en onthoudt de map voor de volgende keer">Map kiezen</button>` : `<label class="btn small primary" style="display:inline-flex" title="Kies de projectmap; de app zoekt de IFC's zelf op, ook in alle submappen. De browser vraagt of je de bestanden wilt 'uploaden': er gaat niets naar internet, alles blijft op je computer."><input class="vh" type="file" id="pj-tree" webkitdirectory directory multiple>Map kiezen (met submappen)</label>`}<label class="btn small" style="display:inline-flex"><input class="vh" type="file" id="pj-files" multiple accept=".ifc,.IFC">IFC's kiezen</label></div>
+        <div class="row">${fsOK ? `<button type="button" class="small primary" id="pj-dir" title="Kies de map met de IFC's; de app zoekt de bestanden zelf op, ook in alle submappen, en onthoudt de map voor de volgende keer">Map kiezen</button>` : `<label class="btn small primary" style="display:inline-flex" title="Kies de projectmap; de app zoekt de IFC's zelf op, ook in alle submappen. De browser vraagt of je de bestanden wilt 'uploaden': er gaat niets naar internet, alles blijft op je computer."><input class="vh" type="file" id="pj-tree" webkitdirectory directory multiple>Map kiezen (met submappen)</label>`}<label class="btn small" style="display:inline-flex"><input class="vh" type="file" id="pj-files" multiple accept=".ifc,.ifczip,.zip,.IFC">IFC's kiezen</label></div>
         <p class="sub" id="pj-status">${miss ? `<b class="bad">${miss} van ${P.files.length} ${P.files.length === 1 ? 'bestand' : 'bestanden'} ${scanned ? `niet gevonden in ${esc(scanned)}` : 'nog niet gekozen'}.</b> Wijs per bestand de nieuwe locatie aan, of haal het uit het project.${live() ? ' Je kunt ook openen zonder de ontbrekende; die modellen worden dan overgeslagen.' : ''}` : gone ? `Alle bestanden gevonden of gekozen; ${gone} ${gone === 1 ? 'wordt' : 'worden'} uit het project gehaald.` : 'Alle bestanden gevonden.'}</p>`;
       const cp = $('pj-copy'); if (cp) cp.onclick = () => navigator.clipboard && navigator.clipboard.writeText(P.folder).then(() => { cp.textContent = 'Gekopieerd'; });
       const lb = $('pj-dir'); if (lb) lb.onclick = async () => { try { const h = await window.showDirectoryPicker({ id: 'ifcpos', mode: 'read' }); await fromDir(h, true); } catch (e) {} };
@@ -4547,13 +4549,15 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
       pl.onclick = e => { const r = e.target.closest('[data-prm]'), u = e.target.closest('[data-pun]'), c = e.target.closest('[data-pcopy]');
         if (c) { const t = P.files[+c.dataset.pcopy].path; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { c.textContent = 'Gekopieerd'; }, () => { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); c.textContent = 'Gekopieerd'; } catch (er) {} ta.remove(); }); return; }
         if (r) { picked.set(+r.dataset.prm, { removed: true }); render(); upd(); } else if (u) { picked.delete(+u.dataset.pun); render(); upd(); } };
-      pl.onchange = async e => { const i = e.target.closest('[data-pf]'); if (!i || !i.files[0]) return; const k = +i.dataset.pf, x = P.files[k], file = i.files[0];
+      pl.onchange = async e => { const i = e.target.closest('[data-pf]'); if (!i || !i.files[0]) return; const k = +i.dataset.pf, x = P.files[k], U = await IfcZip.ifcFiles([i.files[0]]);
+        let file = U.files.find(f => f.size === x.size && f.name === x.name) || U.files.find(f => f.size === x.size) || U.files.find(f => f.name.toLowerCase() === x.name.toLowerCase()) || (U.files.length === 1 ? U.files[0] : null);
+        if (!file) { $('pj-status').textContent = U.errs[0] || `${x.name} zit niet in dit zipbestand.`; return; }
         const ok = file.size === x.size && await fileFP(file) === x.fp; picked.set(k, ok ? { file, status: 'ok' } : { file, status: 'changed', age: verAge(x, file) }); render(); upd(); };
       $('pj-files').onchange = async ev => {
-        const fs = [...ev.target.files]; ev.target.value = ''; await match(fs);
+        const fs = [...ev.target.files]; ev.target.value = ''; const errs = await match(fs); if (errs.length) $('pj-status').textContent = errs.join(' ');
       };
       const tr = $('pj-tree'); if (tr) tr.onchange = async ev => {
-        const all = [...ev.target.files], fs = all.filter(f => /\.ifc$/i.test(f.name)); ev.target.value = '';
+        const all = [...ev.target.files], fs = all.filter(f => IFCZIP.test(f.name)); ev.target.value = '';
         const top = all[0] && all[0].webkitRelativePath ? all[0].webkitRelativePath.split('/')[0] : 'de map';
         scanned = top; await match(fs);
         if (!fs.length) $('pj-status').textContent = `Geen IFC-bestanden gevonden in ${top} of de submappen.`;
@@ -4569,6 +4573,8 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
     }
     async function match(fs) {
         $('pj-status').textContent = 'Bestanden worden herkend…';
+        // uit een zip alleen uitpakken wat bij dit project kan horen
+        const U = await IfcZip.ifcFiles(fs, { want: (n, size) => P.files.some(x => x.size === size || x.name.toLowerCase() === n.toLowerCase()) }); fs = U.files;
         for (const file of fs) {
           // eerst op vingerafdruk, anders op naam (en grootte)
           const cand = P.files.map((x, k) => [x, k]).filter(([x, k]) => !picked.has(k) || picked.get(k).status !== 'ok');
@@ -4578,7 +4584,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
           hit = cand.find(([x]) => x.name.toLowerCase() === file.name.toLowerCase());
           if (hit && !picked.has(hit[1])) picked.set(hit[1], { file, status: 'changed', age: verAge(hit[0], file) });
         }
-        render(); upd();
+        render(); upd(); return U.errs;
     }
     curDir = null;
     const go = pdlg('Project openen', '', [{ label: 'Project openen', primary: true, value: 'ok', id: 'pj-open' }, { label: 'Annuleren', value: null }]);
@@ -5936,12 +5942,13 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
     const used = usedBytes(), full = used >= MAXTOTAL, btn = $('fileBtn');
     $('file').disabled = full; btn.classList.toggle('off', full);
     $('fileLbl').textContent = full ? `Maximum bereikt (${fmtBig(used)} van ${fmtBig(MAXTOTAL)})` : "IFC's laden";
-    btn.title = (full ? 'Het maximum is bereikt: verwijder eerst een model om iets nieuws te laden.' : "Kies een of meer IFC-bestanden om te laden. Het eerste wordt het klantmodel, de rest zijn losse modellen om te positioneren.") + ` Geladen: ${fmtBig(used)} van maximaal ${fmtBig(MAXTOTAL)}.`; delete btn.dataset.tip;
+    btn.title = (full ? 'Het maximum is bereikt: verwijder eerst een model om iets nieuws te laden.' : "Kies een of meer IFC-bestanden (.ifc, .ifczip of .zip) om te laden. Het eerste wordt het klantmodel, de rest zijn losse modellen om te positioneren.") + ` Geladen: ${fmtBig(used)} van maximaal ${fmtBig(MAXTOTAL)}.`; delete btn.dataset.tip;
   }
   async function addFiles(files, opts) {
     const errs = [], notes = [], skipped = []; let ok = 0;
     // wat nog geladen gaat worden telt al mee voor 'zwaar', zodat het gevuld opbouwen niet al begint voordat alles binnen is
-    const FL = [...files]; let allOk = false;   // 'Alle laden': niet meer vragen bij een andere IFC-versie
+    const U = await IfcZip.ifcFiles(files, { max: MAXTOTAL - usedBytes(), busy: async n => { setMsg(`Bezig met uitpakken van ${n}…`); await paint(); } });   // .ifczip en .zip
+    const FL = U.files; errs.push(...U.errs); let allOk = false;   // 'Alle laden': niet meer vragen bij een andere IFC-versie
     for (const [fi, f] of FL.entries()) {
       S.pendingBytes = FL.slice(fi).reduce((t, x) => t + (x.size || 0), 0);
       const used = usedBytes();

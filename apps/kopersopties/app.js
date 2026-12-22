@@ -412,13 +412,15 @@ function renderLibs() {
     <details><summary>Koppeling bekijken of wijzigen</summary>${l.items.map((q, j) => `<label>${esc(q.name)}<select data-libi="${i}" data-libj="${j}"><option value="">niet gekoppeld</option>${opts.map(([k, t]) => `<option value="${k}" ${k === q.sym ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`).join('')}</details>
     <div class="mc"><button class="lnk" data-libdel="${i}">verwijderen</button></div></div>`).join('')
   + `<p class="muted">Volgorde in de IFC-export: het element uit het geladen model, dan een bibliotheek die je hier laadt, dan de ingebouwde merkloze bibliotheek (alle symbolen).</p>`
-  + '<label class="btn small" title="IFC met losse objecten. Koppelt automatisch op het symbool in Tag, ObjectType, eigenschap Symbool of de bestandsnaam (bijv. cee.ifc)"><input class="vh" id="lib-in" type="file" accept=".ifc" multiple>Bibliotheek laden (IFC)</label>';
+  + '<label class="btn small" title="IFC met losse objecten. Koppelt automatisch op het symbool in Tag, ObjectType, eigenschap Symbool of de bestandsnaam (bijv. cee.ifc)"><input class="vh" id="lib-in" type="file" accept=".ifc,.ifczip,.zip" multiple>Bibliotheek laden (IFC)</label>';
 }
 document.addEventListener('change', (e) => { const t = e.target; if (!t || !t.matches) return;
-  if (t.id === 'lib-in') { const f = [...t.files]; t.value = ''; if (f.length) loadLib(f); return; }
+  if (t.id === 'lib-in') { const f = [...t.files]; t.value = ''; if (f.length) ifcUit(f).then((u) => { if (u.length) loadLib(u); }); return; }
   if (t.matches('select[data-libi]')) { const l = LIBS[+t.dataset.libi]; if (t.value) for (const q of l.items) if (q.sym === t.value) q.sym = ''; l.items[+t.dataset.libj].sym = t.value; DIRTY = true; const open = t.closest('.mdl'); const ix = +t.dataset.libi; renderLibs(); if (open) { const d = $('#libs').querySelectorAll('details')[ix]; if (d) d.open = true; } } });
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-libdel]'); if (b) { LIBS.splice(+b.dataset.libdel, 1); DIRTY = true; renderLibs(); } });
 
+// .ifczip en .zip: de IFC's eruit halen (src/zip.js); andere bestanden blijven zoals ze zijn
+async function ifcUit(files) { const u = await IfcZip.ifcFiles(files, { busy: (n) => toast(`${n} uitpakken…`) }); if (u.errs.length) toast(u.errs.join(' ')); return u.files; }
 function loadIFC(file) {
   if (/bibliotheek/i.test(file.name)) { loadLib([file]); return; }
   const id = ++mid; const m = { id, name: file.name, size: file.size, show: true, items: false, status: 'Laden', pct: 0, data: null };
@@ -2429,7 +2431,7 @@ document.addEventListener('keydown', (e) => {
   if ((e.key === 'Delete' || e.key === 'Backspace') && UI.sel && UI.sel.o) delOpt(UI.sel.o);
 });
 $('#zin').onclick = () => { if (V3.on) { V3.dist *= 0.7; v3Draw(); } else zoom(0.7); }; $('#zout').onclick = () => { if (V3.on) { V3.dist *= 1.4; v3Draw(); } else zoom(1.4); }; $('#zfit').onclick = () => { if (V3.on) v3Build(true); else { fitView(); setVB(); } };
-$('#ifc-in').addEventListener('change', (e) => { UI.bnr = ''; UI.storey = null; UI.sel = null; UI.vb = null; for (const f of e.target.files) loadIFC(f); e.target.value = ''; });
+$('#ifc-in').addEventListener('change', (e) => { UI.bnr = ''; UI.storey = null; UI.sel = null; UI.vb = null; const fs = [...e.target.files]; e.target.value = ''; ifcUit(fs).then((u) => u.forEach(loadIFC)); });
 $('#dxf-in').addEventListener('change', async (e) => {
   for (const f of e.target.files) {
     if (/\.dwg$/i.test(f.name)) { toast('DWG kan de browser niet lezen. Sla de tekening op als DXF (bijv. met Open CAD Studio) en laad die.'); continue; }
@@ -3652,7 +3654,7 @@ function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = 
 const drop = $('#main');
 drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('drag'); });
 drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
-drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('drag'); for (const f of e.dataTransfer.files) { if (/\.ifc$/i.test(f.name)) loadIFC(f); else if (/\.(dxf|dwg|pdf)$/i.test(f.name)) { const dt = new DataTransfer(); dt.items.add(f); const inp = $('#dxf-in'); inp.files = dt.files; inp.dispatchEvent(new Event('change')); } } });
+drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('drag'); for (const f of e.dataTransfer.files) { if (/\.(ifc|ifczip|zip)$/i.test(f.name)) ifcUit([f]).then((u) => u.forEach(loadIFC)); else if (/\.(dxf|dwg|pdf)$/i.test(f.name)) { const dt = new DataTransfer(); dt.items.add(f); const inp = $('#dxf-in'); inp.files = dt.files; inp.dispatchEvent(new Event('change')); } } });
 new ResizeObserver(() => { if (UI.vb) { fitView(); setVB(); } }).observe(svg);
 
 renderModels(); renderLibs(); renderSettings(); renderSide(); renderUL(); renderPlan(); renderCache(); setTab('opties');

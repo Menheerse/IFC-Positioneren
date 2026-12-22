@@ -59,7 +59,7 @@ self.onmessage = ev => { const d = ev.data;
 <div class="head"><h2>Omzetten naar IFC2x3</h2></div>
 <p class="sub">Zet IFC4- en IFC4.3-bestanden om naar IFC2x3 TC1. Alles gebeurt in deze browser; er gaat niets naar een server.</p>
 <div class="row">
-  <label class="btn primary small" title="Kies een of meer IFC4- of IFC4.3-bestanden; je krijgt ze terug als IFC2x3"><input class="vh" type="file" data-cv="files" accept=".ifc,.IFC" multiple>IFC's kiezen…</label>
+  <label class="btn primary small" title="Kies een of meer IFC4- of IFC4.3-bestanden (.ifc, .ifczip of .zip); je krijgt ze terug als IFC2x3"><input class="vh" type="file" data-cv="files" accept=".ifc,.ifczip,.zip,.IFC" multiple>IFC's kiezen…</label>
   <button type="button" class="small" data-cv="loaded" title="Zet de geladen IFC4- en IFC4.3-modellen om zoals het bestand is (zonder verplaatsing)">Geladen IFC4-modellen</button>
 </div>
 <p class="sub" data-cv="info" aria-live="polite"></p>
@@ -100,7 +100,9 @@ self.onmessage = ev => { const d = ev.data;
     }
     q('files').addEventListener('change', async ev => {
       const fs = [...ev.target.files]; ev.target.value = ''; if (!fs.length) return;
-      const items = []; for (const f of fs) items.push({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) });
+      const U = await window.IfcZip.ifcFiles(fs, { busy: async n => { say(`${n} uitpakken…`); if (api.paint) await api.paint(); } });
+      for (const t of U.errs) { const p = t.indexOf(': '); show(p > 0 ? t.slice(0, p) : t, null, p > 0 ? t.slice(p + 2) : '', true); }
+      const items = []; for (const f of U.files) items.push({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) });
       await run(items);
     });
     const lb = q('loaded');
