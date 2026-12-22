@@ -477,7 +477,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 5.04, 22 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.04</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 5.05, 22 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.05</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -764,7 +764,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.04 · 22-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.05 · 22-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -1144,6 +1144,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li>Verschilt de lengte-eenheid tussen modellen van dezelfde versie, dan meldt de app welk model afwijkt en kan er niet samengevoegd worden.</li>
         <li>Met <b>Verborgen elementen ook weglaten uit de export</b> (bij Filter) gaan alleen de zichtbare elementen mee. Dat werkt los en samen met de 3D-box.</li>
         <li>In claude.ai krijg je een zip met het .ifc-bestand erin (dat scheelt veel downloadtijd): bevestig het opslaan en pak de zip uit. Elders downloadt de app het .ifc direct.</li>
+        <li>In de kop van een samengevoegd bestand staat met welke versie van IFC Positioneren het is samengevoegd. De naam van het programma waarmee het klantmodel is gemaakt blijft staan.</li>
         <li>Laad je een export later weer in deze app, dan staan de onderdelen weer los in de lijst en kun je ze opnieuw verplaatsen.</li>
       </ul>
       <figure class="hfig">
@@ -3110,7 +3111,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
         else if (d.fn === 'propVals') { const r = IFC.propValues(M, d.pids, d.keys); post({ type: 'reply', rid: d.rid, res: r }, [r.n.buffer]); return; }
         else if (d.fn === 'prep') { const X = d.drop ? IFC.load(IFC.filter(M, d.drop, { gridClip: d.grid }).bytes, M.name) : M; IFC.setCoding(X, d.coding ? d.coding.filter(x => X.starts[x.pid]) : null); X.elMove = new Map((d.moves || []).map(([id, x, y, z]) => [id, [x / X.f, y / X.f, z / X.f]])); EM.set(d.key, X); res = { maxId: X.maxId + 4 * X.elMove.size, roots: X.roots.length, projectId: X.projectId }; }
         else if (d.fn === 'other') { const r = IFC.mergeOther(EM.get(d.key), d.T, d.salt, d.name, d.offset, d.baseProj); res = { blob: new Blob(r.parts), ctx: r.ctx }; }
-        else if (d.fn === 'base') { const B = IFC.mergeBase(EM.get(d.key), d.T, d.ctx, d.hasOthers); res = { head: new Blob(B.head), marker: B.marker ? new Blob([B.marker]) : null, tail: new Blob(B.tail) }; }
+        else if (d.fn === 'base') { const B = IFC.mergeBase(EM.get(d.key), d.T, d.ctx, d.hasOthers, d.app); res = { head: new Blob(B.head), marker: B.marker ? new Blob([B.marker]) : null, tail: new Blob(B.tail) }; }
         else if (d.fn === 'elmesh') {   // randen van één element (voor snappen in 3D)
           const id = M.prodIds[d.i], had = !!(M.mesh && M.mesh.has(id));
           const job = IFC.geometry(M, { mesh: true, ids: [id] }); let guard = 0; while (!job.step(500) && guard++ < 40);
@@ -6069,6 +6070,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
     catch (e) { setMsg('Exporteren lukte niet: ' + e.message, 'bad'); }
   }
   /* Eén groep modellen (zelfde IFC-versie) samenvoegen tot één bestand. Geeft het aantal objecten in de uitsnede terug, of -1 als er niets te exporteren viel. */
+  const appVer = () => (/v[\d.]+/.exec($('helpTitle').textContent) || [''])[0];   // niet uit de kop: daar staat in de testversie ook TEST
   async function exportGroup(base, others, name, cutting, mOf, sink) {
     const MM = md => (mOf && mOf(md)) || md.m;   // bij omzetten naar IFC2x3: het omgezette model, met de plek en verplaatsingen van het origineel
     let hit = 0;
@@ -6087,7 +6089,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
       let running = after(0)(items[0]);
       const offs = items.slice(1).map((it, j) => { const o = running; running += after(j + 1)(it); return o; });
       const outs = await Promise.all(items.slice(1).map((it, j) => rpc(MM(it.md), 'other', { key: it.key, T: it.T, salt: it.md.salt, name: it.md.name, offset: offs[j], baseProj: info[0].projectId })));
-      const B = await rpc(MM(base), 'base', { key: items[0].key, T: items[0].T, ctx: outs.flatMap(o => o.ctx), hasOthers: outs.length > 0 });
+      const B = await rpc(MM(base), 'base', { key: items[0].key, T: items[0].T, ctx: outs.flatMap(o => o.ctx), hasOthers: outs.length > 0, app: 'IFC Positioneren ' + appVer() });
       const blob = new Blob([B.head, ...(B.marker ? [B.marker] : []), ...outs.map(o => o.blob), B.tail]);
       const ex = await movesFiles(items.map(it => ({ md: it.md, drop: it.drop })), name);
       if (sink) { sink(name, blob); for (const x of ex) sink(x.name, x.data); } else await save(name, blob, ex);

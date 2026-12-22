@@ -28,7 +28,7 @@ function kern() {
   const a = Math.PI / 6, c = Math.cos(a), s = Math.sin(a), draai = [c, s, 0, -s, c, 0, 0, 0, 1, 21600, 5400, 300], schuif = [1, 0, 0, 0, 1, 0, 0, 0, 1, 3000, 9000, 500];
 
   schrijf('positioneren-los.ifc', IFC.exportSingle(T, draai), { schema: 'IFC4', delen: [{ bron: 'bron-trap.ifc', T: draai }] });
-  schrijf('positioneren-samen.ifc', IFC.merge(K, null, [{ m: T, T: draai, salt: 1, name: 'trap 1' }, { m: T, T: schuif, salt: 2, name: 'trap 2' }]),
+  schrijf('positioneren-samen.ifc', IFC.merge(K, null, [{ m: T, T: draai, salt: 1, name: 'trap 1' }, { m: T, T: schuif, salt: 2, name: 'trap 2' }], 'IFC Positioneren v1.00'),
     { schema: 'IFC4', delen: [{ bron: 'bron-klant.ifc' }, { bron: 'bron-trap.ifc', T: draai }, { bron: 'bron-trap.ifc', T: schuif }] });
   const kolommen = K.prodIds.filter((p, i) => K.prodType[i] === 'IFCCOLUMN');
   schrijf('positioneren-uitsnede.ifc', IFC.filter(K, kolommen, { gridClip: { poly: [[5000, -1000], [16000, -1000], [16000, 6000], [5000, 6000]] } }).bytes, { schema: 'IFC4', bronnen: ['bron-klant.ifc'], producten: K.prodIds.length - kolommen.length });
@@ -38,7 +38,7 @@ function kern() {
   const zet = k => Buffer.from(C.createConverter(schemas).convert(latin(demo[k]), { fileName: k + '.ifc' }).ifc, 'latin1');
   const om = { klant: zet('klant'), trap: zet('trap') };
   for (const k of Object.keys(om)) schrijf(`omzetter-${k}.ifc`, om[k], { schema: 'IFC2X3', delen: [{ bron: `bron-${k}.ifc` }] });
-  schrijf('omzetter-samen.ifc', IFC.merge(laad(new Uint8Array(om.klant), 'k.ifc'), null, [{ m: laad(new Uint8Array(om.trap), 't.ifc'), T: draai, salt: 1, name: 'trap' }]),
+  schrijf('omzetter-samen.ifc', IFC.merge(laad(new Uint8Array(om.klant), 'k.ifc'), null, [{ m: laad(new Uint8Array(om.trap), 't.ifc'), T: draai, salt: 1, name: 'trap' }], 'IFC Positioneren v1.00'),
     { schema: 'IFC2X3', delen: [{ bron: 'bron-klant.ifc' }, { bron: 'bron-trap.ifc', T: draai }] });
 }
 

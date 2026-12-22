@@ -1215,6 +1215,20 @@ const IFC = (() => {
     return out;
   }
   /* Een eerder met deze app samengevoegd bestand weer opdelen in de oorspronkelijke modellen. */
+  /* Regel in de kop van een samengevoegd bestand (FILE_DESCRIPTION, in de vorm die buildingSMART voor opmerkingen gebruikt).
+     De naam van het oorspronkelijke programma in FILE_NAME blijft staan. Bij het opdelen gaat de regel er weer uit. */
+  const STAMP = /,?'Comment \[Samengevoegd met IFC Positioneren[^'\]]*\]'/;
+  // plek in de kop: een eerdere regel (die wordt vervangen) of het eind van de eerste lijst van FILE_DESCRIPTION
+  function stampRep(bytes, dataStart, app) {
+    const h = dec.decode(bytes.subarray(0, dataStart)), old = STAMP.exec(h), t = app ? `'Comment [Samengevoegd met ${app.replace(/[^\x20-\x7e]|['\[\]\\]/g, '')}]'` : '';
+    if (old) return { start: old.index, end: old.index + old[0].length, text: t && (old[0][0] === ',' ? ',' : '') + t };
+    const m = /FILE_DESCRIPTION\s*\(\s*\(((?:\s*'(?:[^']|'')*'\s*,?)*\s*)\)/.exec(h);
+    if (!t || !m) return null;
+    const at = m.index + m[0].length - 1;
+    return { start: at, end: at, text: (m[1].trim() ? ',' : '') + t };
+  }
+  const unstamp = (bytes, ds) => { const r = stampRep(bytes, ds, ''); return r ? concat([bytes.subarray(0, r.start), bytes.subarray(r.end)]) : bytes; };
+
   function split(bytes) {
     const n = bytes.length, pat = enc.encode(MARK), marks = [];
     for (let i = bytes.indexOf(47); i >= 0 && i + pat.length < n; i = bytes.indexOf(47, i + 1)) {   // native zoeken naar '/', snel ook bij GB-bestanden
@@ -1236,12 +1250,14 @@ const IFC = (() => {
       const sc = scan(baseBytes), pj = sc.projectId;
       if (pj) baseBytes = concat([baseBytes.subarray(0, sc.starts[pj]), lat(marks[0].meta.projLine), baseBytes.subarray(sc.ends[pj])]);
     }
+    baseBytes = unstamp(baseBytes, ds);
+    const kop = unstamp(bytes.subarray(0, ds), ds);
     out.push({ bytes: baseBytes, name: marks[0].meta.name || 'klantmodel.ifc' });
     for (let k = 1; k < marks.length; k++) {
       const mt = marks[k].meta, block = bytes.subarray(marks[k].end, k + 1 < marks.length ? marks[k + 1].start : de);
       const map = id => (mt.proj && id === mt.baseProj) ? mt.proj : (id > mt.offset ? id - mt.offset : id);
       out.push({ name: mt.name || ('onderdeel ' + k + '.ifc'),
-        bytes: concat([bytes.subarray(0, ds), lat('\n' + (mt.projLine || '') + '\n'), renumber(block, map), enc.encode('\nENDSEC;\nEND-ISO-10303-21;\n')]) });
+        bytes: concat([kop, lat('\n' + (mt.projLine || '') + '\n'), renumber(block, map), enc.encode('\nENDSEC;\nEND-ISO-10303-21;\n')]) });
     }
     return out;
   }
@@ -2357,8 +2373,10 @@ const IFC = (() => {
     for (const pc of pieces(m, r.reps, m.dataStart, m.dataEnd)) parts.push(renumber(pc, map, salt));
     return { parts, ctx, maxId: r.maxId };
   }
-  function mergeBase(base, baseT, extraCtx, hasOthers) {
+  function mergeBase(base, baseT, extraCtx, hasOthers, app) {
     const b = placementReps(base, baseT);
+    const st = hasOthers && app ? stampRep(base.bytes, base.dataStart, app) : null;   // app: naam en versie, voor de regel in de kop
+    if (st) b.reps.push(st);
     const mark = hasOthers ? marker({ base: true, name: base.name, projLine: text(base, base.projectId) }) : null;
     if (extraCtx.length && base.projectId) {
       const pe = entity(base, base.projectId);
@@ -2371,14 +2389,14 @@ const IFC = (() => {
     }
     return { head: pieces(base, b.reps, 0, base.dataEnd), marker: mark, tail: [enc.encode('\n'), tail(base)] };
   }
-  function merge(base, baseT, others) {
+  function merge(base, baseT, others, app) {
     let running = maxIdAfter(base, baseT);
     const ctx = [], parts = [];
     for (const { m, T, salt, name } of others) {
       const r = mergeOther(m, T, salt, name, running, base.projectId);
       running += r.maxId; ctx.push(...r.ctx); parts.push(...r.parts);
     }
-    const B = mergeBase(base, baseT, ctx, others.length > 0);
+    const B = mergeBase(base, baseT, ctx, others.length > 0, app);
     return [...B.head, ...(B.marker ? [B.marker] : []), ...parts, ...B.tail];
   }
 
