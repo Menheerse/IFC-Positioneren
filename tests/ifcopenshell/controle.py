@@ -24,9 +24,6 @@ MM = 1.0  # toegestane afwijking
 # Gevonden, maar nog niet opgelost: wel getoond, geen reden om te mislukken. Regel weghalen zodra het is opgelost.
 BEKEND = [
     ("omzetter-samen.ifc", r"IfcApplication\.UR[12]", "samenvoegen van omgezette modellen: IfcApplication staat er per model in"),
-    ("kopersopties-alle-soorten.ifc", r"3x IFCBUILDINGELEMENTPROXY heeft 8 velden", "vlak en draairichting deur: laatste veld (CompositionType) ontbreekt"),
-    ("kopersopties-alle-soorten.ifc", r"5x bijzondere tekens", "het streepje in ObjectType bij sloop, vlak en deuren"),
-    ("kopersopties-alle-soorten.ifc", r"1x IfcLocalPlacement\.PlacesObject", "oude en nieuwe draairichting delen een plaatsing"),
 ]
 
 

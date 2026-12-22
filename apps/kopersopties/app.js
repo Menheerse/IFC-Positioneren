@@ -1505,7 +1505,7 @@ function wallDims(o, cls) {
   }
   return s3;
 }
-function cross(x, y, cls) { const r = pxToMm(10); return `<g class="${cls}"><circle cx="${Math.round(x)}" cy="${Math.round(y)}" r="${Math.round(r * 0.6)}"/><path d="M${Math.round(x - r)} ${Math.round(y)}H${Math.round(x + r)}M${Math.round(x)} ${Math.round(y - r)}V${Math.round(y + r)}"/></g>`; }
+function crossSvg(x, y, cls) { const r = pxToMm(10); return `<g class="${cls}"><circle cx="${Math.round(x)}" cy="${Math.round(y)}" r="${Math.round(r * 0.6)}"/><path d="M${Math.round(x - r)} ${Math.round(y)}H${Math.round(x + r)}M${Math.round(x)} ${Math.round(y - r)}V${Math.round(y + r)}"/></g>`; }
 const ALIGNHINT = ['1/4 Klik punt A op de PDF/DXF, bijv. een buitenhoek (klikt vast op lijnen; Shift = vrij, Esc = stoppen)', '2/4 Klik hetzelfde punt A in het model (klikt vast op wandhoeken)', '3/4 Klik punt B op de PDF/DXF, zo ver mogelijk van A', '4/4 Klik hetzelfde punt B in het model; de onderlegger draait mee'];
 function optsFor(uid) { return P.options.filter((o) => o.ref === uid); }
 // punten op dezelfde plek maar op verschillende hoogte: de onderste tegen de wand, hogere haaks op de wand ervoor
@@ -1578,9 +1578,9 @@ function renderItems() {
   if (UI.roomPrev && UI.mode && UI.mode.type === 'room' && !UI.mode.draw) { const r = UI.roomPrev; const b = bb(r.poly); const fs = Math.round(pxToMm(12));
     s += `<path class="roomprev" d="${pathOf(r.poly)}"/><text class="roomprevt" x="${Math.round((b[0] + b[2]) / 2)}" y="${Math.round((b[1] + b[3]) / 2)}" font-size="${fs}" text-anchor="middle">${(r.area / 1e6).toFixed(1).replace('.', ',')} m²</text><text class="roomprevt sub" x="${Math.round((b[0] + b[2]) / 2)}" y="${Math.round((b[1] + b[3]) / 2 + fs * 1.3)}" font-size="${Math.round(fs * 0.85)}" text-anchor="middle">${esc(r.src)}</text>`; }
   if (UI.mode && UI.mode.type === 'meet' && UI.mode.a && UI.hover) s += measSvg(UI.mode.a, [UI.hover.x, UI.hover.y], ' live');
-  if (UI.mode && UI.mode.marks) for (const [mx, my] of UI.mode.marks) s += cross(mx, my, 'mark');
+  if (UI.mode && UI.mode.marks) for (const [mx, my] of UI.mode.marks) s += crossSvg(mx, my, 'mark');
   if (UI.mode && UI.mode.type === 'cut' && UI.mode.a && UI.hover) { const ax = UI.mode.ax; const [o1, o2] = fullThick(UI.storey, (UI.mode.a[0] + UI.hover.x) / 2, (UI.mode.a[1] + UI.hover.y) / 2, ax.n); s += demoSvg({ x1: UI.mode.a[0], y1: UI.mode.a[1], x2: UI.hover.x, y2: UI.hover.y, nx: ax.n[0], ny: ax.n[1], o1, o2 }, 'opt hover', ''); }
-  if (UI.hover && UI.hover.cross) s += UI.hover.k ? snapMark(UI.hover) : cross(UI.hover.x, UI.hover.y, UI.hover.snapped ? 'mark snap' : 'mark');
+  if (UI.hover && UI.hover.cross) s += UI.hover.k ? snapMark(UI.hover) : crossSvg(UI.hover.x, UI.hover.y, UI.hover.snapped ? 'mark snap' : 'mark');
   else if (UI.hover) { const h = UI.hover; s += symG(h.sym, h.x, h.y, h.dx, h.dy, 'opt hover', {}); }
   if (renderItems.capture) return s;
   $('#lyr-items').innerHTML = s;
@@ -3171,12 +3171,12 @@ function buildIfc(opts, title, boxes = []) {
     } else if (o.kind === 'demo') {
       const sp = spaceAt(o.st, (o.x1 + o.x2) / 2, (o.y1 + o.y2) / 2); const hh = roomH(sp);
       const pl = E(`IFCLOCALPLACEMENT(${stOf[o.st].pl},${A0})`); const poly = demoPoly(o).map(([x, y]) => [x, -y]);
-      const el = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Te slopen wanddeel`)},${ifcStr(optDesc(o))},'Vervalt – wanddeel',${pl},${shape([polySolid(poly, 0, hh)], 'Vervalt')},$,$)`);
+      const el = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Te slopen wanddeel`)},${ifcStr(optDesc(o))},${ifcStr('Vervalt – wanddeel')},${pl},${shape([polySolid(poly, 0, hh)], 'Vervalt')},$,$)`);
       addPset(el, 'BIM_Kopersoptie', optProps(o, st, [['Lengte', 'l', Math.hypot(o.x2 - o.x1, o.y2 - o.y1)], ['Wand', 'x', o.wname], ['Materiaal', 'x', o.mat]]));
       els.push(el);
     } else if (o.kind === 'vlak') {
       const pl = E(`IFCLOCALPLACEMENT(${stOf[o.st].pl},${A0})`); const poly = o.poly.map(([x, y]) => [x, -y]);
-      const el = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}${optDesc(o)}`)},${ifcStr(o.offerte ? 'Offerte ' + o.offerte : 'Offerte nog in te vullen')},'Gewijzigd – vlak volgens offerte',${pl},${shape([polySolid(poly, 0, 15)], 'Gewijzigd')},$)`);
+      const el = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}${optDesc(o)}`)},${ifcStr(o.offerte ? 'Offerte ' + o.offerte : 'Offerte nog in te vullen')},${ifcStr('Gewijzigd – vlak volgens offerte')},${pl},${shape([polySolid(poly, 0, 15)], 'Gewijzigd')},$,$)`);
       addPset(el, 'BIM_Kopersoptie', optProps(o, 'Gewijzigd', [['Offerte', 'x', o.offerte], ['Oppervlakte (m2)', 'x', (Math.abs(o.poly.reduce((s2, p, i) => { const q = o.poly[(i + 1) % o.poly.length]; return s2 + p[0] * q[1] - q[0] * p[1]; }, 0) / 2) / 1e6).toFixed(2)]]));
       els.push(el);
     } else if (o.kind === 'achterhout') {
@@ -3190,18 +3190,18 @@ function buildIfc(opts, title, boxes = []) {
       const r = doorRect(o.st, o.ref); const d = doorByKey(o.st, o.ref); if (!r || !d) continue; const sE = (G.storeys.find((q) => q.key === o.st) || { elev: 0 }).elev;
       const pl = E(`IFCLOCALPLACEMENT(${stOf[o.st].pl},${A0})`); const poly = r.map(([x, y]) => [x, -y]); const h = Math.max(1800, Math.round(d.z1 - sE)); const nm = String(d.name || 'deur').replace(/:\d+$/, '');
       const dgm = d.rep != null && d.R && d.org ? gmOf(d.src) : null;
-      if (o.kind === 'doorrm') { const el = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Deur vervalt`)},${ifcStr(optDesc(o))},'Vervalt – deur en kozijn',${dgm ? placeR(o.st, d.org[0], -d.org[1], d.org[2] - sE, d.R, 0) : pl},${dgm ? geoShape(dgm, d.rep, 'Vervalt') : shape([polySolid(poly, 0, h)], 'Vervalt')},$,$)`);
+      if (o.kind === 'doorrm') { const el = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Deur vervalt`)},${ifcStr(optDesc(o))},${ifcStr('Vervalt – deur en kozijn')},${dgm ? placeR(o.st, d.org[0], -d.org[1], d.org[2] - sE, d.R, 0) : pl},${dgm ? geoShape(dgm, d.rep, 'Vervalt') : shape([polySolid(poly, 0, h)], 'Vervalt')},$,$)`);
         addPset(el, 'BIM_Kopersoptie', optProps(o, 'Vervalt', [['Deur', 'x', nm], ['Breedte kozijn', 'l', o.w]])); els.push(el); }
       else { const el = E(`IFCWALL('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Deurgat vullen`)},${ifcStr(optDesc(o))},${ifcStr((WANDMAT[o.mat] || [o.mat])[0])},${pl},${shape([polySolid(poly, 0, h)], st)},$)`);
         addPset(el, 'BIM_Kopersoptie', optProps(o, st, [['Deur', 'x', nm], ['Materiaal', 'x', (WANDMAT[o.mat] || [o.mat])[0]]])); els.push(el); }
     } else if (o.kind === 'door') {
       // draairichting deur gewijzigd: oude draaicirkel (vervalt) en nieuwe draaicirkel als dunne vlakken op de vloer
       const d = doorByKey(o.st, o.ref); const fr = d && doorFrame(G.by[o.st], d); if (!fr) continue;
-      const pl = E(`IFCLOCALPLACEMENT(${stOf[o.st].pl},${A0})`); const toW = (pp) => pp.map(([x, y]) => [x, -y]);
+      const pl = E(`IFCLOCALPLACEMENT(${stOf[o.st].pl},${A0})`); const plO = E(`IFCLOCALPLACEMENT(${stOf[o.st].pl},${A0})`); /* elk object een eigen plaatsing (IFC2x3) */ const toW = (pp) => pp.map(([x, y]) => [x, -y]);
       const nw = toW(d.poly.map((q) => doorMirror(fr, q, o.fh, o.fs))), od = toW(d.poly);
       const nm = String(d.name || 'deur').replace(/:\d+$/, '');
-      const elN = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Draairichting deur (nieuw)`)},${ifcStr(optDesc(o))},'Gewijzigd – draairichting deur',${pl},${shape([polySolid(nw, 0, 20)], 'Gewijzigd')},$)`);
-      const elO = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id + '|oud')}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Draairichting deur (oud)`)},${ifcStr(optDesc(o))},'Vervalt – draairichting deur',${pl},${shape([polySolid(od, 0, 10)], 'Vervalt')},$)`);
+      const elN = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Draairichting deur (nieuw)`)},${ifcStr(optDesc(o))},${ifcStr('Gewijzigd – draairichting deur')},${pl},${shape([polySolid(nw, 0, 20)], 'Gewijzigd')},$,$)`);
+      const elO = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id + '|oud')}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Draairichting deur (oud)`)},${ifcStr(optDesc(o))},${ifcStr('Vervalt – draairichting deur')},${plO},${shape([polySolid(od, 0, 10)], 'Vervalt')},$,$)`);
       const extra = [['Deur', 'x', nm], ['Scharnierkant omgedraaid', 'b', !!o.fh], ['Andere kant op draaiend', 'b', !!o.fs], ['Schakelaars meeverplaatst', 'b', !!o.mv]];
       addPset(elN, 'BIM_Kopersoptie', optProps(o, 'Gewijzigd', extra)); addPset(elO, 'BIM_Kopersoptie', optProps(o, 'Vervalt', extra));
       els.push(elN, elO);
