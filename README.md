@@ -17,7 +17,7 @@ Ontwikkeld door B-IM Menheerse voor eigen gebruik. Zie [Disclaimer](#disclaimer)
 - **Kleuren**: kleuren uit de IFC, systeemkleuren (via systeemcode of System Abbreviation), eigen kleuren per element of groep, met legenda.
 - **Meten en coördinaten**: afstanden, X/Y/Z in klantmodel, export en RD.
 - **Omzetten** (plugin IFC4 naar IFC2x3): losse IFC4/IFC4.3-bestanden of geladen modellen omzetten naar IFC2x3, met een kort rapport per bestand.
-- **Verkleinen** (plugin IFC-toets en verkleiner): bestanden (.ifc, .ifczip, .zip) of geladen modellen toetsen aan het IFC-schema (IFC2x3, IFC4, IFC4.3) en verkleinen zonder informatieverlies; het nieuwe bestand wordt opnieuw ingelezen en vergeleken met het origineel. Met rapport (HTML).
+- **Verkleinen** (plugin IFC-toets en verkleiner): bestanden (.ifc, .ifczip, .zip) of geladen modellen toetsen aan het IFC-schema (IFC2x3, IFC4, IFC4.3) en 30 normatieve regels van buildingSMART, en verkleinen zonder informatieverlies; het nieuwe bestand wordt opnieuw ingelezen en vergeleken met het origineel. Met rapport (HTML).
 - **Projectbestand** (`.ifcpos`): posities, filters, kleuren en instellingen bewaren; melding als een IFC op schijf nieuwer is.
 
 De volledige handleiding zit in de app zelf (knop **Help**).
@@ -58,6 +58,14 @@ python3 tests/ifcopenshell/controle.py mijn-export.ifc   # een eigen bestand con
 ```
 
 Bevindingen die nog niet zijn opgelost, staan in `BEKEND` bovenaan `controle.py`. Ze worden getoond, maar laten de test niet mislukken.
+
+### Vergelijking van de IFC-toets met buildingSMART
+
+`npm run test:bsi` haalt de officiële bronnen op (vaste versie) en vergelijkt de plugin `toets` ermee. Dit draait ook bij elke push. Vereist internet, git en Python.
+
+- `plugins/toets/bsi/schema-vergelijken.py`: `schemas.json` tegen de EXPRESS-schema's uit [Standards-builds](https://github.com/buildingSMART/Standards-builds); elk verschil is een fout.
+- `plugins/toets/bsi/testbestanden.js`: `regels.js` op de testbestanden uit [ifc-gherkin-rules](https://github.com/buildingSMART/ifc-gherkin-rules); elke uitkomst moet gelijk zijn aan de verwachte.
+- `plugins/toets/bsi/maak-data.py`: maakt `bsi-data.json` opnieuw uit een nieuwere versie van ifc-gherkin-rules. Pas dan ook de commit in `haal-bronnen.sh` en de datum in de help en `rapport.js` aan. Herkomst en licentie: `plugins/toets/bsi/LICENTIE.md`.
 
 ### Kern, plugins en bouwprofielen
 
@@ -103,7 +111,7 @@ Bouwen zonder wijzigingen geeft byte voor byte dezelfde pagina terug.
 | Pad | Inhoud |
 |---|---|
 | `plugins/ifc2x3/` | Plugin IFC4 naar IFC2x3: `convert.js` (engine) en `ifc-schemas.json`, `plugin.js` (tabblad Omzetten en exportstap), `standalone.html` (losse app). Start pas bij gebruik in een eigen Web Worker. |
-| `plugins/toets/` | Plugin IFC-toets en verkleiner: `engine.js` (rekenkern op bytes: lezen, toetsen, samenvoegen, vergelijken), `worker.js` (zip lezen, starten), `schemas.json`, `rapport.js` (rapport als HTML), `plugin.js` (tabblad Verkleinen), `standalone.html` (losse app), `voorbeeld.txt` (testmodel met ingebouwde fouten). |
+| `plugins/toets/` | Plugin IFC-toets en verkleiner: `engine.js` (rekenkern op bytes: lezen, toetsen, samenvoegen, vergelijken), `regels.js` (normatieve regels van buildingSMART) met `bsi-data.json`, `worker.js` (zip lezen, starten), `schemas.json`, `rapport.js` (rapport als HTML), `plugin.js` (tabblad Verkleinen), `standalone.html` (losse app), `voorbeeld.txt` (testmodel met ingebouwde fouten). |
 | `src/core.js` | IFC-kern: STEP-lezer, index, geometrie (ook CSG voor openingen), eigenschappen, classificaties, systemen, materialen, georeferentie, export. Draait in een Web Worker en ook in Node (voor de tests). |
 | `src/page.html` | De app: opmaak, WebGL2-weergave, bediening, help en de plugin-API. Markeringen: `/*__CORE__*/` (kern), `/*__ZIP__*/` (zip) en `<!--__PLUGINS__-->` (plugins). |
 | `src/zip.js` | Zip met meerdere bestanden, gedeeld door de app en de losse apps. |

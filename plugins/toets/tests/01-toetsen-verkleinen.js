@@ -1,18 +1,19 @@
 // Plugin toets: toetsen aan het schema, verkleinen en bewijzen dat er niets verloren is, met de rekenkern uit de plugin.
 const fs = require('fs'), path = require('path');
 const IFC = require('../../../src/core.js');
-const { run, parse } = require('../engine.js');
+const { start, parse } = require('../bsi/laad.js');   // rekenkern zoals in de Web Worker: engine.js + regels.js
 const R = require('../rapport.js');
-const S = require('../schemas.json');
 const assert = (c, msg) => { if (!c) { console.error('FAIL', msg); process.exitCode = 1; } else console.log('ok  ', msg); };
-const go = (b, o) => run(b, S, Object.assign({}, o), () => {});
+const go = (b, o) => start(b, Object.assign({}, o));
 const n = (r, k) => (r.res.before.issues.find(x => x.key === k) || { count: 0 }).count;
+const regel = (r, c) => r.res.before.regels.find(x => x.code === c).count;
 
 // voorbeeld met drie ingebouwde fouten en acht gelijke wanden
 const vb = new Uint8Array(fs.readFileSync(path.join(__dirname, '../voorbeeld.txt')));
 const a = go(vb);
-assert(n(a, 'guid') === 1 && n(a, 'verplicht') === 1 && n(a, 'sel') === 1, 'voorbeeld: de drie ingebouwde fouten zijn gevonden');
-assert(a.res.errB === 3 && a.res.errA === 3, 'voorbeeld: verkleinen voegt geen fouten toe');
+assert(regel(a, 'PJS003') === 1 && n(a, 'verplicht') === 1 && n(a, 'sel') === 1, 'voorbeeld: de drie ingebouwde fouten zijn gevonden');
+assert(regel(a, 'SPS007') === 1 && regel(a, 'SPS005') === 1, 'voorbeeld: de wand die nergens aan hangt is gevonden (SPS005, SPS007)');
+assert(R.tel(a.res.before, 'fout') === a.res.errB && a.res.errB > 0 && a.res.errA === a.res.errB, 'voorbeeld: verkleinen voegt geen fouten toe');
 assert(a.res.ok && a.res.proof.lost === 0 && a.res.proof.added === 0, 'voorbeeld: niets verloren of bijgekomen');
 assert(a.out.length < vb.length * .7, `voorbeeld: kleiner (${vb.length} -> ${a.out.length})`);
 const again = go(new Uint8Array(a.out));
@@ -39,6 +40,6 @@ assert(parse(vb, null).schema === 'IFC2X3', 'schemaversie gelezen');
 
 // rapport en de melding over de officiële validatie
 const h = R.doc(a.res, 'model <b>.ifc', 'vandaag', 'v1');
-assert(h.includes('Toets aan de IFC-standaard') && h.includes('Geen verschillen') && h.includes('model &lt;b&gt;.ifc'), 'rapport: onderdelen aanwezig en naam veilig getoond');
+assert(h.includes('Toets aan de IFC-standaard') && h.includes('Getoetste regels van buildingSMART') && h.includes('PJS003') && h.includes('Geen verschillen') && h.includes('model &lt;b&gt;.ifc'), 'rapport: onderdelen aanwezig en naam veilig getoond');
 assert(!h.includes('Officiële validatie geannuleerd'), 'klein model: geen melding over de officiële validatie');
 assert(R.report(Object.assign({}, a.res, { size: 3e8, newSize: 2.4e8 }), 'groot.ifc').includes('Officiële validatie geannuleerd'), 'boven 256 MB: melding dat de officiële validatie is geannuleerd');

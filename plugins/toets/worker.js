@@ -1,4 +1,4 @@
-/* Workerdeel van de plugin IFC-toets: bestand of zip lezen en de rekenkern (engine.js, staat hiervoor) starten. */
+/* Workerdeel van de plugin IFC-toets: bestand of zip lezen en de rekenkern (engine.js en regels.js, staan hiervoor) starten. */
 const say=(s,p)=>postMessage({t:'p',s,p});
 async function inflate(blob,size,raw){const out=new Uint8Array(size);let o=0;const rd=(raw?blob.stream():blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).getReader();for(;;){const{done,value}=await rd.read();if(done)break;out.set(value,o);o+=value.length;say('Uitpakken',o/size*.02)}return out}
 async function unzip(file){const n=file.size,b=new DataView(await file.slice(Math.max(0,n-66000)).arrayBuffer());let e=b.byteLength-22;while(e>=0&&b.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('Dit zipbestand is beschadigd of onvolledig.');
@@ -7,10 +7,10 @@ async function unzip(file){const n=file.size,b=new DataView(await file.slice(Mat
   if(!L.length)throw new Error('Er zit geen .ifc in dit zipbestand.');return L}
 async function entry(file,e){const h=new DataView(await file.slice(e.lo,e.lo+30).arrayBuffer()),s=e.lo+30+h.getUint16(26,true)+h.getUint16(28,true);return inflate(file.slice(s,s+e.cs),e.us,e.m===0)}
 onmessage=async({data:d})=>{try{
-  if(d.buf){const r=run(new Uint8Array(d.buf),d.schema,d.opt,say);return postMessage({t:'done',res:r.res,blob:r.out?new Blob([r.out],{type:'application/octet-stream'}):null})}
+  if(d.buf){const r=run(new Uint8Array(d.buf),d.schema,d.opt,say,d.bsi);return postMessage({t:'done',res:r.res,blob:r.out?new Blob([r.out],{type:'application/octet-stream'}):null})}
   const head=new Uint8Array(await d.file.slice(0,4).arrayBuffer()),isZip=head[0]===80&&head[1]===75;
   if(d.list)return postMessage({t:'list',items:isZip?await unzip(d.file):[null]});
   if(!isZip&&d.file.size>2.1e9)throw new Error('Dit bestand is groter dan 2 GB; dat past niet in het geheugen van de browser.');
   const buf=d.entry?await entry(d.file,d.entry):new Uint8Array(await d.file.arrayBuffer());
-  const r=run(buf,d.schema,d.opt,say);postMessage({t:'done',res:r.res,blob:r.out?new Blob([r.out],{type:'application/octet-stream'}):null})
+  const r=run(buf,d.schema,d.opt,say,d.bsi);postMessage({t:'done',res:r.res,blob:r.out?new Blob([r.out],{type:'application/octet-stream'}):null})
 }catch(e){postMessage({t:'err',m:e instanceof RangeError?'Te weinig geheugen in deze browser voor dit bestand. Sluit andere tabbladen of gebruik een 64-bits browser op een computer.':e.message})}}

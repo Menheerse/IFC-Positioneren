@@ -54,7 +54,7 @@ function parse(buf,onp){
       if(c===35){p++;let r=0;while((c=buf[p])>=48&&c<=57){r=r*10+c-48;p++}if(rn>=rf.length)rf=grow(rf,rn+1);rf[rn++]=r;continue}
       if(c===40)dep++;else if(c===41){dep--;last=p}
       else if(c===59)break;
-      else if(c===47&&buf[p+1]===42){throw new IfcError('Commentaar binnen een entiteit wordt niet ondersteund.')}
+      else if(c===47&&buf[p+1]===42){while(p<N&&!(buf[p]===42&&buf[p+1]===47))buf[p++]=32;buf[p]=buf[p+1]=32;continue}
       if(++p>=N)break}
     if(p>=N)bad(p0,'Entiteit niet afgesloten');
     else if(dep!==0)bad(p0,'Haakjes kloppen niet');
@@ -94,10 +94,10 @@ function prepSchema(S){
   for(const k in S.X)X[k]=new Set(S.X[k]);
   for(const k in S.C)C[k]={ent:S.C[k].filter(x=>by.has(x.toUpperCase())).map(x=>by.get(x.toUpperCase()).i),val:new Set(S.C[k].map(x=>x.toUpperCase()))};
   for(const k in S.T)T[k.toUpperCase()]=S.T[k];
-  return{E,by,n,sub,X,C,T,isA:(up,base)=>{const a=by.get(up),b=by.get(base);return !!(a&&b&&sub[a.i*n+b.i])}}}
+  return{E,by,n,sub,X,C,T,inv:S.I||[],uniq:S.U||[],isA:(up,base)=>{const a=by.get(up),b=by.get(base);return !!(a&&b&&sub[a.i*n+b.i])}}}
 
 // ---------- toetsing ----------
-function validate(m,SC,onp){
+function validate(m,SC,onp,B){
   const {buf,n,st,en,ty,rs,rf,names}=m,R=new Map();
   const add=(cat,sev,key,title,i,det)=>{let r=R.get(key);if(!r)R.set(key,r={cat,sev,key,title,count:0,ex:[]});r.count++;if(r.ex.length<6)r.ex.push((i>=0?`#${m.id[i]} ${names[ty[i]]}`:'')+(det?(i>=0?': ':'')+det:''))};
   // 1. STEP
@@ -174,7 +174,6 @@ function validate(m,SC,onp){
       else if(c===42){p++;if(!e.der.has(a))err('ster','"*" gebruikt voor een attribuut dat niet afgeleid is')}
       else if(e.der.has(a)){err('afgeleid','Afgeleid attribuut heeft een eigen waarde');skip()}
       else if(rootFl[ty[i]]&&a===0&&c===39){const q=p,l=skipStr(),g=TD.decode(buf.subarray(q+1,p-1));nroot++;
-        if(l!==22||!/^[0-3][0-9A-Za-z_$]{21}$/.test(g))err('guid','GlobalId is geen geldige IFC-GUID',g);
         if(guid.has(g))add('Schema','fout','guid2','GlobalId komt meer dan eens voor',i,g+', ook in #'+guid.get(g));else guid.set(g,m.id[i])}
       else val(D[2]);
       ws();a++;
@@ -184,7 +183,9 @@ function validate(m,SC,onp){
   }
   m.nroot=nroot;
   const model=semantics(m,SC,add,ent);
-  return{issues:[...R.values()],model}}
+  // normatieve regels van buildingSMART (regels.js); omgekeerde relaties en uniekheid komen als schemafouten in dezelfde lijst
+  const regels=typeof bsiRegels==='function'&&B?bsiRegels(m,SC,B,add):null;
+  return{issues:[...R.values()],model,regels}}
 
 // ---------- modelregels, inventaris, zwaartepunten ----------
 function semantics(m,SC,add,ent){
@@ -201,24 +202,18 @@ function semantics(m,SC,add,ent){
   const lab=i=>`#${id[i]} ${names[ty[i]]} "${nm(i).slice(0,80)}"`;
   const M=(sev,key,title,i,det)=>add('Model',sev,key,title,i,det),W=(sev,key,title,i,det)=>add('Praktijk',sev,key,title,i,det);
   const proj=g('IFCPROJECT');
-  if(proj.length!==1)M('fout','project','Er moet precies één IfcProject zijn',-1,proj.length+' gevonden');
-  for(const i of proj){const a=args(m,i);if(a[8]==='$')M('fout','units','IfcProject heeft geen eenheden (UnitsInContext)',i);if(a[7]==='$')M('fout','ctx','IfcProject heeft geen geometrische context',i)}
+  for(const i of proj){const a=args(m,i);if(a[8]==='$')W('waarschuwing','units','IfcProject heeft geen eenheden (UnitsInContext)',i)}
   const cont=new Map(),agg=new Map(),typ=new Map(),typed=new Set(),host=new Map(),ps=new Map(),psUsed=new Set(),mat=new Set(),cls=new Set();
-  for(const i of g('IFCRELCONTAINEDINSPATIALSTRUCTURE')){const a=args(m,i),s=L(a[5])[0];for(const o of L(a[4])){if(cont.has(o)&&cont.get(o)!==s)M('fout','cont2','Element zit in meer dan één ruimtelijke container',o,nm(o));cont.set(o,s)}}
-  for(const x of['IFCRELAGGREGATES','IFCRELNESTS'])for(const i of g(x)){const a=args(m,i),w=L(a[4])[0];for(const o of L(a[5])){if(x==='IFCRELAGGREGATES'&&agg.has(o))M('fout','agg2','Object is onderdeel van meer dan één geheel',o,nm(o));agg.set(o,w)}}
+  for(const i of g('IFCRELCONTAINEDINSPATIALSTRUCTURE')){const a=args(m,i),s=L(a[5])[0];for(const o of L(a[4]))cont.set(o,s)}
+  for(const x of['IFCRELAGGREGATES','IFCRELNESTS'])for(const i of g(x)){const a=args(m,i),w=L(a[4])[0];for(const o of L(a[5]))agg.set(o,w)}
   for(const i of g('IFCRELDEFINESBYTYPE')){const a=args(m,i),t=L(a[5])[0];typed.add(t);for(const o of L(a[4])){if(typ.has(o)&&typ.get(o)!==t)M('fout','typ2','Object heeft meer dan één type',o,nm(o));typ.set(o,t)}}
-  for(const i of g('IFCRELVOIDSELEMENT')){const a=args(m,i),o=L(a[5])[0];if(host.has(o))M('fout','void2','Sparing hoort bij meer dan één element',o);host.set(o,L(a[4])[0])}
+  for(const i of g('IFCRELVOIDSELEMENT')){const a=args(m,i),o=L(a[5])[0];host.set(o,L(a[4])[0])}
   for(const i of g('IFCRELDEFINESBYPROPERTIES')){const a=args(m,i),q=L(a[5]);for(const s of q)psUsed.add(s);for(const o of L(a[4])){if(!ps.has(o))ps.set(o,[]);ps.get(o).push(...q)}}
   for(const x of names)if(/^IFCRELASSOCIATES(MATERIAL|CLASSIFICATION)$/.test(x))for(const i of g(x))for(const o of L(args(m,i)[4]))(x.endsWith('MATERIAL')?mat:cls).add(o);
   const types=[],prods=[];for(const x in of)for(const i of of[x]){if(TYP[ty[i]])types.push(i);else if(PROD[ty[i]])prods.push(i)}
   for(const t of types)for(const r of refs(t))if(PSD[ty[r]])psUsed.add(r);
   const elems=prods.filter(i=>EL[ty[i]]&&!OPEN[ty[i]]&&!SPAT[ty[i]]);
-  for(const o of elems){if(cont.has(o)&&agg.has(o)&&!SPAT[ty[agg.get(o)]])M('waarschuwing','dubbelplek','Element is én onderdeel van een geheel én apart in een bouwlaag geplaatst',o,nm(o));if(!cont.has(o)&&!agg.has(o))M('waarschuwing','los','Element hangt niet aan een bouwlaag, gebouw of terrein',o,nm(o))}
   for(const i of g('IFCOPENINGELEMENT'))if(!host.has(i))M('waarschuwing','sparing','Sparing hoort niet bij een element',i,nm(i));
-  // IFC2x3: plaatsing en vormdefinitie horen bij precies één object (inverse kardinaliteit 1:1)
-  if(m.schema==='IFC2X3')for(const[x,key,t]of[['IFCLOCALPLACEMENT','plaats1','Plaatsing wordt door meer objecten gedeeld; in IFC2x3 hoort elk object een eigen plaatsing te hebben'],['IFCPRODUCTDEFINITIONSHAPE','vorm1','Vormdefinitie wordt door meer objecten gedeeld; in IFC2x3 hoort die bij één object']]){
-    const u=new Map(),ti=names.indexOf(x);if(ti<0)continue;
-    for(const o of prods)for(const r of refs(o))if(ty[r]===ti){if(u.has(r))add('Model','fout',key,t,o,`#${id[r]}, ook in #${id[u.get(r)]}`);else u.set(r,o)}}
   // dubbele eigenschapsnamen in een set
   const pn=i=>{const a=st[i];if(buf[a]!==39)return'';let q=a+1;while(buf[q]!==39)q++;return TD.decode(buf.subarray(a+1,q))};
   let std=0;const cust=new Map();
@@ -343,7 +338,12 @@ function optimize(m,SC,opt,onp){
     const loop=names.map(x=>x==='IFCPOLYLOOP'||x==='IFCPOLYLINE'),key=new Map();const pt=i=>{let s='';walk(m,i,dec,b=>s+=String.fromCharCode(b),()=>0);return s};
     const co=new Float64Array(n*3);for(let i=0;i<n;i++)if(ty[i]===cp){const v=TD.decode(buf.subarray(m.st[i]+1,m.en[i]-1)).split(',');for(let q=0;q<v.length&&q<3;q++)co[i*3+q]=+v[q]}
     const tol=Math.pow(10,-dec)*1.01;
-    for(let i=0;i<n;i++)if(loop[ty[i]]){const a=rs[i],b=rs[i+1];for(let k=a;k<b;k++){const p=rf[k],q=rf[k+1<b?k+1:a];if(p===NONE||q===NONE||p===q)continue;if(Math.abs(co[p*3]-co[q*3])<tol&&Math.abs(co[p*3+1]-co[q*3+1])<tol&&Math.abs(co[p*3+2]-co[q*3+2])<tol){keepEx[p]=keepEx[q]=1}}}}
+    for(let i=0;i<n;i++)if(loop[ty[i]]){const a=rs[i],b=rs[i+1];for(let k=a;k<b;k++){const p=rf[k],q=rf[k+1<b?k+1:a];if(p===NONE||q===NONE||p===q)continue;if(Math.abs(co[p*3]-co[q*3])<tol&&Math.abs(co[p*3+1]-co[q*3+1])<tol&&Math.abs(co[p*3+2]-co[q*3+2])<tol){keepEx[p]=keepEx[q]=1}}}
+    // vlakken die alleen door het afronden niet meer vlak genoeg zouden zijn, houden ook hun exacte punten
+    if(typeof vlakAfwijking==='function'){let prec=0;for(let i=0;i<n;i++)if(names[ty[i]]==='IFCGEOMETRICREPRESENTATIONCONTEXT'){const v=parseFloat(args(m,i)[3]);if(v>prec)prec=v}if(!prec)prec=1e-5;
+      const tF=U('IFCFACE'),f10=Math.pow(10,dec),rd=new Float64Array(n*3),zet=()=>{for(let i=0;i<n;i++)if(ty[i]===cp)for(let q=0;q<3;q++)rd[i*3+q]=keepEx[i]?co[i*3+q]:Math.round(co[i*3+q]*f10)/f10};
+      const na=vlakAfwijking(m,rd,U('IFCFACEOUTERBOUND'),U('IFCPOLYLOOP')),voor=vlakAfwijking(m,co,U('IFCFACEOUTERBOUND'),U('IFCPOLYLOOP'));
+      for(let ronde=0;ronde<8;ronde++){zet();let c=0;for(let i=0;i<n;i++)if(ty[i]===tF&&na(i)>prec*.999&&voor(i)<=prec){for(let k=rs[i];k<rs[i+1];k++){const l=rf[k]===NONE?NONE:rf[rs[rf[k]]];if(l!==NONE)for(let z=rs[l];z<rs[l+1];z++)if(rf[z]!==NONE&&!keepEx[rf[z]]){keepEx[rf[z]]=1;c++}}}if(!c)break}}}
   const decOf=i=>dec>=0&&(ty[i]===cp||ty[i]===pl)&&!keepEx[i]?dec:-1;
   // samenvoegen van exact gelijke gegevens
   const rep=new Uint32Array(n);for(let i=0;i<n;i++)rep[i]=i;
@@ -382,11 +382,11 @@ function optimize(m,SC,opt,onp){
   return{out:out.subarray(0,o),log,gone,decOf,live,root,REL,trim}}
 
 // ---------- totaal ----------
-function run(buf,SCH,opt,say){
+function run(buf,SCH,opt,say,B){
   const t0=Date.now(),P=(s,a,b)=>f=>say(s,a+(b-a)*Math.min(1,f));
   say('Bestand inlezen',0);const m=parse(buf,P('Bestand inlezen',0,.12));
   const key=SCH[m.schema]?m.schema:null,SC=key?prepSchema(SCH[key]):null;
-  const before=validate(m,SC,P('Toetsen aan '+(m.schema||'schema'),.12,.3));
+  const before=validate(m,SC,P('Toetsen aan '+(m.schema||'schema'),.12,.3),B);
   const res={schema:m.schema,app:m.app,view:m.view,stamp:m.fileName[2]||'',size:buf.length,before,opt};
   const blok=!SC?'de schemaversie wordt niet ondersteund':m.nsynt||!m.ended?'het bestand is beschadigd':m.dupIds?'entiteitnummers komen dubbel voor':m.dang?'er zijn verwijzingen naar niet-bestaande entiteiten':'';
   if(blok||opt.onlyCheck){res.skipped=blok||'alleen toetsen gekozen';res.ms=Date.now()-t0;return{res}}
@@ -399,7 +399,7 @@ function run(buf,SCH,opt,say){
   const nA=m.n,relA=[];for(let i=0;i<m.n;i++)if(hasTrim&&rl(i)&&!r.gone[i])relA.push(TD.decode(m.buf.subarray(m.st[i]+1,m.st[i]+23)));
   const log=r.log,out=r.out,live=r.live;const goneN=log.garbage+log.typeEntities;
   say('Nieuw bestand opnieuw inlezen',.72);const m2=parse(out,P('Nieuw bestand opnieuw inlezen',.72,.78));
-  const after=validate(m2,SC,P('Nieuw bestand toetsen',.78,.88));
+  const after=validate(m2,SC,P('Nieuw bestand toetsen',.78,.88),B);
   const HB=fingerprints(m2,null,P('Informatie vergelijken',.88,.98));
   const rB=m2.names.map(x=>SC.isA(x,'IFCROOT')),lB=m2.names.map(x=>SC.isA(x,'IFCRELATIONSHIP'));
   const bR=sorted(HB,m2.n,i=>rB[m2.ty[i]]&&!(hasTrim&&lB[m2.ty[i]])),bO=uniq(sorted(HB,m2.n,i=>!rB[m2.ty[i]]));
@@ -408,7 +408,10 @@ function run(buf,SCH,opt,say){
   res.log=log;res.after=after;res.newSize=out.length;res.entB=nA;res.entA=m2.n;
   res.proof={rooted:aR.length/2+relA.length,data:aO.length/2,lost:lostR+lostO+relDiff,added:newR+newO,ok:lostR+lostO+relDiff+newR+newO===0};
   // nieuwe fouten door het verkleinen? Dan is dat geen geldig resultaat.
-  const e=v=>v.issues.filter(x=>x.sev==='fout').reduce((a,x)=>a+x.count,0);res.errB=e(before);res.errA=e(after);
-  res.ok=res.proof.ok&&res.errA<=res.errB;res.ms=Date.now()-t0;say('Klaar',1);
+  const e=v=>v.issues.filter(x=>x.sev==='fout').reduce((a,x)=>a+x.count,0)+(v.regels||[]).filter(x=>x.sev==='fout').reduce((a,x)=>a+x.count,0);res.errB=e(before);res.errA=e(after);
+  const tel=v=>new Map([...v.issues,...(v.regels||[])].filter(x=>x.sev==='fout').map(x=>[x.key||x.code,x.count])),tB=tel(before);res.erger=[...tel(after)].filter(([k,c])=>c>(tB.get(k)||0)).map(([k])=>k);
+  // afronden kan een vlak of punt net over de tolerantie duwen: dan opnieuw, met alle getallen exact
+  if(opt.round&&res.erger.length&&!opt.opnieuw){const x=run(buf,SCH,{...opt,round:false,opnieuw:true},say,B);x.res.opt={...opt,round:false,afrondenKonNiet:res.erger};x.res.ms+=res.ms||0;return x}
+  res.ok=res.proof.ok&&!res.erger.length;res.ms=Date.now()-t0;say('Klaar',1);
   return{res,out:res.ok?out:null}}
 if(typeof module!=='undefined')module.exports={run,parse,validate,prepSchema,args};

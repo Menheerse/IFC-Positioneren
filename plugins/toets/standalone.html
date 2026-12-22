@@ -41,6 +41,7 @@ button:hover, .btn:hover { border-color: var(--accent); background-color: var(--
 .check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
 .mark { width: 40px; height: 40px; flex: none; --b-acc: #E5702A; --b-ink: var(--navy); --b-bg: var(--paper); }
 #rapport:empty { display: none; }
+footer a { color: inherit; }
 footer { color: var(--muted); font-size: 12px; }
 </style>
 </head>
@@ -64,7 +65,7 @@ footer { color: var(--muted); font-size: 12px; }
   </header>
   <section id="plug-root"></section>
   <section id="rapport"></section>
-  <footer>Deze toets is geen officiële certificering. Controleer het resultaat altijd in je eigen BIM-software. Aangeboden zoals hij is, zonder garantie.</footer>
+  <footer>Getoetst wordt aan de STEP-opbouw, het officiële IFC-schema en 30 normatieve regels van buildingSMART (<a href="https://github.com/buildingSMART/ifc-gherkin-rules">ifc-gherkin-rules</a>, <a href="https://github.com/buildingSMART/Standards-builds">Standards-builds</a>). De uitvoering is eigen code, gecontroleerd met de officiële testbestanden en met IfcOpenShell; IfcOpenShell draait niet in de app zelf. Geen officiële certificering. Controleer het resultaat altijd in je eigen BIM-software. Aangeboden zoals hij is, zonder garantie.</footer>
 </main>
 <script>/*__ZIP__*/</script>
 <script>

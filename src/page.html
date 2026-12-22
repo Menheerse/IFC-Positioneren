@@ -477,7 +477,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 5.02, 22 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.02</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 5.03, 22 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.03</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -764,12 +764,12 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.02 · 22-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.03 · 22-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
         <button type="button" data-go="h-element">Elementen</button><button type="button" data-go="h-verplaatsen">Model verplaatsen</button><button type="button" data-go="h-snap">Snappen</button><button type="button" data-go="h-meten">Meten</button>
-        <button type="button" data-go="h-box">3D-box</button><button type="button" data-go="h-staat">Staat</button><button type="button" data-go="h-toets">Toets ILS</button><button type="button" data-go="h-export">Exporteren</button><button type="button" data-go="h-gpu">Snelheid</button><button type="button" data-go="h-grenzen">Beperkingen</button>
+        <button type="button" data-go="h-box">3D-box</button><button type="button" data-go="h-staat">Staat</button><button type="button" data-go="h-toets">Toets ILS</button><button type="button" data-go="h-export">Exporteren</button><button type="button" data-go="h-klein">IFC-toets</button><button type="button" data-go="h-gpu">Snelheid</button><button type="button" data-go="h-grenzen">Beperkingen</button>
       </nav>
 
       <p class="disclaimer"><b>Disclaimer.</b> IFC Positioneren is door B-IM Menheerse ontwikkeld voor eigen gebruik. De app wordt aangeboden zoals hij is, zonder garantie op juistheid, volledigheid of geschiktheid voor een bepaald doel. Controleer exports altijd in je eigen BIM-software voordat je ze gebruikt of doorstuurt. Gebruik is op eigen risico; B-IM Menheerse is niet aansprakelijk voor schade die ontstaat door het gebruik van de app of van de bestanden die ermee gemaakt zijn. Je IFC-bestanden blijven op je eigen computer; de app stuurt niets door.</p>
@@ -1162,8 +1162,32 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
       <p><b>Omzetten naar IFC2x3</b>: het tabblad <b>Omzetten</b> komt van de plugin <i>IFC4 naar IFC2x3</i>. Kies een of meer IFC4- of IFC4.3-bestanden, of tik <b>Geladen IFC4-modellen</b>; je krijgt ze terug als IFC2x3 (bij meer bestanden samen in een zip), met per bestand een kort rapport van wat er is aangepast. Geladen modellen worden omgezet zoals het bestand is, dus zonder verplaatsing; wil je ze op hun nieuwe plek, gebruik dan <b>Samenvoegen als IFC2x3</b> bij Exporteren.</p>
 
-      <p><b>IFC toetsen en verkleinen</b>: het tabblad <b>Verkleinen</b> komt van de plugin <i>IFC-toets en verkleiner</i>. Kies bestanden (.ifc, .ifczip of .zip) of tik <b>Geladen modellen</b>. De app toetst elk model aan het IFC-schema (IFC2x3, IFC4 en IFC4.3), voegt gegevens samen die exact gelijk zijn, leest het nieuwe bestand opnieuw in en vergelijkt het met het origineel. Zijn er verschillen, dan krijg je het nieuwe bestand niet. <b>Rapport bekijken</b> toont de bevindingen, wat er is aangepast en waar de omvang vandaan komt. Je geladen modellen in het project veranderen niet, en geladen modellen worden getoetst zoals het bestand is, dus zonder verplaatsing.</p>
-      <p><b>Afronden op 0,001 mm</b> en <b>Typen zonder object weg</b> maken het bestand nog kleiner, maar laten iets vervallen; ze staan daarom standaard uit. Is een model groter dan 256 MB, dan meldt de app dat de officiële validatie van buildingSMART is geannuleerd en gaat de rest gewoon door. Dit is een andere toets dan het tabblad <b>Toets</b>, dat de afspraken van de BIM basis ILS of een IDS-bestand controleert.</p>
+      <h3 id="h-klein">IFC toetsen en verkleinen</h3>
+      <p>Het tabblad <b>Verkleinen</b> (plugin <i>IFC-toets en verkleiner</i>) toetst een IFC-bestand aan de standaard van buildingSMART, maakt het kleiner en geeft een rapport. Alles gebeurt op je eigen computer.</p>
+      <p><b>Zo toets je een model</b></p>
+      <ol>
+        <li>Open het tabblad <b>Verkleinen</b>. Wil je alleen toetsen, zet dan eerst het vinkje <b>Alleen toetsen</b> aan.</li>
+        <li>Tik <b>IFC's kiezen…</b> of sleep een of meer bestanden (.ifc, .ifczip of .zip) naar het paneel. Voor modellen die al geladen zijn, tik je <b>Geladen modellen</b>. Die worden getoetst zoals het bestand is, dus zonder verplaatsing, en veranderen niet.</li>
+        <li>De modellen gaan één voor één. Per model zie je het aantal fouten en waarschuwingen: een rode rand is fout, oranje is een waarschuwing.</li>
+        <li>Tik <b>Rapport bekijken</b>. Daar staat per bevinding om welk nummer en welk object het gaat, met de officiële regelcode. Los fouten op in het bronmodel (bijvoorbeeld Revit) en exporteer opnieuw.</li>
+        <li>Bewaar met <b>Rapport opslaan</b> het rapport en met <b>IFC opslaan</b> het verkleinde model.</li>
+      </ol>
+      <p><b>Wat wordt getoetst</b></p>
+      <ul>
+        <li><b>STEP-bestandsopbouw</b> (ISO 10303-21): leesbaarheid, nummering, verwijzingen, tekencodering en kop.</li>
+        <li><b>IFC-schema</b> (IFC2x3 TC1, IFC4 ADD2 TC1 en IFC4.3 ADD2): bestaan van entiteiten, aantal en soort velden, verplichte velden, lijstgrenzen, keuzewaarden, relaties en uniekheid.</li>
+        <li><b>30 normatieve regels van buildingSMART</b>, met hun officiële code: onder meer ruimtelijke structuur (SPS), plaatsing (OJP), gesloten volumes en vlakke vlakken (GEM, BRP), weergaven, eigenschappensets (PSE) en hoeveelheden (QTY).</li>
+        <li><b>Goede praktijk</b>: locatie, materialen, passende klassen en lege bouwlagen. Dit zijn adviezen van de app, geen eisen uit de standaard.</li>
+      </ul>
+      <p><b>Waar de toets op steunt</b></p>
+      <ul>
+        <li><b>Repositories van buildingSMART</b>: het schema is vergeleken met de officiële EXPRESS-bestanden (<a href="https://github.com/buildingSMART/Standards-builds" target="_blank" rel="noopener">Standards-builds</a>), zonder verschillen. De regels en tabellen komen uit <a href="https://github.com/buildingSMART/ifc-gherkin-rules" target="_blank" rel="noopener">ifc-gherkin-rules</a>, stand 16 december 2026. De app heeft een eigen uitvoering van die regels. Op alle 351 officiële testbestanden bij deze regels geeft die de uitkomst die buildingSMART verwacht.</li>
+        <li><b><a href="https://ifcopenshell.org" target="_blank" rel="noopener">IfcOpenShell</a></b>: deze open-source IFC-bibliotheek is gebruikt om het schema uit te lezen en om de toets en de verkleinde bestanden onafhankelijk te controleren. IfcOpenShell draait niet in de app zelf.</li>
+        <li>De vergelijking met buildingSMART en de controle van verkleinde testmodellen met IfcOpenShell draaien opnieuw bij elke wijziging van de app.</li>
+      </ul>
+      <p><b>Wat niet wordt getoetst</b>: de meeste formele WHERE-regels uit het schema, zichzelf snijdende vlakken en de regels voor wegen, spoor en georeferentie. De toets is daarom geen officiële certificering. Voor een officieel oordeel upload je het bestand zelf bij de <a href="https://validate.buildingsmart.org/" target="_blank" rel="noopener">validatieservice van buildingSMART</a>. Die neemt bestanden tot 256 MB aan; is je model groter, dan meldt de app dat de officiële validatie is geannuleerd en gaat de rest gewoon door.</p>
+      <p><b>Verkleinen zonder verlies</b>: gegevens die exact gelijk zijn, komen nog één keer in het bestand. De app leest het nieuwe bestand daarna opnieuw in, vergelijkt het met het origineel en toetst het nog eens. Bij verschillen of nieuwe fouten krijg je het niet. <b>Afronden op 0,001 mm</b> en <b>Typen zonder object weg</b> maken het nog kleiner, maar laten iets vervallen; ze staan daarom standaard uit.</p>
+      <p>Dit is een andere toets dan het tabblad <b>Toets</b>, dat de afspraken van de BIM basis ILS of een IDS-bestand controleert.</p>
 
       <h3 id="h-gpu">12. Snelheid en videokaart</h3>
       <p>Zware IFC's draaien veel vlotter op een losse videokaart. Op laptops met twee videokaarten gebruikt de browser vaak de zuinige ingebouwde. Nu gebruikt de app: <b id="gpuNow">…</b></p>

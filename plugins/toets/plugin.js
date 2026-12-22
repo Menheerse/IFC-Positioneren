@@ -1,7 +1,7 @@
 /* Plugin IFC-toets en verkleiner (plugins/toets/).
  * - Tabblad Verkleinen: bestanden of geladen modellen toetsen aan het IFC-schema, verkleinen zonder informatieverlies, met rapport.
  * Draait in de app (profiel werkbank) en in de losse app (profiel ifc-toets, standalone.html).
- * De rekenkern (engine.js + worker.js) en de schemadata staan als tekst in de pagina. Elk bestand krijgt een eigen Web Worker,
+ * De rekenkern (engine.js + regels.js + worker.js) en de schemadata staan als tekst in de pagina. Elk bestand krijgt een eigen Web Worker,
  * die daarna stopt, zodat het geheugen weer vrijkomt.
  */
 (function () {
@@ -26,7 +26,7 @@
   [data-plug-drop].over { outline: 3px dashed var(--accent); outline-offset: -3px; }
 </style>
 <div class="head"><h2>IFC toetsen en verkleinen</h2></div>
-<p class="sub">Toetst aan het IFC-schema van buildingSMART, maakt het bestand kleiner en controleert of alle informatie er nog in zit. Alles gebeurt in deze browser; er gaat niets naar een server.</p>
+<p class="sub">Toetst aan het IFC-schema en de normatieve regels van buildingSMART, maakt het bestand kleiner en controleert of alle informatie er nog in zit. Alles gebeurt in deze browser; er gaat niets naar een server.</p>
 <div class="row">
   <label class="btn primary small" title="Kies een of meer bestanden: .ifc, .ifczip of .zip. Slepen naar dit paneel kan ook."><input class="vh" type="file" data-tv="files" accept=".ifc,.ifczip,.zip,.IFC" multiple>IFC's kiezen…</label>
   <button type="button" class="small" data-tv="loaded" title="Toets en verklein de geladen modellen zoals het bestand is (zonder verplaatsing)">Geladen modellen</button>
@@ -42,9 +42,9 @@
     const R = window.IfcRapport, { esc, mb, nf } = R, q = k => root.querySelector(`[data-tv="${k}"]`), OPT = ['round', 'types', 'onlyCheck'];
     const versie = 'v' + (((window.IfcPos.meta || {})[ID] || {}).versie || '');
     const say = (t, cls) => { if (api.setMsg) api.setMsg(t, cls); };
-    let src = null, SCH = null, busy = false; const jobs = [];
+    let src = null, SCH = null, BSI = null, busy = false; const jobs = [];
     const start = (msg, prog, transfer) => new Promise((res, rej) => {
-      if (!src) src = URL.createObjectURL(new Blob([api.asset('engine'), '\n', api.asset('worker')], { type: 'text/javascript' }));
+      if (!src) src = URL.createObjectURL(new Blob([api.asset('engine'), '\n', api.asset('regels'), '\n', api.asset('worker')], { type: 'text/javascript' }));
       const w = new Worker(src);
       w.onmessage = ({ data: d }) => { if (d.t === 'p') { if (prog) prog(d); return; } w.terminate(); if (d.t === 'err') rej(new Error(d.m)); else res(d); };
       w.onerror = e => { if (e && e.preventDefault) e.preventDefault(); w.terminate(); rej(new Error('De berekening is gestopt (meestal te weinig geheugen in de browser).')); };
@@ -73,7 +73,7 @@
     }
 
     /* --- lijst met bestanden --- */
-    const count = (r, s) => r.before.issues.filter(x => x.sev === s).reduce((t, x) => t + x.count, 0);
+    const count = (r, s) => R.tel(r.before, s);
     function draw(j) {
       const li = j.li, r = j.res; li.className = j.err ? 'bad' : r ? (count(r, 'fout') ? 'bad' : count(r, 'waarschuwing') ? 'warn' : '') : '';
       let h = `<div class="tv-n">${esc(j.name)}</div>`;
@@ -104,8 +104,8 @@
       busy = true; j.run = true; draw(j); say(`${j.name} toetsen${j.opt.onlyCheck ? '' : ' en verkleinen'}…`);
       const prog = d => { const s = j.li.querySelector('[data-s]'), p = j.li.querySelector('progress'); if (s) s.textContent = d.s + '…'; if (p) p.value = d.p; };
       try {
-        SCH = SCH || JSON.parse(api.asset('schemas'));
-        const msg = { schema: SCH, opt: j.opt }; let tr = [];
+        SCH = SCH || JSON.parse(api.asset('schemas')); BSI = BSI || JSON.parse(api.asset('bsi'));
+        const msg = { schema: SCH, bsi: BSI, opt: j.opt }; let tr = [];
         if (j.ref) { const b = await api.raw(j.ref); msg.buf = b.byteOffset === 0 && b.buffer.byteLength === b.length ? b.buffer : b.slice().buffer; tr = [msg.buf]; j.size = msg.buf.byteLength; draw(j); } else { msg.file = j.file; msg.entry = j.entry; }
         const d = await start(msg, prog, tr); j.res = d.res; j.blob = d.blob; j.when = new Date().toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' });
         say(`${j.name}: klaar${d.blob ? `, ${mb(d.res.size)} → ${mb(d.res.newSize)}` : ''}.`, 'good');

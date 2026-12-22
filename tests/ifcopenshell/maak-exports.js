@@ -5,7 +5,7 @@ const root = path.join(__dirname, '..', '..');
 const IFC = require('../../src/core.js');
 const C = require('../../plugins/ifc2x3/convert.js');
 const schemas = require('../../plugins/ifc2x3/ifc-schemas.json');
-const toets = require('../../plugins/toets/engine.js'), toetsSchemas = require('../../plugins/toets/schemas.json');
+const toets = require('../../plugins/toets/bsi/laad.js');
 const uit = process.argv[2];
 if (!uit) { console.error('Gebruik: node tests/ifcopenshell/maak-exports.js <map>'); process.exit(1); }
 fs.mkdirSync(uit, { recursive: true });
@@ -44,7 +44,7 @@ function kern() {
 
 /* ---------- plugin IFC-toets en verkleiner ---------- */
 function verkleinen() {
-  const klein = (b, opt) => { const r = toets.run(new Uint8Array(b), toetsSchemas, opt, () => {}); if (!r.out) throw new Error('verkleinen gaf geen bestand'); return Buffer.from(r.out); };
+  const klein = (b, opt) => { const r = toets.start(new Uint8Array(b), opt); if (!r.out) throw new Error('verkleinen gaf geen bestand'); return Buffer.from(r.out); };
   for (const k of ['klant', 'trap']) {
     schrijf(`verkleind-${k}.ifc`, klein(IFC.demo(k), {}), { schema: 'IFC4', delen: [{ bron: `bron-${k}.ifc` }] });
     schrijf(`verkleind-afgerond-${k}.ifc`, klein(IFC.demo(k), { round: true }), { schema: 'IFC4', delen: [{ bron: `bron-${k}.ifc` }] });

@@ -42,6 +42,8 @@ jobs:
           cache-dependency-path: tests/ifcopenshell/requirements.txt
       - run: pip install -r tests/ifcopenshell/requirements.txt
       - run: npm run test:ifc
+      # schema en regels van de IFC-toets vergelijken met de officiële bronnen van buildingSMART (vaste versie)
+      - run: npm run test:bsi
       - run: npm run build
       # apps die niet op GitHub Pages horen (profiles.json: "pages": false), bijv. Kopersopties: te downloaden bij deze run
       - uses: actions/upload-artifact@v4
