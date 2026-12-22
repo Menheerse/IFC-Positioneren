@@ -72,7 +72,7 @@ function kopersApp() {
     ResizeObserver: huls(), Blob: huls(), URL: huls(), Image: huls(), Worker: huls(), matchMedia: huls(), getComputedStyle: huls(), requestAnimationFrame() {}, addEventListener() {} };
   ctx.window = ctx; ctx.self = ctx; vm.createContext(ctx);
   const html = fs.readFileSync(path.join(root, 'apps/kopersopties/app.html'), 'utf8');
-  const scripts = new Set([...html.matchAll(/\/\*__FILE:([A-Za-z0-9_./-]+)__\*\//g)].map(m => m[1]).filter(f => !f.includes('/vendor/')));
+  const scripts = new Set([...html.matchAll(/\/\*__FILE:([A-Za-z0-9_./-]+)__\*\//g)].map(m => m[1]).filter(f => !f.includes('/vendor/') && f.endsWith('.js')));
   for (const f of scripts) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   return ctx.window;
 }
