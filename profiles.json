@@ -6,7 +6,8 @@
     "test": "test.html",
     "plugins": [
       "ifc2x3",
-      "toets"
+      "toets",
+      "vergelijken"
     ]
   },
   "ifc4-naar-ifc2x3": {

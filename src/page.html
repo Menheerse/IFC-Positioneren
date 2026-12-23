@@ -333,6 +333,7 @@ header h1 { font-size: 20px; white-space: nowrap; }
 .tabs { display: flex; flex-wrap: wrap; gap: 0; overflow-x: auto; border-bottom: 1px solid var(--line); background: var(--panel); border-radius: 6px 6px 0 0; position: sticky; top: 0; z-index: 4; scrollbar-width: none; }
 .tabs button { flex: 1 1 auto; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; min-height: 38px; padding: 0 2px; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .tabs:has(> button:nth-child(9)) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* 8 zichtbare tabbladen (plus Box, verborgen): twee rijen van vier */
+.tabs:has(> button:nth-child(10)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }   /* 9 zichtbare tabbladen: drie rijen van drie */
 .tabs button.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
 .side { display: flex; flex-direction: column; gap: 10px; }
 .side > * { flex: none; }
@@ -477,7 +478,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 5.07, 22 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.07</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 5.08, 23 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.08</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -764,12 +765,12 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.07 · 22-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.08 · 23-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
         <button type="button" data-go="h-element">Elementen</button><button type="button" data-go="h-verplaatsen">Model verplaatsen</button><button type="button" data-go="h-snap">Snappen</button><button type="button" data-go="h-meten">Meten</button>
-        <button type="button" data-go="h-box">3D-box</button><button type="button" data-go="h-staat">Staat</button><button type="button" data-go="h-toets">Toets ILS</button><button type="button" data-go="h-export">Exporteren</button><button type="button" data-go="h-klein">IFC-toets</button><button type="button" data-go="h-gpu">Snelheid</button><button type="button" data-go="h-grenzen">Beperkingen</button>
+        <button type="button" data-go="h-box">3D-box</button><button type="button" data-go="h-staat">Staat</button><button type="button" data-go="h-toets">Toets ILS</button><button type="button" data-go="h-export">Exporteren</button><button type="button" data-go="h-klein">IFC-toets</button><button type="button" data-go="h-vergelijk">Vergelijken</button><button type="button" data-go="h-gpu">Snelheid</button><button type="button" data-go="h-grenzen">Beperkingen</button>
       </nav>
 
       <p class="disclaimer"><b>Disclaimer.</b> IFC Positioneren is door B-IM Menheerse ontwikkeld voor eigen gebruik. De app wordt aangeboden zoals hij is, zonder garantie op juistheid, volledigheid of geschiktheid voor een bepaald doel. Controleer exports altijd in je eigen BIM-software voordat je ze gebruikt of doorstuurt. Gebruik is op eigen risico; B-IM Menheerse is niet aansprakelijk voor schade die ontstaat door het gebruik van de app of van de bestanden die ermee gemaakt zijn. Je IFC-bestanden blijven op je eigen computer; de app stuurt niets door.</p>
@@ -1191,6 +1192,21 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <p><b>Verkleinen zonder verlies</b>: gegevens die exact gelijk zijn, komen nog één keer in het bestand. De app leest het nieuwe bestand daarna opnieuw in, vergelijkt het met het origineel en toetst het nog eens. Bij verschillen of nieuwe fouten krijg je het niet. <b>Afronden op 0,001 mm</b> en <b>Ongebruikte typen verwijderen</b> maken het nog kleiner, maar laten iets vervallen; ze staan daarom standaard uit.</p>
       <p><b>Ongebruikte typen verwijderen</b>: een type is de bibliotheekversie van bijvoorbeeld een deur, een object is de deur die echt in het model staat. In een uitsnede blijven vaak typen achter waarvan geen enkel object meer over is, met hun volledige vorm. Met dit vinkje verdwijnen alleen die typen, met hun vorm en eigenschappen. Alles wat in het model staat blijft gelijk. Zet het aan bij een uitsnede die je deelt of bekijkt; laat het uit bij een compleet model, of als iemand de ongebruikte typen nog nodig heeft.</p>
       <p>Dit is een andere toets dan het tabblad <b>Toets</b>, dat de afspraken van de BIM basis ILS of een IDS-bestand controleert.</p>
+
+      <h3 id="h-vergelijk">Modellen vergelijken</h3>
+      <p>Het tabblad <b>Vergelijken</b> (plugin <i>Modellen vergelijken</i>) zet twee versies van een model naast elkaar en laat per object zien wat er is veranderd. Alles gebeurt op je eigen computer.</p>
+      <ol>
+        <li>Kies bij <b>Oud model</b> en <b>Nieuw model</b> een geladen model, of tik <b>Bestand…</b> (.ifc, .ifczip of .zip). Je kunt ook twee bestanden tegelijk kiezen of naar het paneel slepen; het bestand met de oudste datum komt dan bij Oud model.</li>
+        <li>Tik <b>Vergelijken</b> en daarna <b>Rapport bekijken</b>. Bovenaan staat de 3D-weergave: oranje is gewijzigd, groen toegevoegd en rood verwijderd. Tik een object aan voor de oude en nieuwe waarden.</li>
+        <li>In de lijst onderaan zoek je op naam, klasse, bouwlaag of GlobalId. Bewaar met <b>Rapport opslaan</b> het rapport en met <b>Lijst opslaan (CSV)</b> alle verschillen voor Excel.</li>
+      </ol>
+      <p><b>Een export van deze app controleren</b>: kies het originele bestand als oud model en de export als nieuw model. Heb je het model verplaatst, dan staat elk object op een andere plek. Met <b>Verschuiving van het hele model wegrekenen</b> (standaard aan) stelt de app die verschuiving vast en controleert hij of elk object precies zoveel is verschoven. Het rapport noemt de verschuiving, zodat je kunt nagaan of die klopt. Een model dat ook gedraaid is, wordt niet teruggerekend. Bij een uitsnede staat alles buiten de box als verwijderd in het rapport.</p>
+      <ul>
+        <li><b>Koppelen</b>: objecten horen bij elkaar als ze dezelfde GlobalId hebben, en anders als klasse en Tag gelijk zijn (in Revit het ElementId).</li>
+        <li><b>Wat vergelijken?</b>: hier zet je onderdelen uit, bijvoorbeeld alleen de hoogte, en stel je in vanaf hoeveel millimeter iets verplaatst is.</li>
+        <li><b>Vorm</b>: vergeleken zoals die in het bestand is beschreven, met een marge van 0,1 mm. Is dezelfde vorm anders opgeschreven, dan telt dat als gewijzigd. Vergelijk daarom liever twee bestanden met dezelfde IFC-versie uit hetzelfde programma.</li>
+        <li><b>Geladen modellen</b> worden vergeleken zoals het bestand is, dus zonder wat je in de app hebt verplaatst.</li>
+      </ul>
 
       <h3 id="h-gpu">12. Snelheid en videokaart</h3>
       <p>Zware IFC's draaien veel vlotter op een losse videokaart. Op laptops met twee videokaarten gebruikt de browser vaak de zuinige ingebouwde. Nu gebruikt de app: <b id="gpuNow">…</b></p>
@@ -6356,7 +6372,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
   function plugLoad(data) { for (const p of PLUG) if (p.project && p.project.load) try { p.project.load(data[p.id] == null ? null : data[p.id]); } catch (e) { console.error(e); } }
   const plugApi = id => ({
     app: 'IFC Positioneren', $, esc, setMsg, paint, choose, fmtSize,
-    asset: name => { const el = $(`plug-${id}-${name}`); return el ? el.textContent : null; },
+    asset: (name, van) => { const el = $(`plug-${van || id}-${name}`); return el ? el.textContent : null; },
     models: () => S.models.filter(md => !md.demo).map(md => ({ name: md.name, schema: md.m.schema, ref: md })),
     raw: ref => rpc(ref.m, 'raw', {}),
     loadModel: (bytes, name) => loadModel(bytes, name, true),

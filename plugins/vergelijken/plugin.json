@@ -1,0 +1,16 @@
+{
+  "id": "vergelijken",
+  "naam": "Modellen vergelijken",
+  "versie": "1.0.0",
+  "beschrijving": "Vergelijkt twee versies van een IFC-model per object (attributen, eigenschappen, positie, vorm en meer), met 3D-weergave en rapport: het tabblad Vergelijken.",
+  "main": "plugin.js",
+  "vereist": ["toets"],
+  "assets": {
+    "lezer": { "file": "lezer.js", "type": "text/plain" },
+    "geom": { "file": "geom.js", "type": "text/plain" },
+    "compare": { "file": "compare.js", "type": "text/plain" },
+    "worker": { "file": "worker.js", "type": "text/plain" },
+    "viewer": { "file": "viewer.js", "type": "text/javascript" },
+    "rapport": { "file": "rapport.js", "type": "text/javascript" }
+  }
+}

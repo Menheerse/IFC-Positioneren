@@ -26,6 +26,7 @@ function pluginBlock(ids) {
   let out = PB + '\n';
   for (const id of ids) {
     const m = manifest(id);
+    for (const v of m.vereist || []) if (ids.indexOf(v) < 0 || ids.indexOf(v) > ids.indexOf(id)) throw new Error(`plugin ${id} heeft plugin ${v} nodig; zet die er in profiles.json vóór`);
     for (const [name, a] of Object.entries(m.assets || {})) {
       let txt = read(`plugins/${id}/${a.file}`);
       if (a.type === 'application/json') txt = JSON.stringify(JSON.parse(txt)).replace(/<\//g, '<\\/');

@@ -18,6 +18,7 @@ Ontwikkeld door B-IM Menheerse voor eigen gebruik. Zie [Disclaimer](#disclaimer)
 - **Meten en coördinaten**: afstanden, X/Y/Z in klantmodel, export en RD.
 - **Omzetten** (plugin IFC4 naar IFC2x3): losse IFC4/IFC4.3-bestanden of geladen modellen omzetten naar IFC2x3, met een kort rapport per bestand.
 - **Verkleinen** (plugin IFC-toets en verkleiner): bestanden (.ifc, .ifczip, .zip) of geladen modellen toetsen aan het IFC-schema (IFC2x3, IFC4, IFC4.3) en 30 normatieve regels van buildingSMART, en verkleinen zonder informatieverlies; het nieuwe bestand wordt opnieuw ingelezen en vergeleken met het origineel. Met rapport (HTML).
+- **Vergelijken** (plugin Modellen vergelijken): twee versies van een model per object vergelijken (attributen, eigenschappen, positie, vorm, ...), met 3D-weergave, rapport en CSV. Herkent een verschuiving van het hele model, dus ook geschikt om een eigen export te controleren.
 - **Projectbestand** (`.ifcpos`): posities, filters, kleuren en instellingen bewaren; melding als een IFC op schijf nieuwer is.
 
 De volledige handleiding zit in de app zelf (knop **Help**).
@@ -73,7 +74,7 @@ De app is een **kern** (IFC lezen, tonen, positioneren, exporteren) met **plugin
 
 | Profiel | Bestand(en) in `dist/` | Plugins |
 |---|---|---|
-| `werkbank` | `index.html`, `test.html` | ifc2x3, toets |
+| `werkbank` | `index.html`, `test.html` | ifc2x3, toets, vergelijken |
 | `ifc4-naar-ifc2x3` | `ifc4-naar-ifc2x3.html`, `ifc4-naar-ifc2x3-test.html` | ifc2x3 (losse app zonder weergave) |
 | `ifc-toets` | `ifc-toets.html`, `ifc-toets-test.html` | toets (losse app zonder weergave) |
 | `kopersopties` | `dist-intern/kopersopties.html`, `kopersopties-test.html` (niet op GitHub Pages; in Actions te downloaden als *intern*) | eigen app (`apps/kopersopties/`) |
@@ -86,7 +87,7 @@ Een plugin staat in `plugins/<id>/`: `plugin.json` (id, naam, versie, bestanden)
 | `addTab(naam, html, opts)` | Eigen tabblad achteraan in de zijbalk; geeft het paneel terug |
 | `exportStep(naam, fn)` | Stap in de exportketen; nu `schema.unify` (IFC4 omzetten bij samenvoegen) |
 | `models()`, `raw(ref)`, `loadModel(bytes, naam)` | Geladen modellen, hun bytes, een tijdelijk model inlezen |
-| `asset(naam)` | Een bestand van de plugin (als tekst) |
+| `asset(naam, plugin)` | Een bestand van de plugin (als tekst), of van een andere plugin die in `vereist` staat |
 | `saveFiles(files, zipNaam)`, `saveFile(naam, blob)`, `zipMany`, `saveZip` | Opslaan (in claude.ai via de downloadvraag); `saveFile` voor één bestand dat geen IFC is |
 | `setMsg`, `paint`, `choose`, `esc`, `fmtSize`, `$` | Meldingen, dialoog, hulpjes |
 | `project.save()` / `project.load(data)` (in de plugin) | Eigen deel `plugins.<id>` in het `.ifcpos`-bestand; `load(null)` bij Nieuw project |
@@ -112,6 +113,7 @@ Bouwen zonder wijzigingen geeft byte voor byte dezelfde pagina terug.
 |---|---|
 | `plugins/ifc2x3/` | Plugin IFC4 naar IFC2x3: `convert.js` (engine) en `ifc-schemas.json`, `plugin.js` (tabblad Omzetten en exportstap), `standalone.html` (losse app). Start pas bij gebruik in een eigen Web Worker. |
 | `plugins/toets/` | Plugin IFC-toets en verkleiner: `engine.js` (rekenkern op bytes: lezen, toetsen, samenvoegen, vergelijken), `regels.js` (normatieve regels van buildingSMART) met `bsi-data.json`, `worker.js` (zip lezen, starten), `schemas.json`, `rapport.js` (rapport als HTML), `plugin.js` (tabblad Verkleinen), `standalone.html` (losse app), `voorbeeld.txt` (testmodel met ingebouwde fouten). |
+| `plugins/vergelijken/` | Plugin Modellen vergelijken: `lezer.js` (leest regels pas als ze nodig zijn), `compare.js` (vergelijken), `geom.js` en `viewer.js` (3D), `rapport.js`. Gebruikt het schema en de rapportopmaak van de plugin `toets` (`vereist` in `plugin.json`). |
 | `src/core.js` | IFC-kern: STEP-lezer, index, geometrie (ook CSG voor openingen), eigenschappen, classificaties, systemen, materialen, georeferentie, export. Draait in een Web Worker en ook in Node (voor de tests). |
 | `src/page.html` | De app: opmaak, WebGL2-weergave, bediening, help en de plugin-API. Markeringen: `/*__CORE__*/` (kern), `/*__ZIP__*/` (zip) en `<!--__PLUGINS__-->` (plugins). |
 | `src/zip.js` | Zip met meerdere bestanden, gedeeld door de app en de losse apps. |
