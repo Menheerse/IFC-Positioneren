@@ -1,7 +1,7 @@
 {
   "id": "vergelijken",
   "naam": "Modellen vergelijken",
-  "versie": "1.0.0",
+  "versie": "1.1.0",
   "beschrijving": "Vergelijkt twee versies van een IFC-model per object (attributen, eigenschappen, positie, vorm en meer), met 3D-weergave en rapport: het tabblad Vergelijken.",
   "main": "plugin.js",
   "vereist": ["toets"],

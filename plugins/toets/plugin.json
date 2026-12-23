@@ -1,7 +1,7 @@
 {
   "id": "toets",
   "naam": "IFC-toets en verkleiner",
-  "versie": "1.1.1",
+  "versie": "1.2.0",
   "beschrijving": "Toetst IFC-bestanden aan het IFC-schema en de normatieve regels van buildingSMART, verkleint ze zonder informatieverlies en maakt een rapport: het tabblad Verkleinen.",
   "main": "plugin.js",
   "assets": {
@@ -27,6 +27,10 @@
     },
     "rapport": {
       "file": "rapport.js",
+      "type": "text/javascript"
+    },
+    "pdf": {
+      "file": "pdf.js",
       "type": "text/javascript"
     }
   }

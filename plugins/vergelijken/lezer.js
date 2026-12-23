@@ -64,7 +64,7 @@
 
   const KEEP = 200000;   // zoveel gelezen regels onthouden; daarna opnieuw beginnen
   class Model {
-    constructor(bytes, defs) {
+    constructor(bytes, defs, prog) {
       const b = this.b = bytes, rd = this.rd = reader(b), N = b.length;
       // kop
       let p = 0; const hdr = this.header = {}; let data = -1;
@@ -90,7 +90,7 @@
           let id = 0, q = p + 1; while (b[q] >= 48 && b[q] <= 57) id = id * 10 + b[q++] - 48;
           if (id >= start.length) { if (id > 4e8) throw new Error('regelnummer #' + id + ' is te hoog om te verwerken.'); const g = new Uint32Array(Math.max(id + 1, start.length * 2)); g.set(start); start = g; }
           while (b[q] <= 32) q++; if (b[q] === 61) q++; while (b[q] <= 32) q++;
-          start[id] = q; n++;
+          start[id] = q; if ((++n & 65535) === 0 && prog) prog(p / N);
           const s = q; while ((b[q] | 32) >= 97 && (b[q] | 32) <= 122 || (b[q] >= 48 && b[q] <= 57)) q++;
           if (q > s) { // soort: alleen opzoeken, niet bewaren als het geen object met GlobalId is
             const w = chars(b, s, q); let k = rooted.get(w);

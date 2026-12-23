@@ -104,7 +104,7 @@
         h += `<div>${f ? nf(f) + (f === 1 ? ' fout' : ' fouten') : 'Geen fouten'}, ${w ? nf(w) + (w === 1 ? ' waarschuwing' : ' waarschuwingen') : 'geen waarschuwingen'}</div>`;
         if (r.newSize && r.ok) h += `<div>${mb(r.size)} → <b>${mb(r.newSize)}</b> (${nf(Math.max(0, 1 - r.newSize / r.size) * 100)}% kleiner), controle: geen verschillen</div>`;
         else h += `<div>${r.newSize ? 'Er zijn verschillen gevonden; het nieuwe bestand is niet vrijgegeven.' : 'Geen nieuw bestand: ' + esc(r.skipped)}</div>`;
-        h += `<div class="row"><button type="button" class="small${j.blob ? '' : ' primary'}" data-a="open">Rapport bekijken</button>${j.blob ? '<button type="button" class="small primary" data-a="ifc">IFC opslaan</button>' : ''}<button type="button" class="small" data-a="rep">Rapport opslaan</button></div>`;
+        h += `<div class="row"><button type="button" class="small${j.blob ? '' : ' primary'}" data-a="open">Rapport bekijken</button>${j.blob ? '<button type="button" class="small primary" data-a="ifc">IFC opslaan</button>' : ''}<button type="button" class="small" data-a="pdf" title="Het rapport als PDF, klaar om te versturen of af te drukken">Rapport opslaan (PDF)</button><button type="button" class="small" data-a="rep" title="Het rapport als webpagina, te openen in elke browser">Rapport opslaan (HTML)</button></div>`;
       }
       li.innerHTML = h;
       for (const b of li.querySelectorAll('[data-a]')) b.addEventListener('click', async () => {
@@ -112,6 +112,7 @@
         b.disabled = true;
         try {
           if (b.dataset.a === 'ifc') await api.saveFiles([{ name: stem(j.name) + '_geoptimaliseerd.ifc', data: j.blob }], stem(j.name) + '_geoptimaliseerd.zip');
+          else if (b.dataset.a === 'pdf') { say('PDF maken…'); if (api.paint) await api.paint(); const pdf = await window.IfcPdf(R.doc(r, j.name, j.when, versie), { voortgang: f => say(`PDF maken… ${Math.round(f * 100)}%`) }); await api.saveFile(stem(j.name) + '_rapport.pdf', pdf); say('Rapport opgeslagen als PDF.', 'good'); }
           else await api.saveFile(stem(j.name) + '_rapport.html', new Blob([R.doc(r, j.name, j.when, versie)], { type: 'text/html' }));
         } catch (e) { const t = e && e.code === 'declined' ? 'Opslaan geannuleerd.' : 'Opslaan lukte niet: ' + (e && e.message || e); say(t, 'bad'); if (!api.setMsg) { const d = document.createElement('div'); d.textContent = t; li.appendChild(d); } }
         b.disabled = false;

@@ -22,7 +22,7 @@
   .gv-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
   .gv-list li { border: 1px solid var(--line); border-left: 4px solid var(--navy); border-radius: 6px; padding: 8px 10px; font-size: 13px; display: grid; gap: 6px; }
   .gv-list li.bad { border-left-color: var(--bad); } .gv-list li.warn { border-left-color: var(--accent); } .gv-list li.ok { border-left-color: var(--good); }
-  .gv-list .gv-n { font-weight: 600; overflow-wrap: anywhere; } .gv-list progress { width: 100%; height: 8px; accent-color: var(--accent); } .gv-list .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .gv-list .gv-n { font-weight: 600; overflow-wrap: anywhere; } .gv-list .gv-s { display: flex; justify-content: space-between; gap: 10px; font-variant-numeric: tabular-nums; } .gv-list .gv-s span:last-child { white-space: nowrap; } .gv-list progress { width: 100%; height: 8px; accent-color: var(--accent); } .gv-list .row { display: flex; flex-wrap: wrap; gap: 6px; }
   #gvDlg .helpbox { max-width: 1180px; width: 100%; }
   .gv-3d { position: relative; height: min(56vh, 560px); min-height: 280px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); overflow: hidden; }
   .gv-3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; outline-offset: -3px; }
@@ -104,29 +104,33 @@ ${[['a', 'Oud model'], ['b', 'Nieuw model']].map(([k, t]) => `<div class="gv-slo
     }); return { p, stop: () => { w.terminate(); rej(new Error('Gestopt.')); } }; };
     q('go').addEventListener('click', async () => {
       if (!slot.a || !slot.b || run) return;
-      const j = { a: slot.a.name, b: slot.b.name, opt: opts(), li: document.createElement('li') }, A = slot.a, B = slot.b; run = { stop() {} };
+      const j = { a: slot.a.name, b: slot.b.name, opt: opts(), li: document.createElement('li'), t0: Date.now(), d: { s: 'Voorbereiden', p: 0 } }, A = slot.a, B = slot.b; run = { stop() {} };
       for (const x of jobs) if (x.res && x.res.view) { if (!x.img) try { x.img = shot(x); } catch (e) {} x.res.view = null; x.old = true; draw(x); }   // alleen de laatste vergelijking houdt zijn 3D-weergave (geheugen)
-      jobs.push(j); q('list').prepend(j.li); draw(j); fill(); say(`${j.a} en ${j.b} vergelijken…`); if (api.paint) await api.paint();
+      jobs.push(j); q('list').prepend(j.li); draw(j); fill(); say(`${j.a} en ${j.b} vergelijken…`); const klok = setInterval(() => toon(j), 1000); if (api.paint) await api.paint();
       try {
         SCH = SCH || JSON.parse(api.asset('schemas', 'toets')); const tr = [];
-        const inp = async s => { if (s.file) return { file: s.file }; const b = await api.raw(s.ref), u = b.byteOffset === 0 && b.buffer.byteLength === b.length ? b.buffer : b.slice().buffer; tr.push(u); return { buf: u }; };
-        const msg = { schema: SCH, opt: j.opt, a: await inp(A), b: await inp(B) };
-        if (jobs.includes(j)) { run = start(msg, tr, d => { const s = j.li.querySelector('[data-s]'), p = j.li.querySelector('progress'); if (s) s.textContent = d.s + '…'; if (p) p.value = d.p; }); j.res = await run.p; j.when = new Date().toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' }); say('Vergelijking klaar: ' + kort(j.res) + '.', 'good'); }
+        const inp = async (s, w) => { j.d = { s: w + ' klaarzetten', p: 0 }; toon(j); if (s.file) return { file: s.file }; const b = await api.raw(s.ref), u = b.byteOffset === 0 && b.buffer.byteLength === b.length ? b.buffer : b.slice().buffer; tr.push(u); return { buf: u }; };
+        const msg = { schema: SCH, opt: j.opt, a: await inp(A, 'Oud model'), b: await inp(B, 'Nieuw model') };
+        if (jobs.includes(j)) { run = start(msg, tr, d => { j.d = d; toon(j); }); j.res = await run.p; j.when = new Date().toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' }); say('Vergelijking klaar: ' + kort(j.res) + '.', 'good'); }
       } catch (e) { j.err = String(e && e.message || e); if (jobs.includes(j)) say(j.err, 'bad'); }
-      run = null; draw(j); fill();
+      clearInterval(klok); run = null; draw(j); fill();
     });
+    /* stap, percentage en tijd; de tijd loopt elke seconde door, zodat je ook bij een lange stap ziet dat er gewerkt wordt */
+    function toon(j) { const s = j.li.querySelector('[data-s]'), p = j.li.querySelector('progress'); if (!s || !p) return; const t = Math.round((Date.now() - j.t0) / 1000); s.innerHTML = `<span>${esc(j.d.s)}…${j.d.x ? ' ' + esc(j.d.x) : ''}</span><span>${Math.floor(j.d.p * 100)}% · ${t < 60 ? t + ' s' : Math.floor(t / 60) + ' min ' + t % 60 + ' s'}</span>`; p.value = j.d.p; }
     const kort = r => { const c = r.counts; return c.changed + c.added + c.removed ? `${nf(c.changed)} gewijzigd, ${nf(c.added)} toegevoegd, ${nf(c.removed)} verwijderd` : 'geen verschillen'; };
     function draw(j) {
       const r = j.res, li = j.li; let h = `<div class="gv-n">${esc(j.a)} → ${esc(j.b)}</div>`; li.className = j.err ? 'bad' : r ? (r.counts.changed + r.counts.added + r.counts.removed ? 'warn' : 'ok') : '';
-      if (j.err) h += `<div>${esc(j.err)}</div>`; else if (!r) h += '<div data-s>Bezig…</div><progress max="1" value="0"></progress>';
-      else h += `<div>${kort(r)[0].toUpperCase() + kort(r).slice(1)}; ${nf(r.counts.same)} gelijk</div>${r.shift ? `<div>Het hele model is verschoven: X ${nf(r.shift.d[0] * 1000)}, Y ${nf(r.shift.d[1] * 1000)}, Z ${nf(r.shift.d[2] * 1000)} mm${r.shift.used ? ' (weggerekend)' : ''}</div>` : ''}<div class="row"><button type="button" class="small primary" data-a="open">Rapport bekijken</button><button type="button" class="small" data-a="rep">Rapport opslaan</button><button type="button" class="small" data-a="csv" title="Alle verschillen als lijst, te openen in Excel">Lijst opslaan (CSV)</button></div>`;
+      if (j.err) h += `<div>${esc(j.err)}</div>`; else if (!r) h += '<div data-s class="gv-s">Bezig…</div><progress max="1" value="0" aria-label="Voortgang van de vergelijking"></progress>';
+      else h += `<div>${kort(r)[0].toUpperCase() + kort(r).slice(1)}; ${nf(r.counts.same)} gelijk</div>${r.shift ? `<div>Het hele model is verschoven: X ${nf(r.shift.d[0] * 1000)}, Y ${nf(r.shift.d[1] * 1000)}, Z ${nf(r.shift.d[2] * 1000)} mm${r.shift.used ? ' (weggerekend)' : ''}</div>` : ''}<div class="row"><button type="button" class="small primary" data-a="open">Rapport bekijken</button><button type="button" class="small" data-a="pdf" title="Het rapport als PDF, klaar om te versturen of af te drukken">Rapport opslaan (PDF)</button><button type="button" class="small" data-a="rep" title="Het rapport als webpagina, te openen in elke browser">Rapport opslaan (HTML)</button><button type="button" class="small" data-a="csv" title="Alle verschillen als lijst, te openen in Excel">Lijst opslaan (CSV)</button></div>`;
       li.innerHTML = h;
       for (const b of li.querySelectorAll('[data-a]')) b.addEventListener('click', async () => {
         if (b.dataset.a === 'open') return open(j, b);
         b.disabled = true; const fn = `${stem(j.a)} - ${stem(j.b)} vergelijking`;
         try {
           if (b.dataset.a === 'csv') await api.saveFile(fn + '.csv', new Blob([V.csv(r)], { type: 'text/csv;charset=utf-8' }));
-          else { if (r.view && r.view.objs && !j.img) try { j.img = shot(j); } catch (e) { console.warn(e); } await api.saveFile(fn + '.html', new Blob([V.doc(r, j, j.when, versie, j.img)], { type: 'text/html' })); }
+          else { if (r.view && r.view.objs && !j.img) try { j.img = shot(j); } catch (e) { console.warn(e); } const html = V.doc(r, j, j.when, versie, j.img);
+            if (b.dataset.a === 'rep') await api.saveFile(fn + '.html', new Blob([html], { type: 'text/html' }));
+            else { say('PDF maken…'); if (api.paint) await api.paint(); const pdf = await window.IfcPdf(html, { voortgang: f => say(`PDF maken… ${Math.round(f * 100)}%`) }); await api.saveFile(fn + '.pdf', pdf); say('Rapport opgeslagen als PDF.', 'good'); } }
         } catch (e) { say(e && e.code === 'declined' ? 'Opslaan geannuleerd.' : 'Opslaan lukte niet: ' + (e && e.message || e), 'bad'); }
         b.disabled = false;
       });

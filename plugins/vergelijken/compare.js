@@ -12,7 +12,7 @@
   const same = (x, y) => x === y || (isFinite(x) && isFinite(y) && x !== '' && y !== '' && x != null && y != null && Math.abs(x - y) <= 1e-6 * Math.max(1, Math.abs(x)));
 
   /* Eén model: gegevens van een object, pas opgezocht als ze nodig zijn. */
-  function side(m, opts) {
+  function side(m, opts, prog) {
     const R = m.rel(), ls = m.lengthScale(), abs = new Map(), psC = new Map(), old = m.skey === 'IFC2X3';
     const nrm = v => { const l = Math.hypot(v[0], v[1], v[2] || 0) || 1; return [v[0] / l, v[1] / l, (v[2] || 0) / l]; }, I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
     function mat(ax) {
@@ -91,8 +91,8 @@
       reps(e) { const pr = m.ref(m.get(e, 'Representation')), o = new Map(); for (const r of pr ? m.refs(m.get(pr, 'Representations')) : []) o.set(m.str(r, 'RepresentationIdentifier') || '?', r); return o; },
     };
     // lijst met objecten
-    const recs = new Map(), byTag = new Map(); let total = 0, dup = 0, noGid = 0;
-    m.of('IfcProduct').forEach(e => {
+    const recs = new Map(), byTag = new Map(), all = m.ids('IfcProduct').length; let total = 0, dup = 0, noGid = 0, seen = 0;
+    m.of('IfcProduct').forEach(e => { if (++seen % 200 === 0 && prog) prog(seen / all);
       if (!opts.openings && m.isA(e, 'IfcFeatureElement')) return; if (m.has('IfcPort') && m.isA(e, 'IfcPort')) return;
       total++; const gid = sval(e.args[0]); if (!gid) { noGid++; return; } if (recs.has(gid)) { dup++; return; }
       const tag = m.str(e, 'Tag') || '', r = { id: e.id, gid, cls: e.n, name: m.str(e, 'Name') || '', tag }; recs.set(gid, r);
@@ -178,7 +178,7 @@
     const off = [0, 1, 2].map(k => { const v = org.map(o => o[k]).sort((a, b) => a - b); return v.length ? Math.round(v[v.length >> 1]) : 0; });
     let pos = new Float32Array(1 << 20), oid = new Uint32Array(1 << 18), nv = 0, noGeom = 0, cut = false, n = 0; const tot = B.recs.size + items.length;
     const add = (side, S, g, r, s, item) => {
-      if (++n % 1000 === 0) say('3D-weergave opbouwen', .75 + .25 * n / tot); if (cut) return;
+      if (++n % 20 === 0) say('3D-weergave opbouwen', n / tot); if (cut) return;
       const tri = g.product(S.m.inst(r.id)); if (!tri) { noGeom++; return; }
       const vc = tri.length / 3; if (nv + vc > cap) { cut = true; return; }
       while ((nv + vc) * 3 > pos.length) { const q = new Float32Array(pos.length * 2); q.set(pos); pos = q; } while (nv + vc > oid.length) { const q = new Uint32Array(oid.length * 2); q.set(oid); oid = q; }
@@ -193,8 +193,11 @@
 
   function compare(bufA, bufB, defs, opts, say) {
     opts = opts || {}; say = say || (() => {}); const t0 = Date.now();
-    const read = (b, w, p) => { say(w + ' inlezen', p); try { return side(new L.Model(b, defs), opts); } catch (e) { throw new Error(w + ': ' + e.message); } };
-    const A = read(bufA, 'Oud model', .02), B = read(bufB, 'Nieuw model', .15);
+    /* Voortgang: elk onderdeel krijgt een vast deel van de balk, naar hoe lang het bij zware modellen duurt. Hooguit 10 meldingen per seconde. */
+    const v3 = opts.view !== false, K = v3 ? .72 : 1, share = bufA.length / ((bufA.length + bufB.length) || 1), Z = { lees: .3 * K, plaats: .4 * K, object: .98 * K, beeld: .99 }; let last = -1e9, lastP = 0;
+    const part = (from, to) => (s, f, extra) => { const now = Date.now(), p = Math.max(lastP, from + (to - from) * Math.min(1, f)); if (f > 0 && now - last < 100) return; last = now; lastP = p; say(s, p, extra || ''); };
+    const read = (b, w, p) => { p(w + ' inlezen', 0); try { return side(new L.Model(b, defs, f => p(w + ' inlezen', f * .8)), opts, f => p(w + ' inlezen', .8 + f * .2)); } catch (e) { throw new Error(w + ': ' + e.message); } };
+    const A = read(bufA, 'Oud model', part(0, Z.lees * share)), B = read(bufB, 'Nieuw model', part(Z.lees * share, Z.lees)), pPl = part(Z.lees, Z.plaats), pOb = part(Z.plaats, Z.object), nt = v => v.toLocaleString('nl-NL');
     const counts = { same: 0, changed: 0, added: 0, removed: 0 }, byCat = {}, byKey = new Map(), cls = new Map(), cl = c => { let x = cls.get(c); if (!x) cls.set(c, x = { cls: c, a: 0, b: 0, same: 0, changed: 0, added: 0, removed: 0 }); return x; };
     for (const r of A.recs.values()) cl(r.cls).a++; for (const r of B.recs.values()) cl(r.cls).b++;
     const pairs = [], hit = new Set(); let lone = []; for (const r of A.recs.values()) { const q = B.recs.get(r.gid); if (q) { pairs.push([r, q]); hit.add(q.gid); } else lone.push(r); }
@@ -203,14 +206,14 @@
     const items = [], put = (s, r, S, extra) => { counts[s]++; cl(r.cls)[s]++; if (items.length < LIMIT) items.push(Object.assign({ s, gid: r.gid, cls: r.cls, name: r.name, storey: S.storey(S.m.inst(r.id)), cats: [], changes: [] }, extra)); };
     /* Is het hele model verschoven (bijvoorbeeld door IFC Positioneren of een ander nulpunt)? Dan heeft het merendeel precies dezelfde
        verplaatsing. Die wordt gemeld en, als dat aan staat, weggerekend: elk object wordt dan op zijn verwachte plek gecontroleerd. */
-    let shift = null; { const mv = new Map(); let placed = 0; say('Plaatsing vergelijken', .26);
-      for (const [r, q] of pairs) { const p = A.pos(A.m.inst(r.id)), w = p && B.pos(B.m.inst(q.id)); if (!w) continue; placed++; const d = [0, 1, 2].map(k => w.p[k] - p.p[k]), k = d.map(v => Math.round(v * 100)).join(); let x = mv.get(k); if (!x) mv.set(k, x = { n: 0, s: [0, 0, 0] }); x.n++; for (let i = 0; i < 3; i++) x.s[i] += d[i]; }
+    let shift = null; { const mv = new Map(); let placed = 0; let i = 0; pPl('Plaatsing vergelijken', 0);
+      for (const [r, q] of pairs) { if (++i % 100 === 0) pPl('Plaatsing vergelijken', i / pairs.length, nt(i) + ' van ' + nt(pairs.length)); const p = A.pos(A.m.inst(r.id)), w = p && B.pos(B.m.inst(q.id)); if (!w) continue; placed++; const d = [0, 1, 2].map(k => w.p[k] - p.p[k]), k = d.map(v => Math.round(v * 100)).join(); let x = mv.get(k); if (!x) mv.set(k, x = { n: 0, s: [0, 0, 0] }); x.n++; for (let i = 0; i < 3; i++) x.s[i] += d[i]; }
       let top = null; for (const x of mv.values()) if (!top || x.n > top.n) top = x;
       if (top && top.n >= 3 && top.n >= placed * .5) { const d = top.s.map(v => Math.round(v / top.n * 1e4) / 1e4); if (Math.hypot(...d) > .0005) shift = { d, n: 0, placed, used: opts.shift !== false }; } }
     const corr = shift && shift.used ? shift.d : [0, 0, 0], diff = differ(A, B, Object.assign({}, opts, { corr }));
     if (shift) for (const [r, q] of pairs) { const p = A.pos(A.m.inst(r.id)), w = p && B.pos(B.m.inst(q.id)); if (w && Math.hypot(...[0, 1, 2].map(k => w.p[k] - p.p[k] - shift.d[k])) <= Math.max(.001, +opts.posTol || 0) / 1000 + 1e-9) shift.n++; }
     pairs.forEach(([r, q], n) => {
-      if (n % 500 === 0) say('Objecten vergelijken', .28 + (opts.view === false ? .7 : .46) * n / pairs.length);
+      if (n % 10 === 0) pOb('Objecten vergelijken', n / pairs.length, nt(n) + ' van ' + nt(pairs.length));
       const ch = diff(r, q); if (!ch.length) { counts.same++; cl(q.cls).same++; return; }
       const cats = uniq(ch.map(c => c.cat)); for (const c of cats) byCat[c] = (byCat[c] || 0) + 1;
       for (const c of ch) if (c.cat === 'Eigenschappen') byKey.set(c.key, (byKey.get(c.key) || 0) + 1);
@@ -219,7 +222,8 @@
     for (const r of lone) put('removed', r, A, { ida: r.id }); for (const r of B.recs.values()) if (!hit.has(r.gid)) put('added', r, B, { idb: r.id });
     const ord = { changed: 0, added: 1, removed: 2 }, co = new Intl.Collator('nl', { numeric: true }).compare; items.sort((x, y) => ord[x.s] - ord[y.s] || co(x.storey, y.storey) || co(x.cls, y.cls) || co(x.name, y.name)); items.forEach((x, i) => { x.nr = i; });
     const info = S => ({ sid: S.m.sid, total: S.total, dup: S.dup, noGid: S.noGid, system: S.m.system, stamp: S.m.stamp, unit: S.ls, storeys: (l => { S.m.of('IfcBuildingStorey').forEach(s => { const e = num(S.m.get(s, 'Elevation')); l.push({ name: S.m.str(s, 'Name') || '#' + s.id, elev: isFinite(e) ? Math.round(e * S.ls * 1000) / 1000 : null }); }); return l.sort((x, y) => (x.elev || 0) - (y.elev || 0)); })([]) });
-    let view = null; if (opts.view !== false) { say('3D-weergave opbouwen', .75); try { view = mesh(A, B, items, say, opts.maxVerts || 6e6, corr); } catch (e) { view = { error: String(e && e.message || e) }; } }
+    let view = null; if (opts.view !== false) { const p3 = part(Z.object, Z.beeld); p3('3D-weergave opbouwen', 0); try { view = mesh(A, B, items, p3, opts.maxVerts || 6e6, corr); } catch (e) { view = { error: String(e && e.message || e) }; } }
+    last = -1e9; part(Z.beeld, 1)('Resultaat klaarzetten', 0);
     return { a: info(A), b: info(B), counts, byGid, byTag: byTagN, byCat, byKey: [...byKey].sort((x, y) => y[1] - x[1]).slice(0, 25), byClass: [...cls.values()].sort((x, y) => (y.changed + y.added + y.removed) - (x.changed + x.added + x.removed) || co(x.cls, y.cls)),
       items, truncated: counts.changed + counts.added + counts.removed - items.length, shift, view, opts: { ignore: opts.ignore || {}, axes: opts.axes || {}, rotation: opts.rotation !== false, posTol: +opts.posTol || 0, tag: opts.tag !== false, openings: !!opts.openings, shift: opts.shift !== false }, ms: Date.now() - t0 };
   }

@@ -3,7 +3,7 @@ const IFC = require('../src/core.js');
 const assert = (c, msg) => { if (!c) { console.error('FAIL', msg); process.exitCode = 1; } else console.log('ok  ', msg); };
 const cat = parts => new Uint8Array(Buffer.concat(parts.map(p => Buffer.from(p.buffer, p.byteOffset, p.length))));
 const txt = b => Buffer.from(b).toString('latin1'), bytes = s => new Uint8Array(Buffer.from(s, 'latin1')), plat = b => txt(b).replace(/\s+/g, '');
-const kop = b => txt(b).split('DATA;')[0], V = 'IFC Positioneren v5.10', R = `'Comment [Samengevoegd met ${V}]'`;
+const kop = b => txt(b).split('DATA;')[0], V = 'IFC Positioneren v5.11', R = `'Comment [Samengevoegd met ${V}]'`;
 const revit = txt(IFC.demo('klant')).replace("'IFC Positioneren',''", "'Revit 2025',''"), T = IFC.load(IFC.demo('trap'), 'trap.ifc');
 const samen = (s, v = V) => { const K = IFC.load(bytes(s), 'klant.ifc'); return cat(IFC.merge(K, null, [{ m: T, T: null, salt: 1, name: 'trap.ifc' }], v)); };
 

@@ -53,3 +53,6 @@ r = C(v1, v2.replace('Wand-001 (nieuw)', 'Wand <b>1</b>')); const doc = R.doc(r,
 assert(doc.includes('oud&lt;i&gt;.ifc') && !doc.includes('Wand <b>1') && doc.includes('60 min') && doc.includes('90 min') && doc.includes('Gewijzigd (1)') && !/undefined|NaN/.test(doc), 'rapport: volledig en namen veilig getoond');
 assert(R.doc(C(klant, exp), { a: 'a', b: 'b' }, '', '').replace(/&nbsp;|\u00a0/g, ' ').includes('X -20.040 mm, Y -17.430 mm en Z 0 mm'), 'rapport noemt de verschuiving');
 const csv = R.csv(r); assert(csv.split('\r\n').length === 6 && csv.includes("\"'=1+1\"") && csv.includes('"Pset_WallCommon.FireRating";"60 min";"90 min"'), 'CSV: elke wijziging een regel, tekst wordt geen formule');
+
+// voortgang: loopt op, telt mee en eindigt bijna op 1
+{ const st = []; compare(u(klant), u(klant), S, {}, (s, p, x) => st.push([s, p, x])); assert(st.length >= 5 && st.every((x, i) => x[1] >= 0 && x[1] <= 1 && (!i || x[1] >= st[i - 1][1])) && st[st.length - 1][1] >= .99, 'voortgang loopt alleen op (' + st.map(x => Math.round(x[1] * 100) + '%').join(' ') + ')'); }
