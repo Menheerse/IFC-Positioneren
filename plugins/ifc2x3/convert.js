@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
 
-  var VERSION = '1.4.0';   // zelfde als plugins/ifc2x3/plugin.json (versie); de test controleert dat
+  var VERSION = '1.4.1';   // zelfde als plugins/ifc2x3/plugin.json (versie); de test controleert dat
   var DERIVED = { d: 1 };
 
   /* ------------------------------------------------------------------ schema helper */

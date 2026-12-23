@@ -5,12 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IFC-toets en verkleiner</title>
 <meta name="claude:search" content="Nederlandstalige app die IFC-modellen toetst aan het IFC-schema (IFC2x3, IFC4, IFC4.3), het bestand kleiner maakt zonder informatieverlies en een rapport oplevert. Je kiest of sleept een .ifc, .ifczip of .zip en krijgt een nieuw bestand met rapport. Alles draait in de browser. Ook bekend als IFC checker, IFC optimizer, IFC validator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- media/onload: het laden van het lettertype houdt de app niet op; zonder internet blijft het systeemlettertype staan -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* Losse app uit het bouwprofiel ifc-toets: alleen de plugin toets, zonder weergave. Zelfde kleuren als IFC Positioneren. */
 :root {
   --paper: #eef0ed; --panel: #ffffff; --ink: #1a2329; --muted: #46535b; --line: #d3d8d4; --faint: #e4e8e3;
   --accent: #D9611F; --accent-ink: #ffffff; --good: #1c7a52; --bad: #b3261e; --navy: #0E2F45; --navy-ink: #ffffff; --tint: rgba(229, 112, 42, .10);
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { color-scheme: dark; --paper: #13181b; --panel: #1b2226; --ink: #e5eaec; --muted: #aab6bd; --line: #2f3a40; --faint: #1f282d;

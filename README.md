@@ -128,7 +128,7 @@ Bouwen zonder wijzigingen geeft byte voor byte dezelfde pagina terug.
 
 ### Uitgangspunten
 
-- Eén zelfstandig HTML-bestand per profiel, zonder externe bibliotheken of netwerkverkeer.
+- Eén zelfstandig HTML-bestand per profiel, zonder externe bibliotheken. Alleen het lettertype IBM Plex komt van Google Fonts; zonder internet valt de app terug op het systeemlettertype.
 - Snelheid eerst: zware analyses draaien eenmalig in de worker; grote modellen (> 500 MB) worden alleen binnen de Doorsnedebox gevuld opgebouwd.
 - Export wijzigt alleen plaatsingen (en de georeferentie); de rest van het bestand blijft byte voor byte gelijk.
 - Teksten in de app in het Nederlands.

@@ -7,7 +7,6 @@
 //   - de app zelf -> app.js
 //   - de rest -> app.html, met /*__FILE:pad__*/ op de plek van elk bestand
 //   - het versienummer uit de pagina -> app.json
-//   - Google Fonts -> systeemlettertypen (de repo laadt niets van internet)
 const fs = require('fs');
 const path = require('path');
 
@@ -49,17 +48,6 @@ for (const [b, f] of files) {
   fs.writeFileSync(path.join(root, rel), b.body);
   html = html.slice(0, b.s) + `/*__FILE:${rel}__*/` + html.slice(b.e);
 }
-// regel van de repo: geen netwerkverkeer, dus systeemlettertypen in plaats van Google Fonts (zoals IFC Positioneren)
-const gf = /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link href="https:\/\/fonts\.googleapis\.com\/css2[^"]*" rel="stylesheet">\n/;
-let fonts = false;
-if (gf.test(html)) {
-  fonts = true;
-  html = html.replace(gf, '')
-    .replace('Huisstijl B-IM: navy en oranje, IBM Plex Sans / Condensed / Mono.', 'Huisstijl B-IM: navy en oranje. Systeemlettertypen (geen Google Fonts, geen netwerkverkeer), zoals IFC Positioneren.')
-    .replace(/--font-display: "IBM Plex Sans Condensed"[^;]*; --font-body: "IBM Plex Sans"[^;]*; --font-mono: "IBM Plex Mono"[^;]*;/,
-      '--font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;')
-    .split('font-family: "IBM Plex Mono", monospace;').join('font-family: var(--font-mono);');
-}
 fs.writeFileSync(path.join(root, dir, 'app.html'), html);
 
 const v = /class="ver" title="Versie ([0-9.]+)/.exec(html);
@@ -68,4 +56,3 @@ const app = fs.existsSync(meta) ? JSON.parse(fs.readFileSync(meta, 'utf8')) : { 
 if (v) app.versie = v[1];
 fs.writeFileSync(meta, JSON.stringify(app, null, 2) + '\n');
 console.log(`${dir}/ bijgewerkt: app.html, app.js, ifc-lezer.js, vendor/ (3 bibliotheken), app.json (versie ${app.versie || '?'})`);
-if (fonts) console.log('Google Fonts vervangen door systeemlettertypen. Verhoog het versienummer (patch) in app.html en app.json en noem het bij Wat is er nieuw.');

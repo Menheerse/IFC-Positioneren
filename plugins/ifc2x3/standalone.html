@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IFC4 naar IFC2x3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- media/onload: het laden van het lettertype houdt de app niet op; zonder internet blijft het systeemlettertype staan -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* Losse app uit het bouwprofiel ifc4-naar-ifc2x3: alleen de plugin ifc2x3, zonder weergave. Zelfde kleuren als IFC Positioneren. */
 :root {
   --paper: #eef0ed; --panel: #ffffff; --ink: #1a2329; --muted: #5b6870; --line: #d3d8d4; --faint: #e4e8e3;
   --accent: #c24a17; --accent-ink: #ffffff; --good: #1c7a52; --bad: #b3261e;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root { color-scheme: dark; --paper: #13181b; --panel: #1b2226; --ink: #e5eaec; --muted: #94a2aa; --line: #2f3a40; --faint: #1f282d;
