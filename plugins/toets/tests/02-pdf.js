@@ -1,9 +1,10 @@
 // PDF van het rapport: tekens, breedtes en de plek waar een pagina ophoudt. Het opmaken zelf gebeurt in de browser.
 const pdf = require('../pdf.js');
 const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1; } else console.log('ok  ', m); };
-assert(pdf.ansi('é€–’').join() === '233,128,150,146', 'tekens van WinAnsi');
-assert(String.fromCharCode(...pdf.ansi('a → b ≤ ł')) === 'a -> b <= ?' && String.fromCharCode(...pdf.ansi('ć')) === 'c', 'andere tekens worden vervangen');
-assert(Math.abs(pdf.width(pdf.ansi('IFC'), false) - 1.611) < 1e-9 && pdf.width(pdf.ansi('IFC'), true) > 1.6, 'breedte van Helvetica');
+const st = t => JSON.stringify(pdf.stukken(t).map(x => x.ch || x.c));
+assert(st('é€–’') === '[[233,128,150,146]]', 'tekens van WinAnsi');
+assert(st('a ≤ ł') === '[[97,32],"≤",[32],"ł"]' && st('e\u0301\u200b') === '[[233]]', 'andere tekens blijven behouden en worden apart getekend');
+assert(Math.abs(pdf.width(pdf.stukken('IFC')[0].c, false) - 1.611) < 1e-9 && pdf.width(pdf.stukken('IFC')[0].c, true) > 1.6, 'breedte van Helvetica');
 const rows = Array.from({ length: 100 }, (_, i) => [20 + i * 30, 50 + i * 30]), t = { h0: 0, h1: 20, bottom: 3020 };
 const P = pdf.breaks(3020, rows, rows, [t], 1000);
 assert(P[0].y0 === 0 && P[P.length - 1].y1 === 3020 && P.every((p, i) => !i || p.y0 === P[i - 1].y1), 'pagina’s sluiten aan');

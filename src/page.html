@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IFC Positioneren</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- media/onload: het laden van het lettertype houdt de app niet op; zonder internet blijft het systeemlettertype staan -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* Opzet: maatvoerderstafel. Links het tekenvlak, rechts (mobiel: eronder) de modellen, positie en export. */
 :root {
@@ -19,9 +23,9 @@
   --ref: #24323c;
   --good: #1c7a52;
   --bad: #b3261e;
-  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --font-display: "IBM Plex Sans Condensed", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -478,7 +482,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 5.11, 23 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.11</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 5.12, 23 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.12</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -765,7 +769,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.11 · 23-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.12 · 23-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -1467,7 +1471,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
     ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(z[0] - 9, z[1] + .5); ctx.lineTo(z[0] + 9, z[1] + .5); ctx.moveTo(z[0] + .5, z[1] - 9); ctx.lineTo(z[0] + .5, z[1] + 9); ctx.stroke();
 
     const useGL = !!gl2() && renderGL(C);
-    ctx.font = '500 11px ui-monospace, Consolas, Menlo, monospace';
+    ctx.font = '500 11px "IBM Plex Mono", ui-monospace, Consolas, Menlo, monospace';
     const order = S.models.filter(m => m.visible).sort((p, q) => (isBase(q) ? 1 : 0) - (isBase(p) ? 1 : 0) || (p.id === S.selId ? 1 : 0) - (q.id === S.selId ? 1 : 0));
     for (const md of order) {
       const col = isBase(md) ? C.ref : md.color, t = tf(md), isSel = md.id === S.selId && !boxLock();
@@ -1601,7 +1605,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
     }
     // coördinaatpunten
     if (S.coords && S.coords.length) {
-      ctx.save(); ctx.font = '600 11px ui-monospace, Consolas, Menlo, monospace';
+      ctx.save(); ctx.font = '600 11px "IBM Plex Mono", ui-monospace, Consolas, Menlo, monospace';
       S.coords.forEach((pt, n) => {
         const q = toScreen(pt.w); ring(pt.w, C.accent, pt.kind);
         const lab = `${n + 1}  X ${crdTxt(pt.w[0])}  Y ${crdTxt(pt.w[1])}  Z ${pt.third === 2 ? '–' : crdTxt(pt.w[2])}`, tw = ctx.measureText(lab).width + 10;
@@ -6392,7 +6396,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
   boot();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', requestDraw);
   new MutationObserver(requestDraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(requestDraw);
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(requestDraw); document.fonts.addEventListener('loadingdone', requestDraw); }
 
   /* --- plugins starten (plugins/<id>/plugin.js, meegebouwd volgens profiles.json). Elke plugin krijgt dezelfde, beperkte toegang tot de app. --- */
   function plugSave() { const o = {}; for (const p of PLUG) if (p.project && p.project.save) try { const v = p.project.save(); if (v != null) o[p.id] = v; } catch (e) { console.error(e); } return o; }
