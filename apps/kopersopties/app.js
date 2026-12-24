@@ -739,7 +739,8 @@ function rebuild() {
   const mid = (b) => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
   const cutKeys = (z0, z1) => st.filter((s) => s.elev + 1000 >= z0 && s.elev + 1000 <= z1).map((s) => s.key);
   for (const m of loaded) {
-    for (const w of m.data.walls) { const p = flip(w.poly); const o = { ...w, poly: p, bb: bb(p), src: m.name }; for (const k of cutKeys(w.z0, w.z1)) G.by[k].walls.push(o); }
+    const constr = !m.data.spaces.length && !m.data.items.length && !(m.data.doors || []).length; // alleen wanden, vloeren en kolommen: een constructiemodel
+    for (const w of m.data.walls) { const p = flip(w.poly); const o = { ...w, poly: p, bb: bb(p), src: m.name, ...(w.lbo && constr ? { constr } : {}) }; for (const k of cutKeys(w.z0, w.z1)) G.by[k].walls.push(o); }
     // vloeren: bij de verdieping waarvan de vloerpas het dichtst bij de bovenkant ligt
     for (const f of m.data.slabs || []) { let best = null, bd = 700; for (const s2 of st) { const d = Math.abs(f.z1 - s2.elev); if (d < bd) { bd = d; best = s2; } } if (!best) continue; const p = flip(f.poly); G.by[best.key].slabs.push({ ...f, poly: p, bb: bb(p), src: m.name }); }
     for (const w of m.data.openings) { const p = flip(w.poly); p.z0 = w.z0; p.z1 = w.z1; for (const k of cutKeys(w.z0, w.z1)) G.by[k].openings.push(p); }
@@ -772,7 +773,8 @@ function rebuild() {
   // wandvlakken met normaal naar buiten, alleen vrijliggende zijden
   for (const s of st) {
     const L = G.by[s.key]; const walls = L.walls;
-    for (const w of walls) w.mat = matOf(w.name);
+    // staat er niet bij of een wand dragend is, dan geldt een betonwand of een wand uit het constructiemodel als dragend (lbg = aangenomen)
+    for (const w of walls) { w.mat = matOf(w.name); if (w.lbo && !w.lb && w.t === 'w' && (w.constr || w.mat === 'beton')) w.lb = w.lbg = true; }
     const hist = new Array(90).fill(0);
     // ruimtelijk raster van de wanden, zodat de dekkingscontrole snel blijft
     const GC = 2000, grid = new Map(); const gk = (i, j) => i * 100003 + j;
@@ -1392,13 +1394,13 @@ function commitCut(w, ax, a, b) {
   const bnr = (s1 && s1.bnr) || (s2 && s2.bnr) || UI.bnr; if (!bnr) { toast('Deze wand ligt niet in een woning; kies eerst een bouwnummer.'); return; }
   pushUndo();
   const ce = (UI.cutCk && entry(UI.cutCk)) || C('wandweg'); UI.cutCk = null;
-  const o = { id: newId(), parent: UI.childOf || null, role: 'wandweg', ck: ce ? ce.key : 'wandweg', code: ce ? ce.code : '', desc: ce ? ce.desc : ROLES.wandweg, ...(ce && ce.zb ? { zb: ce.zb } : {}), ...(ce && ce.zt ? { zt: ce.zt } : {}), kind: 'demo', bnr, st: UI.storey, room: [...new Set([s1 && s1.name, s2 && s2.name].filter(Boolean))].join(' / '), rooms: [...new Set([s1 && s1.name, s2 && s2.name].filter(Boolean))], x1: Math.round(a[0]), y1: Math.round(a[1]), x2: Math.round(b[0]), y2: Math.round(b[1]), nx: ax.n[0], ny: ax.n[1], o1, o2, lb: !!w.lb, wname: w.name, mat: w.mat, d: today() };
+  const o = { id: newId(), parent: UI.childOf || null, role: 'wandweg', ck: ce ? ce.key : 'wandweg', code: ce ? ce.code : '', desc: ce ? ce.desc : ROLES.wandweg, ...(ce && ce.zb ? { zb: ce.zb } : {}), ...(ce && ce.zt ? { zt: ce.zt } : {}), kind: 'demo', bnr, st: UI.storey, room: [...new Set([s1 && s1.name, s2 && s2.name].filter(Boolean))].join(' / '), rooms: [...new Set([s1 && s1.name, s2 && s2.name].filter(Boolean))], x1: Math.round(a[0]), y1: Math.round(a[1]), x2: Math.round(b[0]), y2: Math.round(b[1]), nx: ax.n[0], ny: ax.n[1], o1, o2, lb: !!w.lb, ...(w.lbg ? { lbg: 1 } : {}), wname: w.name, mat: w.mat, d: today() };
   P.options.push(o); save(); if (UI.mode) endMode(); const mo = o.parent && optById(o.parent); select({ o: mo && mo.kind === 'group' ? mo.id : o.id });
 }
 function demoForm(o) {
   const L = Math.hypot(o.x2 - o.x1, o.y2 - o.y1); const its = itemsOnDemo(o); const nm = naamKort(o.wname);
   return `<div class="selh"><svg viewBox="0 0 30 18" class="r"><rect x="1" y="3" width="28" height="12" fill="#fff" stroke="currentColor" stroke-dasharray="3 2"/><path d="M1 3L29 15M29 3L1 15" stroke="currentColor"/></svg><div><b>${esc(lbl({ code: optCode(o) }))}${esc(optDesc(o))}</b><small>bnr ${esc(o.bnr)} · ${esc(o.room || '')} · lengte ${mm(L)} mm · dikte ${Math.round(o.o2 - o.o1)} mm</small></div></div>
-  <p class="muted">${esc(nm)}${o.lb ? ' · <b class="danger">dragende wand</b>: alleen na akkoord constructeur' : ''}</p>
+  <p class="muted">${esc(nm)}${o.lb ? ` · <b class="danger">${o.lbg ? 'waarschijnlijk dragende wand' : 'dragende wand'}</b>: alleen na akkoord constructeur` : ''}</p>
   ${its.length ? `<p class="has">${its.length} elektrapunt(en) op dit stuk wand. Leg daarvoor verplaatsen of vervalt vast.</p>` : ''}
   <div class="frm"><label class="wide">Lengte (mm)<input type="number" step="10" min="100" value="${Math.round(L)}" data-of="dlen" data-id="${o.id}"></label>
   <label>Onderkant (mm +vl)<input type="number" step="10" min="0" value="${o.zb || ''}" placeholder="vloer" data-of="zb" data-id="${o.id}"></label>
@@ -1640,7 +1642,7 @@ function faceFromEdge(key, q, ref) {
   const nx = q.nx, ny = q.ny, rx = ny, ry = -nx; // rechts gezien vanuit de kamer
   let A = [q.x1, q.y1], B = [q.x2, q.y2]; if ((B[0] - A[0]) * rx + (B[1] - A[1]) * ry < 0) [A, B] = [B, A];
   const mid = [(A[0] + B[0]) / 2 + nx * 300, (A[1] + B[1]) / 2 + ny * 300]; const sp = spaceAt(key, mid[0], mid[1]);
-  return { jt: joints.map((t) => { const px = q.x1 - ux * t0 + ux * t, py = q.y1 - uy * t0 + uy * t; return Math.round(Math.hypot(px - A[0], py - A[1])); }).filter((u) => u > 20), ax: Math.round(A[0]), ay: Math.round(A[1]), bx: Math.round(B[0]), by: Math.round(B[1]), nx, ny, st: key, wname: q.w ? q.w.name : '', mat: q.w ? (q.w.mat || matOf(q.w.name)) : 'overig', lb: !!(q.w && q.w.lb), H: roomH(sp), room: sp ? sp.name : '', bnr: sp ? sp.bnr : '' };
+  return { jt: joints.map((t) => { const px = q.x1 - ux * t0 + ux * t, py = q.y1 - uy * t0 + uy * t; return Math.round(Math.hypot(px - A[0], py - A[1])); }).filter((u) => u > 20), ax: Math.round(A[0]), ay: Math.round(A[1]), bx: Math.round(B[0]), by: Math.round(B[1]), nx, ny, st: key, wname: q.w ? q.w.name : '', mat: q.w ? (q.w.mat || matOf(q.w.name)) : 'overig', lb: !!(q.w && q.w.lb), lbg: !!(q.w && q.w.lbg), H: roomH(sp), room: sp ? sp.name : '', bnr: sp ? sp.bnr : '' };
 }
 const faceU = (f, x, y) => { const L = Math.hypot(f.bx - f.ax, f.by - f.ay) || 1; return ((x - f.ax) * (f.bx - f.ax) + (y - f.ay) * (f.by - f.ay)) / L; };
 const faceD = (f, x, y) => (x - f.ax) * f.nx + (y - f.ay) * f.ny; // afstand voor het vlak, de kamer in
@@ -1814,7 +1816,7 @@ function renderUitslag() {
   const nm = naamKort(f.wname);
   $('#uT').textContent = `Wanduitslag${f.room ? ' · ' + f.room : ''}${f.bnr ? ' · bnr ' + f.bnr : ''}`;
   const okMat = ahMat(f.mat);
-  $('#uInfo').innerHTML = `${esc(nm || 'wand')} · ${esc((MATCLS.find((m) => m[0] === f.mat) || [])[1] || f.mat)} · lengte ${Math.round(L)} mm · hoogte ${H} mm${f.lb ? ' · <b class="danger">dragend</b>' : ''}${nBad ? `<br><span class="danger">Let op: ${nBad === 1 ? 'één inbouwdoos zit' : nBad + ' inbouwdozen zitten'} (deels) in een deuropening, op de aansluiting kozijn/wand, over de naad tussen twee wanden of buiten het wandvlak (rood omkaderd). Sleep ${nBad === 1 ? 'hem' : 'ze'} naar een plek in de wand.</span>` : ''}`;
+  $('#uInfo').innerHTML = `${esc(nm || 'wand')} · ${esc((MATCLS.find((m) => m[0] === f.mat) || [])[1] || f.mat)} · lengte ${Math.round(L)} mm · hoogte ${H} mm${f.lb ? ` · <b class="danger">${f.lbg ? 'waarschijnlijk dragend' : 'dragend'}</b>` : ''}${nBad ? `<br><span class="danger">Let op: ${nBad === 1 ? 'één inbouwdoos zit' : nBad + ' inbouwdozen zitten'} (deels) in een deuropening, op de aansluiting kozijn/wand, over de naad tussen twee wanden of buiten het wandvlak (rood omkaderd). Sleep ${nBad === 1 ? 'hem' : 'ze'} naar een plek in de wand.</span>` : ''}`;
   if (!okMat) US.draw = false; $('#uDraw').hidden = $('#uAdd').hidden = !okMat;
   $('#uDraw').setAttribute('aria-pressed', US.draw ? 'true' : 'false'); $('#uDraw').disabled = !C('achterhout');
   $('#uList').innerHTML = ah.length ? `<table class="ahl"><thead><tr><th>Optie</th><th>Van links</th><th>Breedte</th><th>Onderkant</th><th>Hoogte</th><th></th></tr></thead><tbody>${ah.map((o) => `<tr class="${US.sel === o.id ? 'on' : ''}"><td class="code">${esc(optTag(o))}</td>${['u', 'w', 'z', 'h'].map((k) => `<td><input type="number" step="10" min="0" value="${o[k]}" data-ahf="${k}" data-id="${o.id}"></td>`).join('')}<td><button class="x" data-ahdel="${o.id}" aria-label="Verwijderen">×</button></td></tr>`).join('')}</tbody></table>`
@@ -2689,10 +2691,10 @@ function calc(bnr) {
   const ahs = os.filter((o) => o.kind === 'achterhout');
   if (ahs.length) { const e = C('achterhout'); add(e && e.code, e ? e.desc : 'Achterhout', ahs.length, e && e.price, ahs.map((o) => `${o.w}×${o.h} op ${o.z}${o.room ? ' (' + o.room + ')' : ''}`).join('; ')); for (const o of ahs) if (!/metalstud|hsb/.test(o.mat || '')) warn.push(`Achterhout in ${o.room || 'woning'}: wand is geen metalstud/HSB, controleer of het nodig is.`); }
   const demos = os.filter((o) => o.kind === 'demo');
-  for (const o of osAll.filter((q) => q.kind === 'demo' && incl.has(q.id))) { if (o.lb) warn.push(`Te verwijderen wand in ${o.room || 'woning'} is dragend: alleen na akkoord constructeur.`); }
+  for (const o of osAll.filter((q) => q.kind === 'demo' && incl.has(q.id))) { if (o.lb) warn.push(`Te verwijderen wand in ${o.room || 'woning'} is ${o.lbg ? 'waarschijnlijk ' : ''}dragend: alleen na akkoord constructeur.`); }
   if (demos.length) { const dg = new Map(); for (const o of demos) { const e = (o.ck && entry(o.ck)) || C('wandweg'); const k = e ? e.key : 'wandweg'; if (!dg.has(k)) dg.set(k, { e, l: [] }); dg.get(k).l.push(o); }
     for (const { e, l } of dg.values()) add(e && e.code, e ? e.desc : 'Wand verwijderen', l.length, e && e.price, l.map((o) => `${mm(Math.hypot(o.x2 - o.x1, o.y2 - o.y1))} mm${demoHz(o) ? ', sparing ' + demoHz(o) : ''}${o.room ? ' (' + o.room + ')' : ''}`).join('; '));
-    for (const o of demos) { if (o.lb) warn.push(`Te verwijderen wand in ${o.room || 'woning'} is dragend: alleen na akkoord constructeur.`); const n = itemsOnDemo(o).filter((it) => !P.options.some((q) => q.ref === it.uid)).length; if (n) warn.push(`${n} elektrapunt(en) op de te verwijderen wand in ${o.room || 'woning'} zonder optie (verplaatsen of vervalt).`); } }
+    for (const o of demos) { if (o.lb) warn.push(`Te verwijderen wand in ${o.room || 'woning'} is ${o.lbg ? 'waarschijnlijk ' : ''}dragend: alleen na akkoord constructeur.`); const n = itemsOnDemo(o).filter((it) => !P.options.some((q) => q.ref === it.uid)).length; if (n) warn.push(`${n} elektrapunt(en) op de te verwijderen wand in ${o.room || 'woning'} zonder optie (verplaatsen of vervalt).`); } }
   if (walls.length) warn.push('Extra wand: kans op scheurvorming; deur en elektra in de nieuwe wand apart kiezen.');
   // automatische regels
   const nbw = os.filter((o) => o.bw && bwAllowed(o)).length; { const nb = os.filter((o) => o.bw && !bwAllowed(o)); if (nb.length) warn.push(`${nb.length} brandwerende inbouwdoos/dozen niet meegeteld: dat kan alleen in een metalstud- of HSB-wand (${[...new Set(nb.map((o) => wallMat(bwWallOf(o)) || 'onbekend'))].join(', ')}).`); }
@@ -2816,10 +2818,10 @@ function selPaneel() {
   if (s.w) {
     const w = s.w; const wax = wallAxis(w); const wL = Math.round(wax.t1 - wax.t0); const wc = s.p ? onAxis(wax, s.p[0], s.p[1]) : [wax.c[0], wax.c[1]]; const [th1, th2] = fullThick(UI.storey, wc[0], wc[1], wax.n); const wT = Math.round(th2 - th1 - 6);
     const nm = naamKort(w.name);
-    el.innerHTML = `<div class="selh"><svg viewBox="0 0 30 18"><rect x="1" y="3" width="28" height="12" fill="url(#pat-${w.mat}-ui)" stroke="#59616a"/></svg><div><b>${esc(nm)}</b><small>${esc((MATCLS.find((m) => m[0] === w.mat) || [])[1] || '')}${w.lb ? ' · dragend' : ''}${w.ext ? ' · gevel' : ''}${w.fire ? ' · brandwerend ' + esc(w.fire) : ''} · lengte ${wL} mm · dikte ${wT} mm${w.z1 > w.z0 ? ' · hoogte ' + mm(w.z1 - w.z0) + ' mm' : ''}</small></div></div>
+    el.innerHTML = `<div class="selh"><svg viewBox="0 0 30 18"><rect x="1" y="3" width="28" height="12" fill="url(#pat-${w.mat}-ui)" stroke="#59616a"/></svg><div><b>${esc(nm)}</b><small>${esc((MATCLS.find((m) => m[0] === w.mat) || [])[1] || '')}${w.lbg ? ' · waarschijnlijk dragend' : w.lb ? ' · dragend' : ''}${w.ext ? ' · gevel' : ''}${w.fire ? ' · brandwerend ' + esc(w.fire) : ''} · lengte ${wL} mm · dikte ${wT} mm${w.z1 > w.z0 ? ' · hoogte ' + mm(w.z1 - w.z0) + ' mm' : ''}</small></div></div>
     ${srcLine(w.src)}<div class="acts">${(() => { const pp = s.p || [(w.bb[0] + w.bb[2]) / 2, (w.bb[1] + w.bb[3]) / 2]; const a = wallFace(w, pp, 0), b = wallFace(w, pp, 1); const lb = (f) => f ? ' · ' + esc(f.room || 'zonder ruimte') + (f.bnr ? ' (' + esc(f.bnr) + ')' : '') : '';
       return `<button data-uitslag="w" data-side="0">Wanduitslag${lb(a)}</button>${b ? `<button data-uitslag="w" data-side="1">Andere zijde${lb(b)}</button>` : ''}`; })()}</div>
-    ${C('wandweg') ? `<div class="acts">${CAT.filter((q) => q.role === 'wandweg').map((q) => { const hz = q.zb != null || q.zt != null ? ` (${mm(q.zb || 0)}–${q.zt != null ? mm(q.zt) : 'plafond'})` : ''; return `<button data-cut="part" data-ck="${esc(q.key)}">${esc(lbl(q))}${q.eigen || hz ? esc(q.desc) + hz : 'Wand deels verwijderen'}</button>`; }).join('')}<button data-cut="whole">Hele wand verwijderen</button></div>${w.lb ? '<p class="muted"><b class="danger">Dragende wand</b>: verwijderen alleen na akkoord constructeur.</p>' : ''}` : '<p class="muted">De optielijst heeft geen optie voor het verwijderen van een wand.</p>'}`; return;
+    ${C('wandweg') ? `<div class="acts">${CAT.filter((q) => q.role === 'wandweg').map((q) => { const hz = q.zb != null || q.zt != null ? ` (${mm(q.zb || 0)}–${q.zt != null ? mm(q.zt) : 'plafond'})` : ''; return `<button data-cut="part" data-ck="${esc(q.key)}">${esc(lbl(q))}${q.eigen || hz ? esc(q.desc) + hz : 'Wand deels verwijderen'}</button>`; }).join('')}<button data-cut="whole">Hele wand verwijderen</button></div>${w.lb ? `<p class="muted"><b class="danger">${w.lbg ? 'Waarschijnlijk dragend' : 'Dragende wand'}</b>: verwijderen alleen na akkoord constructeur.${w.lbg ? ' In het model staat niet of deze wand dragend is.' : ''}</p>` : ''}` : '<p class="muted">De optielijst heeft geen optie voor het verwijderen van een wand.</p>'}`; return;
   }
   if (s.d) { const d = doorByKey(UI.storey, s.d); el.innerHTML = d ? doorForm(d, null) : ''; return; }
   if (s.o) {

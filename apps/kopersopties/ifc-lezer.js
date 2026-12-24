@@ -60,7 +60,7 @@ const DEFAULT_RULES = [
   { re: 'wipper|inbouwdoos|afdekraam|afdekplaat|blindplaat|bimetal|DaluxIdBlock|sokkel|lasdoos|kabeldoos|pvc[\\s_-]*bui[sz]|mantelbuis|installatiebuis|kabelgoot|kabelbaan', kind: 'ignore' },
   { re: 'ventilation valve.*_in\\b|valve_mepcontent_productcode_in|toevoerventiel|inblaasventiel|luna s\\d|dvscp', kind: 'mv-in', mv: 1, ceil: 1 },
   { re: 'ventilation valve|afvoerventiel|afzuigventiel|luna e\\d|dvsc\\d|air terminal', kind: 'mv-out', mv: 1, ceil: 1 },
-  { re: 'rookmelder|smoke detector|smoke alarm|rook-?/?warmtemelder', kind: 'rm', ceil: 1 },
+  { re: 'rookmelder|smoke detector|smoke alarm|detector[_ -]smoke|rook-?/?warmtemelder', kind: 'rm', ceil: 1 },
   { re: 'thermostaat|thermostat|ruimtevoeler|klokthermostaat', kind: 'th', misc: 1 },
   { re: 'co2|co₂|co 2', kind: 'co2', misc: 1 },
   { re: 'wtw|ventilatieschakelaar|standenschakelaar|3-standen|bedieningsschakelaar ventilatie|mv-schakelaar|bedieningspaneel', kind: 'wtw', misc: 1 },
@@ -556,12 +556,12 @@ class Model {
       const isWall = t.startsWith('IFCWALL') || wallLike.has(q);
       if (wallLike.has(q)) { let z0 = Infinity, z1 = -Infinity; for (const pt of b.parts) { z0 = Math.min(z0, pt.z0); z1 = Math.max(z1, pt.z1); } if (sc(z1) - sc(z0) < 1200) { this.cache.delete(q); continue; } } // alleen staande elementen
       const p = isWall ? { ...vanType(q), ...this.props(q) } : {};
-      let lb = false, ext = false, fire = '';
-      for (const key in p) { const k = key.split('.').pop(); if (k === 'LoadBearing' && p[key] === true) lb = true; if (k === 'IsExternal' && p[key] === true) ext = true; if (/^FireRating$|brandwerend|WBDBO/i.test(k)) fire = brandTekst(p[key]) || fire; }
+      let lb = false, lbo = isWall, ext = false, fire = ''; // lbo: in het model staat niet of de wand dragend is
+      for (const key in p) { const k = key.split('.').pop(); if (k === 'LoadBearing' && p[key] != null) { lbo = false; if (p[key] === true) lb = true; } if (k === 'IsExternal' && p[key] === true) ext = true; if (/^FireRating$|brandwerend|WBDBO/i.test(k)) fire = brandTekst(p[key]) || fire; }
       const a = this.get(q);
       for (const part of b.parts) {
         if (part.poly.length < 3) continue;
-        walls.push({ id: q, t: isWall ? 'w' : 'm', name: a[2] || '', lb, ext, fire, poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1) });
+        walls.push({ id: q, t: isWall ? 'w' : 'm', name: a[2] || '', lb, ...(lbo ? { lbo } : {}), ext, fire, poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1) });
       }
       this.cache.delete(q);
     }

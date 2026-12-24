@@ -21,5 +21,6 @@ assert([naamKort('Basic Wall:NLRS_22_WA_HSB 140_gen_ABC:123456'), naamKort('NLRS
   const M = await lezer()(eModel([{ name: 'WCD', x: 0, y: 0, z: 300 }]).replace('ENDSEC;\nEND-ISO', L.join('\n') + '\nENDSEC;\nEND-ISO'), 'bk.ifc');
   assert(M.walls.map((w) => w.fire || '-').join(' ') === '60 60 - - EI 30 - ja - 30 60', 'brandwerendheid: 60 en `60 tellen, 0 en n.v.t. niet; ook een ja/nee-eigenschap en een waarde op het wandtype');
   assert(M.walls.map((w) => (w.lb ? 'd' : '') + (w.ext ? 'b' : '') || '-').join(' ') === 'd - - - - b - - d -', 'dragend en buitenwand, ook op het wandtype; de waarde bij de wand zelf gaat voor');
+  assert(M.walls.map((w) => (w.lbo ? '?' : '.')).join('') === '.....???..', 'wanden waarbij niet is ingevuld of ze dragend zijn, zijn te herkennen');
   assert(M.spaces.every((s) => s.gbo) && M.spaces.map((s) => s.bnr || '-').join(' ') === '501 502 C103 10.01 - -', 'bouwnummer in de naam van een contour: 501, C103 en 10.01, een oppervlak niet');
 })();
