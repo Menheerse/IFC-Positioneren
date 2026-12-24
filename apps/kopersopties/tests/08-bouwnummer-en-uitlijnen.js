@@ -1,19 +1,9 @@
 // Kopersopties: bouwnummer van een ruimte controleren via de deuren, aangewezen ruimtes, opties die meeverhuizen,
 // en een tekening op de wandlijnen van een woning passen.
-const fs = require('fs'), path = require('path'), vm = require('vm');
-const { assert } = require('./_hulp');
-const js = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
-// functies uit app.js halen: vanaf de naam tot de accolades weer kloppen
-function haal(naam) {
-  const m = new RegExp(`^(?:async )?function ${naam}\\(|^const ${naam} = `, 'm').exec(js); if (!m) assert(false, `${naam} staat in app.js`); let i = m.index, d = 0, z = false;
-  for (; i < js.length; i++) { const c = js[i]; if (c === '{' || c === '(' || c === '[') { d++; z = z || c === '{'; } else if (c === '}' || c === ')' || c === ']') d--; if (d === 0 && ((c === '}' && z) || (c === ';' && js.startsWith('const', m.index)))) break; }
-  return js.slice(m.index, i + 1);
-}
-const G = { by: {}, storeys: [], bnrs: [], conflicts: [], items: new Map() };
-const ctx = { console, setTimeout: (f) => { f(); return 0; }, G, P: { options: [], rooms: [] }, DIRTY: false, BOXC: new Map(), DOORFR: new WeakMap(), DOORGAP: new WeakMap(), meld: [], entry: () => null, optLabel: (o) => o.id, spaceAt: () => null };
-vm.createContext(ctx);
-vm.runInContext(`var toast = (t) => meld.push(t); var optById = (id) => P.options.find((q) => q.id === id) || null; var kidsOf = (id) => P.options.filter((q) => q.parent === id);\n`
-  + ['pip', 'bb', 'segDist', 'polyDist', 'polyArea', 'doorFrame', 'anchor', 'descendants', 'nextCode', 'bnrViaDeuren', 'optiesMee', 'applyRooms', 'fft1', 'fft2', 'rasterAs', 'p2', 'richtingen', 'hoofdRichting', 'asLijnen', 'eerste', 'perRichting', 'dekking', 'dekkingBij', 'lijnPassing', 'woningLijnen', 'MINDEK', 'besteplek'].map((n) => haal(n).replace(/^const (\w+) = /, 'var $1 = ')).join('\n'), ctx);
+const { assert, uitApp } = require('./_hulp');
+const G = { by: {}, storeys: [], bnrs: [], conflicts: [], items: new Map() }; const meld = [];
+const ctx = uitApp(['pip', 'bb', 'segDist', 'polyDist', 'polyArea', 'doorFrame', 'anchor', 'descendants', 'nextCode', 'bnrViaDeuren', 'optiesMee', 'applyRooms', 'fft1', 'fft2', 'rasterAs', 'p2', 'richtingen', 'hoofdRichting', 'asLijnen', 'eerste', 'perRichting', 'dekking', 'dekkingBij', 'lijnPassing', 'woningLijnen', 'MINDEK', 'besteplek'],
+  { setTimeout: (f) => { f(); return 0; }, G, P: { options: [], rooms: [] }, DIRTY: false, BOXC: new Map(), DOORFR: new WeakMap(), DOORGAP: new WeakMap(), entry: () => null, optLabel: (o) => o.id, spaceAt: () => null, toast: (t) => meld.push(t), optById: (id) => ctx.P.options.find((q) => q.id === id) || null, kidsOf: (id) => ctx.P.options.filter((q) => q.parent === id) });
 const { bnrViaDeuren, optiesMee, applyRooms, lijnPassing, woningLijnen, besteplek, dekkingBij, bb, MINDEK } = ctx;
 const rh = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
@@ -42,7 +32,7 @@ const nrs = (L) => L.spaces.map((s) => s.bnr).join(' ');
   ctx.P.options = [{ id: 'hal', st: 'S0', bnr: 'A1', x: 12000, y: 3110, dx: 0, dy: 1, kind: 'add' }, { id: 'kind', parent: 'hal', st: 'S0', bnr: 'A1', x: 12000, y: 3110, dx: 0, dy: 1, kind: 'add' }, { id: 'eigen', st: 'S0', bnr: 'A1', x: 2000, y: 3110, dx: 0, dy: 1, kind: 'add' }, { id: 'deur', st: 'S0', bnr: 'A1', x: 13000, y: 4550, kind: 'doorrm' }];
   optiesMee();
   assert(ctx.P.options.map((o) => o.bnr).join(' ') === 'A2 A2 A1 A2', 'opties in de verbeterde ruimte gaan mee naar de juiste woning, met hun kinderen');
-  assert(ctx.meld.some((t) => /2 opties horen/.test(t)) && G.mee.length === 2, 'en dat wordt gemeld');
+  assert(meld.some((t) => /2 opties horen/.test(t)) && G.mee.length === 2, 'en dat wordt gemeld');
   optiesMee(); assert(G.mee.length === 2, 'een tweede keer verandert er niets');
 
   G.conflicts.length = 0; ctx.P.options = [];

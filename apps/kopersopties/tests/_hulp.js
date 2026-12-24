@@ -46,4 +46,15 @@ function eModel(points, schema = 'IFC2X3') {
 }
 
 const assert = (c, msg) => { if (!c) { console.error('FAIL', msg); process.exitCode = 1; } else console.log('ok  ', msg); };
-module.exports = { lezer, eModel, assert };
+// functies uit app.js (die verder niet los te laden is): van de naam tot de haakjes weer kloppen, uitgevoerd in een eigen omgeving
+function uitApp(namen, omgeving) {
+  const js = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  const haal = (naam) => {
+    const m = new RegExp(`^(?:async )?function ${naam}\\(|^const ${naam} = `, 'm').exec(js); if (!m) throw new Error(`${naam} staat niet in app.js`); let i = m.index, d = 0, z = false;
+    for (; i < js.length; i++) { const c = js[i]; if (c === '{' || c === '(' || c === '[') { d++; z = z || c === '{'; } else if (c === '}' || c === ')' || c === ']') d--; if (d === 0 && ((c === '}' && z) || (c === ';' && js.startsWith('const', m.index)))) break; }
+    return js.slice(m.index, i + 1).replace(/^const (\w+) = /, 'var $1 = ');
+  };
+  const ctx = { console, setTimeout, ...omgeving }; vm.createContext(ctx); vm.runInContext(namen.map(haal).join('\n'), ctx); return ctx;
+}
+
+module.exports = { uitApp, lezer, eModel, assert };
