@@ -2,8 +2,8 @@
 const { assert, uitApp } = require('./_hulp');
 const rh = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 const G = { by: {}, storeys: [], bnrs: [], conflicts: [], items: new Map() };
-const ctx = uitApp(['pip', 'bb', 'segDist', 'polyDist', 'polyArea', 'puntIn', 'doorFrame', 'anchor', 'deurParen', 'langsRuimtes', 'ruimteBasis', 'verbindingen', 'woningDelen', 'woningRuimtes', 'volgendNr', 'puntRuimte', 'optiesMee', 'applyRooms'],
-  { G, P: { options: [], rooms: [] }, DIRTY: false, BOXC: new Map(), PUNTIN: new WeakMap(), VERB: new WeakMap(), DOORFR: new WeakMap(), DOORGAP: new WeakMap(), ALG: /lift|trappenhuis|corridor|galerij|fietsen|hydrofoor|verkeersruimte|centrale hal|entree|schacht/i, WOONV: /woon|keuken|slaap|bad|toilet|douche|\bw\.?\s?c\b/i,
+const ctx = uitApp(['pip', 'bb', 'segDist', 'polyDist', 'polyArea', 'puntIn', 'doorFrame', 'anchor', 'deurParen', 'langsRuimtes', 'ruimteBasis', 'verbindingen', 'woningDelen', 'woningRuimtes', 'isWoonk', 'woningenZonder', 'volgendNr', 'puntRuimte', 'optiesMee', 'applyRooms'],
+  { G, P: { options: [], rooms: [] }, DIRTY: false, BOXC: new Map(), PUNTIN: new WeakMap(), VERB: new WeakMap(), NOG: new WeakMap(), DOORFR: new WeakMap(), DOORGAP: new WeakMap(), ALG: /lift|trappenhuis|corridor|galerij|fietsen|hydrofoor|verkeersruimte|centrale hal|entree|schacht/i, WOONV: /woon|keuken|slaap|bad|toilet|douche|\bw\.?\s?c\b/i,
     setTimeout: () => 0, toast() {}, optLabel: (o) => o.id, optById: () => null, descendants: () => [], entry: () => null, spaceAt: (k, x, y) => G.by[k].spaces.find((s) => !s.gbo && ctx.pip(x, y, s.poly)) || null });
 
 /* twee woningen naast elkaar (A links, B rechts), muur van 300 mm ertussen, elk met: een hal, een woonkamer met open keuken, een slaapvleugel
@@ -35,6 +35,9 @@ assert(ctx.woningRuimtes('S0', 9850, 5000).length === 0, 'in de muur tussen de w
 
 // een rij bergingen naast de woning hoort er niet bij
 { const L = laag(false); for (let i = 0; i < 4; i++) { const p = rh(-1500, 2100 + i * 1550, -100, 3650 + i * 1550); L.spaces.push({ w: '', name: 'berging', guid: 'b' + i, bnr: '', gbo: false, poly: p, bb: ctx.bb(p) }); } assert(wie(ctx.woningRuimtes('S0', 3000, 6000)) === alles(L, 'A'), 'een rij bergingen tegen de woning aan blijft van het gebouw'); }
+
+// nog te nummeren woningen: een tweede woonkamer telt niet als extra woning
+{ const L = laag(true); L.spaces.find((q) => q.w === 'A' && q.name === 'slaapkamer 1').name = 'woonkamer 2'; const eerst = ctx.woningenZonder(); for (const q of L.spaces) if (q.w === 'A') q.bnr = '0.01'; const dan = ctx.woningenZonder(); for (const q of L.spaces) if (q.w === 'B') q.bnr = '0.02'; assert(`${eerst} ${dan} ${ctx.woningenZonder()}` === '2 1 0', 'aantal woningen zonder nummer: 2, dan 1, dan 0'); }
 
 // nummer geven: op GlobalId, naam uit het model blijft; punten en opties gaan mee
 { const L = laag(true); G.items = new Map([['p', { st: 'S0', x: 3000, y: 6000, bnr: '' }]]); ctx.P.ruimteNr = {}; for (const q of ctx.woningRuimtes('S0', 3000, 6000)) ctx.P.ruimteNr[q.guid] = { b: '0.09' }; ctx.applyRooms(true);

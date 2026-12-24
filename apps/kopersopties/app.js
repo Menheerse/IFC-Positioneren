@@ -935,6 +935,13 @@ function woningRuimtes(key, x, y) {
   for (const q of R) if (buiten(q) && !q.bnr && !q.manual) { let n = 0, t = 0; for (const [w, k] of kern(q)) { t += k; if (g.includes(w)) n += k; } if (n >= 5 && n >= t * 0.8) g.push(q); }
   return g.includes(klik) ? [...cs, ...g] : [klik];
 }
+// hoeveel woningen hebben nog geen nummer; de verdeling in woningen wordt één keer per geladen model bepaald (een woning met twee woonkamers telt één keer)
+const NOG = new WeakMap();
+const isWoonk = (q) => /^woonk/i.test(q.name);
+function woningenZonder() {
+  if (!NOG.has(G.by)) { const gezien = new Set(), l = []; for (const s of G.storeys) for (const x of G.by[s.key].spaces) { if (x.gbo || gezien.has(x) || !isWoonk(x)) continue; const g = [x, ...woningRuimtes(s.key, ...puntIn(x.poly))].filter(isWoonk); for (const q of g) gezien.add(q); l.push(g); } NOG.set(G.by, l); }
+  return NOG.get(G.by).filter((g) => g.some((q) => !q.bnr)).length;
+}
 // 0.02 → 0.03, C103 → C104: het eerstvolgende nummer dat nog niet bestaat
 function volgendNr(b) { const m = String(b).match(/^(.*?)(\d+)(\D*)$/); if (!m) return ''; for (let n = +m[2] + 1; n < +m[2] + 200; n++) { const v = m[1] + String(n).padStart(m[2].length, '0') + m[3]; if (!(G.bnrs || []).includes(v)) return v; } return ''; }
 const hasIfcSpaces = () => Object.values(G.by).some((L) => (L.ifcSpaces || L.spaces).some((x) => !x.manual));
@@ -1175,7 +1182,7 @@ function renderRooms() {
   ${rs.length ? Object.keys(by).sort((a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b)).map((b) => `<details><summary><b>${esc(b)}</b> · ${by[b].length} ruimte${by[b].length > 1 ? 's' : ''}</summary><ul class="kids rooml">${by[b].map((r) => `<li><input type="text" list="roomnames" value="${esc(r.name)}" data-rname="${r.id}" aria-label="Ruimtenaam"><input type="text" value="${esc(r.bnr)}" data-rbnr="${r.id}" aria-label="Bouwnummer" class="rb"><button class="x" data-delroom="${r.id}" aria-label="Verwijderen" title="Verwijderen">⨯</button></li>`).join('')}</ul></details>`).join('') : nrs.length ? '' : '<p class="muted">Nog geen ruimtes aangewezen.</p>'}
   ${nrs.map((b) => `<details><summary><b>${esc(b)}</b> · ${uitModel[b].length} ruimte${uitModel[b].length > 1 ? 's' : ''} uit het model</summary><p class="muted">${uitModel[b].map((x) => esc(x.name)).join(', ')}</p><div class="acts"><button type="button" class="danger" data-delnr="${esc(b)}">Nummer weghalen</button></div></details>`).join('')}
   <div class="acts"><button type="button" class="primary" data-rooms="1">Ruimtes aanwijzen</button>${rs.length || nrs.length ? '<button type="button" class="danger" data-delrooms="1">Alle aanwijzingen wissen</button>' : ''}</div>`;
-  const nog = G.bnrs.length ? G.storeys.reduce((a, s) => a + G.by[s.key].spaces.filter((x) => !x.gbo && !x.bnr && /^woonk/i.test(x.name)).length, 0) : 0;
+  const nog = G.bnrs.length ? woningenZonder() : 0;
   const zonder = hasIfcSpaces() && !G.bnrs.length, wh = $('#woninghint'); if (wh) wh.innerHTML = zonder ? `<p class="has">De ruimtes in het model hebben geen bouwnummer. Laad ook het installatiemodel waarin de punten een bouwnummer hebben, of <button class="lnk" data-rooms="1">geef de woningen zelf een nummer</button> (één klik per woning).</p>` : !hasIfcSpaces() && M.some((m) => m.data && m.data.walls.length) ? `<p class="has">Geen ruimtes in het model. <button class="lnk" data-rooms="1">Ruimtes aanwijzen</button></p>` : `${cfHint()}${nog ? `<p class="muted">Nog ${nog} ${nog === 1 ? 'woning' : 'woningen'} zonder bouwnummer.</p>` : ''}<button class="lnk" data-rooms="1">Ruimtes aanwijzen of bouwnummer wijzigen</button>${hasIfcSpaces() ? ' · <button class="lnk" data-nummers="1">Nummering aanpassen</button>' : ''}`;
 }
 // ruimte op een punt, met de nieuwe naam als een wand is weggehaald en de samengevoegde ruimte een naam kreeg
