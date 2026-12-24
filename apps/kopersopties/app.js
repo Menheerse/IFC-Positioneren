@@ -644,7 +644,7 @@ function rebuild() {
       if (x.gbo) continue;
       const cx = x.poly.reduce((a, p) => a + p[0], 0) / x.poly.length, cy = x.poly.reduce((a, p) => a + p[1], 0) / x.poly.length;
       const g = gbos.find((q) => pip(cx, cy, q.poly)); if (!g) continue;
-      if (x.bnr !== g.bnr) { if (x.bnr) G.conflicts.push({ st: s.name, room: x.name, prop: x.bnr, gbo: g.bnr }); x.bnrProp = x.bnr; x.bnr = g.bnr; }
+      if (x.bnr !== g.bnr) { if (x.bnr) G.conflicts.push({ st: s.name, key: s.key, room: x.name, nr: x.nr || '', guid: x.guid || '', prop: x.bnr, gbo: g.bnr, bron: 'GBO-contour' }); x.bnrProp = x.bnr; x.bnr = g.bnr; }
     }
   }
   // wandvlakken met normaal naar buiten, alleen vrijliggende zijden
@@ -673,6 +673,7 @@ function rebuild() {
     }
     L.ang = hist.indexOf(Math.max(...hist)) * Math.PI / 180;
   }
+  for (const s of st) bnrViaDeuren(s);
   // elektrapunten
   G.items = new Map();
   for (const m of loaded) {
@@ -694,7 +695,7 @@ function rebuild() {
       G.items.set(o.uid, o); G.by[t.key].items.push(o);
     }
   }
-  applyRooms(false);
+  applyRooms(false); optiesMee();
   // bouwnummers
   const set = new Set(); G.huis = {};
   for (const s of st) { for (const sp of G.by[s.key].spaces) if (sp.bnr) set.add(sp.bnr); for (const d of G.by[s.key].dalux) { set.add(d.bnr); if (d.huisnr) G.huis[d.bnr] = d.huisnr; } }
@@ -703,18 +704,60 @@ function rebuild() {
   if (!UI.storey || !G.by[UI.storey]) { const withGeo = st.filter((s) => G.by[s.key].walls.length); UI.storey = (withGeo[1] || withGeo[0] || st[0] || {}).key || null; }
   renderSide(); fitView(); renderPlan();
 }
+/* ---------- bouwnummer van een ruimte controleren via de deuren ----------
+   Ruimtes die met deuren aan elkaar zitten, horen bij dezelfde woning. Staat er in zo'n groep een enkele ruimte met het bouwnummer
+   van een woning die ergens anders op de bouwlaag ligt, dan is dat een fout in het model (vaak na het kopiëren of spiegelen van een
+   groep). De app volgt dan de deuren en meldt het. Alleen op bouwlagen zonder GBO-contouren: die gaan voor. */
+function bnrViaDeuren(s) {
+  const L = G.by[s.key]; const R = L.spaces.filter((x) => x.bnr); if (!R.length || L.spaces.some((x) => x.gbo && x.bnr)) return;
+  const op = (x, y) => R.find((q) => x >= q.bb[0] && x <= q.bb[2] && y >= q.bb[1] && y <= q.bb[3] && pip(x, y, q.poly));
+  const boven = new Map(R.map((x) => [x, x])); const kop = (x) => { while (boven.get(x) !== x) x = boven.get(x); return x; };
+  for (const d of L.doors) {
+    if (d.t !== 'd') continue; const f = doorFrame(L, d); if (!f) continue;
+    const [a, b] = [1, -1].map((k) => { for (const m of [150, 300, 450]) { const e = (f.th / 2 + m) * k, q = op(f.c[0] + f.n[0] * e, f.c[1] + f.n[1] * e); if (q) return q; } return null; });
+    if (a && b && a !== b) boven.set(kop(a), kop(b));
+  }
+  const groep = new Map(); for (const x of R) { const k = kop(x); if (!groep.has(k)) groep.set(k, []); groep.get(k).push(x); }
+  for (const g of groep.values()) {
+    const n = {}; for (const x of g) n[x.bnr] = (n[x.bnr] || 0) + 1; const [hoofd, hn] = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+    if (hn === g.length || hn < 3 || hn < g.length * 0.6) continue;
+    for (const [b, k] of Object.entries(n)) {
+      if (b === hoofd || k > 2 || k > g.length / 3) continue;
+      if (R.filter((x) => x.bnr === b && !g.includes(x)).length < 3) continue; // de eigen woning van dit bouwnummer moet elders liggen
+      for (const x of g) if (x.bnr === b) { G.conflicts.push({ st: s.name, key: s.key, room: x.name, nr: x.nr || '', guid: x.guid || '', prop: b, gbo: hoofd, bron: 'deuren' }); x.bnrProp = b; x.bnr = hoofd; }
+    }
+  }
+}
+// opties die waren vastgelegd in een ruimte waarvan het bouwnummer is verbeterd, gaan mee naar de juiste woning (met hun kinderen)
+function optiesMee() {
+  const om = [];
+  for (const o of P.options) {
+    const L = G.by[o.st]; if (!L || !o.bnr || (o.parent && optById(o.parent))) continue; const [x, y] = anchor(o) || []; if (!isFinite(x) || !isFinite(y)) continue;
+    const vrij = (q) => !q.gbo; let bij = o.dx || o.dy ? L.spaces.filter((q) => vrij(q) && pip(x + o.dx * 100, y + o.dy * 100, q.poly)) : [];
+    if (!bij.length) bij = L.spaces.filter((q) => vrij(q) && (pip(x, y, q.poly) || polyDist(x, y, q.poly) < 300));
+    if (bij.some((q) => q.bnr === o.bnr)) continue; const q = bij.find((r) => r.bnrProp === o.bnr && r.bnr); if (q) om.push([o, q.bnr, o.bnr]);
+  }
+  for (const [o, naar, van] of om) for (const q of [o, ...descendants(o.id).map(optById)]) { if (!q || q.bnr !== van) continue; q.bnr = naar; const e = q.ck && entry(q.ck); if (e && e.codes && P.options.some((r) => r !== q && r.bnr === naar && r.ck === q.ck && r.code === q.code)) q.code = nextCode(e, naar, q.id) || q.code; }
+  if (G.meeVan !== P) { G.meeVan = P; G.mee = []; }
+  if (!om.length) return; DIRTY = true; const t = om.map(([o, naar, van]) => `${optLabel(o)} (${van} → ${naar})`);
+  G.mee.push(...t); setTimeout(() => toast(`${om.length === 1 ? '1 optie hoort' : om.length + ' opties horen'} bij een andere woning en ${om.length === 1 ? 'is' : 'zijn'} omgezet: ${t.slice(0, 3).join(', ')}${t.length > 3 ? ' …' : ''}`), 4200);
+}
 /* ---------- ruimtes aanwijzen (als het model geen of onvolledige ruimtes heeft) ---------- */
 function applyRooms(full) {
   BOXC.clear();
-  for (const s of G.storeys) { const L = G.by[s.key]; L.spaces = L.spaces.filter((x) => !x.manual); }
-  for (const r of P.rooms || []) { const L = G.by[r.st]; if (L) L.spaces.unshift({ ...r, manual: true, gbo: false, bb: bb(r.poly) }); }
+  for (const s of G.storeys) { const L = G.by[s.key]; L.spaces = L.ifcSpaces ||= L.spaces.filter((x) => !x.manual); }
+  // een aangewezen ruimte vervangt de ruimte uit het model die eronder ligt: anders hoort die plek bij twee woningen
+  const vervangt = (r, x) => { const b = x.bb; let n = 0, k = 0; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const px = b[0] + (b[2] - b[0]) * (i + 0.5) / 8, py = b[1] + (b[3] - b[1]) * (j + 0.5) / 8; if (!pip(px, py, x.poly)) continue; n++; if (pip(px, py, r.poly)) k++; } return n > 0 && k / n > 0.7; };
+  for (const r of P.rooms || []) { const L = G.by[r.st]; if (!L) continue; const weg = L.spaces.filter((x) => !x.manual && !x.gbo && vervangt(r, x)); const was = weg.find((x) => x.bnr && x.bnr !== r.bnr); // opties op die plek gaan mee
+    L.spaces = [{ ...r, manual: true, gbo: false, bb: bb(r.poly), bnrProp: was ? was.bnr : '' }, ...L.spaces.filter((x) => !weg.includes(x))]; }
   if (!full) return;
+  optiesMee();
   for (const it of G.items.values()) { const sp = spaceAt(it.st, it.x, it.y); it.bnr = sp ? sp.bnr : ''; it.room = sp ? sp.name : ''; }
   const set = new Set(G.bnrs.filter((b) => P.options.some((o) => o.bnr === b) || Object.values(G.by).some((L) => L.spaces.some((x) => x.bnr === b) || L.dalux.some((d) => d.bnr === b))));
   for (const s of G.storeys) for (const sp of G.by[s.key].spaces) if (sp.bnr) set.add(sp.bnr);
   G.bnrs = [...set].sort((a, b) => (parseFloat(a) - parseFloat(b)) || a.localeCompare(b));
 }
-const hasIfcSpaces = () => Object.values(G.by).some((L) => L.spaces.some((x) => !x.manual));
+const hasIfcSpaces = () => Object.values(G.by).some((L) => (L.ifcSpaces || L.spaces).some((x) => !x.manual));
 function rdp(pts, eps) {
   if (pts.length < 4) return pts;
   const d = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; return Math.abs(dy * p[0] - dx * p[1] + b[0] * a[1] - b[1] * a[0]) / L; };
@@ -917,13 +960,19 @@ function finishDraw() {
   toast(`${nm || 'Ruimte ' + n} (${(area / 1e6).toFixed(1).replace('.', ',')} m²) → bnr ${bnr}`); nextName(bnr, nm);
   $('#hint').textContent = 'Klik de hoekpunten van de volgende ruimte';
 }
+// melding bij de gekozen woning als een ruimte in het model een verkeerd bouwnummer heeft
+function cfHint() {
+  const nm = (c) => esc([c.room, c.nr !== c.room && c.nr].filter(Boolean).join(' ')); const via = (c) => (c.bron === 'deuren' ? 'via de deuren' : 'volgens de GBO-contour');
+  const l = (G.conflicts || []).filter((c) => UI.bnr && c.prop !== c.gbo && (c.prop === UI.bnr || c.gbo === UI.bnr)); if (!l.length || l.length > 6) return '';
+  return `<p class="has">${l.map((c) => (c.prop === UI.bnr ? `<b>${nm(c)}</b> staat in het model op ${esc(c.prop)}, maar hoort ${via(c)} bij ${esc(c.gbo)}.` : `<b>${nm(c)}</b> hoort ${via(c)} bij deze woning; in het model staat ${esc(c.prop)}.`)).join('<br>')}</p>`;
+}
 function renderRooms() {
   const el = $('#rooms'); if (!el) return; const rs = P.rooms || [];
   const by = {}; for (const r of rs) (by[r.bnr] = by[r.bnr] || []).push(r);
   el.innerHTML = `${!hasIfcSpaces() && M.some((m) => m.data && m.data.walls.length) ? '<p class="has">Het bouwkundig model heeft geen ruimtes. Wijs de ruimtes aan en geef ze een bouwnummer.</p>' : ''}
   ${rs.length ? Object.keys(by).sort((a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b)).map((b) => `<details><summary><b>${esc(b)}</b> · ${by[b].length} ruimte${by[b].length > 1 ? 's' : ''}</summary><ul class="kids rooml">${by[b].map((r) => `<li><input type="text" list="roomnames" value="${esc(r.name)}" data-rname="${r.id}" aria-label="Ruimtenaam"><input type="text" value="${esc(r.bnr)}" data-rbnr="${r.id}" aria-label="Bouwnummer" class="rb"><button class="x" data-delroom="${r.id}" aria-label="Verwijderen" title="Verwijderen">⨯</button></li>`).join('')}</ul></details>`).join('') : '<p class="muted">Nog geen ruimtes aangewezen.</p>'}
   <div class="acts"><button type="button" class="primary" data-rooms="1">Ruimtes aanwijzen</button>${rs.length ? '<button type="button" class="danger" data-delrooms="1">Alle aangewezen ruimtes wissen</button>' : ''}</div>`;
-  const wh = $('#woninghint'); if (wh) wh.innerHTML = !hasIfcSpaces() && M.some((m) => m.data && m.data.walls.length) ? `<p class="has">Geen ruimtes in het model. <button class="lnk" data-rooms="1">Ruimtes aanwijzen</button></p>` : `<button class="lnk" data-rooms="1">Ruimtes aanwijzen of bouwnummer wijzigen</button>`;
+  const wh = $('#woninghint'); if (wh) wh.innerHTML = !hasIfcSpaces() && M.some((m) => m.data && m.data.walls.length) ? `<p class="has">Geen ruimtes in het model. <button class="lnk" data-rooms="1">Ruimtes aanwijzen</button></p>` : `${cfHint()}<button class="lnk" data-rooms="1">Ruimtes aanwijzen of bouwnummer wijzigen</button>`;
 }
 // ruimte op een punt, met de nieuwe naam als een wand is weggehaald en de samengevoegde ruimte een naam kreeg
 function spaceAt(key, x, y) { const s0 = spaceAt0(key, x, y); const nm = s0 && roomRename(key, s0); return nm ? { ...s0, name: nm } : s0; }
@@ -1903,7 +1952,7 @@ async function ulForBnrRun() {
     c.show = true; if (c.st !== UI.storey && !(c.pp && c.pp[pg])) c.st = UI.storey;
     if (c.st !== UI.storey && G.by[c.st]) { UI.storey = c.st; renderSide(); fitView(); }
     renderPlan(); renderUL();
-    if (c._fresh && !c.pin) { c._fresh = false; const r = await autoAlign(name, true); if (!r) { alignUL(name); persist(); renderPlan(); } if (!r) toast(`PDF voor bnr ${UI.bnr} (pagina ${pg}) getoond; automatisch uitlijnen lukte niet, lijn uit met 2 punten.`); }
+    if (c._fresh && !c.pin) { c._fresh = false; const r = await autoAlign(name, true); if (!r) { alignUL(name); persist(); renderPlan(); } if (!r) toast(`PDF voor bnr ${UI.bnr} (pagina ${pg}) getoond, maar de wanden op de tekening passen niet op deze woning. Klopt de tekening, lijn hem dan uit met 2 punten.`); }
     else toast(`PDF van bouwnummer ${UI.bnr}: ${name} pagina ${pg}`);
   }
 }
@@ -2323,7 +2372,8 @@ function renderModels() {
     return `<div class="mdl${m.err ? ' err' : ''}"><div class="mn" title="${esc(m.name)}">${esc(m.name)}</div>
     ${d ? `<div class="mi">${esc(info)}</div><div class="mc"><label><input type="checkbox" data-mshow="${m.id}" ${m.show ? 'checked' : ''}> tonen</label>${d.items.length ? `<label><input type="checkbox" data-mitems="${m.id}" ${m.items ? 'checked' : ''}> elektrapunten</label>` : ''}<button class="lnk" data-mdel="${m.id}">verwijderen</button></div>`
       : `<div class="mi">${esc(m.status)}</div><div class="bar"><i style="width:${m.pct}%"></i></div>`}</div>`;
-  }).join('') : '<p class="muted">Nog geen modellen geladen.</p>') + (cf.length ? `<details class="cf"><summary>${cf.length} ruimtes met afwijkend bouwnummer</summary><p class="muted">Het bouwnummer van deze ruimtes past niet bij de GBO-contour waarin ze liggen. De tool volgt de GBO-contour; geef dit door aan de modelleur.</p><table><tr><th>Verdieping</th><th>Ruimte</th><th>Model</th><th>GBO</th></tr>${cf.map((c) => `<tr><td>${esc(c.st.replace(/ verdieping.*/i, ''))}</td><td>${esc(c.room)}</td><td>${esc(c.prop)}</td><td>${esc(c.gbo)}</td></tr>`).join('')}</table></details>` : '');
+  }).join('') : '<p class="muted">Nog geen modellen geladen.</p>') + (cf.length ? `<details class="cf"><summary>${cf.length} ${cf.length === 1 ? 'ruimte' : 'ruimtes'} met een verkeerd bouwnummer in het model</summary><p class="muted">Het bouwnummer past niet bij de plek van deze ruimtes. De app gaat uit van ${cf.some((c) => c.bron === 'deuren') ? 'de woning waar de ruimte met deuren aan vastzit' : ''}${cf.some((c) => c.bron === 'deuren') && cf.some((c) => c.bron !== 'deuren') ? ' of van ' : ''}${cf.some((c) => c.bron !== 'deuren') ? 'de GBO-contour waarin de ruimte ligt' : ''}. Het model zelf verandert niet; geef dit door aan de modelleur.</p><table><tr><th>Verdieping</th><th>Ruimte</th><th>In model</th><th>Moet zijn</th></tr>${cf.map((c) => `<tr><td>${esc(c.st.replace(/ verdieping.*/i, ''))}</td><td>${esc([c.nr !== c.room && c.nr, c.room].filter(Boolean).join(' '))}</td><td>${esc(c.prop)}</td><td>${esc(c.gbo)}</td></tr>`).join('')}</table><div class="acts"><button type="button" data-cfcsv="1">Lijst voor de modelleur (CSV)</button></div></details>` : '')
+    + (G.mee && G.mee.length ? `<p class="has">Deze opties waren vastgelegd in zo'n ruimte en zijn omgezet naar de juiste woning: ${G.mee.map(esc).join(', ')}.</p>` : '');
 }
 function renderStatus() {
   const st = G.storeys.find((x) => x.key === UI.storey); const n = UI.bnr ? P.options.filter((o) => o.bnr === UI.bnr).length : P.options.length;
@@ -2521,6 +2571,10 @@ document.addEventListener('click', (e) => {
   if (t.dataset.rooms) startRooms();
   if (t.id === 'rb-stop') endMode();
   if (t.id === 'rb-draw' && UI.mode && UI.mode.type === 'room') { UI.mode.draw = !UI.mode.draw; UI.mode.pts = []; UI.mode.marks = []; t.setAttribute('aria-pressed', UI.mode.draw ? 'true' : 'false'); $('#hint').textContent = UI.mode.draw ? 'Klik de hoekpunten van de ruimte (klikt vast op wandhoeken)' : 'Klik midden in een kamer om die het bouwnummer te geven'; renderItems(); }
+  if (t.dataset.cfcsv) {
+    const rows = [['Verdieping', 'Ruimtenummer', 'Ruimte', 'Bouwnummer in model', 'Bouwnummer moet zijn', 'Bepaald via', 'GlobalId'], ...G.conflicts.map((c) => [c.st, c.nr, c.room, c.prop, c.gbo, c.bron, c.guid])];
+    download(fname('_ruimtes_bouwnummer.csv'), '\ufeff' + rows.map((r) => r.map((v) => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n')); return;
+  }
   if (t.dataset.delroom) { P.rooms = (P.rooms || []).filter((r) => r.id !== t.dataset.delroom); persist(); applyRooms(true); renderSide(); renderPlan(); }
   if (t.dataset.delrooms) { dialog('Aangewezen ruimtes wissen', `<p>Alle ${P.rooms.length} aangewezen ruimtes worden gewist.</p>`, [{ label: 'Wissen', cls: 'primary' }, { label: 'Annuleren' }]).then((r) => { if (r.i === 0) { P.rooms = []; persist(); applyRooms(true); renderSide(); renderPlan(); } }); }
   if (t.id === 'helpBtn') { $('#help').hidden = false; const hb = $('#help .helpbox'); hb.scrollTop = 0; $('#help').querySelector('button').focus({ preventScroll: true }); hb.scrollTop = 0; }
@@ -2626,6 +2680,7 @@ document.addEventListener('keydown', (e) => {
 $('#zin').onclick = () => { if (V3.on) { V3.dist *= 0.7; v3Draw(); } else zoom(0.7); }; $('#zout').onclick = () => { if (V3.on) { V3.dist *= 1.4; v3Draw(); } else zoom(1.4); }; $('#zfit').onclick = () => { if (V3.on) v3Build(true); else { fitView(); setVB(); } };
 $('#ifc-in').addEventListener('change', (e) => { UI.bnr = ''; UI.storey = null; UI.sel = null; UI.vb = null; const fs = [...e.target.files]; e.target.value = ''; ifcUit(fs).then((u) => u.forEach(loadIFC)); });
 $('#dxf-in').addEventListener('change', async (e) => {
+  if (V3.on && e.target.files.length) set3D(false); // een onderlegger hoort bij de plattegrond
   for (const f of e.target.files) {
     if (/\.dwg$/i.test(f.name)) { toast('DWG kan de browser niet lezen. Sla de tekening op als DXF (bijv. met Open CAD Studio) en laad die.'); continue; }
     if (/\.pdf$/i.test(f.name)) { await loadPDF(f); continue; }
@@ -2674,7 +2729,9 @@ async function pdfVectors(pg, vp1) {
   const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
   let ctm = vp1.transform.slice(); const st = []; const pts = []; const segs = [];
   const T = (x, y) => [ctm[0] * x + ctm[2] * y + ctm[4], ctm[1] * x + ctm[3] * y + ctm[5]];
-  for (let i = 0; i < ol.fnArray.length && pts.length < 300000; i++) {
+  const MAXP = 300000; const punt = (q) => { if (pts.length < MAXP) pts.push(q); }; // voor het vastklikken genoeg; daarna alleen nog de langere lijnen, die zijn nodig voor het uitlijnen
+  const lijn = (p, q) => { if (pts.length < MAXP || (segs.length < 200000 && Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]) > 8)) segs.push([p, q]); };
+  for (let i = 0; i < ol.fnArray.length; i++) {
     const fn = ol.fnArray[i], a = ol.argsArray[i];
     if (fn === OPS.save) st.push(ctm); else if (fn === OPS.restore) ctm = st.pop() || ctm;
     else if (fn === OPS.transform) ctm = mul(ctm, a);
@@ -2685,11 +2742,11 @@ async function pdfVectors(pg, vp1) {
       let k = 0, cur = null, start = null;
       while (k < d.length) {
         const op = d[k++];
-        if (op === 0) { cur = T(d[k], d[k + 1]); start = cur; k += 2; pts.push(cur); }
-        else if (op === 1) { const q = T(d[k], d[k + 1]); k += 2; if (cur) segs.push([cur, q]); cur = q; pts.push(q); }
-        else if (op === 2) { cur = T(d[k + 4], d[k + 5]); k += 6; pts.push(cur); }
-        else if (op === 3) { cur = T(d[k + 2], d[k + 3]); k += 4; pts.push(cur); }
-        else if (op === 4) { if (cur && start) segs.push([cur, start]); cur = start; }
+        if (op === 0) { cur = T(d[k], d[k + 1]); start = cur; k += 2; punt(cur); }
+        else if (op === 1) { const q = T(d[k], d[k + 1]); k += 2; if (cur) lijn(cur, q); cur = q; punt(q); }
+        else if (op === 2) { cur = T(d[k + 4], d[k + 5]); k += 6; punt(cur); }
+        else if (op === 3) { cur = T(d[k + 2], d[k + 3]); k += 4; punt(cur); }
+        else if (op === 4) { if (cur && start) lijn(cur, start); cur = start; }
         else break;
       }
     }
@@ -2810,6 +2867,109 @@ function rasterSegs(segs, x0, y0, res, W, H, lw) { // lijnen tekenen in een rast
   c.stroke(); const d = c.getImageData(0, 0, W, H).data; const out = new Float64Array(W * H); for (let i = 0; i < W * H; i++) out[i] = d[i * 4 + 3] / 255; return out;
 }
 const p2 = (n) => { let k = 1; while (k < n) k <<= 1; return k; };
+/* Passen op wandlijnen. De tekenschaal en de hoofdrichting liggen vast, alleen de plek op het blad wordt gezocht:
+   1. grof: lijnen in de twee hoofdrichtingen apart in een raster, beste verschuivingen via FFT (reëel = liggend, imaginair = staand);
+   2. fijn: afstand tussen evenwijdige lijnen; 3. score: welk deel van de wandlijnen van de woning valt samen met een lijn op het blad. */
+// hoofdrichtingen (modulo 90°) van een verzameling lijnen, de langste eerst, op honderdsten van graden. Een blad heeft er soms twee:
+// het kader met de tabellen, en een plattegrond die er schuin op ligt
+function richtingen(ss) {
+  const h = new Float64Array(180), A = []; let tot = 0;
+  for (const [a, b] of ss) { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (!l) continue; let g = Math.atan2(dy, dx) * 180 / Math.PI; g = ((g % 90) + 90) % 90; A.push([g, l]); h[Math.round(g * 2) % 180] += l; tot += l; }
+  const uit = [];
+  while (uit.length < 3) {
+    let bi = 0; for (let i = 1; i < 180; i++) if (h[i] > h[bi]) bi = i; if (uit.length && !(h[bi] > tot * 0.05)) break;
+    const m = bi / 2; let s = 0, w = 0; for (const [g, l] of A) { let d = g - m; if (d > 45) d -= 90; if (d < -45) d += 90; if (Math.abs(d) < 0.6) { s += d * l * l; w += l * l; } }
+    uit.push((m + (w ? s / w : 0)) * Math.PI / 180); for (let j = -4; j <= 4; j++) h[(bi + j + 180) % 180] = 0;
+  }
+  return uit;
+}
+const hoofdRichting = (ss) => richtingen(ss)[0];
+// lijnen langs de hoofdrichtingen: [richting (0 = liggend, 1 = staand), afstand, begin, eind] in het gedraaide stelsel
+function asLijnen(ss, ang, k = 0, min = 0) {
+  const c = Math.cos(-ang + k * Math.PI / 2), s = Math.sin(-ang + k * Math.PI / 2), uit = [];
+  for (const [a, b] of ss) { const x0 = c * a[0] - s * a[1], y0 = s * a[0] + c * a[1], x1 = c * b[0] - s * b[1], y1 = s * b[0] + c * b[1]; const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), l = Math.hypot(dx, dy); if (l < min || !l) continue;
+    if (dy <= 0.012 * l) uit.push([0, (y0 + y1) / 2, Math.min(x0, x1), Math.max(x0, x1)]); else if (dx <= 0.012 * l) uit.push([1, (x0 + x1) / 2, Math.min(y0, y1), Math.max(y0, y1)]); }
+  return uit;
+}
+const eerste = (L, v) => { let a = 0, b = L.length; while (a < b) { const m = (a + b) >> 1; if (L[m][1] < v) a = m + 1; else b = m; } return a; }; // in een op afstand gesorteerde lijst
+const perRichting = (L) => [0, 1].map((r) => L.filter((q) => q[0] === r).sort((p, q) => p[1] - q[1]));
+// dekking: lengte van de wandlijnen die binnen 15 mm samenvalt met een lijn op het blad
+function dekking(wand, blad, t) {
+  let raak = 0;
+  for (const r of [0, 1]) { const as = r ? 0 : 1, langs = r ? 1 : 0, L = blad[r];
+    for (const [, o, a, b] of wand[r]) { const iv = [];
+      for (let i = eerste(L, o - 15 - t[as]); i < L.length && L[i][1] + t[as] <= o + 15; i++) { const lo = Math.max(a, L[i][2] + t[langs]), hi = Math.min(b, L[i][3] + t[langs]); if (hi > lo) iv.push([lo, hi]); }
+      iv.sort((p, q) => p[0] - q[0]); let e = -Infinity; for (const [lo, hi] of iv) { if (hi <= e) continue; raak += hi - Math.max(lo, e); e = hi; } } }
+  return raak;
+}
+// zelfde maat voor een ligging die op een andere manier is gevonden (z = draaiing en schaal, t = verschuiving)
+function dekkingBij(mseg, tseg, z, t) {
+  const am = hoofdRichting(mseg), M = asLijnen(mseg, am, 0, 150); const f = (p) => [z[0] * p[0] - z[1] * p[1] + t[0], z[1] * p[0] + z[0] * p[1] + t[1]];
+  return dekking(perRichting(M), perRichting(asLijnen(tseg.map(([a, b]) => [f(a), f(b)]), am, 0, 250)), [0, 0]) / Math.max(1, M.reduce((s, q) => s + q[3] - q[2], 0));
+}
+// lijnen van één richting in een raster (waarde 0..1), twee vakken breed
+function rasterAs(L, r, s, x0, y0, res, W, H) {
+  const f = new Float32Array(W * H), op = r ? x0 : y0, langs = r ? y0 : x0, N = r ? W : H, K = r ? H : W;
+  for (const q of L) { if (q[0] !== r) continue; const p = (q[1] * s - op) / res, a = (q[2] * s - langs) / res, b = (q[3] * s - langs) / res;
+    for (let j = Math.max(0, Math.floor(p - 1)); j < Math.min(N, p + 1); j++) { const c = Math.min(j + 1, p + 1) - Math.max(j, p - 1); if (c <= 0) continue;
+      for (let i = Math.max(0, Math.floor(a)); i < Math.min(K, b); i++) { const v = c * (Math.min(i + 1, b) - Math.max(i, a)), k = r ? i * W + j : j * W + i; if (v > f[k]) f[k] = v; } } }
+  return f;
+}
+async function lijnPassing(mseg, tseg, schalen) {
+  const am = hoofdRichting(mseg); const M = asLijnen(mseg, am, 0, 150); if (M.length < 8) return [];
+  const lim = (L) => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const [r, o, a, b] of L) { const X0 = r ? o : a, X1 = r ? o : b, Y0 = r ? a : o, Y1 = r ? b : o; if (X0 < x0) x0 = X0; if (X1 > x1) x1 = X1; if (Y0 < y0) y0 = Y0; if (Y1 > y1) y1 = Y1; } return [x0, y0, x1, y1]; };
+  const mb = lim(M); const zoek = perRichting(M); const totaal = M.reduce((s, q) => s + q[3] - q[2], 0);
+  const lijst = [];
+  for (const av of richtingen(tseg)) for (const sc of schalen) {
+    if (lijst.some((q) => q.av !== av && q.dek >= 0.6)) break; // al gevonden in de eerste richting
+    const span = Math.max(mb[2] - mb[0], mb[3] - mb[1]); const K = [0, 1, 2, 3].map((k) => asLijnen(tseg, av, k, 250 / sc.s)); const v0 = lim(K[0]); if (!(v0[2] > v0[0])) continue;
+    const blad = Math.max(v0[2] - v0[0], v0[3] - v0[1]) * sc.s; const res = Math.max(60, Math.ceil(Math.max(blad, span) / 700 / 5) * 5); if (res > 200) continue; // blad veel te groot voor deze schaal
+    const mx0 = mb[0] - 3 * res, my0 = mb[1] - 3 * res, MW = Math.ceil((mb[2] - mb[0]) / res) + 6, MH = Math.ceil((mb[3] - mb[1]) / res) + 6;
+    const ras = (L, s, x0, y0, W, H) => [0, 1].map((r) => rasterAs(L, r, s, x0, y0, res, W, H));
+    const mr = ras(M, 1, mx0, my0, MW, MH); for (const q of mr) { let s = 0; for (const v of q) s += v; s /= q.length; for (let i = 0; i < q.length; i++) q[i] -= s; } // gemiddelde eraf: een dichte tabel op het blad wint dan niet
+    for (let k = 0; k < 4; k++) {
+      const T = K[k]; const tb = lim(T); const qx0 = tb[0] * sc.s - 3 * res, qy0 = tb[1] * sc.s - 3 * res, QW = Math.ceil((tb[2] - tb[0]) * sc.s / res) + 6, QH = Math.ceil((tb[3] - tb[1]) * sc.s / res) + 6;
+      const tr = ras(T, sc.s, qx0, qy0, QW, QH); const NW = p2(MW + QW), NH = p2(MH + QH); if (NW * NH > 4.2e6) continue;
+      const ar = new Float64Array(NW * NH), ai = new Float64Array(NW * NH), br = new Float64Array(NW * NH), bi = new Float64Array(NW * NH);
+      for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { ar[y * NW + x] = mr[0][y * MW + x]; ai[y * NW + x] = mr[1][y * MW + x]; }
+      for (let y = 0; y < QH; y++) for (let x = 0; x < QW; x++) { br[y * NW + x] = tr[0][y * QW + x]; bi[y * NW + x] = tr[1][y * QW + x]; }
+      fft2(ar, ai, NW, NH, false); fft2(br, bi, NW, NH, false);
+      for (let i = 0; i < NW * NH; i++) { const r = ar[i] * br[i] + ai[i] * bi[i], im = ai[i] * br[i] - ar[i] * bi[i]; ar[i] = r; ai[i] = im; }
+      fft2(ar, ai, NW, NH, true);
+      // beste plekken, minstens 5 rastervakken uit elkaar
+      const top = []; for (let n = 0; n < 8; n++) { let bw = -Infinity, bi2 = -1; for (let i = 0; i < NW * NH; i++) if (ar[i] > bw) { bw = ar[i]; bi2 = i; } if (bi2 < 0 || bw <= 0 || (top.length && bw < top[0][2] * 0.35)) break;
+        const cx = bi2 % NW, cy = Math.floor(bi2 / NW); top.push([cx > NW / 2 ? cx - NW : cx, cy > NH / 2 ? cy - NH : cy, bw]); for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) ar[((cy + y + NH) % NH) * NW + ((cx + x + NW) % NW)] = -Infinity; }
+      const S = perRichting(T.map(([r, o, a, b]) => [r, o * sc.s, a * sc.s, b * sc.s]));
+      for (const [dx, dy] of top) {
+        const t = [mx0 - qx0 + dx * res, my0 - qy0 + dy * res]; // verschuiving in x en y
+        for (const win of [res * 2 + 40, 60, 20]) for (const r of [1, 0]) { // staande lijnen bepalen x, liggende y
+          const as = r ? 0 : 1, langs = r ? 1 : 0; const h = new Map();
+          for (const [, o, a, b] of zoek[r]) { const L = S[r]; for (let i = eerste(L, o - win - t[as]); i < L.length && L[i][1] + t[as] <= o + win; i++) { const ov = Math.min(b, L[i][3] + t[langs]) - Math.max(a, L[i][2] + t[langs]); if (ov < 100) continue; const d = Math.round((o - L[i][1] - t[as]) / 2); h.set(d, (h.get(d) || 0) + Math.min(ov, 3000)); } }
+          let bd = 0, bw = 0; for (const d of h.keys()) { let w = 0; for (let j = -3; j <= 3; j++) w += (h.get(d + j) || 0) * (1 - Math.abs(j) * 0.2); if (w > bw || (w === bw && Math.abs(d) < Math.abs(bd))) { bw = w; bd = d; } } t[as] += bd * 2; }
+        lijst.push({ n: sc.n, s: sc.s, k, av, t, dek: dekking(zoek, S, t) / totaal });
+      }
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+  // terug naar het plan: draaiing van blad naar model en verschuiving
+  const c = Math.cos(am), s = Math.sin(am);
+  for (const q of lijst) { const th = am - q.av + q.k * Math.PI / 2; q.z = [q.s * Math.cos(th), q.s * Math.sin(th)]; const [x, y] = q.t; q.t = [c * x - s * y, s * x + c * y]; }
+  return lijst.sort((p, q) => q.dek - p.dek);
+}
+// wandlijnen van één woning: de stukken wandrand binnen 45 cm van de omtrek (dus niet de binnenwanden van de buren)
+function woningLijnen(msegs, polys) {
+  const b = bb(polys.flat()), uit = []; const bij = (x, y) => x > b[0] - 450 && x < b[2] + 450 && y > b[1] - 450 && y < b[3] + 450 && polys.some((p) => pip(x, y, p) || polyDist(x, y, p) < 450);
+  for (const [p, q] of msegs) { const dx = q[0] - p[0], dy = q[1] - p[1], n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 200)); let st = -1;
+    for (let k = 0; k <= n; k++) { const f = (k + 0.5) / n, erin = k < n && bij(p[0] + dx * f, p[1] + dy * f); if (erin && st < 0) st = k; if (!erin && st >= 0) { uit.push([[p[0] + dx * st / n, p[1] + dy * st / n], [p[0] + dx * k / n, p[1] + dy * k / n]]); st = -1; } } }
+  return uit;
+}
+const MINDEK = 0.5; // gemeten: het juiste blad haalt 0,68 of meer, een ander woningtype hooguit 0,45 en een blad van een ander project 0,31
+// beste plek uit lijnPassing, alleen als die duidelijk beter is dan de eerstvolgende andere plek (anders null)
+function besteplek(L, mid) {
+  const r = L[0]; if (!r) return null; const inv = (q) => { const d = q.z[0] ** 2 + q.z[1] ** 2, x = mid[0] - q.t[0], y = mid[1] - q.t[1]; return [(q.z[0] * x + q.z[1] * y) / d, (q.z[0] * y - q.z[1] * x) / d]; }; const v = inv(r);
+  const ander = L.find((q) => { if (q.n !== r.n || q.k !== r.k || q.av !== r.av) return true; const w = inv(q); return Math.hypot(w[0] - v[0], w[1] - v[1]) * r.s > 400; }); r.ander = ander ? ander.dek : 0;
+  return (r.dek >= MINDEK && r.dek >= 1.3 * r.ander) || (r.dek >= 0.6 && r.dek >= 1.12 * r.ander) ? r : null;
+}
 async function autoAlign(name, quiet) {
   if (ulLocked(name)) return null;
   const u = UL[name], c = P.underlays[name]; const key = UI.storey; const L = G.by[key];
@@ -2825,6 +2985,21 @@ async function autoAlign(name, quiet) {
   const mb = crop || bb(msegs.flat());
   // onderlegger-lijnen als vectoren v = (X, fy*Y)
   const vsegs = raw.map(([a, b]) => [[a[0], fy * a[1]], [b[0], fy * b[1]]]);
+  let maat; // de wandlijnen die op het blad terug te vinden moeten zijn
+  { // eerst op de wandlijnen van de woning, daarna op die van de hele bouwlaag; lukt dat niet, dan de ruimere methode hieronder
+    const sch = u.type === 'pdf' ? [...new Set([...(u.scales || []), c.n || 50, 50])].filter((n) => n >= 5 && n <= 500).sort((a, b) => a - b).slice(0, 6).map((n) => ({ n, s: n * 25.4 / 72 })) : [...new Set([c.s || 1, 1, 1000, 10].map((v) => +v))].map((s) => ({ n: s, s }));
+    const alle = []; for (const w of L.walls.concat(optWalls(key).map((o) => ({ poly: wallPoly(o) })))) { const p = w.poly; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 50) alle.push([a, b]); } }
+    let r = null; maat = alle; if (tb) { const polys = bnrContours(key, tb).map((q) => q.poly), cb = bb(polys.flat()); maat = woningLijnen(alle, polys); r = besteplek(await lijnPassing(maat, vsegs, sch), [(cb[0] + cb[2]) / 2, (cb[1] + cb[3]) / 2]); }
+    if (!r && alle.length > 10) { const ab = bb(alle.flat()); r = besteplek(await lijnPassing(alle, vsegs, sch), [(ab[0] + ab[2]) / 2, (ab[1] + ab[3]) / 2]); }
+    if (r) {
+      const bak = { s: c.s, rot: c.rot, dx: c.dx, dy: c.dy, st: c.st }; const pct = Math.round(100 * r.dek);
+      let rot = -Math.atan2(r.z[1], r.z[0]) * 180 / Math.PI; const kq = Math.round(rot / 90) * 90; if (Math.abs(rot - kq) < 0.02) rot = kq === -180 ? 180 : kq || 0;
+      UI.alCause = { act: 'Automatisch uitlijnen', info: `${pct}% van de wandlijnen teruggevonden; eerstvolgende andere plek ${Math.round(100 * r.ander)}%` };
+      Object.assign(c, { s: +r.s.toFixed(6), rot: +rot.toFixed(4), dx: Math.round(r.t[0]), dy: Math.round(r.t[1]), st: key, show: true }); if (u.type === 'pdf') c.n = r.n;
+      persist(); renderPlan(); renderUL(); UI.ulBak = { name, bak }; const st = G.storeys.find((s) => s.key === key);
+      toast(`Uitgelijnd op ${st ? st.name : 'deze bouwlaag'}: ${u.type === 'pdf' ? 'schaal 1:' + r.n + ' · ' : ''}rotatie ${(+c.rot).toFixed(2)}°${tb ? ' · woning ' + tb : ''} · ${pct}% van de wandlijnen teruggevonden${pct < 60 ? ' — controleer de ligging, een deel van de wanden staat anders op de tekening' : ''}`);
+      return { ...r, pct, sure: true };
+    } }
   // dominante richting van onderlegger en model
   const domAng = (ss) => { const h = new Float64Array(180); for (const [a, b] of ss) { const dx = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dx, dy); if (!l) continue; h[((Math.round(Math.atan2(dy, dx) * 360 / Math.PI) % 180) + 180) % 180] += l; } let bi = 0; for (let i = 1; i < 180; i++) if (h[i] > h[bi]) bi = i; return bi * Math.PI / 360; };
   const am = domAng(msegs), av = domAng(vsegs);
@@ -2834,10 +3009,7 @@ async function autoAlign(name, quiet) {
   else { const ss = [...new Set([c.s || 1, 1, 1000, 10].map((v) => +v))]; scales = ss.map((s) => ({ s })); }
   // modelraster
   const span = Math.max(mb[2] - mb[0], mb[3] - mb[1]);
-  const pdfB = bb(vsegs.flat()); const maxS = Math.max(...scales.map((q) => q.s)); const vspan = Math.max(pdfB[2] - pdfB[0], pdfB[3] - pdfB[1]) * maxS;
-  const res = Math.max(80, Math.ceil(Math.max(span, vspan) / 600 / 10) * 10);
-  const mx0 = mb[0] - 2 * res, my0 = mb[1] - 2 * res; const MW = Math.ceil((mb[2] - mb[0]) / res) + 4, MH = Math.ceil((mb[3] - mb[1]) / res) + 4;
-  const mimg = rasterSegs(msegs, mx0, my0, res, MW, MH, 2.2);
+  const pdfB = bb(vsegs.flat());
   // modelranden-index voor fijn passen (ICP)
   const GC = 600; const gidx = new Map(); msegs.forEach((sg, i) => { const b = bb(sg); for (let gx = Math.floor(b[0] / GC); gx <= Math.floor(b[2] / GC); gx++) for (let gy = Math.floor(b[1] / GC); gy <= Math.floor(b[3] / GC); gy++) { const k = gx + ',' + gy; let a = gidx.get(k); if (!a) gidx.set(k, a = []); a.push(i); } });
   const nearest = (x, y, tol) => { let best = null, bd = tol; const gx = Math.floor(x / GC), gy = Math.floor(y / GC); for (let i = gx - 1; i <= gx + 1; i++) for (let j = gy - 1; j <= gy + 1; j++) { const a = gidx.get(i + ',' + j); if (!a) continue; for (const si of a) { const sg = msegs[si]; const [d, qx, qy] = segDist(x, y, sg[0][0], sg[0][1], sg[1][0], sg[1][1]); if (d < bd) { bd = d; best = [qx, qy]; } } } return best; };
@@ -2858,6 +3030,9 @@ async function autoAlign(name, quiet) {
     return { z, t, hit, tot, score: hit * hit / Math.max(1, tot) };
   };
   for (const sc of scales) {
+    const vspan = Math.max(pdfB[2] - pdfB[0], pdfB[3] - pdfB[1]) * sc.s; const res = Math.max(80, Math.ceil(Math.max(span, vspan) / 600 / 10) * 10); // raster per schaal
+    const mx0 = mb[0] - 2 * res, my0 = mb[1] - 2 * res; const MW = Math.ceil((mb[2] - mb[0]) / res) + 4, MH = Math.ceil((mb[3] - mb[1]) / res) + 4;
+    const mimg = rasterSegs(msegs, mx0, my0, res, MW, MH, 2.2);
     // meetpunten op de lijnen (elke ~250 mm in werkelijkheid), lange lijnen eerst
     const step = 250 / sc.s; const pts = []; const sorted = vsegs.map((g) => [g, Math.hypot(g[1][0] - g[0][0], g[1][1] - g[0][1])]).filter((q) => q[1] * sc.s >= 300).sort((a, b) => b[1] - a[1]);
     for (const [g, l] of sorted) { const n = Math.max(1, Math.round(l / step)); for (let k = 0; k <= n; k++) pts.push([g[0][0] + (g[1][0] - g[0][0]) * k / n, g[0][1] + (g[1][1] - g[0][1]) * k / n]); if (pts.length > 25000) break; }
@@ -2901,15 +3076,11 @@ async function autoAlign(name, quiet) {
   };
   results.sort((a, b) => b.score - a.score);
   for (const r of results.slice(0, 6)) { r.rec = recall(r); r.score2 = r.score * r.rec * r.rec; }
-  const top = results.slice(0, 6).sort((a, b) => b.score2 - a.score2); const r0 = top[0];
-  if (!r0 || r0.hit < 30 || r0.rec < 0.4) {
-    if (!quiet) toast(`Automatisch uitlijnen lukte niet: deze tekening past niet goed op ${tb ? 'woning ' + tb + ' op ' : ''}deze bouwlaag${r0 ? ` (${Math.round(r0.rec * 100)}% van de wanden teruggevonden)` : ''}. Kies de juiste bouwlaag of pagina, of lijn uit met 2 punten.`);
-    return null;
-  }
+  const top = results.slice(0, 6).sort((a, b) => b.score2 - a.score2);
   results.length = 0; results.push(...top);
   // fijn passen: schaal op de tekenschaal (bv. 1:50) en rotatie op een veelvoud van 90° vastzetten als het resultaat daar vlakbij ligt,
   // daarna de ligging zuiver op evenwijdige wandlijnen zetten (histogram van de afstand tussen PDF-lijnen en modelwanden)
-  { let z = r0.z.slice(), t = r0.t.slice(); const M = (v, zz, tt) => [zz[0] * v[0] - zz[1] * v[1] + tt[0], zz[1] * v[0] + zz[0] * v[1] + tt[1]];
+  for (const r0 of top.slice(0, 3)) { let z = r0.z.slice(), t = r0.t.slice(); const M = (v, zz, tt) => [zz[0] * v[0] - zz[1] * v[1] + tt[0], zz[1] * v[0] + zz[0] * v[1] + tt[1]];
     const ctr = [(mb[0] + mb[2]) / 2, (mb[1] + mb[3]) / 2]; const sz = Math.hypot(...z); let ang = Math.atan2(z[1], z[0]); let s2 = sz;
     if (u.type === 'pdf') { const n0 = sz * 72 / 25.4; const nn = [10, 20, 25, 50, 100, 200, 250, 500].find((q) => Math.abs(n0 - q) / q < 0.015); if (nn) s2 = nn * 25.4 / 72; }
     const kq = Math.round(ang / (Math.PI / 2)); if (Math.abs(ang - kq * Math.PI / 2) < 0.25 * Math.PI / 180) ang = kq * Math.PI / 2;
@@ -2931,17 +3102,22 @@ async function autoAlign(name, quiet) {
         if (bw > 1500) { t = [t[0] + nrm[0] * best, t[1] + nrm[1] * best]; moved = [moved[0] + nrm[0] * best, moved[1] + nrm[1] * best]; }
       }
     }
-    r0.z = z; r0.t = t; r0.fine = { ds: +((s2 / sz - 1) * 100).toFixed(3), dr: +((Math.atan2(r0.z[1], r0.z[0]) - Math.atan2(r0.z[1], r0.z[0])) * 180 / Math.PI).toFixed(3), dx: Math.round(moved[0]), dy: Math.round(moved[1]) }; }
+    r0.fine = { ds: +((s2 / sz - 1) * 100).toFixed(3), dx: Math.round(moved[0]), dy: Math.round(moved[1]) }; r0.z = z; r0.t = t; r0.dek = dekkingBij(maat, vsegs, z, t); }
+  const r0 = top.slice(0, 3).sort((a, b) => b.dek - a.dek)[0];
+  if (!r0 || r0.hit < 30 || r0.dek < MINDEK) {
+    if (!quiet) toast(`Automatisch uitlijnen lukte niet: deze tekening past niet goed op ${tb ? 'woning ' + tb + ' op ' : ''}deze bouwlaag${r0 ? ` (${Math.round(r0.dek * 100)}% van de wandlijnen teruggevonden)` : ''}. Kies de juiste woning, bouwlaag of pagina, of lijn uit met 2 punten.`);
+    return null;
+  }
   const bak = { s: c.s, rot: c.rot, dx: c.dx, dy: c.dy, st: c.st };
-  UI.alCause = { act: 'Automatisch uitlijnen', info: `${Math.round(100 * r0.rec)}% van de wanden teruggevonden; ${results.length} kandidaten${r0.fine ? `; fijn passen: schaal ${r0.fine.ds}%, verschoven ${r0.fine.dx}/${r0.fine.dy} mm` : ''}` };
+  UI.alCause = { act: 'Automatisch uitlijnen', info: `${Math.round(100 * r0.dek)}% van de wandlijnen teruggevonden (ruimere methode); ${results.length} kandidaten${r0.fine ? `; fijn passen: schaal ${r0.fine.ds}%, verschoven ${r0.fine.dx}/${r0.fine.dy} mm` : ''}` };
   c.s = +Math.hypot(...r0.z).toFixed(6); c.rot = +(-Math.atan2(r0.z[1], r0.z[0]) * 180 / Math.PI).toFixed(4); c.dx = Math.round(r0.t[0]); c.dy = Math.round(r0.t[1]); c.st = key; c.show = true;
   if (u.type === 'pdf') { const n = c.s / (25.4 / 72); const nn = [10, 20, 25, 50, 100, 200, 250, 500].find((q) => Math.abs(n - q) / q < 0.015); if (nn) c.n = nn; }
   persist(); renderPlan(); renderUL();
-  const pct = Math.round(100 * r0.rec); const st = G.storeys.find((s) => s.key === key);
-  const second = results.find((q) => Math.abs(q.t[0] - r0.t[0]) > 500 || Math.abs(q.t[1] - r0.t[1]) > 500 || q.k !== r0.k);
-  const sure = !second || second.score2 < r0.score2 * 0.6;
+  const pct = Math.round(100 * r0.dek); const st = G.storeys.find((s) => s.key === key);
+  const second = top.find((q) => q !== r0 && q.dek != null && (Math.abs(q.t[0] - r0.t[0]) > 500 || Math.abs(q.t[1] - r0.t[1]) > 500 || q.k !== r0.k));
+  const sure = !second || second.dek < r0.dek * 0.8;
   UI.ulBak = { name, bak };
-  toast(`Uitgelijnd op ${st ? st.name : 'deze bouwlaag'}: ${u.type === 'pdf' ? 'schaal ≈ 1:' + (c.n || (c.s / (25.4 / 72)).toFixed(1)) + ' · ' : ''}rotatie ${(+c.rot).toFixed(2)}°${tb ? ' · woning ' + tb : ''} · ${pct}% van de wanden teruggevonden${sure ? '' : ' — controleer het resultaat, er was een tweede mogelijke plek'}`);
+  toast(`Uitgelijnd op ${st ? st.name : 'deze bouwlaag'}: ${u.type === 'pdf' ? 'schaal ≈ 1:' + (c.n || (c.s / (25.4 / 72)).toFixed(1)) + ' · ' : ''}rotatie ${(+c.rot).toFixed(2)}°${tb ? ' · woning ' + tb : ''} · ${pct}% van de wandlijnen teruggevonden${sure ? '' : ' — controleer het resultaat, er was een tweede mogelijke plek'}`);
   return { ...r0, pct, sure };
 }
 
@@ -3910,7 +4086,7 @@ $('#im-json').addEventListener('change', async (e) => {
     const d = JSON.parse(await f.text()); if (!Array.isArray(d.options)) throw 0;
     if (P.options.length) { const r = await dialog('Project openen', `<p>Het huidige project (${P.options.length} opties) wordt vervangen door <b>${esc(d.project || f.name)}</b>.</p>`, [{ label: 'Openen', cls: 'primary' }, { label: 'Annuleren' }]); if (r.i !== 0) return; }
     pushUndo(); P = { ...d, underlays: d.underlays || {} }; delete P.format; delete P.versie; LIBS = Array.isArray(d.bibliotheek) ? d.bibliotheek.filter((l) => l && l.geo && Array.isArray(l.items)) : []; delete P.bibliotheek; renderLibs(); P.options = P.options || []; if (P.mat === undefined) P.mat = true;
-    buildCat(); persist(); rebuild(); renderSettings(); renderUL();
+    buildCat(); persist(); rebuild(); renderModels(); renderSettings(); renderUL();
     const need = (d.ifcs || []).filter((n) => !M.some((m) => m.name === n));
     const needU = Object.keys(P.underlays).filter((n) => !UL[n]);
     toast(`${d.project || 'Project'} geopend: ${d.options.length} opties${need.length ? '. Laad nu de IFC-modellen: ' + need.join(', ') : ''}${needU.length ? '. Onderleggers (ligging wordt hersteld): ' + needU.join(', ') : ''}`);
@@ -3956,5 +4132,5 @@ new ResizeObserver(() => { if (UI.vb) { fitView(); setVB(); } }).observe(svg);
 renderModels(); renderLibs(); renderSettings(); renderSide(); renderUL(); renderPlan(); renderCache(); setTab('opties');
 clearCache(); // eerder bewaarde modellen uit oudere versies opruimen
 document.addEventListener('click', (e) => { if (!e.target.closest('details.pmenu, details.xmenu')) closeMenus(); });
-window.__ko = { startCut, wallAxis, demoZ, set3D, v3Pick, v3Kies, v3Cam, v3SelBox, v3Shape, renderSide, buildIfc, setDoorRm, doorHost, doorFillsGap, makeGroup, groupSuggest, buildCat, renderPlan, itemToRaam, raamAddNew, raamAddItem, raamSync, stdLib, get STDLIB() { return STDLIB; }, loadLib, libItem, get LIBS() { return LIBS; }, eigenOptie, eigenWeg, V3, v3Build, dimsFor, exportPdf, pdfPageFor, snap, spaceAt0, spaceAt, roomRename, commitCut, setDoorOpt, doorFrame, doorSwitches, doorOpt, ueBad, doorHit, uitslagData, US: () => US, CAT: () => CAT, readXlsx, rowsToCat, detect, bwAt, dimsFor, detectRoom, select, faceAt, openUitslag, get P() { return P; }, M, G, UI, rebuild, setBnr, itemAction, startMode, commitPlace, placeAt, snap, calc, backToBack, ueMove, openUitslag, faceAt, autoAlign, startRooms, doorBar, doorGap, wallSides, wallFace, snapPt, exportIfc, buildIfc, makeZip, UL, startAlign, pdfSnap, ulToPlan, planToUl, solve2 };
+window.__ko = { pdfVectors, PDFS, woningLijnen, besteplek, lijnPassing, ulSegments, bnrContours, startCut, wallAxis, demoZ, set3D, v3Pick, v3Kies, v3Cam, v3SelBox, v3Shape, renderSide, buildIfc, setDoorRm, doorHost, doorFillsGap, makeGroup, groupSuggest, buildCat, renderPlan, itemToRaam, raamAddNew, raamAddItem, raamSync, stdLib, get STDLIB() { return STDLIB; }, loadLib, libItem, get LIBS() { return LIBS; }, eigenOptie, eigenWeg, V3, v3Build, dimsFor, exportPdf, pdfPageFor, snap, spaceAt0, spaceAt, roomRename, commitCut, setDoorOpt, doorFrame, doorSwitches, doorOpt, ueBad, doorHit, uitslagData, US: () => US, CAT: () => CAT, readXlsx, rowsToCat, detect, bwAt, dimsFor, detectRoom, select, faceAt, openUitslag, get P() { return P; }, M, G, UI, rebuild, setBnr, itemAction, startMode, commitPlace, placeAt, snap, calc, backToBack, ueMove, openUitslag, faceAt, autoAlign, startRooms, doorBar, doorGap, wallSides, wallFace, snapPt, exportIfc, buildIfc, makeZip, UL, startAlign, pdfSnap, ulToPlan, planToUl, solve2 };
 }

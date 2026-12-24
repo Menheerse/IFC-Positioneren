@@ -522,7 +522,7 @@ class Model {
       for (const key in p) if (/identity data\.name$/i.test(key) && p[key]) label = p[key];
       const gbo = /\bGBO\b/i.test(label) || /\bGBO\b/i.test(nmLong);
       if (!bnr) { const mm = String(label).match(/^(\d{2,4})\b/) || String(nm).match(/^(\d{2,4})\b/); if (mm && gbo) bnr = mm[1]; }
-      sp.push({ name: String(label), bnr, gbo, poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1), storey: cont.get(q) || null });
+      sp.push({ name: String(label), nr: String(nm), guid: a[0] || '', bnr, gbo, poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1), storey: cont.get(q) || null });
     }
     // wanden en overige doorsneden
     post({ type: 'progress', id, msg: 'Wanden', pct: 86 });
