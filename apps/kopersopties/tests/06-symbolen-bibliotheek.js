@@ -14,3 +14,7 @@ assert(!zonderObj.length, `alle symbolen hebben een object in de ingebouwde bibl
 for (const k of ['wcd-2-duo', 'sch-1x2', 'lp-verhuisfitting', 'data-ll', 'ibd-brandwerend', 'aardlek', 'ev-lader', 'pv-paneel', 'pv-omvormer', 'raam-5']) assert(keys.includes(k), `symbool ${k} bestaat`);
 assert(/id="libstd">\/\*__FILE:apps\/kopersopties\/bibliotheek\/elektra_bibliotheek\.ifc__\*\//.test(html), 'ingebouwde bibliotheek wordt in de pagina meegebouwd');
 assert(/\/\^ifc\.\?component\//.test(js), 'optielijst: kolom IFC-component wordt gelezen');
+
+// afdekraam als hoofdoptie
+assert(/role = 'raam'/.test(js) && /function raamSync\(/.test(js) && /function raamForm\(/.test(js), 'afdekraam: rol, vakken en formulier aanwezig');
+assert(/o\.kind === 'raamitem' \|\| o\.kind === 'wall'/.test(js), 'bestaand punt in een afdekraam telt niet als losse verplaatsing');
