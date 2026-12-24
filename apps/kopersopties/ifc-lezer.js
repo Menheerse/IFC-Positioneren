@@ -57,7 +57,7 @@ if (IN_WORKER) self.onmessage = async (e) => {
 
 /* ---------- herkenningsregels (eerste match wint) ---------- */
 const DEFAULT_RULES = [
-  { re: 'wipper|inbouwdoos|afdekraam|afdekplaat|blindplaat|bimetal|DaluxIdBlock|sokkel', kind: 'ignore' },
+  { re: 'wipper|inbouwdoos|afdekraam|afdekplaat|blindplaat|bimetal|DaluxIdBlock|sokkel|lasdoos|kabeldoos|pvc[\\s_-]*bui[sz]|mantelbuis|installatiebuis|kabelgoot|kabelbaan', kind: 'ignore' },
   { re: 'ventilation valve.*_in\\b|valve_mepcontent_productcode_in|toevoerventiel|inblaasventiel|luna s\\d|dvscp', kind: 'mv-in', mv: 1, ceil: 1 },
   { re: 'ventilation valve|afvoerventiel|afzuigventiel|luna e\\d|dvsc\\d|air terminal', kind: 'mv-out', mv: 1, ceil: 1 },
   { re: 'rookmelder|smoke detector|smoke alarm|rook-?/?warmtemelder', kind: 'rm', ceil: 1 },
@@ -75,15 +75,15 @@ const DEFAULT_RULES = [
   { re: '\\bcee\\b|cee-?form|krachtstroom(?!.*perilex)', kind: 'cee' },
   { re: 'perilex.*(400|3[\\s-]?fase|3f\\b|krachtstroom)|(400 ?v|3[\\s-]?fase|krachtstroom).*perilex|kookaansluiting.*(400|3[\\s-]?fase)', kind: 'kook3f' },
   { re: 'perilex', kind: 'perilex' },
-  { re: '3611', kind: 'wcd-mk' },
+  { re: '\\b3611\\b', kind: 'wcd-mk' },
   { re: '(waterproof|spatwaterdicht|ip4\\d|ip5\\d).*(2f|2-voudig|dubbel|duo)|(2f|2-voudig|dubbel|duo).*(waterproof|spatwaterdicht|ip4\\d|ip5\\d)', kind: 'wcd-2-sw', wcd: 1 },
   { re: 'waterproof|spatwaterdicht|ip4\\d|ip5\\d|klapdeksel|with lid', kind: 'wcd-1-sw', wcd: 1 },
-  { re: 'compact|2f with earth 3|((?:^|[^0-9a-z])2\\s*-?\\s*(?:f|v|vd|voud(?:ig)?)(?![a-z])|tweevoudig|dubbel|duo).*(boven elkaar|onder elkaar|verticaal)|(boven elkaar|onder elkaar|verticaal).*((?:^|[^0-9a-z])2\\s*-?\\s*(?:f|v|vd|voud(?:ig)?)(?![a-z])|tweevoudig|dubbel|duo)', kind: 'wcd-2v', wcd: 1 },
-  { re: '2 flush-fit|2x doos|2 x doos|2 losse', kind: 'wcd-2x', wcd: 1 },
-  { re: '(?:^|[^0-9a-z])4\\s*-?\\s*(?:f|v|vd|voud(?:ig)?)(?![a-z])|viervoudig', kind: 'wcd-4', wcd: 1 },
-  { re: '(?:^|[^0-9a-z])3\\s*-?\\s*(?:f|v|vd|voud(?:ig)?)(?![a-z])|drievoudig', kind: 'wcd-3', wcd: 1 },
-  { re: '(?:^|[^0-9a-z])2\\s*-?\\s*(?:f|v|vd|voud(?:ig)?)(?![a-z])|tweevoudig|duo|dubbel', kind: 'wcd-2', wcd: 1 },
-  { re: '(?:^|[^0-9a-z])1\\s*-?\\s*(?:f|v|vd|voud(?:ig)?)(?![a-z])|eenvoudig|enkel|socket|wcd|wandcontactdoos|stopcontact', kind: 'wcd-1', wcd: 1 },
+  { re: 'compact|2f with earth 3|((?:^|[^0-9a-z])2\\s*-?\\s*(?:f|v|vd|voud(?:ige?)?)(?![a-z])|tweevoudig|dubbel|duo).*(boven elkaar|onder elkaar|verticaal)|(boven elkaar|onder elkaar|verticaal).*((?:^|[^0-9a-z])2\\s*-?\\s*(?:f|v|vd|voud(?:ige?)?)(?![a-z])|tweevoudig|dubbel|duo)', kind: 'wcd-2v', wcd: 1 },
+  { re: '2 flush-fit|2x doos|2 x doos|2 losse|(?:2|twee) elementen', kind: 'wcd-2x', wcd: 1 },
+  { re: '(?:^|[^0-9a-z])4\\s*-?\\s*(?:f|v|vd|voud(?:ige?)?)(?![a-z])|viervoudig', kind: 'wcd-4', wcd: 1 },
+  { re: '(?:^|[^0-9a-z])3\\s*-?\\s*(?:f|v|vd|voud(?:ige?)?)(?![a-z])|drievoudig', kind: 'wcd-3', wcd: 1 },
+  { re: '(?:^|[^0-9a-z])2\\s*-?\\s*(?:f|v|vd|voud(?:ige?)?)(?![a-z])|tweevoudig|duo|dubbel', kind: 'wcd-2', wcd: 1 },
+  { re: '(?:^|[^0-9a-z])1\\s*-?\\s*(?:f|v|vd|voud(?:ige?)?)(?![a-z])|eenvoudig|enkel|socket|wcd|wandcontactdoos|stopcontact', kind: 'wcd-1', wcd: 1 },
   { re: 'serie|series|2-way|wissel|intermediate|kruis', kind: 'sch-2', sw: 1 },
   { re: 'switch|schakelaar', kind: 'sch-1', sw: 1 },
 ];
@@ -94,6 +94,11 @@ const ELEC_TYPES = new Set(['IFCUNITARYCONTROLELEMENT', 'IFCSENSOR', 'IFCCONTROL
 const SOLID_TYPES = new Set(['IFCWALL', 'IFCWALLSTANDARDCASE', 'IFCWALLELEMENTEDCASE', 'IFCCOLUMN', 'IFCCOLUMNSTANDARDCASE',
   'IFCMEMBER', 'IFCMEMBERSTANDARDCASE', 'IFCPLATE', 'IFCPLATESTANDARDCASE', 'IFCCURTAINWALL']);
 
+// eigenschap met het bouwnummer; er mag een ILS-nummer voor staan (bijv. '1.2 Bouwnummer')
+const BNRNAAM = /^(?:[\d.]+\s+)?(?:brw_)?(?:bouwnummer|bouwnr\.?|bwnr\.?|bnr|woningnummer|kavelnummer)$/i;
+const bnrUit = (p) => { for (const key in p) { if (p[key] == null || p[key] === '' || !BNRNAAM.test(key.split('.').pop()) && !BNRNAAM.test(key.slice(key.indexOf('.') + 1))) continue; return p[key]; } return ''; };
+// een bouwnummer als 0.03 of 2.10 staat soms als getal in het model: overal evenveel cijfers achter de punt
+function bnrTekst(l) { const nr = l.filter((v) => typeof v === 'number'); let d = 0; for (const v of nr) { const t = String(Math.round(v * 1e6) / 1e6); d = Math.max(d, t.includes('.') ? t.length - t.indexOf('.') - 1 : 0); } return (v) => (typeof v === 'number' ? v.toFixed(Math.min(d, 4)) : String(v == null ? '' : v).trim()); }
 const UTF8 = new TextDecoder('utf-8');
 // geometrie-entiteiten die in IFC2x3 bestaan en dus mee kunnen naar de IFC2x3-export
 const GEO_OK = /^IFC(SHAPEREPRESENTATION|MAPPEDITEM|REPRESENTATIONMAP|CARTESIANTRANSFORMATIONOPERATOR3D(NONUNIFORM)?|AXIS2PLACEMENT3D|AXIS2PLACEMENT2D|AXIS1PLACEMENT|CARTESIANPOINT|DIRECTION|VECTOR|LINE|POLYLINE|CIRCLE|ELLIPSE|TRIMMEDCURVE|COMPOSITECURVE|COMPOSITECURVESEGMENT|OFFSETCURVE2D|EXTRUDEDAREASOLID|REVOLVEDAREASOLID|SURFACECURVESWEPTAREASOLID|SWEPTDISKSOLID|FACETEDBREP|FACETEDBREPWITHVOIDS|CLOSEDSHELL|OPENSHELL|CONNECTEDFACESET|FACE|FACEBOUND|FACEOUTERBOUND|POLYLOOP|SHELLBASEDSURFACEMODEL|FACEBASEDSURFACEMODEL|ARBITRARYCLOSEDPROFILEDEF|ARBITRARYPROFILEDEFWITHVOIDS|ARBITRARYOPENPROFILEDEF|RECTANGLEPROFILEDEF|ROUNDEDRECTANGLEPROFILEDEF|RECTANGLEHOLLOWPROFILEDEF|CIRCLEPROFILEDEF|CIRCLEHOLLOWPROFILEDEF|ELLIPSEPROFILEDEF|ISHAPEPROFILEDEF|LSHAPEPROFILEDEF|TSHAPEPROFILEDEF|USHAPEPROFILEDEF|CSHAPEPROFILEDEF|ZSHAPEPROFILEDEF|DERIVEDPROFILEDEF|BOOLEANRESULT|BOOLEANCLIPPINGRESULT|HALFSPACESOLID|POLYGONALBOUNDEDHALFSPACE|BOXEDHALFSPACE|BOUNDINGBOX|PLANE|CSGSOLID|BLOCK|RIGHTCIRCULARCYLINDER|RIGHTCIRCULARCONE|SPHERE|GEOMETRICSET|GEOMETRICCURVESET|SURFACEOFLINEAREXTRUSION|SURFACEOFREVOLUTION|CURVEBOUNDEDPLANE)$/;
@@ -175,6 +180,12 @@ class Model {
   }
 
   /* ---------- property sets ---------- */
+  // staat een van deze (ASCII-)woorddelen ergens in het bestand? Snel, zonder te ontleden
+  bevat(delen) {
+    const b = this.b, L = delen.map((t) => [...t].map((c) => c.charCodeAt(0))), eerste = new Uint8Array(256); for (const l of L) eerste[l[0]] = 1;
+    for (let i = 0, n = b.length - 8; i < n; i++) { if (!eerste[b[i]]) continue; for (const l of L) { let k = 0; while (k < l.length && b[i + k] === l[k]) k++; if (k === l.length) return true; } }
+    return false;
+  }
   buildPsets(want) {
     this.ps = new Map();
     for (const r of this.of('IFCRELDEFINESBYPROPERTIES')) {
@@ -458,20 +469,21 @@ class Model {
     // containment
     const cont = new Map();
     for (const r of this.of('IFCRELCONTAINEDINSPATIALSTRUCTURE')) { const a = this.get(r); for (const o of a[4] || []) cont.set(o.r, a[5].r); this.cache.delete(r); }
+    { const n = new Map(); for (const id of cont.values()) n.set(id, (n.get(id) || 0) + 1); for (const s of storeys) s.n = n.get(s.id) || 0; }
     const parent = new Map();
     for (const r of this.of('IFCRELAGGREGATES')) { const a = this.get(r); for (const o of a[5] || []) parent.set(o.r, a[4].r); this.cache.delete(r); }
 
     // kandidaten verzamelen
-    const want = new Set();
+    const want = new Set(), metBnr = this.bevat(['ouwn', 'OUWN', 'oningn', 'ONINGN', 'aveln', 'AVELN', 'wnr', 'WNR', "'bnr", "'BNR", "'Bnr"]); // bouwnummers op installatie-elementen: alleen opzoeken als het woord in het bestand staat
     const wallLike = new Set(); const elec = [], solids = [], slabIds = [], spaces = this.of('IFCSPACE'), dalux = [];
     for (const [t, ids] of this.byType) {
       if (ELEC_TYPES.has(t)) for (const q of ids) {
-        const a = this.get(q); const nm = (a[2] || '') + ' ' + (a[4] || '');
+        const a = this.get(q); const nm = String(a[2] || '').replace(/:\d{4,}$/, '') + ' ' + (a[4] || ''); // zonder het element-ID van Revit: dat kan toevallig 3611 of 400 bevatten
         if (/DaluxIdBlock/i.test(nm)) { dalux.push(q); want.add(q); continue; }
         const isW = WCDWORD.test(nm) || t === 'IFCOUTLET';
         const rule = R.find((r) => r.rx.test(nm) && (!r.wcd || isW));
         if (!rule || rule.kind === 'ignore') { this.cache.delete(q); continue; }
-        elec.push([q, rule, nm]); if (rule.sw || rule.lp || rule.kind === 'rm') want.add(q);
+        elec.push([q, rule, nm]); if (rule.sw || rule.lp || rule.kind === 'rm' || metBnr) want.add(q);
       }
       if (SOLID_TYPES.has(t)) for (const q of ids) { solids.push(q); if (t.startsWith('IFCWALL')) want.add(q); }
       // constructiemodellen (Tekla e.d.): prefab betonwanden komen vaak als proxy of onderdeel; alleen als de naam op een wand wijst
@@ -495,13 +507,15 @@ class Model {
         code = vals.join('/'); }
       // hart van de vorm: in sommige modellen ligt het invoegpunt op de vloer en zit de hoogte in de vorm zelf
       let zb = null; try { zb = this.zBereik(q, M, U); } catch { zb = null; }
-      items.push({ code, id: q, ...(zb ? { gz: sc((zb[0] + zb[1]) / 2), gh: sc(zb[1] - zb[0]) } : {}),
+      const bn = metBnr ? bnrUit(this.props(q)) : '', bnOk = bn !== '' && !(+bn === 0) && !/^\s*(-+|x|\?|n\.?\s*v\.?\s*t\.?|geen|algemeen|cvz|div(ersen)?)\s*$/i.test(String(bn));
+      items.push({ code, id: q, ...(bnOk ? { bnr0: bn } : {}), ...(zb ? { gz: sc((zb[0] + zb[1]) / 2), gh: sc(zb[1] - zb[0]) } : {}),
         guid: a[0], name: a[2] || '', otype: a[4] || '', kind: rule.kind, sw: !!rule.sw, wcd: !!rule.wcd, lp: !!rule.lp, ceil: !!rule.ceil, misc: !!rule.misc, mv: !!rule.mv,
         bw: /(^|[:_\s])bw(\b|$)/i.test(nm), x: sc(M[9]), y: sc(M[10]), z: sc(M[11]),
         lx: [M[0], M[3]], ly: [M[1], M[4]], lz: [M[2], M[5]], storey: cont.get(q) || null,
         R: M.slice(0, 9), rep: (() => { try { return this.geoRep(q, geo); } catch { return null; } })(),
       });
     }
+    { const t = bnrTekst(items.map((i) => i.bnr0)); for (const i of items) if (i.bnr0 != null) i.bnr0 = t(i.bnr0); }
     // Dalux-blokken (bouwnummer + huisnummer)
     const dx = dalux.map((q) => {
       const p = this.props(q); const M = this.prodPlace(q);
@@ -516,15 +530,18 @@ class Model {
       const a = this.get(q); const W = this.prodPlace(q); const b = this.body(q, W, U);
       const part = b.parts && b.parts[0]; if (!part) continue;
       const p = this.props(q);
-      let bnr = '';
-      for (const key in p) { const k = key.split('.').pop().toLowerCase(); if (/^(brw_)?bouwnummer$|^bnr$|^woningnummer$|^kavelnummer$/.test(k) && p[key] != null && p[key] !== '') { bnr = String(p[key]); break; } }
+      let bnr = bnrUit(p);
       const nmLong = a[7] || '', nm = a[2] || '';
       let label = nmLong || nm;
       for (const key in p) if (/identity data\.name$/i.test(key) && p[key]) label = p[key];
-      const gbo = /\bGBO\b/i.test(label) || /\bGBO\b/i.test(nmLong);
+      // oppervlakten volgens NEN 2580 zijn geen kamers. Het gebruiksoppervlak van een woning is de contour van die woning, de rest (BVO, VVO) slaat de lezer over.
+      // Hetzelfde geldt voor voorwerpen die als IfcSpace zijn uitgevoerd (naam 'Familie:Type:ID', bijv. fietsenrekken) en andere vlakken ('Area:ID')
+      const go = /^GO\b.*woon|gebruiksoppervlak\w*.*woon/i, gbo = [label, nmLong].some((t) => /\bGBO\b/i.test(t) || go.test(t));
+      if (!gbo && (/:\d{4,}$/.test(nm) || [label, nmLong].some((t) => /^(GO|BVO|VVO|NVO|GVO|TO)\b/.test(t) || /(vloer|gebruiks|verhuur)\w*oppervlak/i.test(t)))) continue;
       if (!bnr) { const mm = String(label).match(/^(\d{2,4})\b/) || String(nm).match(/^(\d{2,4})\b/); if (mm && gbo) bnr = mm[1]; }
-      sp.push({ name: String(label), nr: String(nm), guid: a[0] || '', bnr, gbo, poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1), storey: cont.get(q) || null });
+      sp.push({ name: String(label), nr: String(nm), guid: a[0] || '', bnr, gbo, poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1), storey: cont.get(q) || parent.get(q) || null });
     }
+    { const t = bnrTekst(sp.map((x) => x.bnr)); for (const x of sp) x.bnr = t(x.bnr); }
     // wanden en overige doorsneden
     post({ type: 'progress', id, msg: 'Wanden', pct: 86 });
     const walls = [];
