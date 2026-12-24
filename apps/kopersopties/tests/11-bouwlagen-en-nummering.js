@@ -13,7 +13,7 @@ async function lezen() {
   };
   const eig = (id, naam, waarde) => { const v = e(`IFCPROPERTYSINGLEVALUE('${naam}',$,${waarde},$)`), s = e(`IFCPROPERTYSET('0ps${String(n).padStart(19, '0')}',$,'ILS',$,(#${v}))`); e(`IFCRELDEFINESBYPROPERTIES('0rp${String(n).padStart(19, '0')}',$,$,$,(#${id}),#${s})`); };
   kamer('12', 'woonkamer', 0, 0); const go = kamer('Area:1234567', 'GO van een woonfunctie', 5000, 0); kamer('Area:1234568', 'BVO van een gebouw', 10000, 0); kamer('A0.01', 'GO van een overige functie', 15000, 0); kamer('fietsenrek:enkel:1234569', 'fietsenrek:enkel:1234569', 20000, 0);
-  const genummerd = kamer('13', 'keuken', 25000, 0); eig(genummerd, 'BRW_Bouwnummer', "IFCTEXT('K12.b')");
+  const genummerd = kamer('13', 'keuken', 25000, 0); eig(genummerd, 'ABC_Bouwnummer', "IFCTEXT('K12.b')");
   const pts = [{ name: 'Toevoerventiel', x: 1000, y: 1000, z: 2600 }, { name: 'Toevoerventiel', x: 2000, y: 1000, z: 2600 }, { name: 'Toevoerventiel', x: 3000, y: 1000, z: 2600 }, { name: '2-voudige WCD dmv twee elementen', x: 0, y: 0, z: 300 }, { name: '2-voudige WCD', x: 0, y: 0, z: 300 }, { name: 'WCD enkel:WCD enkel:3611999', x: 0, y: 0, z: 300 }, { name: 'HAF 3611 doos met WCD', x: 0, y: 0, z: 300 }, { name: 'PVC_buizen perilex', x: 0, y: 0, z: 0 }, { name: 'Lasdoos 3611', x: 0, y: 0, z: 0 }];
   const basis = eModel(pts), el = [...basis.matchAll(/#(\d+)=IFCFLOWTERMINAL\(/g)].map((m) => +m[1]);
   eig(el[0], '1.2 Bouwnummer', 'IFCREAL(0.029999999999999999)'); eig(el[1], '1.2 Bouwnummer', 'IFCREAL(2.1)'); eig(el[2], '1.2 Bouwnummer', 'IFCREAL(0.)');

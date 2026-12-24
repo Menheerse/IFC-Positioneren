@@ -94,8 +94,10 @@ const ELEC_TYPES = new Set(['IFCUNITARYCONTROLELEMENT', 'IFCSENSOR', 'IFCCONTROL
 const SOLID_TYPES = new Set(['IFCWALL', 'IFCWALLSTANDARDCASE', 'IFCWALLELEMENTEDCASE', 'IFCCOLUMN', 'IFCCOLUMNSTANDARDCASE',
   'IFCMEMBER', 'IFCMEMBERSTANDARDCASE', 'IFCPLATE', 'IFCPLATESTANDARDCASE', 'IFCCURTAINWALL']);
 
-// eigenschap met het bouwnummer; er mag een ILS-nummer voor staan (bijv. '1.2 Bouwnummer')
-const BNRNAAM = /^(?:[\d.]+\s+)?(?:brw_)?(?:bouwnummer|bouwnr\.?|bwnr\.?|bnr|woningnummer|kavelnummer)$/i;
+// eigenschap met het bouwnummer; er mag een ILS-nummer of een bedrijfscode voor staan (bijv. '1.2 Bouwnummer' of 'ABC_Bouwnummer')
+const BNRNAAM = /^(?:[\d.]+\s+)?(?:[a-z]{2,5}_)?(?:bouwnummer|bouwnr\.?|bwnr\.?|bnr|woningnummer|kavelnummer)$/i;
+// brandwerendheid van een wand als tekst ('60', 'EI 60'); leeg, 0, nee of n.v.t. = geen eis
+function brandTekst(v) { if (v === true) return 'ja'; const t = String(v == null || v === false ? '' : v).replace(/^[\s`'"]+|[\s`'"]+$/g, ''); return /^(0+([.,]0+)?(\s?min\w*\.?)?|-+|x|\?|nee|no|none|geen|false|n\.?\s*v\.?\s*t\.?)$/i.test(t) ? '' : t; }
 const bnrUit = (p) => { for (const key in p) { if (p[key] == null || p[key] === '' || !BNRNAAM.test(key.split('.').pop()) && !BNRNAAM.test(key.slice(key.indexOf('.') + 1))) continue; return p[key]; } return ''; };
 // een bouwnummer als 0.03 of 2.10 staat soms als getal in het model: overal evenveel cijfers achter de punt
 function bnrTekst(l) { const nr = l.filter((v) => typeof v === 'number'); let d = 0; for (const v of nr) { const t = String(Math.round(v * 1e6) / 1e6); d = Math.max(d, t.includes('.') ? t.length - t.indexOf('.') - 1 : 0); } return (v) => (typeof v === 'number' ? v.toFixed(Math.min(d, 4)) : String(v == null ? '' : v).trim()); }
@@ -195,8 +197,8 @@ class Model {
       this.cache.delete(r);
     }
   }
-  props(o) {
-    const out = {}; const l = this.ps && this.ps.get(o); if (!l) return out;
+  props(o, l = this.ps && this.ps.get(o)) {
+    const out = {}; if (!l) return out;
     for (const p of l) {
       if (this.type(p) !== 'IFCPROPERTYSET') continue;
       const a = this.get(p); const pn = a[2] || '';
@@ -538,21 +540,24 @@ class Model {
       // Hetzelfde geldt voor voorwerpen die als IfcSpace zijn uitgevoerd (naam 'Familie:Type:ID', bijv. fietsenrekken) en andere vlakken ('Area:ID')
       const go = /^GO\b.*woon|gebruiksoppervlak\w*.*woon/i, gbo = [label, nmLong].some((t) => /\bGBO\b/i.test(t) || go.test(t));
       if (!gbo && (/:\d{4,}$/.test(nm) || [label, nmLong].some((t) => /^(GO|BVO|VVO|NVO|GVO|TO)\b/.test(t) || /(vloer|gebruiks|verhuur)\w*oppervlak/i.test(t)))) continue;
-      if (!bnr) { const mm = String(label).match(/^(\d{2,4})\b/) || String(nm).match(/^(\d{2,4})\b/); if (mm && gbo) bnr = mm[1]; }
+      if (!bnr && gbo) { const mm = [label, nmLong, nm].map((t) => String(t).match(/(?:^|\s)(\S*\d\S*)\s+GBO\b/i) || String(t).match(/^\s*(\d{2,4})(?![\d.,])\b/)).find(Boolean); if (mm) bnr = mm[1]; } // '501 GBO', 'C103 GBO', '0.01 GBO'
       sp.push({ name: String(label), nr: String(nm), guid: a[0] || '', bnr, gbo, poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1), storey: cont.get(q) || parent.get(q) || null });
     }
     { const t = bnrTekst(sp.map((x) => x.bnr)); for (const x of sp) x.bnr = t(x.bnr); }
     // wanden en overige doorsneden
     post({ type: 'progress', id, msg: 'Wanden', pct: 86 });
+    // eigenschappen kunnen ook op het wandtype staan; wat bij de wand zelf is ingevuld, gaat voor
+    const wandType = new Map(), typeProps = new Map(); { const W = new Set(solids); for (const r of this.of('IFCRELDEFINESBYTYPE')) { const a = this.get(r); this.cache.delete(r); if (a && a[5] && a[5].r) for (const o of a[4] || []) if (o && W.has(o.r)) wandType.set(o.r, a[5].r); } }
+    const vanType = (q) => { const t = wandType.get(q); if (!t) return {}; if (!typeProps.has(t)) { const a = this.get(t) || []; typeProps.set(t, this.props(t, Array.isArray(a[5]) ? a[5].filter((x) => x && x.r).map((x) => x.r) : [])); } return typeProps.get(t); };
     const walls = [];
     for (const q of solids) {
       const t = this.type(q); const W = this.prodPlace(q);
       const b = this.body(q, W, U); if (!b.parts || !b.parts.length) continue;
       const isWall = t.startsWith('IFCWALL') || wallLike.has(q);
       if (wallLike.has(q)) { let z0 = Infinity, z1 = -Infinity; for (const pt of b.parts) { z0 = Math.min(z0, pt.z0); z1 = Math.max(z1, pt.z1); } if (sc(z1) - sc(z0) < 1200) { this.cache.delete(q); continue; } } // alleen staande elementen
-      const p = isWall ? this.props(q) : {};
+      const p = isWall ? { ...vanType(q), ...this.props(q) } : {};
       let lb = false, ext = false, fire = '';
-      for (const key in p) { const k = key.split('.').pop(); if (k === 'LoadBearing' && p[key] === true) lb = true; if (k === 'IsExternal' && p[key] === true) ext = true; if (/^FireRating$|brandwerendheid|WBDBO/i.test(k) && p[key]) fire = String(p[key]); }
+      for (const key in p) { const k = key.split('.').pop(); if (k === 'LoadBearing' && p[key] === true) lb = true; if (k === 'IsExternal' && p[key] === true) ext = true; if (/^FireRating$|brandwerend|WBDBO/i.test(k)) fire = brandTekst(p[key]) || fire; }
       const a = this.get(q);
       for (const part of b.parts) {
         if (part.poly.length < 3) continue;

@@ -13,20 +13,23 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
 
 // materiaalklassen voor bestaande wanden (op naam van het wandtype)
 const MATCLS = [
-  ['afwerking', 'Afwerking (stuc, tegel, gips, beplating)', /tegel|stuc|pleister|gips 1\d|rockpanel|douchewand|glas|multiplex|akupanel|gevel?bekleding|staalplaat/i],
-  ['isolatie', 'Isolatie', /isolatie|kooltherm|rockwool|isover|\beps\b|\bpir\b|minera(al|le wol)/i],
+  ['afwerking', 'Afwerking (stuc, tegel, gips, beplating)', /tegel|stuc|pleister|gips 1\d|rockpanel|douchewand|glas(?!wol)|multiplex|akupanel|gevel?bekleding|staalplaat/i],
+  ['isolatie', 'Isolatie', /isolatie|kooltherm|rockwool|glaswol|steenwol|isover|(^|[^a-z])eps([^a-z]|$)|pir([^a-z]|$)|minera(al|le wol)/i],
   ['cellenbeton', 'Cellenbeton', /cellenbeton|gasbeton|ytong/i],
-  ['kzs', 'Kalkzandsteen', /kalkzandsteen|\bkzs\b/i],
+  ['kzs', 'Kalkzandsteen', /kalkzandsteen|(^|[^a-z])kzs([^a-z]|$)/i],
   ['beton', 'Beton', /beton|c\d\d\/\d\d/i],
   ['metsel', 'Metselwerk', /metsel|baksteen|structeau|gevelsteen/i],
   ['gipsblok', 'Gipsblokken', /gipsblok|gibo/i],
   ['metalstud', 'Metalstud', /metalstud|metal stud/i],
   ['hsb', 'Houtskeletbouw', /hsb|houtskelet/i],
-  ['clt', 'Massief hout (CLT)', /\bclt\b|cross.?laminated|kruislaag|massief ?hout/i],
+  ['clt', 'Massief hout (CLT)', /(^|[^a-z])clt([^a-z]|$)|cross.?laminated|kruislaag|massief ?hout/i],
   ['overig', 'Overig', /.*/],
 ];
 const ahMat = (m) => m === 'metalstud' || m === 'hsb'; // achterhout alleen in metalstud- en houtskeletwanden
-const matOf = (name) => { for (const [k, , re] of MATCLS) if (re.test(name || '')) return k; return 'overig'; };
+// een plaat telt alleen als er verder geen materiaal in de naam staat (metalstud met gipsplaat blijft metalstud)
+const matOf = (name) => { for (const [k, , re] of MATCLS) if (k !== 'overig' && re.test(name || '')) return k; return /gipsvezel|gipsplaat|gipskarton|fermacell/i.test(name || '') ? 'afwerking' : 'overig'; };
+// naam van een wand of deur voor in de panelen: zonder 'Basic Wall:' en het element-ID van Revit, en bij een NLRS-naam zonder de codes vooraan (NLRS_22_WA_) en achteraan (_gen_ABC)
+const naamKort = (n) => { const t = String(n || '').replace(/^Basic Wall:/, '').replace(/:\d+$/, ''); return /^(NLRS_)?\d\d_[A-Z]{2}_/.test(t) ? t.replace(/^(NLRS_)?\d\d_[A-Z]{2}_(WB_|UN_|WPB_)?/, '').replace(/_(gen_)?[A-Z]{2,4}(?=\d*(:|$))/, '') : t; };
 // materialen voor een nieuwe wand (kopersoptie 1.14)
 const WANDMAT = { 'metalstud-100': ['Metalstud met gips, 100 mm', 'metalstud', 100], 'cellenbeton-70': ['Cellenbeton, 70 mm', 'cellenbeton', 70], 'cellenbeton-100': ['Cellenbeton, 100 mm', 'cellenbeton', 100], 'gipsblok-70': ['Gipsblokken, 70 mm', 'gipsblok', 70], 'gipsblok-100': ['Gipsblokken, 100 mm', 'gipsblok', 100], 'kzs-100': ['Kalkzandsteen, 100 mm', 'kzs', 100] };
 function wallPoly(o) { const dx = o.x2 - o.x1, dy = o.y2 - o.y1, L = Math.hypot(dx, dy) || 1; const nx = -dy / L * o.t / 2, ny = dx / L * o.t / 2; return [[o.x1 + nx, o.y1 + ny], [o.x2 + nx, o.y2 + ny], [o.x2 - nx, o.y2 - ny], [o.x1 - nx, o.y1 - ny]]; }
@@ -552,7 +555,7 @@ function toggleDoorFill(oid, ck) {
   save(); select({ o: o.id }); renderPlan();
 }
 function doorRmForm(o) {
-  const d = doorByKey(o.st, o.ref); const nm = String(o.dname || (d && d.name) || '').replace(/:\d+$/, '').replace(/^NLRS_\d+_DO_(WB_|UN_)?/, '').replace(/_(gen_)?BRW/, '');
+  const d = doorByKey(o.st, o.ref); const nm = naamKort(o.dname || (d && d.name));
   const kid = P.options.find((q) => q.parent === o.id && q.kind === 'doorfill'); const gs = CAT.filter((q) => q.role === 'deurgat');
   const sws = d ? new Set([...doorSwitches(o.st, d, false), ...doorSwitches(o.st, d, true)].filter((it) => it.sw)).size : 0;
   return `<div class="selh"><svg viewBox="0 0 30 22" class="r"><path d="M3 20H27M5 20V4M5 4A16 16 0 0 1 21 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M8 6L22 18M22 6L8 18" stroke="currentColor" stroke-width="1.8"/></svg><div><b>${esc(lbl({ code: optCode(o) }))}${esc(optDesc(o))}</b><small>${esc(nm || 'deur')} · bnr ${esc(o.bnr)}${o.room ? ' · ' + esc(o.room) : ''}${o.w ? ' · breedte kozijn ' + mm(o.w) + ' mm' : ''}</small></div></div>${srcLine(d && d.src)}
@@ -611,7 +614,7 @@ function doorMovePos(st, fr, it) {
 }
 const srcLine = (nm) => nm ? `<p class="src" title="${esc(nm)}"><span>Model</span>${esc(nm)}</p>` : '';
 function doorForm(d, o) {
-  const st = o ? o.st : UI.storey; const fh = !!(o && o.fh), fs = !!(o && o.fs); const nm = String(d ? d.name : '').replace(/:\d+$/, '').replace(/^NLRS_\d+_DO_(WB_|UN_)?/, '').replace(/_(gen_)?BRW/, '');
+  const st = o ? o.st : UI.storey; const fh = !!(o && o.fh), fs = !!(o && o.fs); const nm = naamKort(d && d.name);
   const sws = d ? doorSwitches(st, d, o && o.fs) : []; const mvN = o ? P.options.filter((q) => q.parent === o.id && q.auto).length : 0; const e = C('draairichting');
   return `<div class="selh"><svg viewBox="0 0 30 22"><path d="M3 20H27M5 20V4M5 4A16 16 0 0 1 21 20" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><div><b>${o ? esc(lbl({ code: optCode(o) })) + esc(optDesc(o)) : 'Deur'}</b><small>${esc(nm || 'deur')}${o ? ' · bnr ' + esc(o.bnr) + (o.room ? ' · ' + esc(o.room) : '') : ''}</small></div></div>${srcLine(d && d.src)}
   ${!e ? '<p class="muted">De optielijst heeft geen regel voor de draairichting van een deur; de wijziging wordt zonder optienummer vastgelegd.</p>' : ''}
@@ -1393,7 +1396,7 @@ function commitCut(w, ax, a, b) {
   P.options.push(o); save(); if (UI.mode) endMode(); const mo = o.parent && optById(o.parent); select({ o: mo && mo.kind === 'group' ? mo.id : o.id });
 }
 function demoForm(o) {
-  const L = Math.hypot(o.x2 - o.x1, o.y2 - o.y1); const its = itemsOnDemo(o); const nm = String(o.wname || '').replace(/^Basic Wall:/, '').replace(/:\d+$/, '').replace(/^NLRS_\d+_WA_/, '').replace(/_(gen_)?BRW$/, '');
+  const L = Math.hypot(o.x2 - o.x1, o.y2 - o.y1); const its = itemsOnDemo(o); const nm = naamKort(o.wname);
   return `<div class="selh"><svg viewBox="0 0 30 18" class="r"><rect x="1" y="3" width="28" height="12" fill="#fff" stroke="currentColor" stroke-dasharray="3 2"/><path d="M1 3L29 15M29 3L1 15" stroke="currentColor"/></svg><div><b>${esc(lbl({ code: optCode(o) }))}${esc(optDesc(o))}</b><small>bnr ${esc(o.bnr)} · ${esc(o.room || '')} · lengte ${mm(L)} mm · dikte ${Math.round(o.o2 - o.o1)} mm</small></div></div>
   <p class="muted">${esc(nm)}${o.lb ? ' · <b class="danger">dragende wand</b>: alleen na akkoord constructeur' : ''}</p>
   ${its.length ? `<p class="has">${its.length} elektrapunt(en) op dit stuk wand. Leg daarvoor verplaatsen of vervalt vast.</p>` : ''}
@@ -1574,7 +1577,7 @@ function groupSuggest(g) {
 }
 function groupSuggestHtml(g) {
   const s = groupSuggest(g); const demos = descendants(g.id).map(optById).filter((q) => q && q.kind === 'demo');
-  const dn = (d) => String(d.name || 'deur').replace(/:\d+$/, '').replace(/^NLRS_\d+_DO_(WB_|UN_)?/, '').replace(/_(gen_)?BRW/, '');
+  const dn = (d) => naamKort(d.name || 'deur');
   const hasGat = CAT.some((q) => q.role === 'deurgat'), hasWeg = CAT.some((q) => q.role === 'deurweg');
   let h = '<h4 class="subh">Voorstellen</h4><p class="muted">De koper bepaalt wat bij deze optie hoort. Een voorstel wordt pas een kind-optie als je erop klikt. Andere kind-opties voeg je toe onder Moeder-kind.</p>';
   if (!demos.length) h += `<p class="muted">Voeg het stuk wand toe dat vervalt: klik op <b>+ Kind-optie toevoegen</b> en daarna op de wand (Wand verwijderen). De app stelt dan voor wat er met de punten en deuren moet gebeuren.</p>`;
@@ -1808,7 +1811,7 @@ function renderUitslag() {
   s2 += `<text class="udt" x="${hx - 30}" y="${-H + 25}" text-anchor="end">${H}</text>`;
   if (US.ghost) { const g = US.ghost; s2 += `<rect class="uah ghost" x="${Math.min(g.u0, g.u1)}" y="${-Math.max(g.z0, g.z1)}" width="${Math.abs(g.u1 - g.u0)}" height="${Math.abs(g.z1 - g.z0)}"/>`; }
   const sv = $('#usvg'); sv.setAttribute('viewBox', vb.map(Math.round).join(' ')); sv.innerHTML = s2; renderUEdit(); US.D = D; renderLegend(D);
-  const nm = String(f.wname || '').replace(/^Basic Wall:/, '').replace(/:\d+$/, '').replace(/^NLRS_\d+_WA_/, '').replace(/_(gen_)?BRW$/, '');
+  const nm = naamKort(f.wname);
   $('#uT').textContent = `Wanduitslag${f.room ? ' · ' + f.room : ''}${f.bnr ? ' · bnr ' + f.bnr : ''}`;
   const okMat = ahMat(f.mat);
   $('#uInfo').innerHTML = `${esc(nm || 'wand')} · ${esc((MATCLS.find((m) => m[0] === f.mat) || [])[1] || f.mat)} · lengte ${Math.round(L)} mm · hoogte ${H} mm${f.lb ? ' · <b class="danger">dragend</b>' : ''}${nBad ? `<br><span class="danger">Let op: ${nBad === 1 ? 'één inbouwdoos zit' : nBad + ' inbouwdozen zitten'} (deels) in een deuropening, op de aansluiting kozijn/wand, over de naad tussen twee wanden of buiten het wandvlak (rood omkaderd). Sleep ${nBad === 1 ? 'hem' : 'ze'} naar een plek in de wand.</span>` : ''}`;
@@ -2812,7 +2815,7 @@ function selPaneel() {
   if (s.g) { const g = s.g; const nm = String(g.naam || '').replace(/:\d+$/, ''); el.innerHTML = `<div class="selh"><div><b>${esc(g.soort)}</b><small>${esc(nm)}${g.z1 > g.z0 ? ` · onderkant ${mm(g.z0)} · bovenkant ${mm(g.z1)} mm t.o.v. vloer` : ''}</small></div></div>${srcLine(g.src)}`; return; }
   if (s.w) {
     const w = s.w; const wax = wallAxis(w); const wL = Math.round(wax.t1 - wax.t0); const wc = s.p ? onAxis(wax, s.p[0], s.p[1]) : [wax.c[0], wax.c[1]]; const [th1, th2] = fullThick(UI.storey, wc[0], wc[1], wax.n); const wT = Math.round(th2 - th1 - 6);
-    const nm = String(w.name).replace(/^Basic Wall:/, '').replace(/:\d+$/, '').replace(/^NLRS_\d+_WA_/, '').replace(/_(gen_)?BRW$/, '');
+    const nm = naamKort(w.name);
     el.innerHTML = `<div class="selh"><svg viewBox="0 0 30 18"><rect x="1" y="3" width="28" height="12" fill="url(#pat-${w.mat}-ui)" stroke="#59616a"/></svg><div><b>${esc(nm)}</b><small>${esc((MATCLS.find((m) => m[0] === w.mat) || [])[1] || '')}${w.lb ? ' · dragend' : ''}${w.ext ? ' · gevel' : ''}${w.fire ? ' · brandwerend ' + esc(w.fire) : ''} · lengte ${wL} mm · dikte ${wT} mm${w.z1 > w.z0 ? ' · hoogte ' + mm(w.z1 - w.z0) + ' mm' : ''}</small></div></div>
     ${srcLine(w.src)}<div class="acts">${(() => { const pp = s.p || [(w.bb[0] + w.bb[2]) / 2, (w.bb[1] + w.bb[3]) / 2]; const a = wallFace(w, pp, 0), b = wallFace(w, pp, 1); const lb = (f) => f ? ' · ' + esc(f.room || 'zonder ruimte') + (f.bnr ? ' (' + esc(f.bnr) + ')' : '') : '';
       return `<button data-uitslag="w" data-side="0">Wanduitslag${lb(a)}</button>${b ? `<button data-uitslag="w" data-side="1">Andere zijde${lb(b)}</button>` : ''}`; })()}</div>
