@@ -18,3 +18,4 @@ assert(/\/\^ifc\.\?component\//.test(js), 'optielijst: kolom IFC-component wordt
 // afdekraam als hoofdoptie
 assert(/role = 'raam'/.test(js) && /function raamSync\(/.test(js) && /function raamForm\(/.test(js), 'afdekraam: rol, vakken en formulier aanwezig');
 assert(/o\.kind === 'raamitem' \|\| o\.kind === 'wall'/.test(js), 'bestaand punt in een afdekraam telt niet als losse verplaatsing');
+assert(/function groupSuggest\(/.test(js) && /\['groep', 'Samengestelde hoofdoptie/.test(js), 'samengestelde hoofdoptie: voorstellen en soort bij Nieuwe optie');
