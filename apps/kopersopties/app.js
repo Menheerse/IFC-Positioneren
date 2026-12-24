@@ -492,6 +492,13 @@ function bb(poly) { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity
 function segDist(px, py, x1, y1, x2, y2) { const dx = x2 - x1, dy = y2 - y1; const L = dx * dx + dy * dy || 1; let t = ((px - x1) * dx + (py - y1) * dy) / L; t = Math.max(0, Math.min(1, t)); const qx = x1 + t * dx, qy = y1 + t * dy; return [Math.hypot(px - qx, py - qy), qx, qy, t]; }
 function polyDist(x, y, poly) { let m = Infinity; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const d = segDist(x, y, poly[j][0], poly[j][1], poly[i][0], poly[i][1])[0]; if (d < m) m = d; } return m; }
 const flip = (poly) => poly.map(([x, y]) => [x, -y]);
+// een punt dat zeker in een ruimte ligt, ook als die L-vormig is: het midden, anders het punt van een raster dat het verst van de rand ligt
+const PUNTIN = new WeakMap();
+function puntIn(poly) {
+  if (PUNTIN.has(poly)) return PUNTIN.get(poly); const b = bb(poly); let p = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+  if (!pip(...p, poly) || polyDist(...p, poly) < 200) { let m = -1; for (let i = 1; i < 16; i++) for (let j = 1; j < 16; j++) { const x = b[0] + (b[2] - b[0]) * i / 16, y = b[1] + (b[3] - b[1]) * j / 16; if (!pip(x, y, poly)) continue; const d = polyDist(x, y, poly); if (d > m) { m = d; p = [x, y]; } } }
+  PUNTIN.set(poly, p); return p;
+}
 const pathOf = (poly) => 'M' + poly.map((p) => p[0] + ' ' + p[1]).join('L') + 'Z';
 
 /* ---------- deuren en ramen: hulpobjecten en draairichting ---------- */
@@ -683,13 +690,20 @@ function bnrVanPunten(loaded) {
   G.bnrBron = { modellen: [...new Set(P0.map((q) => q.m.name))], punten: new Set(P0.map((q) => q.it)).size, P0 };
 }
 // paren ruimtes met een deur ertussen
-function deurParen(L, R) {
+function deurParen(L, R, doors = L.doors) {
   const op = (x, y) => R.find((q) => x >= q.bb[0] && x <= q.bb[2] && y >= q.bb[1] && y <= q.bb[3] && pip(x, y, q.poly)), uit = [];
-  for (const d of L.doors) {
+  for (const d of doors) {
     if (d.t !== 'd') continue; const f = doorFrame(L, d); if (!f) continue;
     const [a, b] = [1, -1].map((k) => { for (const m of [150, 300, 450]) { const e = (f.th / 2 + m) * k, q = op(f.c[0] + f.n[0] * e, f.c[1] + f.n[1] * e); if (q) return q; } return null; });
     if (a && b && a !== b) uit.push([a, b]);
   }
+  return uit;
+}
+// langs welke ruimtes ligt de rand van een ruimte, met hooguit max mm ertussen: per ruimte het aantal stukjes van 20 cm
+// (800 mm = een gevel, dus balkons; 200 mm = een binnenwand; 60 mm = geen wand, een open verbinding)
+function langsRuimtes(x, R, max = 800) {
+  const uit = new Map(); for (let i = 0; i < x.poly.length; i++) { const a = x.poly[i], b = x.poly[(i + 1) % x.poly.length], k = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 200));
+    for (let j = 0; j < k; j++) { const px = a[0] + (b[0] - a[0]) * (j + 0.5) / k, py = a[1] + (b[1] - a[1]) * (j + 0.5) / k; let d = max, w = null; for (const q of R) { if (q === x) continue; const c = q.bb; if (px < c[0] - d || px > c[2] + d || py < c[1] - d || py > c[3] + d) continue; const e = polyDist(px, py, q.poly); if (e < d) { d = e; w = q; } } if (w) uit.set(w, (uit.get(w) || 0) + 1); } }
   return uit;
 }
 /* Ruimtes zonder nummer volgen de woning waar ze met deuren aan vastzitten: als er alleen ruimtes van die ene woning aan grenzen, of
@@ -701,8 +715,7 @@ function bnrVerspreiden(s) {
     for (const [x, B] of nb) { if (x.bnr || x.zonder) continue; const met = [...B].filter((q) => q.bnr), nrs = new Set(met.map((q) => q.bnr)); if (nrs.size !== 1 || (met.length < 2 && met.length < B.size)) continue; x.bnr = met[0].bnr; x.vanPunt = true; klaar = false; } }
   // een balkon of terras hoort bij de woning waar het tegenaan ligt (gevel ertussen), als dat er maar één is
   const wn = R.filter((q) => q.bnr && !BUITEN.test(q.name)), om = []; for (const x of R) { if (x.bnr || !BUITEN.test(x.name)) continue; const n = {}; let t = 0;
-    for (let i = 0; i < x.poly.length; i++) { const a = x.poly[i], b = x.poly[(i + 1) % x.poly.length], k = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 200));
-      for (let j = 0; j < k; j++) { const px = a[0] + (b[0] - a[0]) * (j + 0.5) / k, py = a[1] + (b[1] - a[1]) * (j + 0.5) / k; let d = 800, w = null; for (const q of wn) { const c = q.bb; if (px < c[0] - d || px > c[2] + d || py < c[1] - d || py > c[3] + d) continue; const e = polyDist(px, py, q.poly); if (e < d) { d = e; w = q; } } if (w) { n[w.bnr] = (n[w.bnr] || 0) + 1; t++; } } }
+    for (const [q, k] of langsRuimtes(x, wn)) { n[q.bnr] = (n[q.bnr] || 0) + k; t += k; }
     const [b, k] = Object.entries(n).sort((a, c) => c[1] - a[1])[0] || []; if (b && k >= 5 && k >= t * 0.8) om.push([x, b]); }
   for (const [x, b] of om) { x.bnr = b; x.vanPunt = true; }
 }
@@ -736,8 +749,8 @@ function rebuild() {
     for (const fu of m.data.furn || []) { const p = flip(fu.poly), t = laagOp(fu.z0 + 50, ...mid(bb(p))); if (!t) continue; G.by[t.key].furn.push({ ...fu, poly: p, bb: bb(p), parts: fu.parts ? fu.parts.map((q) => ({ ...q, poly: flip(q.poly) })) : null }); }
     // contour van een woning (GBO): bij de bouwlaag waar de ruimtes erbinnen op liggen
     for (const s of m.data.spaces) { if (!s.gbo) continue; let t = atZ(s.z0 + 50); if (!t) continue; const p = flip(s.poly);
-      if (t.buren.length) { const n = (l) => G.by[l.key].spaces.filter((q) => !q.gbo && pip(...mid(q.bb), p)).length; for (const l of t.buren) if (n(l) > n(t)) t = l; }
-      const z = Math.abs(s.z0 - t.elev) < 400 ? {} : { z0: t.elev, z1: Math.max(t.elev + 2000, ...G.by[t.key].spaces.filter((q) => !q.gbo && pip(...mid(q.bb), p)).map((q) => q.z1 || 0)) };
+      if (t.buren.length) { const n = (l) => G.by[l.key].spaces.filter((q) => !q.gbo && pip(...puntIn(q.poly), p)).length; for (const l of t.buren) if (n(l) > n(t)) t = l; }
+      const z = Math.abs(s.z0 - t.elev) < 400 ? {} : { z0: t.elev, z1: Math.max(t.elev + 2000, ...G.by[t.key].spaces.filter((q) => !q.gbo && pip(...puntIn(q.poly), p)).map((q) => q.z1 || 0)) };
       G.by[t.key].spaces.push({ ...s, ...z, poly: p, bb: bb(p), src: m.name }); }
     for (const d of m.data.dalux) { const t = laagOp(d.z, d.x, -d.y); if (t) G.by[t.key].dalux.push({ ...d, y: -d.y }); }
   }
@@ -749,8 +762,7 @@ function rebuild() {
     if (!gbos.length) continue;
     for (const x of sps) {
       if (x.gbo) continue;
-      const cx = x.poly.reduce((a, p) => a + p[0], 0) / x.poly.length, cy = x.poly.reduce((a, p) => a + p[1], 0) / x.poly.length;
-      const g = gbos.find((q) => pip(cx, cy, q.poly)); if (!g) continue;
+      const g = gbos.find((q) => pip(...puntIn(x.poly), q.poly)); if (!g) continue;
       if (x.bnr !== g.bnr) { if (g.vanPunt) x.vanPunt = true; if (x.bnr && !x.vanPunt) G.conflicts.push({ st: s.name, key: s.key, room: x.name, nr: x.nr || '', guid: x.guid || '', prop: x.bnr, gbo: g.bnr, bron: 'GBO-contour' }); x.bnrProp = x.bnr; x.bnr = g.bnr; }
     }
   }
@@ -783,7 +795,7 @@ function rebuild() {
   for (const s of st) bnrViaDeuren(s);
   bnrAlgemeen();
   if (G.bnrBron) { for (const s of st) bnrVerspreiden(s); bnrBronTel(); }
-  bnrVertaal();
+  bnrVertaal(); applyRooms(false);
   // elektrapunten
   G.items = new Map();
   for (const m of loaded) {
@@ -803,7 +815,7 @@ function rebuild() {
       G.items.set(o.uid, o); G.by[t.key].items.push(o);
     }
   }
-  optiesLaag(); applyRooms(false); optiesMee();
+  optiesLaag(); optiesMee();
   // bouwnummers
   const set = new Set(); G.huis = {};
   for (const s of st) { for (const sp of G.by[s.key].spaces) if (sp.bnr) set.add(sp.bnr); for (const d of G.by[s.key].dalux) { set.add(d.bnr); if (d.huisnr) G.huis[d.bnr] = d.huisnr; } }
@@ -862,6 +874,10 @@ function optiesMee() {
 function applyRooms(full) {
   BOXC.clear();
   for (const s of G.storeys) { const L = G.by[s.key]; L.spaces = L.ifcSpaces ||= L.spaces.filter((x) => !x.manual); }
+  // P.ruimteNr: bouwnummer (en eventueel naam) die in de app aan een ruimte uit het model is gegeven, op GlobalId
+  for (const s of G.storeys) for (const x of G.by[s.key].spaces) {
+    if (x.b0 === undefined) { x.b0 = x.bnr || ''; x.n0 = x.name; } const q = (x.guid && (P.ruimteNr || {})[x.guid]) || null, b = q ? q.b : x.b0;
+    if (b !== (x.bnr || '')) { x.bnrProp = x.bnr; x.bnr = b; } x.name = q && q.n ? q.n : x.n0; x.hand = !!q; }
   // een aangewezen ruimte vervangt de ruimte uit het model die eronder ligt: anders hoort die plek bij twee woningen
   const vervangt = (r, x) => { const b = x.bb; let n = 0, k = 0; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const px = b[0] + (b[2] - b[0]) * (i + 0.5) / 8, py = b[1] + (b[3] - b[1]) * (j + 0.5) / 8; if (!pip(px, py, x.poly)) continue; n++; if (pip(px, py, r.poly)) k++; } return n > 0 && k / n > 0.7; };
   for (const r of P.rooms || []) { const L = G.by[r.st]; if (!L) continue; const weg = L.spaces.filter((x) => !x.manual && !x.gbo && vervangt(r, x)); const was = weg.find((x) => x.bnr && x.bnr !== r.bnr); // opties op die plek gaan mee
@@ -873,6 +889,49 @@ function applyRooms(full) {
   for (const s of G.storeys) for (const sp of G.by[s.key].spaces) if (sp.bnr) set.add(sp.bnr);
   G.bnrs = [...set].sort((a, b) => (parseFloat(a) - parseFloat(b)) || a.localeCompare(b));
 }
+/* ---------- welke ruimtes vormen samen een woning ----------
+   Per bouwlaag één keer bepaald: verbindingen (deur, doorgang zonder deur, of geen wand ertussen) en welke ruimtes hooguit een binnenwand schelen. */
+const VERB = new WeakMap(), ALG = /lift|trappenhuis|corridor|galerij|fietsen|hydrofoor|verkeersruimte|centrale hal|entree|schacht/i, WOONV = /woon|keuken|slaap|bad|toilet|douche|\bw\.?\s?c\b/i;
+function verbindingen(L) {
+  if (VERB.has(L)) return VERB.get(L); const R = (L.ifcSpaces || L.spaces).filter((q) => !q.gbo && !q.manual), deur = new Map(R.map((q) => [q, new Set()])), leg = (a, b) => { deur.get(a).add(b); deur.get(b).add(a); };
+  for (const [a, b] of deurParen(L, R)) leg(a, b); for (const [a, b] of deurParen(L, R, L.openings.map((poly) => ({ t: 'd', poly })))) leg(a, b);
+  for (const q of R) for (const [w, k] of langsRuimtes(q, R, 60)) if (k >= 4) leg(q, w);
+  const v = { deur, dun: new Map(R.map((q) => [q, langsRuimtes(q, R, 200)])) }; VERB.set(L, v); return v;
+}
+// de ruimtes zonder nummer op een bouwlaag, verdeeld in woningen (zonder contouren)
+function woningDelen(L) {
+  const { deur, dun } = verbindingen(L), vrij = [...deur.keys()].filter((q) => !q.bnr && !ALG.test(q.name) && !BUITEN.test(q.name)), over = new Set(vrij), delen = [], woonk = (l) => l.filter((q) => /woonk/i.test(q.name)).length;
+  for (const s of [...vrij].sort((a, b) => WOONV.test(b.name) - WOONV.test(a.name))) { // vertrekken eerst: een gang waar alleen voordeuren op uitkomen, blijft dan apart
+    if (!over.has(s)) continue; const g = [s]; over.delete(s);
+    for (let i = 0; i < g.length; i++) for (const q of deur.get(g[i])) { if (!over.has(q)) continue; if (!WOONV.test(q.name) && ![...deur.get(q)].some((w) => WOONV.test(w.name)) && ![...deur.get(q)].every((w) => g.includes(w) || ALG.test(w.name))) continue; over.delete(q); g.push(q); }
+    const berg = g.filter((q) => /^berging$/i.test(q.name.trim())); if (berg.length > 2) { delen.push(g.filter((q) => !berg.includes(q)), berg); continue; } // een rij bergingen is van het gebouw, niet van één woning
+    delen.push(g); }
+  // een groep zonder woonkamer (slaapvleugel, wc, meterkast) hoort bij de woning waar hij alleen door binnenwanden van gescheiden is; een rij bergingen niet
+  const kern = delen.some(woonk) ? (g) => woonk(g) > 0 : (g) => g.length > 2; const rij = (q) => /^berging$/i.test(q.name.trim()) && [...dun.get(q).keys()].some((w) => /^berging$/i.test(w.name.trim())), losse = delen.filter((g) => !kern(g) && (g.length === 1 ? !rij(g[0]) : g.some((q) => WOONV.test(q.name))));
+  for (let door = true; door;) { door = false; for (const g of losse) { if (!g.length) continue; const n = new Map(); let t = 0;
+    for (const q of g) for (const [w, k] of dun.get(q)) { const d = delen.find((l) => kern(l) && l.includes(w)); if (d) { t += k; n.set(d, (n.get(d) || 0) + k); } }
+    const [d, k] = [...n].sort((a, b) => b[1] - a[1])[0] || []; if (d && k >= 3 && k >= t * 0.9) { d.push(...g.splice(0)); door = true; } } }
+  return delen.filter((g) => g.length);
+}
+/* Alle ruimtes van de woning op een plek. Heeft de ruimte al een nummer: alles met dat nummer. Anders wat binnen dezelfde contour (GBO)
+   ligt, en zonder contour het deel van woningDelen. De balkons die alleen aan deze woning liggen, horen erbij. */
+function woningRuimtes(key, x, y) {
+  const L = G.by[key], R = L.spaces.filter((q) => !q.gbo), klik = R.find((q) => pip(x, y, q.poly)); if (!klik) return [];
+  if (klik.bnr) return Object.values(G.by).flatMap((l) => l.spaces.filter((q) => q.bnr === klik.bnr)); if (klik.manual || ALG.test(klik.name)) return [klik];
+  const { deur } = verbindingen(L), buiten = (q) => BUITEN.test(q.name), binnen = R.filter((q) => !buiten(q) && !q.manual);
+  // de ruimtes binnen waar een balkon bij hoort: via de deur, anders waar het langs ligt
+  const kern = (q) => { const D = [...(deur.get(q) || [])].filter((w) => !buiten(w)); return D.length ? new Map(D.map((w) => [w, 9])) : langsRuimtes(q, binnen); };
+  const start = buiten(klik) ? ([...kern(klik)].sort((a, b) => b[1] - a[1])[0] || [])[0] : klik; if (!start || start.bnr) return [klik];
+  const woonk = (l) => l.filter((q) => /woonk/i.test(q.name)).length, C = L.spaces.filter((q) => q.gbo && !q.bnr), in1 = (c) => binnen.filter((q) => !q.bnr && pip(...puntIn(q.poly), c.poly)), cs = C.filter((c) => pip(...puntIn(start.poly), c.poly)).slice(0, 1); let g;
+  if (cs.length) { g = in1(cs[0]); // een woning kan uit meer contouren bestaan: die zitten met een deur aan elkaar
+    for (let door = true; door;) { door = false; for (const c of C) { if (cs.includes(c)) continue; const r = in1(c); if (r.length && woonk(g) + woonk(r) < 2 && r.some((q) => [...deur.get(q) || []].some((w) => g.includes(w)))) { cs.push(c); g.push(...r.filter((q) => !g.includes(q))); door = true; } } } }
+  else g = (woningDelen(L).find((d) => d.includes(start)) || [start]).slice();
+  if (!g.includes(start)) g.push(start); if (g.length < 3) return g.includes(klik) ? [...cs, ...g] : [klik]; if (!cs.length && woonk(g) > 1) return [klik];
+  for (const q of R) if (buiten(q) && !q.bnr && !q.manual) { let n = 0, t = 0; for (const [w, k] of kern(q)) { t += k; if (g.includes(w)) n += k; } if (n >= 5 && n >= t * 0.8) g.push(q); }
+  return g.includes(klik) ? [...cs, ...g] : [klik];
+}
+// 0.02 → 0.03, C103 → C104: het eerstvolgende nummer dat nog niet bestaat
+function volgendNr(b) { const m = String(b).match(/^(.*?)(\d+)(\D*)$/); if (!m) return ''; for (let n = +m[2] + 1; n < +m[2] + 200; n++) { const v = m[1] + String(n).padStart(m[2].length, '0') + m[3]; if (!(G.bnrs || []).includes(v)) return v; } return ''; }
 const hasIfcSpaces = () => Object.values(G.by).some((L) => (L.ifcSpaces || L.spaces).some((x) => !x.manual));
 function rdp(pts, eps) {
   if (pts.length < 4) return pts;
@@ -993,45 +1052,66 @@ function detectRoom(key, x, y) {
 }
 function startRooms() {
   if (!G.storeys.length) { toast('Laad eerst het bouwkundig model.'); return; }
-  startMode({ type: 'room', hint: 'Klik midden in een kamer om die het bouwnummer te geven (Esc of Klaar = stoppen)' });
-  const rb = $('#roombar'); rb.hidden = false; $('#rb-draw').setAttribute('aria-pressed', 'false'); if (!$('#rb-bnr').value && UI.bnr) $('#rb-bnr').value = UI.bnr; $('#rb-bnr').focus(); renderPlan();
+  startMode({ type: 'room', hint: '' });
+  const rb = $('#roombar'); rb.hidden = false; $('#rb-heelL').hidden = !hasIfcSpaces(); $('#rb-draw').setAttribute('aria-pressed', 'false'); if (!$('#rb-bnr').value && UI.bnr) $('#rb-bnr').value = UI.bnr; roomBalk(); $('#rb-bnr').focus(); renderPlan();
 }
+// de ruimtenaam is alleen nodig als je per ruimte aanwijst of tekent
+function roomBalk() { $('#rb-name').hidden = heelAan() && !(UI.mode && UI.mode.draw); $('#hint').textContent = roomHint(); }
+const roomHint = () => (UI.mode && UI.mode.draw ? 'Klik de hoekpunten van de ruimte (klikt vast op wandhoeken)' : heelAan() ? 'Vul het bouwnummer in en klik in de woning; het volgende nummer staat daarna klaar (Esc of Klaar = stoppen)' : 'Klik midden in een kamer om die het bouwnummer te geven (Esc of Klaar = stoppen)');
 // voorbeeld van de ruimtegrens onder de muis (voordat je klikt)
 let RPT = null;
+const heelAan = () => hasIfcSpaces() && $('#rb-heel').checked;
 function roomFind(x, y) {
   const L = G.by[UI.storey]; if (!L) return null;
+  if (heelAan()) { const g = woningRuimtes(UI.storey, x, y), r = g.filter((q) => !q.gbo); if (r.length > 1) { const hier = r.filter((q) => L.spaces.includes(q)); return { poly: hier.find((q) => pip(x, y, q.poly)).poly, meer: hier.map((q) => q.poly), area: r.reduce((a, q) => a + polyArea(q.poly), 0), src: `hele woning${r[0].bnr ? ' ' + r[0].bnr : ''}, ${r.length} ruimtes` }; } }
   const man = L.spaces.find((q) => q.manual && pip(x, y, q.poly)); if (man) return { poly: man.poly, src: man.name + ' (al aangewezen)' };
-  const ifc = L.spaces.find((q) => !q.manual && !q.gbo && pip(x, y, q.poly)); if (ifc) return { poly: ifc.poly, src: (ifc.name || 'Ruimte') + ' uit het model' };
+  const ifc = L.spaces.find((q) => !q.manual && !q.gbo && pip(x, y, q.poly)); if (ifc) return { poly: ifc.poly, src: `${ifc.name || 'Ruimte'}${ifc.bnr ? ' van ' + ifc.bnr : ''} uit het model` };
   const r = detectRoom(UI.storey, x, y); if (r.err) return { err: r.err }; return { poly: r.poly, src: 'bepaald uit de wanden' };
 }
 function roomPreview(x, y) {
   clearTimeout(RPT); RPT = setTimeout(() => {
     if (!UI.mode || UI.mode.type !== 'room' || UI.mode.draw) { UI.roomPrev = null; return; }
-    const pv = UI.roomPrev; if (pv && pv.poly && pip(x, y, pv.poly)) return; // nog in dezelfde ruimte
-    const r = roomFind(x, y); UI.roomPrev = r && r.poly ? { ...r, area: polyArea(r.poly) } : null; renderItems();
+    const pv = UI.roomPrev; if (pv && (pv.meer || [pv.poly]).some((q) => q && pip(x, y, q))) return; // nog in dezelfde ruimte of woning
+    const r = roomFind(x, y); UI.roomPrev = r && r.poly ? { ...r, area: r.area || polyArea(r.poly) } : null; renderItems();
   }, 110);
 }
 function assignRoom(x, y) {
-  const bnr = $('#rb-bnr').value.trim(); const nm = $('#rb-name').value.trim();
-  if (!bnr) { toast('Vul eerst een bouwnummer in.'); $('#rb-bnr').focus(); return; }
-  P.rooms = P.rooms || [];
-  const L = G.by[UI.storey];
+  const inB = $('#rb-bnr'), inN = $('#rb-name'), bnr = inB.value.trim(), autoB = !!inB.dataset.auto, nm = inN.dataset.auto ? '' : inN.value.trim(); // een naam die de app zelf klaarzette, gaat niet over de naam uit het model heen
+  if (!bnr) { toast('Vul eerst een bouwnummer in.'); inB.focus(); return; }
+  P.rooms = P.rooms || []; P.ruimteNr = P.ruimteNr || {};
+  const L = G.by[UI.storey], klaar = (t) => { persist(); applyRooms(true); renderSide(); renderPlan(); toast(t); ulHerkoppel(); };
+  if (heelAan()) {
+    const g = woningRuimtes(UI.storey, x, y), r = g.filter((q) => !q.gbo), oud = r.length ? r[0].bnr || '' : '';
+    if (oud && oud === bnr) { toast(`Deze woning heeft al bouwnummer ${bnr}.`); return; }
+    if (oud && autoB) { toast(`Deze woning heeft al bouwnummer ${oud}. Typ een nummer om het te wijzigen.`); inB.focus(); inB.select(); return; }
+    if (r.length > 2) { // een hele woning; het nummer mag niet al van een andere woning op deze bouwlagen zijn
+      const dubbel = G.storeys.find((s) => { const S = G.by[s.key].spaces; return S.some((q) => g.includes(q)) && S.filter((q) => q.bnr === bnr && !q.gbo && !g.includes(q)).length > 2; });
+      if (dubbel) { toast(`Bouwnummer ${bnr} is al van een andere woning op ${dubbel.name}.`); return; }
+      if (oud) { hernoemWoning(oud, bnr); return; }
+      for (const q of g) if (q.guid) P.ruimteNr[q.guid] = { b: bnr }; klaar(`${bnr}: ${r.length} ruimtes (${(r.reduce((a, q) => a + polyArea(q.poly), 0) / 1e6).toFixed(1).replace('.', ',')} m²)`);
+      const v = volgendNr(bnr); if (v) { inB.value = v; inB.dataset.auto = '1'; } return;
+    }
+  }
   const man = L.spaces.find((q) => q.manual && pip(x, y, q.poly));
-  if (man) { const r = P.rooms.find((q) => q.id === man.id); if (r) { r.bnr = bnr; if (nm) r.name = nm; } persist(); applyRooms(true); renderSide(); renderPlan(); toast(`${r.name} → bnr ${bnr}`); return; }
+  if (man) { const r = P.rooms.find((q) => q.id === man.id); if (r) { r.bnr = bnr; if (nm) r.name = nm; klaar(`${r.name} → bnr ${bnr}`); } return; }
   const ifc = L.spaces.find((q) => !q.manual && !q.gbo && pip(x, y, q.poly));
-  let poly, area, name = nm;
-  if (ifc) { poly = ifc.poly.map(([a, b]) => [Math.round(a), Math.round(b)]); name = name || ifc.name; area = Math.abs(poly.reduce((s2, p, i) => { const q = poly[(i + 1) % poly.length]; return s2 + p[0] * q[1] - q[0] * p[1]; }, 0) / 2); }
+  if (ifc && ifc.guid) { P.ruimteNr[ifc.guid] = { b: bnr, ...(nm && nm !== ifc.n0 ? { n: nm } : {}) }; inN.value = ''; klaar(`${nm || ifc.n0 || 'Ruimte'} (${(polyArea(ifc.poly) / 1e6).toFixed(1).replace('.', ',')} m²) → bnr ${bnr}`); return; }
+  let poly, area, name = inN.value.trim() || (ifc ? ifc.name : '');
+  if (ifc) { poly = ifc.poly.map(([a, b]) => [Math.round(a), Math.round(b)]); area = polyArea(poly); }
   else { const r = detectRoom(UI.storey, x, y); if (r.err) { toast(r.err); return; } poly = r.poly; area = r.area; }
   if (area < 5e5) { toast('Gevonden ruimte is kleiner dan 0,5 m²; klik midden in de kamer.'); return; }
-  const n = P.rooms.filter((q) => q.bnr === bnr).length + 1;
-  P.rooms.push({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), st: UI.storey, poly, bnr, name: name || 'Ruimte ' + n });
-  persist(); applyRooms(true); renderSide(); renderPlan();
-  toast(`${name || 'Ruimte ' + n} (${(area / 1e6).toFixed(1).replace('.', ',')} m²) → bnr ${bnr}`);
+  const n = P.rooms.filter((q) => q.bnr === bnr).length + 1; name = name || 'Ruimte ' + n;
+  P.rooms.push({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), st: UI.storey, poly, bnr, name });
+  klaar(`${name} (${(area / 1e6).toFixed(1).replace('.', ',')} m²) → bnr ${bnr}`);
   nextName(bnr, name);
+}
+// een woning in één keer een ander nummer geven: ruimtes uit het model via de nummering, aangewezen ruimtes rechtstreeks
+function hernoemWoning(oud, nieuw) {
+  const map = Object.fromEntries(modelWoningen().map((w) => [w.nr, w.nu === oud ? nieuw : w.nu])); return zetNummers(map, { [oud]: nieuw });
 }
 // volgende naam klaarzetten: Slaapkamer 1 → Slaapkamer 2; andere namen leegmaken
 function nextName(bnr, name) {
-  const m = String(name || '').match(/^(.*?)(\d+)$/); const inp = $('#rb-name');
+  const m = String(name || '').match(/^(.*?)(\d+)$/); const inp = $('#rb-name'); inp.dataset.auto = '1';
   if (!m) { inp.value = ''; return; }
   let n = +m[2] + 1; const used = new Set((P.rooms || []).filter((r) => r.bnr === bnr).map((r) => r.name));
   while (used.has(m[1] + n)) n++; inp.value = m[1] + n;
@@ -1085,10 +1165,13 @@ function cfHint() {
 function renderRooms() {
   const el = $('#rooms'); if (!el) return; const rs = P.rooms || [];
   const by = {}; for (const r of rs) (by[r.bnr] = by[r.bnr] || []).push(r);
+  const uitModel = {}; for (const s of G.storeys) for (const x of G.by[s.key].ifcSpaces || []) if (x.hand && !x.gbo) (uitModel[x.bnr] ||= []).push(x); const nrs = Object.keys(uitModel).sort((a, b) => a.localeCompare(b, 'nl', { numeric: true }));
   el.innerHTML = `${!hasIfcSpaces() && M.some((m) => m.data && m.data.walls.length) ? '<p class="has">Het bouwkundig model heeft geen ruimtes. Wijs de ruimtes aan en geef ze een bouwnummer.</p>' : ''}
-  ${rs.length ? Object.keys(by).sort((a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b)).map((b) => `<details><summary><b>${esc(b)}</b> · ${by[b].length} ruimte${by[b].length > 1 ? 's' : ''}</summary><ul class="kids rooml">${by[b].map((r) => `<li><input type="text" list="roomnames" value="${esc(r.name)}" data-rname="${r.id}" aria-label="Ruimtenaam"><input type="text" value="${esc(r.bnr)}" data-rbnr="${r.id}" aria-label="Bouwnummer" class="rb"><button class="x" data-delroom="${r.id}" aria-label="Verwijderen" title="Verwijderen">⨯</button></li>`).join('')}</ul></details>`).join('') : '<p class="muted">Nog geen ruimtes aangewezen.</p>'}
-  <div class="acts"><button type="button" class="primary" data-rooms="1">Ruimtes aanwijzen</button>${rs.length ? '<button type="button" class="danger" data-delrooms="1">Alle aangewezen ruimtes wissen</button>' : ''}</div>`;
-  const zonder = hasIfcSpaces() && !G.bnrs.length, wh = $('#woninghint'); if (wh) wh.innerHTML = zonder ? `<p class="has">De ruimtes in het model hebben geen bouwnummer. Laad ook het installatiemodel waarin de punten een bouwnummer hebben, of <button class="lnk" data-rooms="1">geef de ruimtes een bouwnummer</button>.</p>` : !hasIfcSpaces() && M.some((m) => m.data && m.data.walls.length) ? `<p class="has">Geen ruimtes in het model. <button class="lnk" data-rooms="1">Ruimtes aanwijzen</button></p>` : `${cfHint()}<button class="lnk" data-rooms="1">Ruimtes aanwijzen of bouwnummer wijzigen</button>${hasIfcSpaces() ? ' · <button class="lnk" data-nummers="1">Nummering aanpassen</button>' : ''}`;
+  ${rs.length ? Object.keys(by).sort((a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b)).map((b) => `<details><summary><b>${esc(b)}</b> · ${by[b].length} ruimte${by[b].length > 1 ? 's' : ''}</summary><ul class="kids rooml">${by[b].map((r) => `<li><input type="text" list="roomnames" value="${esc(r.name)}" data-rname="${r.id}" aria-label="Ruimtenaam"><input type="text" value="${esc(r.bnr)}" data-rbnr="${r.id}" aria-label="Bouwnummer" class="rb"><button class="x" data-delroom="${r.id}" aria-label="Verwijderen" title="Verwijderen">⨯</button></li>`).join('')}</ul></details>`).join('') : nrs.length ? '' : '<p class="muted">Nog geen ruimtes aangewezen.</p>'}
+  ${nrs.map((b) => `<details><summary><b>${esc(b)}</b> · ${uitModel[b].length} ruimte${uitModel[b].length > 1 ? 's' : ''} uit het model</summary><p class="muted">${uitModel[b].map((x) => esc(x.name)).join(', ')}</p><div class="acts"><button type="button" class="danger" data-delnr="${esc(b)}">Nummer weghalen</button></div></details>`).join('')}
+  <div class="acts"><button type="button" class="primary" data-rooms="1">Ruimtes aanwijzen</button>${rs.length || nrs.length ? '<button type="button" class="danger" data-delrooms="1">Alle aanwijzingen wissen</button>' : ''}</div>`;
+  const nog = G.bnrs.length ? G.storeys.reduce((a, s) => a + G.by[s.key].spaces.filter((x) => !x.gbo && !x.bnr && /^woonk/i.test(x.name)).length, 0) : 0;
+  const zonder = hasIfcSpaces() && !G.bnrs.length, wh = $('#woninghint'); if (wh) wh.innerHTML = zonder ? `<p class="has">De ruimtes in het model hebben geen bouwnummer. Laad ook het installatiemodel waarin de punten een bouwnummer hebben, of <button class="lnk" data-rooms="1">geef de woningen zelf een nummer</button> (één klik per woning).</p>` : !hasIfcSpaces() && M.some((m) => m.data && m.data.walls.length) ? `<p class="has">Geen ruimtes in het model. <button class="lnk" data-rooms="1">Ruimtes aanwijzen</button></p>` : `${cfHint()}${nog ? `<p class="muted">Nog ${nog} ${nog === 1 ? 'woning' : 'woningen'} zonder bouwnummer.</p>` : ''}<button class="lnk" data-rooms="1">Ruimtes aanwijzen of bouwnummer wijzigen</button>${hasIfcSpaces() ? ' · <button class="lnk" data-nummers="1">Nummering aanpassen</button>' : ''}`;
 }
 // ruimte op een punt, met de nieuwe naam als een wand is weggehaald en de samengevoegde ruimte een naam kreeg
 function spaceAt(key, x, y) { const s0 = spaceAt0(key, x, y); const nm = s0 && roomRename(key, s0); return nm ? { ...s0, name: nm } : s0; }
@@ -1223,7 +1306,7 @@ function renderPlan() {
   for (const sp of L.spaces) {
     if (sp.gbo) continue;
     const on = UI.bnr && sp.bnr === UI.bnr;
-    s += `<path class="sp${on ? ' on' : ''}${UI.bnr && !on ? ' off' : ''}" d="${pathOf(sp.poly)}"/>`;
+    s += `<path class="sp${on ? ' on' : ''}${UI.bnr && !on ? ' off' : ''}${sp.bnr && UI.mode && UI.mode.type === 'room' ? ' met' : ''}" d="${pathOf(sp.poly)}"/>`;
   }
   if (P.mat) {
     const by = {}; for (const w of L.walls) (by[w.mat] = by[w.mat] || []).push(pathOf(w.poly));
@@ -1979,8 +2062,8 @@ function renderItems() {
   if (UI.mode && UI.mode.type === 'wall' && UI.mode.a && UI.hover) { const hm = (UI.mode.def && WANDMAT[UI.mode.def.mat] && UI.mode.def.mat) || P.wandMat || 'metalstud-100'; s += wallSvg({ x1: UI.mode.a[0], y1: UI.mode.a[1], x2: UI.hover.x, y2: UI.hover.y, t: WANDMAT[hm][2], mat: hm }, 'opt hover'); }
   if (UI.mode && (UI.mode.type === 'room' && UI.mode.draw || UI.mode.type === 'vlak') && UI.mode.pts && UI.mode.pts.length) { const pp = UI.mode.pts.concat(UI.hover ? [[UI.hover.x, UI.hover.y]] : []); s += `<path class="drawpoly" d="M${pp.map((q) => Math.round(q[0]) + ' ' + Math.round(q[1])).join('L')}"/>`; }
   for (const q of UI.meas || []) if (q.st === UI.storey) s += measSvg(q.a, q.b);
-  if (UI.roomPrev && UI.mode && UI.mode.type === 'room' && !UI.mode.draw) { const r = UI.roomPrev; const b = bb(r.poly); const fs = Math.round(pxToMm(12));
-    s += `<path class="roomprev" d="${pathOf(r.poly)}"/><text class="roomprevt" x="${Math.round((b[0] + b[2]) / 2)}" y="${Math.round((b[1] + b[3]) / 2)}" font-size="${fs}" text-anchor="middle">${(r.area / 1e6).toFixed(1).replace('.', ',')} m²</text><text class="roomprevt sub" x="${Math.round((b[0] + b[2]) / 2)}" y="${Math.round((b[1] + b[3]) / 2 + fs * 1.3)}" font-size="${Math.round(fs * 0.85)}" text-anchor="middle">${esc(r.src)}</text>`; }
+  if (UI.roomPrev && UI.mode && UI.mode.type === 'room' && !UI.mode.draw) { const r = UI.roomPrev; const b = bb((r.meer || [r.poly]).flat()); const fs = Math.round(pxToMm(12));
+    s += `<path class="roomprev" d="${(r.meer || [r.poly]).map(pathOf).join('')}"/><text class="roomprevt" x="${Math.round((b[0] + b[2]) / 2)}" y="${Math.round((b[1] + b[3]) / 2)}" font-size="${fs}" text-anchor="middle">${(r.area / 1e6).toFixed(1).replace('.', ',')} m²</text><text class="roomprevt sub" x="${Math.round((b[0] + b[2]) / 2)}" y="${Math.round((b[1] + b[3]) / 2 + fs * 1.3)}" font-size="${Math.round(fs * 0.85)}" text-anchor="middle">${esc(r.src)}</text>`; }
   if (UI.mode && UI.mode.type === 'meet' && UI.mode.a && UI.hover) s += measSvg(UI.mode.a, [UI.hover.x, UI.hover.y], ' live');
   if (UI.mode && UI.mode.marks) for (const [mx, my] of UI.mode.marks) s += crossSvg(mx, my, 'mark');
   if (UI.mode && UI.mode.type === 'cut' && UI.mode.a && UI.hover) { const ax = UI.mode.ax; const [o1, o2] = fullThick(UI.storey, (UI.mode.a[0] + UI.hover.x) / 2, (UI.mode.a[1] + UI.hover.y) / 2, ax.n); s += demoSvg({ x1: UI.mode.a[0], y1: UI.mode.a[1], x2: UI.hover.x, y2: UI.hover.y, nx: ax.n[0], ny: ax.n[1], o1, o2 }, 'opt hover', ''); }
@@ -2137,7 +2220,7 @@ async function bgLinkScan(name) {
 function bnrVertaal() { const m = P.bnrMap || {}; for (const L of Object.values(G.by)) { for (const s of L.spaces) if (s.bnr) { s.bnrModel = s.bnr; if (m[s.bnr]) s.bnr = m[s.bnr]; } for (const d of L.dalux) if (m[d.bnr]) d.bnr = m[d.bnr]; } }
 // woningen volgens het model: nummer, bouwlagen, ruimtes met oppervlakte en het nummer in de app
 function modelWoningen() {
-  const W = new Map(); for (const s of G.storeys) for (const x of G.by[s.key].spaces) { if (!x.bnr || x.manual) continue; const nr = x.bnrModel || x.bnr; let w = W.get(nr); if (!w) W.set(nr, w = { nr, nu: x.bnr, st: [], r: [] }); if (!w.st.includes(s)) w.st.push(s); if (!x.gbo) w.r.push([String(x.name).toLowerCase(), polyArea(x.poly) / 1e6]); }
+  const W = new Map(); for (const s of G.storeys) for (const x of G.by[s.key].spaces) { if (!x.bnr || x.manual || x.hand) continue; const nr = x.bnrModel || x.bnr; let w = W.get(nr); if (!w) W.set(nr, w = { nr, nu: x.bnr, st: [], r: [] }); if (!w.st.includes(s)) w.st.push(s); if (!x.gbo) w.r.push([String(x.name).toLowerCase(), polyArea(x.poly) / 1e6]); }
   return [...W.values()].filter((w) => w.r.length);
 }
 const ruimteBasis = (nm) => String(nm).toLowerCase().split(/[ /]/)[0], BUITEN = /balkon|terras|tuin|loggia/i;
@@ -2176,22 +2259,27 @@ async function nummerCheck() {
     [{ label: 'Nummers van de tekeningen overnemen', cls: 'primary' }, { label: 'Nummers van het model houden' }]);
   if (r.i === 0) await zetNummers(map); else if (r.i === 1) { P.bnrNee = sl; persist(); }
 }
-async function zetNummers(map) {
-  const oud = new Map(); for (const [k, L] of Object.entries(G.by)) for (const x of L.spaces) if (x.bnr && !x.manual) oud.set(k + '|' + x.bnr, x.bnrModel || x.bnr);
-  P.bnrMap = Object.fromEntries(Object.entries(map).filter(([a, b]) => b && a !== b)); delete P.bnrNee; const om = (st, b) => { const m = oud.get(st + '|' + b); return m ? P.bnrMap[m] || m : b; };
-  for (const o of [...P.options, ...(P.rooms || [])]) if (o.bnr) o.bnr = om(o.st, o.bnr); // vastgelegde opties blijven bij hun woning
-  const nu = UI.bnr ? om(UI.storey, UI.bnr) : ''; for (const c of Object.values(P.underlays || {})) if (c.linked) { c.pp = {}; delete c.ps; delete c.s; }
+async function zetNummers(map, hand = {}) { // map: nummer in het model → in de app; hand: nummers die in de app zijn aangewezen, oud → nieuw
+  const oud = new Map(); for (const [k, L] of Object.entries(G.by)) for (const x of L.spaces) if (x.bnr && !x.manual && !x.hand) oud.set(k + '|' + x.bnr, x.bnrModel || x.bnr);
+  P.bnrMap = Object.fromEntries(Object.entries(map).filter(([a, b]) => b && a !== b)); delete P.bnrNee; const om = (st, b) => { const m = oud.get(st + '|' + b); return m ? P.bnrMap[m] || m : hand[b] || b; };
+  for (const o of P.options) if (o.bnr) o.bnr = om(o.st, o.bnr); // vastgelegde opties blijven bij hun woning
+  for (const r of P.rooms || []) if (r.bnr) r.bnr = om(r.st, r.bnr);
+  for (const [g, q] of Object.entries(P.ruimteNr || {})) { const s = G.storeys.find((l) => G.by[l.key].spaces.some((x) => x.guid === g)); q.b = s ? om(s.key, q.b) : hand[q.b] || q.b; }
+  const nu = UI.bnr ? om(UI.storey, UI.bnr) : '', vb = UI.mode && UI.mode.type === 'room' ? UI.vb : null; for (const c of Object.values(P.underlays || {})) if (c.linked) { c.pp = {}; delete c.ps; delete c.s; }
   UI.undo = []; persist(); rebuild(); renderModels(); for (const n of Object.keys(UL)) if (UL[n].ptext && P.underlays[n] && P.underlays[n].linked) await ulLinkAuto(n);
-  const n = Object.keys(P.bnrMap).length; toast(n ? `${n} ${n === 1 ? 'woning heeft' : 'woningen hebben'} een ander bouwnummer gekregen.` : 'De bouwnummers van het model worden gebruikt.'); setBnr(nu); await ULSW;
+  const n = Object.keys(P.bnrMap).length; toast(n ? `${n} ${n === 1 ? 'woning heeft' : 'woningen hebben'} een ander bouwnummer gekregen.` : 'De bouwnummers van het model worden gebruikt.'); setBnr(nu); if (vb) { UI.vb = vb; renderPlan(); } await ULSW;
 }
 // met de hand
+// woningen waarvan het nummer alleen in de app is gegeven
+function handWoningen() { const H = new Map(), M0 = new Set(modelWoningen().map((w) => w.nu)); for (const s of G.storeys) for (const x of G.by[s.key].spaces) { if (!x.bnr || x.gbo || !(x.hand || x.manual) || M0.has(x.bnr)) continue; let h = H.get(x.bnr); if (!h) H.set(x.bnr, h = { nr: x.bnr, st: [] }); if (!h.st.includes(s)) h.st.push(s); } return [...H.values()]; }
 async function nummerDialoog() {
-  const W = modelWoningen(); if (!W.length) return; W.sort((a, b) => a.st[0].elev - b.st[0].elev || a.nr.localeCompare(b.nr, 'nl', { numeric: true }));
-  const r = await dialog('Nummering van de woningen', `<p class="muted">Wijkt een bouwnummer in het model af van de verkooptekening, vul dan hier het juiste nummer in. Geef de bouwlagen van een maisonnette hetzelfde nummer. Het model zelf verandert niet.</p><div class="nrt"><table><tr><th>Verdieping</th><th>In het model</th><th>In de app</th></tr>${W.map((w) => `<tr><td>${esc(w.st.map((s) => s.name.replace(/ verdieping/i, '')).join(', '))}</td><td>${esc(w.nr)}</td><td><input type="text" maxlength="20" data-nr="${esc(w.nr)}" value="${esc(w.nu)}" aria-label="Bouwnummer in de app voor ${esc(w.nr)}"></td></tr>`).join('')}</table></div>`,
+  const W = modelWoningen(), H = handWoningen(); if (!W.length && !H.length) { toast('Er zijn nog geen bouwnummers. Geef de woningen eerst een nummer.'); startRooms(); return; } W.sort((a, b) => a.st[0].elev - b.st[0].elev || a.nr.localeCompare(b.nr, 'nl', { numeric: true }));
+  const r = await dialog('Nummering van de woningen', `<p class="muted">Wijkt een bouwnummer in het model af van de verkooptekening, vul dan hier het juiste nummer in. Geef de bouwlagen van een maisonnette hetzelfde nummer. Het model zelf verandert niet.</p><div class="nrt"><table><tr><th>Verdieping</th><th>In het model</th><th>In de app</th></tr>${W.map((w) => `<tr><td>${esc(w.st.map((s) => s.name.replace(/ verdieping/i, '')).join(', '))}</td><td>${esc(w.nr)}</td><td><input type="text" maxlength="20" data-nr="${esc(w.nr)}" value="${esc(w.nu)}" aria-label="Bouwnummer in de app voor ${esc(w.nr)}"></td></tr>`).join('')}${H.map((w) => `<tr><td>${esc(w.st.map((s) => s.name.replace(/ verdieping/i, '')).join(', '))}</td><td class="muted">aangewezen</td><td><input type="text" maxlength="20" data-hnr="${esc(w.nr)}" value="${esc(w.nr)}" aria-label="Bouwnummer van aangewezen woning ${esc(w.nr)}"></td></tr>`).join('')}</table></div>`,
     [{ label: 'Toepassen', cls: 'primary' }, { label: 'Annuleren' }, { label: 'Nummers van het model gebruiken' }]);
   if (r.i === 2) return zetNummers({}); if (r.i !== 0) return; const map = Object.fromEntries([...$('#dlgB').querySelectorAll('[data-nr]')].map((i) => [i.dataset.nr, i.value.trim() || i.dataset.nr]));
-  const zien = new Map(); for (const w of W) for (const s of w.st) { const k = s.key + '|' + map[w.nr]; if (zien.has(k)) { toast(`Bouwnummer ${map[w.nr]} staat twee keer op ${s.name}: bij ${zien.get(k)} en ${w.nr}. Er is niets gewijzigd.`); return; } zien.set(k, w.nr); }
-  if (W.some((w) => map[w.nr] !== w.nu)) await zetNummers(map);
+  const hand = Object.fromEntries([...$('#dlgB').querySelectorAll('[data-hnr]')].map((i) => [i.dataset.hnr, i.value.trim() || i.dataset.hnr]));
+  const zien = new Map(); for (const w of [...W, ...H]) for (const s of w.st) { const nw = H.includes(w) ? hand[w.nr] : map[w.nr], k = s.key + '|' + nw; if (zien.has(k)) { toast(`Bouwnummer ${nw} staat twee keer op ${s.name}: bij ${zien.get(k)} en ${w.nr}. Er is niets gewijzigd.`); return; } zien.set(k, w.nr); }
+  if (W.some((w) => map[w.nr] !== w.nu) || H.some((w) => hand[w.nr] !== w.nr)) await zetNummers(map, hand);
 }
 // de bouwnummers werden pas bekend nadat de PDF al geladen was (bijv. het model met de nummers als laatste): alsnog koppelen
 async function ulHerkoppel() {
@@ -2205,6 +2293,7 @@ function ulForBnr() { ULSW = ULSW.then(ulForBnrRun).catch(() => {}); return ULSW
 async function ulForBnrRun() {
   for (const [name, c] of Object.entries(P.underlays || {})) {
     if (!c.linked || !UL[name]) continue; const u = UL[name];
+    if (UI.bnr && u.ptext && !(c.pb || {})[UI.bnr]) await ulLinkAuto(name); // bouwnummer dat er na het laden van de PDF bij is gekomen
     const pg = UI.bnr && c.pb ? c.pb[UI.bnr] : null;
     if (!pg) { if (c.show) { c.show = false; renderPlan(); renderUL(); } continue; }
     if ((c.page || 1) !== pg) { ulKeep(c); c.page = pg; const keep = c.pp && c.pp[pg]; delete c.los; if (keep) Object.assign(c, keep); await renderPdfPage(name); if (!keep) c._fresh = true; }
@@ -2640,7 +2729,7 @@ function calc(bnr) {
 /* ---------- zijpanelen ---------- */
 const csvUit = (naam, rows) => download(fname(naam), '\ufeff' + rows.map((r) => r.map((v) => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n'));
 // ruimtes waarvan het bouwnummer in de app anders is dan in het bouwkundig model
-function bnrLijst() { return G.storeys.flatMap((s) => (G.by[s.key].ifcSpaces || G.by[s.key].spaces).filter((x) => !x.gbo && !x.manual && x.bnr && x.bnr !== (x.bnrIfc || '')).map((x) => [s.name, x.nr || '', x.name, x.bnrIfc || '', x.bnr, x.bnrModel !== x.bnr ? 'nummering in de app' : x.vanPunt ? G.bnrBron.modellen.join(', ') : 'ligging', x.guid || ''])); }
+function bnrLijst() { return G.storeys.flatMap((s) => (G.by[s.key].ifcSpaces || G.by[s.key].spaces).filter((x) => !x.gbo && !x.manual && x.bnr && x.bnr !== (x.bnrIfc || '')).map((x) => [s.name, x.nr || '', x.name, x.bnrIfc || '', x.bnr, x.hand ? 'aangewezen in de app' : x.bnrModel !== x.bnr ? 'nummering in de app' : x.vanPunt ? G.bnrBron.modellen.join(', ') : 'ligging', x.guid || ''])); }
 // installatiepunten met een ander bouwnummer dan de woning waar ze in zitten: een fout in dat model, of een nummering die in de app is aangepast
 function puntFout() {
   const uit = []; if (!G.bnrBron) return uit;
@@ -2865,13 +2954,14 @@ document.addEventListener('click', (e) => {
   if (t.dataset.ahdel) { delOpt(t.dataset.ahdel); renderUitslag(); renderPlan(); }
   if (t.dataset.rooms) startRooms();
   if (t.id === 'rb-stop') endMode();
-  if (t.id === 'rb-draw' && UI.mode && UI.mode.type === 'room') { UI.mode.draw = !UI.mode.draw; UI.mode.pts = []; UI.mode.marks = []; t.setAttribute('aria-pressed', UI.mode.draw ? 'true' : 'false'); $('#hint').textContent = UI.mode.draw ? 'Klik de hoekpunten van de ruimte (klikt vast op wandhoeken)' : 'Klik midden in een kamer om die het bouwnummer te geven'; renderItems(); }
+  if (t.id === 'rb-draw' && UI.mode && UI.mode.type === 'room') { UI.mode.draw = !UI.mode.draw; UI.mode.pts = []; UI.mode.marks = []; t.setAttribute('aria-pressed', UI.mode.draw ? 'true' : 'false'); roomBalk(); renderItems(); }
   if (t.dataset.nummers) { nummerDialoog(); return; }
   if (t.dataset.puntcsv) { csvUit('_punten_bouwnummer.csv', [['Verdieping', 'Ruimte', 'Element', 'Bouwnummer in model', 'Bouwnummer moet zijn', 'Model', 'GlobalId'], ...puntFout()]); return; }
   if (t.dataset.bnrcsv) { csvUit('_ruimtes_bouwnummer.csv', [['Verdieping', 'Ruimtenummer', 'Ruimte', 'Bouwnummer in model', 'Bouwnummer moet zijn', 'Bepaald via', 'GlobalId'], ...bnrLijst()]); return; }
   if (t.dataset.cfcsv) { csvUit('_ruimtes_bouwnummer.csv', [['Verdieping', 'Ruimtenummer', 'Ruimte', 'Bouwnummer in model', 'Bouwnummer moet zijn', 'Bepaald via', 'GlobalId'], ...G.conflicts.map((c) => [c.st, c.nr, c.room, c.prop, c.gbo, c.bron, c.guid])]); return; }
   if (t.dataset.delroom) { P.rooms = (P.rooms || []).filter((r) => r.id !== t.dataset.delroom); persist(); applyRooms(true); renderSide(); renderPlan(); }
-  if (t.dataset.delrooms) { dialog('Aangewezen ruimtes wissen', `<p>Alle ${P.rooms.length} aangewezen ruimtes worden gewist.</p>`, [{ label: 'Wissen', cls: 'primary' }, { label: 'Annuleren' }]).then((r) => { if (r.i === 0) { P.rooms = []; persist(); applyRooms(true); renderSide(); renderPlan(); } }); }
+  if (t.dataset.delnr) { for (const [g, q] of Object.entries(P.ruimteNr || {})) if (q.b === t.dataset.delnr) delete P.ruimteNr[g]; persist(); applyRooms(true); renderSide(); renderPlan(); }
+  if (t.dataset.delrooms) { dialog('Aanwijzingen wissen', '<p>Alle bouwnummers en ruimtes die je in de app hebt aangewezen, worden gewist. Het model blijft zoals het is.</p>', [{ label: 'Wissen', cls: 'primary' }, { label: 'Annuleren' }]).then((r) => { if (r.i === 0) { P.rooms = []; P.ruimteNr = {}; persist(); applyRooms(true); renderSide(); renderPlan(); } }); }
   if (t.id === 'helpBtn') { $('#help').hidden = false; const hb = $('#help .helpbox'); hb.scrollTop = 0; $('#help').querySelector('button').focus({ preventScroll: true }); hb.scrollTop = 0; }
   if (t.dataset.close) $('#' + t.dataset.close).hidden = true;
   if (t.closest('.menu') && t.tagName === 'BUTTON') closeMenus();
@@ -2953,6 +3043,8 @@ document.addEventListener('change', (e) => {
 });
 $('#storey').addEventListener('change', (e) => { UI.storey = e.target.value; UI.sel = null; fitView(); renderPlan(); renderUL(); renderSel(); renderStatus(); ulForStorey(); });
 $('#bnr').addEventListener('change', (e) => setBnr(e.target.value));
+for (const id of ['#rb-bnr', '#rb-name']) $(id).addEventListener('input', (e) => { delete e.target.dataset.auto; });
+$('#rb-heel').addEventListener('change', () => { UI.roomPrev = null; roomBalk(); renderItems(); });
 function setBnr(b) {
   UI.bnr = b; UI.sel = null;
   if (b) { const n = G.storeys.map((s) => G.by[s.key].spaces.filter((sp) => sp.bnr === b).length + G.by[s.key].items.filter((i) => i.bnr === b).length), mx = Math.max(...n); if (mx > 0) UI.storey = G.storeys[n.findIndex((c) => c >= mx / 2)].key; } // de onderste bouwlaag van de woning, niet die met alleen een berging
@@ -2967,6 +3059,7 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { finishDraw(); e.preventDefault(); return; }
     if (e.key === 'Backspace' && UI.mode.pts && UI.mode.pts.length) { UI.mode.pts.pop(); UI.mode.marks = UI.mode.pts.slice(); renderItems(); e.preventDefault(); return; }
   }
+  if (e.key === 'Escape' && e.target.closest && e.target.closest('#roombar')) { e.target.blur(); endMode(); return; } // stoppen met aanwijzen, ook vanuit het invoerveld
   if (e.target.matches('input,select,textarea')) return;
   if (e.key === 'Escape' && !$('#help').hidden) { $('#help').hidden = true; return; }
   if (e.key === 'Escape' && $('#uitslag') && !$('#uitslag').hidden) { if (US && US.draw) { US.draw = false; renderUitslag(); } else { $('#uitslag').hidden = true; US = null; } return; }
@@ -4489,5 +4582,5 @@ new ResizeObserver(() => { if (UI.vb) { fitView(); setVB(); } }).observe(svg);
 renderModels(); renderLibs(); renderSettings(); renderSide(); renderUL(); renderPlan(); renderCache(); setTab('opties');
 clearCache(); // eerder bewaarde modellen uit oudere versies opruimen
 document.addEventListener('click', (e) => { if (!e.target.closest('details.pmenu, details.xmenu')) closeMenus(); });
-window.__ko = { rebuild, nummerVoorstel, modelWoningen, zetNummers, bladPastBij, bladRuimtes, bladScore, bladNr, bnrLijst, bouwlagen, laagOp, puntLaag, storeyTop, bnrLagen, sloop, opInWand, ulLig, ulPas, ulForStorey, pdfPageFor, pdfVectors, PDFS, woningLijnen, besteplek, lijnPassing, ulSegments, bnrContours, startCut, wallAxis, demoZ, set3D, v3Pick, v3Kies, v3Cam, v3SelBox, v3Shape, renderSide, buildIfc, setDoorRm, doorHost, doorFillsGap, makeGroup, groupSuggest, buildCat, renderPlan, itemToRaam, raamAddNew, raamAddItem, raamSync, stdLib, get STDLIB() { return STDLIB; }, loadLib, libItem, get LIBS() { return LIBS; }, eigenOptie, eigenWeg, V3, v3Build, dimsFor, exportPdf, pdfPageFor, snap, spaceAt0, spaceAt, roomRename, commitCut, setDoorOpt, doorFrame, doorSwitches, doorOpt, ueBad, doorHit, uitslagData, US: () => US, CAT: () => CAT, readXlsx, rowsToCat, detect, bwAt, dimsFor, detectRoom, select, faceAt, openUitslag, get P() { return P; }, M, G, UI, rebuild, setBnr, itemAction, startMode, commitPlace, placeAt, snap, calc, backToBack, ueMove, openUitslag, faceAt, autoAlign, startRooms, doorBar, doorGap, wallSides, wallFace, snapPt, exportIfc, buildIfc, makeZip, UL, startAlign, pdfSnap, ulToPlan, planToUl, solve2 };
+window.__ko = { rebuild, woningRuimtes, volgendNr, handWoningen, nummerVoorstel, modelWoningen, zetNummers, bladPastBij, bladRuimtes, bladScore, bladNr, bnrLijst, bouwlagen, laagOp, puntLaag, storeyTop, bnrLagen, sloop, opInWand, ulLig, ulPas, ulForStorey, pdfPageFor, pdfVectors, PDFS, woningLijnen, besteplek, lijnPassing, ulSegments, bnrContours, startCut, wallAxis, demoZ, set3D, v3Pick, v3Kies, v3Cam, v3SelBox, v3Shape, renderSide, buildIfc, setDoorRm, doorHost, doorFillsGap, makeGroup, groupSuggest, buildCat, renderPlan, itemToRaam, raamAddNew, raamAddItem, raamSync, stdLib, get STDLIB() { return STDLIB; }, loadLib, libItem, get LIBS() { return LIBS; }, eigenOptie, eigenWeg, V3, v3Build, dimsFor, exportPdf, pdfPageFor, snap, spaceAt0, spaceAt, roomRename, commitCut, setDoorOpt, doorFrame, doorSwitches, doorOpt, ueBad, doorHit, uitslagData, US: () => US, CAT: () => CAT, readXlsx, rowsToCat, detect, bwAt, dimsFor, detectRoom, select, faceAt, openUitslag, get P() { return P; }, M, G, UI, rebuild, setBnr, itemAction, startMode, commitPlace, placeAt, snap, calc, backToBack, ueMove, openUitslag, faceAt, autoAlign, startRooms, doorBar, doorGap, wallSides, wallFace, snapPt, exportIfc, buildIfc, makeZip, UL, startAlign, pdfSnap, ulToPlan, planToUl, solve2 };
 }
