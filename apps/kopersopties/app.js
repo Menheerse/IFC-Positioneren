@@ -504,12 +504,21 @@ const doorRm = (st, key) => P.options.find((o) => o.kind === 'doorrm' && o.st ==
 // rechthoek van het kozijn (voor deur verwijderen en deurgat vullen)
 function doorRect(st, key) { const d = doorByKey(st, key); const fr = d && doorFrame(G.by[st], d); if (!fr) return null; const { c, t, n, hw } = fr; const th = Math.max(fr.th, 50) / 2;
   return [[c[0] - t[0] * hw - n[0] * th, c[1] - t[1] * hw - n[1] * th], [c[0] + t[0] * hw - n[0] * th, c[1] + t[1] * hw - n[1] * th], [c[0] + t[0] * hw + n[0] * th, c[1] + t[1] * hw + n[1] * th], [c[0] - t[0] * hw + n[0] * th, c[1] - t[1] * hw + n[1] * th]]; }
+// wand waar een deur in zit: daarmee wordt het deurgat dichtgezet (zelfde materiaal)
+function doorHost(st, key) { const L = G.by[st]; const d = doorByKey(st, key); const fr = d && L && doorFrame(L, d); if (!fr) return null; let best = null, bd = fr.hw + 300;
+  for (const w of L.walls) { if (w.bb[2] < fr.c[0] - 800 || w.bb[0] > fr.c[0] + 800 || w.bb[3] < fr.c[1] - 800 || w.bb[1] > fr.c[1] + 800) continue; if (/deur|kozijn|door/i.test(w.name || '')) continue;
+    const dd = pip(fr.c[0], fr.c[1], w.poly) ? 0 : polyDist(fr.c[0], fr.c[1], w.poly); if (dd < bd) { bd = dd; best = w; } }
+  return best ? { name: String(best.name || '').replace(/:\d+$/, ''), mat: best.mat || matOf(best.name) } : null; }
+const matName = (k) => (MATCLS.find((m) => m[0] === k) || [k, k])[1];
+// deur ligt in een wanddeel dat (ook) vervalt: dan geen deurgat dichtzetten
+function doorInDemo(o) { const dd = doorByKey(o.st, o.ref); const fr = dd && doorFrame(G.by[o.st], dd); if (!fr) return false; return P.options.some((q) => q.kind === 'demo' && q.st === o.st && (() => { const pg = demoPoly(q); return pip(fr.c[0], fr.c[1], pg) || polyDist(fr.c[0], fr.c[1], pg) < 120; })()); }
+const doorFillsGap = (o) => o.kind === 'doorrm' && !doorInDemo(o) && !P.options.some((k) => k.parent === o.id && k.kind === 'doorfill');
 function setDoorRm(st, key, ck) {
   const d = doorByKey(st, key); const fr = d && doorFrame(G.by[st], d); if (!fr) { toast('Van deze deur is het kozijn niet te bepalen.'); return; }
   const e = entry(ck) || C('deurweg'); pushUndo();
   { const od = doorOpt(st, key); if (od) { const ids = new Set([od.id, ...descendants(od.id)]); P.options = P.options.filter((q) => !ids.has(q.id)); } }
   const sp = spaceAt(st, fr.c[0] + fr.n[0] * 600, fr.c[1] + fr.n[1] * 600) || spaceAt(st, fr.c[0] - fr.n[0] * 600, fr.c[1] - fr.n[1] * 600);
-  const o = { id: newId(), parent: UI.childOf || null, role: 'deurweg', ck: e ? e.key : 'deurweg', code: e ? e.code : '', desc: e ? e.desc : ROLES.deurweg, kind: 'doorrm', ref: key, st, bnr: (sp && sp.bnr) || UI.bnr, room: sp ? sp.name : '', x: Math.round(fr.c[0]), y: Math.round(fr.c[1]), w: Math.round(fr.hw * 2), dname: d.name || '', d: today() };
+  const o = { id: newId(), parent: UI.childOf || null, role: 'deurweg', ck: e ? e.key : 'deurweg', code: e ? e.code : '', desc: e ? e.desc : ROLES.deurweg, kind: 'doorrm', ref: key, st, ...(() => { const h = doorHost(st, key); return h ? { fmat: h.mat, fwand: h.name } : {}; })(), bnr: (sp && sp.bnr) || UI.bnr, room: sp ? sp.name : '', x: Math.round(fr.c[0]), y: Math.round(fr.c[1]), w: Math.round(fr.hw * 2), dname: d.name || '', d: today() };
   P.options.push(o);
   save(); select({ o: o.id }); renderPlan();
 }
@@ -525,9 +534,9 @@ function doorRmForm(o) {
   const sws = d ? new Set([...doorSwitches(o.st, d, false), ...doorSwitches(o.st, d, true)].filter((it) => it.sw)).size : 0;
   return `<div class="selh"><svg viewBox="0 0 30 22" class="r"><path d="M3 20H27M5 20V4M5 4A16 16 0 0 1 21 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M8 6L22 18M22 6L8 18" stroke="currentColor" stroke-width="1.8"/></svg><div><b>${esc(lbl({ code: optCode(o) }))}${esc(optDesc(o))}</b><small>${esc(nm || 'deur')} · bnr ${esc(o.bnr)}${o.room ? ' · ' + esc(o.room) : ''}${o.w ? ' · breedte kozijn ' + mm(o.w) + ' mm' : ''}</small></div></div>${srcLine(d && d.src)}
   <p class="muted">Deur en kozijn vervallen (rood in de tekening).</p>
-  ${gs.length ? `<div class="acts">${gs.map((e) => `<button data-doorfill="${esc(o.id)}" data-ck="${esc(e.key)}" aria-pressed="${!!(kid && kid.ck === e.key)}">${esc(lbl(e))}${esc(e.desc)}${e.price ? ' (' + eur(e.price) + ')' : ''}${kid && kid.ck === e.key ? ' ✓' : ''}</button>`).join('')}</div>
-  <p class="muted">${kid ? `Deurgat wordt gevuld met ${esc((WANDMAT[kid.mat] || [kid.mat])[0])} (materiaal nieuwe wand); klik nogmaals om het deurgat open te laten.` : 'Deurgat blijft open. Kies hierboven om het deurgat te vullen.'}</p>`
-  : `<p class="muted">De optielijst heeft geen optie voor het vullen van het deurgat.</p><div class="acts"><button data-newopt="deurgat">+ Optie deurgat vullen aanmaken</button></div>`}
+  ${kid ? `<p class="muted">Deurgat wordt gevuld met ${esc((WANDMAT[kid.mat] || [kid.mat])[0])} (keuze uit een eerdere versie). Verwijder die kind-optie om het deurgat dicht te zetten met het materiaal van de wand.</p>`
+    : doorInDemo(o) ? '<p class="muted">Deze deur zit in een wanddeel dat vervalt: er is geen deurgat om dicht te zetten.</p>'
+    : `<p class="muted">Het deurgat wordt dichtgezet met hetzelfde materiaal als de wand${o.fmat ? ': ' + esc(matName(o.fmat)) + (o.fwand ? ' (' + esc(o.fwand) + ')' : '') : ''}. Dit hoort bij deze optie.</p>`}
   ${sws ? `<p class="muted">${sws} schakelaar(s) naast deze deur: verplaatsen of laten vervallen kies je apart.</p>` : ''}
   <div class="acts"><button class="danger" data-oact="del" data-id="${o.id}">Optie verwijderen${kid ? ' (met deurgat vullen)' : ''}</button></div>`;
 }
@@ -1227,14 +1236,11 @@ function groupSuggestHtml(g) {
   const s = groupSuggest(g); const demos = descendants(g.id).map(optById).filter((q) => q && q.kind === 'demo');
   const dn = (d) => String(d.name || 'deur').replace(/:\d+$/, '').replace(/^NLRS_\d+_DO_(WB_|UN_)?/, '').replace(/_(gen_)?BRW/, '');
   const hasGat = CAT.some((q) => q.role === 'deurgat'), hasWeg = CAT.some((q) => q.role === 'deurweg');
-  let h = '<h4 class="subh">Onderdelen</h4>';
+  let h = '<h4 class="subh">Voorstellen</h4><p class="muted">De koper bepaalt wat bij deze optie hoort. Een voorstel wordt pas een kind-optie als je erop klikt. Andere kind-opties voeg je toe onder Moeder-kind.</p>';
   if (!demos.length) h += `<p class="muted">Voeg het stuk wand toe dat vervalt: klik op <b>+ Kind-optie toevoegen</b> en daarna op de wand (Wand verwijderen). De app stelt dan voor wat er met de punten en deuren moet gebeuren.</p>`;
   if (s.items.length) h += `<p><b>Elektrapunten op de wand die vervalt</b></p><ul class="gsug">${s.items.map(({ it }) => `<li><svg viewBox="-16 -22 32 26" width="22" height="18"><use href="#s-${it.kind}"/></svg> ${esc(NAMES[it.kind] || it.kind)}${it.room ? ' · ' + esc(it.room) : ''} <span class="acts2"><button type="button" class="lnk" data-gmv="${esc(g.id)}" data-u="${esc(it.uid)}">Verplaatsen</button><button type="button" class="lnk danger" data-grm="${esc(g.id)}" data-u="${esc(it.uid)}">Vervalt</button></span></li>`).join('')}</ul>`;
   if (s.wallDoors.length) h += `<p><b>Deur in de wand die vervalt</b></p><ul class="gsug">${s.wallDoors.map((d) => `<li>${esc(dn(d))} <span class="acts2">${hasWeg ? `<button type="button" class="lnk danger" data-gdoor="${esc(g.id)}" data-key="${esc(d.key)}">Deur en kozijn vervallen</button>` : '<span class="muted">geen optie deur verwijderen in de lijst</span>'}</span></li>`).join('')}</ul>`;
-  if (s.roomDoors.length && demos.length) h += `<p><b>Deur die kan vervallen</b> <span class="muted">(na samenvoegen is er vaak één te veel)</span></p><ul class="gsug">${s.roomDoors.map((d) => `<li>${esc(dn(d))} <span class="acts2">${hasWeg ? `<button type="button" class="lnk" data-gdicht="${esc(g.id)}" data-key="${esc(d.key)}">Deur verwijderen</button>` : '<span class="muted">geen optie deur verwijderen in de lijst</span>'}</span></li>`).join('')}</ul>`;
-  { const all = new Set([g.id, ...descendants(g.id)]); const open = P.options.filter((q) => all.has(q.id) && q.kind === 'doorrm' && !P.options.some((k) => k.parent === q.id && k.kind === 'doorfill') && !(demos.some((d) => { const L2 = G.by[q.st]; const dd = doorByKey(q.st, q.ref); const fr = dd && doorFrame(L2, dd); if (!fr) return false; const pg = demoPoly(d); return pip(fr.c[0], fr.c[1], pg) || polyDist(fr.c[0], fr.c[1], pg) < 120; })));
-    const gats = CAT.filter((q) => q.role === 'deurgat');
-    if (open.length) h += `<p><b>Verwijderde deur, deurgat nog open</b> <span class="muted">(keuze van de koper)</span></p><ul class="gsug">${open.map((q) => { const dd = doorByKey(q.st, q.ref); return `<li>${esc(dd ? dn(dd) : 'deur')} <span class="acts2">${gats.length ? gats.map((e) => `<button type="button" class="lnk" data-gfill="${esc(q.id)}" data-ck="${esc(e.key)}" data-g="${esc(g.id)}">${esc(lbl(e) + e.desc)}</button>`).join('') : '<span class="muted">geen optie deurgat vullen in de lijst</span>'}</span></li>`; }).join('')}</ul>`; }
+  if (s.roomDoors.length && demos.length) h += `<p><b>Deur die kan vervallen</b> <span class="muted">(na samenvoegen is er vaak één te veel)</span></p><ul class="gsug">${s.roomDoors.map((d) => `<li>${esc(dn(d))} <span class="acts2">${hasWeg ? `<button type="button" class="lnk" data-gdicht="${esc(g.id)}" data-key="${esc(d.key)}">Deur verwijderen (deurgat dicht)</button>` : '<span class="muted">geen optie deur verwijderen in de lijst</span>'}</span></li>`).join('')}</ul>`;
   if (demos.length && !s.items.length && !s.wallDoors.length) h += '<p class="muted">Op de wand die vervalt staan geen elektrapunten of deuren meer zonder keuze.</p>';
   return h;
 }
@@ -1613,7 +1619,10 @@ function famHtml(o) {
   ${mom ? `<p>Hoort bij <button class="lnk" data-sel-o="${mom.id}">${esc(optLabel(mom))}</button> · <button class="lnk" data-unlink="${o.id}">loskoppelen</button></p>`
     : cands.length ? `<label>Koppelen aan moeder<select data-of="parent" data-id="${o.id}"><option value="">—</option>${cands.map((q) => `<option value="${q.id}">${esc(optLabel(q))}${q.room ? ' · ' + esc(q.room) : ''}</option>`).join('')}</select></label>` : ''}
   ${kids.length ? `<ul class="kids">${kids.map((k) => `<li><button class="lnk" data-sel-o="${k.id}">${esc(optLabel(k))}</button><button class="x" data-unlink="${k.id}" aria-label="Loskoppelen" title="Loskoppelen">⨯</button></li>`).join('')}</ul>` : ''}
-  <button type="button" data-kids="${o.id}">${UI.childOf === o.id ? 'Bezig met kind-opties…' : '+ Kind-optie toevoegen'}</button></div>`;
+  ${(() => { const anc = new Set(); for (let q = o.parent && optById(o.parent); q; q = q.parent && optById(q.parent)) anc.add(q.id);
+    const free = P.options.filter((q) => q.bnr === o.bnr && q.id !== o.id && !q.parent && !anc.has(q.id) && q.kind !== 'raamitem' && !q.inRaam);
+    return free.length ? `<label>Bestaande optie als kind toevoegen<select data-adopt="${o.id}"><option value="">—</option>${free.map((q) => `<option value="${q.id}">${esc(optLabel(q))}${q.room ? ' · ' + esc(q.room) : ''}</option>`).join('')}</select></label>` : ''; })()}
+  <button type="button" data-kids="${o.id}">${UI.childOf === o.id ? 'Bezig met kind-opties…' : '+ Nieuwe kind-optie toevoegen'}</button></div>`;
 }
 function wallSvg(o, cls, attr = '') {
   const p = wallPoly(o); const L = Math.hypot(o.x2 - o.x1, o.y2 - o.y1); const k = K();
@@ -1690,7 +1699,7 @@ function renderItems() {
     if (o.kind === 'achterhout') { s += achterhoutSvg(o, cls, attr); continue; }
     if (o.kind === 'vlak') { s += vlakSvg(o, cls, attr); continue; }
     if (o.kind === 'door') { const d = doorByKey(o.st, o.ref); const fr = d && doorFrame(G.by[o.st], d); if (fr) { const p = d.poly.map((q) => doorMirror(fr, q, o.fh, o.fs)); s += `<g class="${cls} odoor"${attr}><path d="${pathOf(p)}"/></g>`; s += tag(fr.c[0], fr.c[1], fr.n[0], fr.n[1], optTag(o)); } continue; }
-    if (o.kind === 'doorrm') { const r = doorRect(o.st, o.ref); const d = doorByKey(o.st, o.ref); if (r) { s += `<g class="${cls} odoorrm"${attr}><path d="${pathOf(r)}"/>${d ? `<path class="hit" d="${pathOf(d.poly)}"/>` : ''}</g>`; const fr = doorFrame(G.by[o.st], d); s += tag(fr.c[0], fr.c[1], -fr.n[0], -fr.n[1], optTag(o), 'rm'); } continue; }
+    if (o.kind === 'doorrm') { const r = doorRect(o.st, o.ref); const d = doorByKey(o.st, o.ref); if (r) { if (doorFillsGap(o)) { const mc = o.fmat || 'overig'; s += `<g class="nw"><path class="nwp" fill="url(#pat-${mc})" d="${pathOf(r)}"/></g>`; } s += `<g class="${cls} odoorrm"${attr}><path d="${pathOf(r)}"/>${d ? `<path class="hit" d="${pathOf(d.poly)}"/>` : ''}</g>`; const fr = doorFrame(G.by[o.st], d); s += tag(fr.c[0], fr.c[1], -fr.n[0], -fr.n[1], optTag(o), 'rm'); } continue; }
     if (o.kind === 'doorfill') { const r = doorRect(o.st, o.ref); if (r) { const mc = WANDMAT[o.mat] ? WANDMAT[o.mat][1] : 'overig'; s += `<g class="nw ${cls}"${attr}><path class="nwp" fill="url(#pat-${mc})" d="${pathOf(r)}"/><path class="nwo" d="${pathOf(r)}"/></g>`; const fr = doorFrame(G.by[o.st], doorByKey(o.st, o.ref)); s += tag(fr.c[0], fr.c[1], fr.n[0], fr.n[1], optTag(o)); } continue; }
     if (o.kind === 'remove') { s += tag(o.x, o.y, o.dx, o.dy, optTag(o), 'rm'); continue; }
     if (o.kind === 'move') { const it = G.items.get(o.ref); if (it && Math.hypot(it.x - o.x, it.y - o.y) > 60) s += `<path class="arrow" d="M${Math.round(it.x)} ${Math.round(it.y)}L${Math.round(o.x)} ${Math.round(o.y)}" marker-end="url(#ah)"/>`; }
@@ -2438,7 +2447,6 @@ document.addEventListener('click', (e) => {
   if (t.dataset.gmv) { const g = optById(t.dataset.gmv); if (g) { startKids(g.id); itemAction(t.dataset.u, 'move'); } return; }
   if (t.dataset.grm) { const g = optById(t.dataset.grm); if (g) { UI.childOf = g.id; const it = G.items.get(t.dataset.u); itemAction(t.dataset.u, 'vervalt'); if (it && !P.options.some((q) => q.ref === it.uid)) { pushUndo(); P.options.push({ id: newId(), parent: g.id, ref: it.uid, bnr: g.bnr, st: it.st, room: it.room, x: it.x, y: it.y, dx: it.dx, dy: it.dy, h: it.h, ...snapRole('vervalt'), kind: 'remove', sym: it.kind, d: today() }); save(); } stopKids(); select({ o: g.id }); } return; }
   if (t.dataset.gdoor || t.dataset.gdicht) { const g = optById(t.dataset.gdoor || t.dataset.gdicht); const w = CAT.find((q) => q.role === 'deurweg'); if (g && w) { UI.childOf = g.id; setDoorRm(g.st, t.dataset.key, w.key); const rm = doorRm(g.st, t.dataset.key); stopKids(); select({ o: g.id }); } return; }
-  if (t.dataset.gfill) { toggleDoorFill(t.dataset.gfill, t.dataset.ck); select({ o: t.dataset.g }); return; }
   if (t.dataset.raam) { const def = entry(t.dataset.raam); if (def) startMode({ type: 'add', def, sym: 'raam-2', raam: true, hint: `${lbl(def)}${def.desc}: klik op een wand (Esc = stoppen)` }); return; }
   if (t.dataset.rgrow) { const r = optById(t.dataset.rgrow); if (r && (r.n || 2) < 5) { pushUndo(); r.n = (r.n || 2) + 1; save(); renderSel(); } return; }
   if (t.dataset.rkid) { const c = optById(t.dataset.rkid); if (c) { pushUndo(); P.options = P.options.filter((q) => q.id !== c.id); save(); select({ o: c.parent }); } return; }
@@ -2494,6 +2502,7 @@ document.addEventListener('change', (e) => {
   const t = e.target;
   if (t.dataset.mshow) { const m = M.find((q) => q.id === +t.dataset.mshow); m.show = t.checked; rebuild(); }
   if (t.dataset.mitems) { const m = M.find((q) => q.id === +t.dataset.mitems); m.items = t.checked; rebuild(); }
+  if (t.dataset.adopt) { const k = optById(t.value); if (k) { pushUndo(); k.parent = t.dataset.adopt; save(); select({ o: t.dataset.adopt }); } return; }
   if (t.dataset.of) {
     const o = P.options.find((q) => q.id === t.dataset.id); if (!o) return; pushUndo();
     if (t.dataset.of === 'h') { const nh = Math.round(+t.value || 0); if (o.x != null && o.kind !== 'raam' && b2bBlock({ st: o.st, x: o.x, y: o.y, dx: o.dx, dy: o.dy, h: nh, sym: o.sym }, new Set([o.id, o.ref].filter(Boolean)))) { t.value = o.h; return; } o.h = nh; }
@@ -3372,7 +3381,10 @@ function buildIfc(opts, title, boxes = []) {
       const pl = E(`IFCLOCALPLACEMENT(${stOf[o.st].pl},${A0})`); const poly = r.map(([x, y]) => [x, -y]); const h = Math.max(1800, Math.round(d.z1 - sE)); const nm = String(d.name || 'deur').replace(/:\d+$/, '');
       const dgm = d.rep != null && d.R && d.org ? gmOf(d.src) : null;
       if (o.kind === 'doorrm') { const el = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Deur vervalt`)},${ifcStr(optDesc(o))},${ifcStr('Vervalt – deur en kozijn')},${dgm ? placeR(o.st, d.org[0], -d.org[1], d.org[2] - sE, d.R, 0) : pl},${dgm ? geoShape(dgm, d.rep, 'Vervalt') : shape([polySolid(poly, 0, h)], 'Vervalt')},$,$)`);
-        addPset(el, 'BIM_Kopersoptie', optProps(o, 'Vervalt', [['Deur', 'x', nm], ['Breedte kozijn', 'l', o.w]])); els.push(el); }
+        addPset(el, 'BIM_Kopersoptie', optProps(o, 'Vervalt', [['Deur', 'x', nm], ['Breedte kozijn', 'l', o.w]])); els.push(el);
+        if (doorFillsGap(o)) { const mn = o.fmat ? matName(o.fmat) : 'zelfde als wand'; const plF = E(`IFCLOCALPLACEMENT(${stOf[o.st].pl},${A0})`);
+          const elF = E(`IFCWALL('${ifcGuid(o.id + '|dicht')}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Deurgat dichtzetten`)},${ifcStr(optDesc(o))},${ifcStr(mn)},${plF},${shape([polySolid(poly, 0, h)], 'Nieuw')},$)`);
+          addPset(elF, 'BIM_Kopersoptie', optProps(o, 'Nieuw', [['Deur', 'x', nm], ['Materiaal', 'x', mn], ...(o.fwand ? [['Wand', 'x', o.fwand]] : [])])); els.push(elF); } }
       else { const el = E(`IFCWALL('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Deurgat vullen`)},${ifcStr(optDesc(o))},${ifcStr((WANDMAT[o.mat] || [o.mat])[0])},${pl},${shape([polySolid(poly, 0, h)], st)},$)`);
         addPset(el, 'BIM_Kopersoptie', optProps(o, st, [['Deur', 'x', nm], ['Materiaal', 'x', (WANDMAT[o.mat] || [o.mat])[0]]])); els.push(el); }
     } else if (o.kind === 'door') {
@@ -3797,5 +3809,5 @@ new ResizeObserver(() => { if (UI.vb) { fitView(); setVB(); } }).observe(svg);
 renderModels(); renderLibs(); renderSettings(); renderSide(); renderUL(); renderPlan(); renderCache(); setTab('opties');
 clearCache(); // eerder bewaarde modellen uit oudere versies opruimen
 document.addEventListener('click', (e) => { if (!e.target.closest('details.pmenu, details.xmenu')) closeMenus(); });
-window.__ko = { setDoorRm, makeGroup, groupSuggest, buildCat, renderPlan, itemToRaam, raamAddNew, raamAddItem, raamSync, stdLib, get STDLIB() { return STDLIB; }, loadLib, libItem, get LIBS() { return LIBS; }, eigenOptie, eigenWeg, V3, v3Build, dimsFor, exportPdf, pdfPageFor, snap, spaceAt0, spaceAt, roomRename, commitCut, setDoorOpt, doorFrame, doorSwitches, doorOpt, ueBad, doorHit, uitslagData, US: () => US, CAT: () => CAT, readXlsx, rowsToCat, detect, bwAt, dimsFor, detectRoom, select, faceAt, openUitslag, get P() { return P; }, M, G, UI, rebuild, setBnr, itemAction, startMode, commitPlace, placeAt, snap, calc, backToBack, ueMove, openUitslag, faceAt, autoAlign, startRooms, doorBar, doorGap, wallSides, wallFace, snapPt, exportIfc, buildIfc, makeZip, UL, startAlign, pdfSnap, ulToPlan, planToUl, solve2 };
+window.__ko = { buildIfc, setDoorRm, doorHost, doorFillsGap, makeGroup, groupSuggest, buildCat, renderPlan, itemToRaam, raamAddNew, raamAddItem, raamSync, stdLib, get STDLIB() { return STDLIB; }, loadLib, libItem, get LIBS() { return LIBS; }, eigenOptie, eigenWeg, V3, v3Build, dimsFor, exportPdf, pdfPageFor, snap, spaceAt0, spaceAt, roomRename, commitCut, setDoorOpt, doorFrame, doorSwitches, doorOpt, ueBad, doorHit, uitslagData, US: () => US, CAT: () => CAT, readXlsx, rowsToCat, detect, bwAt, dimsFor, detectRoom, select, faceAt, openUitslag, get P() { return P; }, M, G, UI, rebuild, setBnr, itemAction, startMode, commitPlace, placeAt, snap, calc, backToBack, ueMove, openUitslag, faceAt, autoAlign, startRooms, doorBar, doorGap, wallSides, wallFace, snapPt, exportIfc, buildIfc, makeZip, UL, startAlign, pdfSnap, ulToPlan, planToUl, solve2 };
 }
