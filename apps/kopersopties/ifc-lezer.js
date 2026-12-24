@@ -17,6 +17,28 @@ if (!IN_WORKER) {
     const m = new Model(bytes, id); const out = m.extract(DEFAULT_RULES); out.name = file.name; return out;
   };
   // bibliotheek-IFC: alleen de vormen van de objecten, niet als model in de plattegrond
+  // vormen (driehoeken met kleur) van de objecten in een bibliotheek, voor de 3D-weergave: Map van representatie naar [{ kleur, naam, tri }]
+  window.__ifcVorm = (lib) => {
+    const txt = "ISO-10303-21;\nHEADER;\nFILE_SCHEMA(('IFC2X3'));\nENDSEC;\nDATA;\n" + Object.entries(lib.geo || {}).map(([k, v]) => `#${k}=${v};`).join('\n') + '\nENDSEC;\nEND-ISO-10303-21;\n';
+    const p0 = post; post = () => {}; try { return new Model(new TextEncoder().encode(txt), 0).vormen(lib); } finally { post = p0; }
+  };
+  // eigenschappen van één element, pas gelezen als erom gevraagd wordt: alleen de benodigde regels uit het bestand
+  window.__ifcEig = async (src, id) => {
+    const { file, S, E } = src; const mem = new Map();
+    const get = (q) => { if (!q || !S[q]) return Promise.resolve(null); let p = mem.get(q); if (!p) mem.set(q, p = file.slice(S[q], E[q]).text().then((t) => { const eq = t.indexOf('='), k = t.indexOf('(', eq); return { t: t.slice(eq + 1, k).trim().toUpperCase(), a: parseArgs(t.slice(k + 1, t.lastIndexOf(')'))) }; })); return p; };
+    const str = (v) => (v == null ? '' : typeof v === 'object' ? '' : String(v)); const el = await get(id); if (!el) return null;
+    const ty = await get(src.ty && src.ty[id]);
+    const out = { klasse: el.t, guid: str(el.a[0]), naam: str(el.a[2]), type: ty ? str(ty.a[2]) : '', objecttype: str(el.a[4]), tag: str(el.a[7]), sets: [] };
+    const eigen = (src.ps && src.ps[id]) || []; const ids = [...eigen, ...((ty && Array.isArray(ty.a[5]) && ty.a[5]) || []).map((r) => r && r.r)]; const seen = new Set();
+    for (const [i, s] of (await Promise.all(ids.map(get))).entries()) {
+      if (!s) continue; const naam = str(s.a[2]); const rows = [];
+      if (s.t === 'IFCPROPERTYSET') { for (const q of await Promise.all((s.a[4] || []).map((r) => get(r.r)))) { if (!q) continue;
+        const v = q.t === 'IFCPROPERTYSINGLEVALUE' ? q.a[2] : q.t === 'IFCPROPERTYENUMERATEDVALUE' ? (q.a[2] || []).join(', ') : q.t === 'IFCPROPERTYLISTVALUE' ? (q.a[2] || []).join(', ') : null; if (v != null && v !== '' && typeof v !== 'object') rows.push([str(q.a[0]), v]); } }
+      else if (s.t === 'IFCELEMENTQUANTITY') { for (const q of await Promise.all((s.a[5] || []).map((r) => get(r.r)))) if (q && typeof q.a[3] === 'number') rows.push([str(q.a[0]), q.a[3]]); }
+      if (!rows.length) continue; const k = naam + JSON.stringify(rows); if (seen.has(k)) continue; seen.add(k); out.sets.push({ naam, type: i >= eigen.length, rows });
+    }
+    return out;
+  };
   window.__ifcLib = (file) => { const run = queue.then(async () => { post = () => {}; const out = new Model(new Uint8Array(await file.arrayBuffer()), 0).library(); out.name = file.name; return out; }); queue = run.catch(() => {}); return run; };
 }
 if (IN_WORKER) self.onmessage = async (e) => {
@@ -27,7 +49,7 @@ if (IN_WORKER) self.onmessage = async (e) => {
     const m = new Model(bytes, id);
     const out = m.extract(rules || DEFAULT_RULES);
     out.name = file.name;
-    post({ type: 'done', id, model: out });
+    self.postMessage({ type: 'done', id, model: out }, [out.off.S.buffer, out.off.E.buffer]);
   } catch (err) {
     post({ type: 'error', id, message: String((err && err.message) || err) });
   }
@@ -227,6 +249,16 @@ class Model {
     if (typeof a[3] === 'number' && typeof a[4] === 'number') { const x = a[3] / 2, y = a[4] / 2; return tr([[-x, -y], [x, -y], [x, y], [-x, y]]); }
     return null;
   }
+  // binnenlijnen (gaten) van een profiel
+  gaten(id, U) {
+    const t = this.type(id), a = this.get(id); if (!a) return [];
+    if (t === 'IFCARBITRARYPROFILEDEFWITHVOIDS') return (a[3] || []).map((r) => this.curve(r.r, U)).filter((c) => c && c.length >= 3);
+    if (t !== 'IFCCIRCLEHOLLOWPROFILEDEF' && t !== 'IFCRECTANGLEHOLLOWPROFILEDEF') return [];
+    const P = a[2] && a[2].r ? this.axis3(a[2].r) : I(); const tr = (pts) => pts.map(([x, y]) => [P[9] + P[0] * x + P[1] * y, P[10] + P[3] * x + P[4] * y]);
+    if (t === 'IFCCIRCLEHOLLOWPROFILEDEF' && a[4] > 0 && a[4] < a[3]) { const r = a[3] - a[4], pts = []; for (let k = 0; k < 16; k++) pts.push([r * Math.cos(k * Math.PI / 8), r * Math.sin(k * Math.PI / 8)]); return [tr(pts)]; }
+    if (t === 'IFCRECTANGLEHOLLOWPROFILEDEF' && a[5] > 0) { const x = a[3] / 2 - a[5], y = a[4] / 2 - a[5]; if (x > 0 && y > 0) return [tr([[-x, -y], [x, -y], [x, y], [-x, y]])]; }
+    return [];
+  }
   // geeft lijst van {poly:[[x,y]...], z0, z1} in wereldcoördinaten (modeleenheden)
   solids(item, W, U, depth = 0) {
     const t = this.type(item), a = this.get(item); const out = [];
@@ -243,9 +275,10 @@ class Model {
       let z0 = Infinity, z1 = -Infinity; for (const p of all) { if (p[2] < z0) z0 = p[2]; if (p[2] > z1) z1 = p[2]; }
       const vert = Math.abs(wd[2]) > 0.98 * Math.hypot(wd[0], wd[1], wd[2]) && Math.abs(M[8]) > 0.98;
       const part = { poly: vert ? base.map((p) => [p[0], p[1]]) : hull(all.map((p) => [p[0], p[1]])), z0, z1 };
-      if (this.mesh) { const m = []; const n = base.length; const tri = ear2(prof);
-        for (let i = 0; i < tri.length; i += 3) { for (const k of [tri[i], tri[i + 1], tri[i + 2]]) m.push(...base[k]); for (const k of [tri[i], tri[i + 2], tri[i + 1]]) m.push(...top[k]); }
-        for (let i = 0; i < n; i++) { const j = (i + 1) % n; m.push(...base[i], ...base[j], ...top[j], ...base[i], ...top[j], ...top[i]); }
+      if (this.mesh) { const m = []; let gt = this.gaten(a[0].r, U); if (gt.length > 12) { part.perf = 1; gt = []; } /* geperforeerde plaat: dicht tekenen, maar doorschijnend */ const lijnen = [prof, ...gt].map(zonderDubbel).filter((l) => l.length >= 3); const q = lijnen.length > 1 ? metGaten(lijnen[0], lijnen.slice(1)) : lijnen[0] || [];
+        const op = (p, w) => { const v = ap(M, [p[0], p[1], 0]); return w ? [v[0] + wd[0], v[1] + wd[1], v[2] + wd[2]] : v; }; const b0 = q.map((p) => op(p)), t0 = q.map((p) => op(p, 1)); const tri = ear2(q);
+        for (let i = 0; i < tri.length; i += 3) { for (const k of [tri[i], tri[i + 1], tri[i + 2]]) m.push(...b0[k]); for (const k of [tri[i], tri[i + 2], tri[i + 1]]) m.push(...t0[k]); }
+        for (const l of lijnen) { const lb = l.map((p) => op(p)), lt = l.map((p) => op(p, 1)); for (let i = 0; i < l.length; i++) { const j = (i + 1) % l.length; m.push(...lb[i], ...lb[j], ...lt[j], ...lb[i], ...lt[j], ...lt[i]); } }
         part.mesh = m; }
       out.push(part);
       return out;
@@ -253,8 +286,9 @@ class Model {
     if (t === 'IFCBOOLEANCLIPPINGRESULT' || t === 'IFCBOOLEANRESULT') return this.solids(a[1].r, W, U, depth + 1);
     if (t === 'IFCFACETEDBREP' || t === 'IFCFACETEDBREPWITHVOIDS') {
       const shell = this.get(a[0].r); const pts = []; const m = this.mesh ? [] : null;
-      for (const f of shell[0]) { const bs = this.get(f.r)[0]; for (let bi = 0; bi < bs.length; bi++) { const lp = this.get(this.get(bs[bi].r)[0].r); const fp = lp[0].map((p) => ap(W, this.pt(p))); for (const p of fp) pts.push(p);
-        if (m && bi === 0 && fp.length >= 3 && m.length < 600000) for (let k = 1; k + 1 < fp.length; k++) m.push(...fp[0], ...fp[k], ...fp[k + 1]); } }
+      for (const f of shell[0]) { const bs = this.get(f.r)[0]; const lus = []; for (let bi = 0; bi < bs.length; bi++) { const lp = this.get(this.get(bs[bi].r)[0].r); const fp = lp[0].map((p) => ap(W, this.pt(p))); for (const p of fp) pts.push(p);
+        if (m && fp.length >= 3) { if (this.type(bs[bi].r) === 'IFCFACEOUTERBOUND') lus.unshift(fp); else lus.push(fp); } }
+        if (m && lus.length && m.length < 600000) vlakTri(lus, m); }
       if (pts.length < 3) return out;
       let z0 = Infinity, z1 = -Infinity; for (const p of pts) { if (p[2] < z0) z0 = p[2]; if (p[2] > z1) z1 = p[2]; }
       out.push({ poly: hull(pts.map((p) => [p[0], p[1]])), z0, z1, ...(m && m.length ? { mesh: m } : {}) }); return out;
@@ -335,6 +369,33 @@ class Model {
     return { parts: out, axis };
   }
 
+  // hoogte-bereik [z0, z1] van de vorm van een element; de vorm van een type wordt één keer gemeten en daarna alleen verplaatst
+  zBereik(prod, W, U) {
+    const a = this.get(prod); if (!a || !a[6]) return null; const pds = this.get(a[6].r); let z0 = Infinity, z1 = -Infinity; const mem = this.zmem || (this.zmem = new Map());
+    const neem = (z) => { if (z < z0) z0 = z; if (z > z1) z1 = z; };
+    for (const r of (pds && pds[2]) || []) { const rep = this.get(r.r); if (!rep || !/^(Body|Facetation|Body-FallBack|Mesh)$/.test(rep[1] || '')) continue;
+      for (const it of rep[3] || []) {
+        if (this.type(it.r) !== 'IFCMAPPEDITEM') { for (const p of this.solids(it.r, W, U)) { neem(p.z0); neem(p.z1); } continue; }
+        const b = this.get(it.r), key = b[0].r; let k = mem.get(key);
+        if (k === undefined) { const src = this.get(key); let x0 = Infinity, y0 = Infinity, c0 = Infinity, x1 = -Infinity, y1 = -Infinity, c1 = -Infinity;
+          for (const q of (this.get(src[1].r) || [])[3] || []) for (const p of this.solids(q.r, I(), U)) { for (const v of p.poly) { if (v[0] < x0) x0 = v[0]; if (v[0] > x1) x1 = v[0]; if (v[1] < y0) y0 = v[1]; if (v[1] > y1) y1 = v[1]; } if (p.z0 < c0) c0 = p.z0; if (p.z1 > c1) c1 = p.z1; }
+          k = x1 > -Infinity ? [x0, y0, c0, x1, y1, c1] : null; mem.set(key, k); }
+        if (!k) continue; const M = this.mapM(b, W); for (const x of [k[0], k[3]]) for (const y of [k[1], k[4]]) for (const z of [k[2], k[5]]) neem(ap(M, [x, y, z])[2]);
+      } }
+    return z1 > -Infinity ? [z0, z1] : null;
+  }
+  // driehoeken met kleur per object van een bibliotheek (lib.kleur: kleur per vormdeel)
+  vormen(lib) {
+    this.mesh = true; const U = { len: 1, ang: lib.ang || 1 }, uit = new Map(); const K = lib.kleur || {}; const s = lib.U || 1;
+    for (const it of lib.items || []) { if (uit.has(it.rep)) continue; const L = []; let n = 0;
+      const loop = (id, M, kl, d) => { if (d > 5 || n > 400000) return; const c = K[id] || kl; const t = this.type(id), a = this.get(id); if (!a) return;
+        if (t === 'IFCMAPPEDITEM') { const src = this.get(a[0].r), rp = src && this.get(src[1].r); const M2 = this.mapM(a, M); for (const q of (rp && rp[3]) || []) loop(q.r, M2, c, d + 1); return; }
+        for (const p of this.solids(id, M, U)) { let tri = p.mesh; if (!tri) { tri = []; prismaTri(p.poly, p.z0, p.z1, tri); } if (!tri.length) continue; n += tri.length; L.push({ kleur: c ? c.slice(0, 3) : null, naam: c ? c[3] : '', tri: s === 1 ? tri : tri.map((v) => v * s) }); } };
+      try { for (const q of (this.get(it.rep) || [])[3] || []) loop(q.r, I(), null, 0); } catch { /* vorm niet te lezen: blokje */ }
+      uit.set(it.rep, L); }
+    this.mesh = false; return uit;
+  }
+
   /* ---------- originele vorm (Body) als STEP-tekst, voor de IFC-export van opties ----------
      Verzamelt de vorm van een element met alles waar die naar verwijst (representatie, mapped items, solids, punten),
      alleen geometrie die ook in IFC2x3 bestaat. De contexten worden in de export vervangen door die van het exportbestand. */
@@ -373,7 +434,14 @@ class Model {
       const pr = this.props(q); const ps = Object.keys(pr).filter((k) => /\.symbool$/i.test(k)).map((k) => str(pr[k]));
       items.push({ name: str(a[2]) || str(a[4]) || 'object ' + q, keys: [...ps, str(a[7]), str(a[4]), str(a[2])].filter(Boolean), rep });
     }
-    return { schema: this.schema, U, items, skip, geo: Object.fromEntries(geo) };
+    // kleur per vormdeel (IfcStyledItem), alleen voor de 3D-weergave
+    const kleur = {};
+    for (const q of this.of('IFCSTYLEDITEM')) { const a = this.get(q); if (!a || !a[0] || !geo.has(a[0].r)) continue; const st = [...(a[1] || [])]; let c = null;
+      for (let d = 0; d < 40 && st.length && !c; d++) { const r = st.shift(); if (!r || !r.r) continue; const t = this.type(r.r), b = this.get(r.r); if (!b) continue;
+        if (t === 'IFCPRESENTATIONSTYLEASSIGNMENT') st.push(...(b[0] || [])); else if (t === 'IFCSURFACESTYLE') { st.push(...(b[2] || []).map((x) => ({ ...x, nm: b[0] }))); }
+        else if (/^IFCSURFACESTYLE(RENDERING|SHADING)$/.test(t) && b[0]) { const k = this.get(b[0].r); if (k) c = [k[1], k[2], k[3], str(r.nm)]; } }
+      if (c) kleur[a[0].r] = c; }
+    return { schema: this.schema, U, ang: this.units().ang, items, skip, kleur, geo: Object.fromEntries(geo) };
   }
 
   extract(rules) {
@@ -424,7 +492,9 @@ class Model {
       if (rule.sw || rule.lp) { const pr = this.props(q); const vals = [];
         for (const k of Object.keys(pr)) { const kk = k.split('.').pop().toLowerCase(); if (/^(schakelcode( \d)?|switch id|schakelletter|schakel ?code)$/.test(kk)) { const v = String(pr[k] ?? '').trim(); if (v && v.toLowerCase() !== 'x' && v !== '-' && !vals.includes(v)) vals.push(v); } }
         code = vals.join('/'); }
-      items.push({ code,
+      // hart van de vorm: in sommige modellen ligt het invoegpunt op de vloer en zit de hoogte in de vorm zelf
+      let zb = null; try { zb = this.zBereik(q, M, U); } catch { zb = null; }
+      items.push({ code, id: q, ...(zb ? { gz: sc((zb[0] + zb[1]) / 2), gh: sc(zb[1] - zb[0]) } : {}),
         guid: a[0], name: a[2] || '', otype: a[4] || '', kind: rule.kind, sw: !!rule.sw, wcd: !!rule.wcd, lp: !!rule.lp, ceil: !!rule.ceil, misc: !!rule.misc, mv: !!rule.mv,
         bw: /(^|[:_\s])bw(\b|$)/i.test(nm), x: sc(M[9]), y: sc(M[10]), z: sc(M[11]),
         lx: [M[0], M[3]], ly: [M[1], M[4]], lz: [M[2], M[5]], storey: cont.get(q) || null,
@@ -468,7 +538,7 @@ class Model {
       const a = this.get(q);
       for (const part of b.parts) {
         if (part.poly.length < 3) continue;
-        walls.push({ t: isWall ? 'w' : 'm', name: a[2] || '', lb, ext, fire, poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1) });
+        walls.push({ id: q, t: isWall ? 'w' : 'm', name: a[2] || '', lb, ext, fire, poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1) });
       }
       this.cache.delete(q);
     }
@@ -476,7 +546,7 @@ class Model {
     const slabs = [];
     for (const q of slabIds) {
       const W = this.prodPlace(q); const b = this.body(q, W, U); if (!b.parts) continue;
-      for (const part of b.parts) { if (part.poly.length < 3 || sc(part.z1 - part.z0) > 1500) continue; slabs.push({ poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1) }); }
+      for (const part of b.parts) { if (part.poly.length < 3 || sc(part.z1 - part.z0) > 1500) continue; slabs.push({ id: q, name: String((this.get(q) || [])[2] || ''), poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1) }); }
       this.cache.delete(q);
     }
     // openingen (sparingen in wanden) om deurgaten in de doorsnede te tonen
@@ -498,7 +568,7 @@ class Model {
         if (/draairichting/i.test(nm)) { const fp = this.footprint(q, W, U); if (fp) swings.push({ name: nm, t: T.includes('DOOR') ? 'd' : 'w', z: sc(W[11]), lines: fp.map((l) => l.map(([x, y]) => [sc(x), sc(y)])) }); }
         const b = this.body(q, W, U); if (!b.parts || !b.parts.length) continue;
         const pts = []; let z0 = Infinity, z1 = -Infinity; for (const pt of b.parts) { for (const p of pt.poly) pts.push(p); if (pt.z0 < z0) z0 = pt.z0; if (pt.z1 > z1) z1 = pt.z1; }
-        const h = hull(pts); if (h.length >= 3) doors.push({ poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(z0), z1: sc(z1), t: T.includes('DOOR') ? 'd' : 'w', name: nm, np: b.parts.length, R: W.slice(0, 9), org: [sc(W[9]), sc(W[10]), sc(W[11])], rep: T.includes('DOOR') ? (() => { try { return this.geoRep(q, geo); } catch { return null; } })() : null });
+        const h = hull(pts); if (h.length >= 3) doors.push({ id: q, poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(z0), z1: sc(z1), t: T.includes('DOOR') ? 'd' : 'w', name: nm, np: b.parts.length, R: W.slice(0, 9), org: [sc(W[9]), sc(W[10]), sc(W[11])], rep: T.includes('DOOR') ? (() => { try { return this.geoRep(q, geo); } catch { return null; } })() : null });
       } catch { /* deur zonder bruikbare geometrie */ }
       this.cache.delete(q);
     }
@@ -514,14 +584,19 @@ class Model {
       if (/waterslag|strip|zetwerk|rekwerk|bamboe|buitenblad|gevel|lamel|luifel|boeideel|daktrim|trim|bekleding|beplating|gevelpaneel|metselwerk|steenstrip/i.test(nm) && !/spouwlat|constructiehout|isolatie|elektra|leiding/i.test(nm)) return 'f';
       return null;
     };
+    const fq = [], fl = []; // gevelbekleding en dergelijke (f) als laatste, zodat kozijnen en hekwerken voorgaan als het model erg fijn is
     for (const T of ['IFCMEMBER', 'IFCPLATE', 'IFCWINDOW', 'IFCWINDOWSTANDARDCASE', 'IFCDOOR', 'IFCDOORSTANDARDCASE', 'IFCRAILING', 'IFCCURTAINWALL', 'IFCCOVERING', 'IFCBUILDINGELEMENTPROXY']) for (const q of this.of(T)) {
+      const a = this.get(q) || []; const c = FCLS(T, String(a[2] || '') + ' ' + String(a[4] || '')); if (!c || (T === 'IFCCOVERING' && c !== 'f')) { if (T === 'IFCBUILDINGELEMENTPROXY') this.cache.delete(q); continue; }
+      (c === 'f' ? fl : fq).push([q, c]);
+    }
+    for (const [q, c] of fq.concat(fl)) {
       if (nfp > 400000) break;
       try {
-        const a = this.get(q) || []; const nm = String(a[2] || '') + ' ' + String(a[4] || ''); const c = FCLS(T, nm); if (!c || (T === 'IFCCOVERING' && c !== 'f')) { if (T === 'IFCBUILDINGELEMENTPROXY') this.cache.delete(q); continue; }
+        const a = this.get(q) || [];
         const W = this.prodPlace(q); const b = this.body(q, W, U); if (!b.parts || !b.parts.length) { this.cache.delete(q); continue; }
         const parts = []; let z0 = Infinity, z1 = -Infinity;
-        for (const pt of b.parts.slice(0, 400)) { if (pt.poly.length < 3 || !(pt.z1 > pt.z0)) continue; const h = hull(pt.poly); if (h.length < 3) continue; const ms = pt.mesh && c !== 'h' && c !== 'f' && nmesh < 6e6 ? pt.mesh.map(sc) : null; if (ms) nmesh += ms.length; parts.push({ poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(pt.z0), z1: sc(pt.z1), ...(ms ? { mesh: ms } : {}) }); if (pt.z0 < z0) z0 = pt.z0; if (pt.z1 > z1) z1 = pt.z1; }
-        if (parts.length) { facade.push({ c, name: String(a[2] || ''), z0: sc(z0), z1: sc(z1), parts }); nfp += parts.length; }
+        for (const pt of b.parts.slice(0, 400)) { if (pt.poly.length < 3 || !(pt.z1 > pt.z0)) continue; const h = hull(pt.poly); if (h.length < 3) continue; const ms = pt.mesh && nmesh + pt.mesh.length < 9e6 ? Int32Array.from(pt.mesh, sc) : null; if (ms) nmesh += ms.length; parts.push({ poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(pt.z0), z1: sc(pt.z1), ...(ms ? { mesh: ms } : {}), ...(pt.perf ? { perf: 1 } : {}) }); if (pt.z0 < z0) z0 = pt.z0; if (pt.z1 > z1) z1 = pt.z1; }
+        if (parts.length) { facade.push({ id: q, c, name: String(a[2] || ''), z0: sc(z0), z1: sc(z1), parts }); nfp += parts.length; }
       } catch { /* zonder geometrie */ }
       this.cache.delete(q);
     }
@@ -538,12 +613,17 @@ class Model {
       } catch { /* zonder geometrie */ }
       this.cache.delete(q);
     }
+    // welke eigenschappensets en welk type horen bij de getoonde elementen (de inhoud wordt pas gelezen als erom gevraagd wordt)
+    const toon = new Set(); for (const l of [items, walls, slabs, doors, facade]) for (const x of l) toon.add(x.id);
+    const ps = {}, ty = {};
+    for (const [T, k] of [['IFCRELDEFINESBYPROPERTIES', 0], ['IFCRELDEFINESBYTYPE', 1]]) for (const r of this.of(T)) { const a = this.get(r); this.cache.delete(r); if (!a || !a[5] || !a[5].r) continue;
+      for (const o of a[4] || []) if (o && toon.has(o.r)) { if (k) ty[o.r] = a[5].r; else (ps[o.r] || (ps[o.r] = [])).push(a[5].r); } }
     const stName = new Map(storeys.map((s) => [s.id, s]));
     for (const it of items) { const s = stName.get(it.storey); it.storeyElev = s ? s.elev : null; }
     const counts = {};
     for (const it of items) counts[it.kind] = (counts[it.kind] || 0) + 1;
     post({ type: 'progress', id, msg: 'Klaar', pct: 100 });
-    return { schema: this.schema, app: this.app, entities: this.count, storeys, items, spaces: sp, walls, openings, doors, swings, slabs, furn, facade, dalux: dx, counts, U: S, geo: Object.fromEntries(geo) };
+    return { schema: this.schema, app: this.app, entities: this.count, storeys, items, spaces: sp, walls, openings, doors, swings, slabs, furn, facade, dalux: dx, counts, U: S, geo: Object.fromEntries(geo), ps, ty, off: { S: this.S.slice(0, this.T.length), E: this.E.slice(0, this.T.length) } };
   }
 }
 
@@ -560,17 +640,52 @@ function ap(M, p) { const z = p[2] || 0; return [M[0] * p[0] + M[1] * p[1] + M[2
 function norm(v) { const l = Math.hypot(v[0], v[1], v[2] || 0) || 1; return [v[0] / l, v[1] / l, (v[2] || 0) / l]; }
 function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
 function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+// opeenvolgende dubbele punten (ook het sluitpunt) weghalen
+function zonderDubbel(p) { const u = []; for (const q of p) { const l = u[u.length - 1]; if (!l || Math.abs(l[0] - q[0]) > 1e-9 || Math.abs(l[1] - q[1]) > 1e-9) u.push(q); } while (u.length > 1 && Math.abs(u[0][0] - u[u.length - 1][0]) < 1e-9 && Math.abs(u[0][1] - u[u.length - 1][1]) < 1e-9) u.pop(); return u; }
+const opp2 = (p) => { let A = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; A += p[i][0] * q[1] - q[0] * p[i][1]; } return A / 2; };
+// gaten met een brug aan de buitenlijn knopen, zodat de veelhoek met oorknippen gevuld kan worden
+function metGaten(buiten, gaten) {
+  if (buiten.length + gaten.reduce((n, g) => n + g.length, 0) > 1500) return buiten; // heel fijn vlak: zonder gaten, anders duurt het laden te lang
+  let P = opp2(buiten) < 0 ? buiten.slice().reverse() : buiten.slice(); const G = gaten.map((g) => (opp2(g) > 0 ? g.slice().reverse() : g.slice())); const maxX = (g) => Math.max(...g.map((p) => p[0]));
+  G.sort((a, b) => maxX(b) - maxX(a));
+  const kruist = (a, b, c, d) => { const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); const s1 = o(a, b, c), s2 = o(a, b, d), s3 = o(c, d, a), s4 = o(c, d, b); return s1 * s2 < 0 && s3 * s4 < 0; };
+  const snijdt = (a, b, l) => { const x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]);
+    for (let k = 0; k < l.length; k++) { const c = l[k], d = l[k + 1 === l.length ? 0 : k + 1]; if ((c[0] < x0 && d[0] < x0) || (c[0] > x1 && d[0] > x1) || (c[1] < y0 && d[1] < y0) || (c[1] > y1 && d[1] > y1)) continue; if (kruist(a, b, c, d)) return true; } return false; };
+  for (let gi = 0; gi < G.length; gi++) { const g = G[gi]; let i = 0; for (let k = 1; k < g.length; k++) if (g[k][0] > g[i][0]) i = k; const m = g[i];
+    // van dichtbij naar ver: het eerste punt van de buitenlijn dat zonder kruising te bereiken is
+    const af = P.map((q, j) => [(q[0] - m[0]) ** 2 + (q[1] - m[1]) ** 2, j]).sort((x, y) => x[0] - y[0]); let best = -1;
+    for (let k = 0; k < af.length && k < 60; k++) { const q = P[af[k][1]]; if (snijdt(m, q, P)) continue; let vrij = true; for (let h = gi; h < G.length && vrij; h++) if (snijdt(m, q, G[h])) vrij = false; if (vrij) { best = af[k][1]; break; } }
+    if (best >= 0) P = [...P.slice(0, best + 1), ...g.slice(i), ...g.slice(0, i + 1), ...P.slice(best)]; }
+  return P;
+}
+// vlak in 3D (buitenlijn en eventuele gaten) naar driehoeken; bolle vlakken als waaier
+function vlakTri(lus, m) {
+  const f = lus[0], n = f.length; let nx = 0, ny = 0, nz = 0; for (let i = 0; i < n; i++) { const a = f[i], b = f[(i + 1) % n]; nx += (a[1] - b[1]) * (a[2] + b[2]); ny += (a[2] - b[2]) * (a[0] + b[0]); nz += (a[0] - b[0]) * (a[1] + b[1]); }
+  const X = Math.abs(nx), Y = Math.abs(ny), Z = Math.abs(nz); const u = X >= Y && X >= Z ? 1 : 0, v = Z >= X && Z >= Y ? 1 : 2; const p2 = (l) => l.map((q) => [q[u], q[v], q]);
+  let bol = lus.length === 1; if (bol && n > 3) { let sg = 0; const p = p2(f); for (let i = 0; i < n && bol; i++) { const a = p[i], b = p[(i + 1) % n], c = p[(i + 2) % n]; const k = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (Math.abs(k) < 1e-9) continue; if (!sg) sg = Math.sign(k); else if (Math.sign(k) !== sg) bol = false; } }
+  if (bol) { for (let k = 1; k + 1 < n; k++) m.push(...f[0], ...f[k], ...f[k + 1]); return; }
+  const L = lus.map(p2).map(zonderDubbel).filter((l) => l.length >= 3); if (!L.length) return; const q = L.length > 1 ? metGaten(L[0], L.slice(1)) : L[0]; for (const k of ear2(q)) m.push(...q[k][2]);
+}
+function prismaTri(poly, z0, z1, m) { const t = ear2(poly); for (let i = 0; i < t.length; i += 3) for (const z of [z0, z1]) for (const k of [t[i], t[i + 1], t[i + 2]]) m.push(poly[k][0], poly[k][1], z);
+  for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; m.push(a[0], a[1], z0, b[0], b[1], z0, b[0], b[1], z1, a[0], a[1], z0, b[0], b[1], z1, a[0], a[1], z1); } }
 // driehoeken van een (concave) veelhoek via oorknippen; indexen
 function ear2(p) {
-  const n = p.length; if (n < 3) return []; let A = 0; for (let i = 0; i < n; i++) { const q = p[(i + 1) % n]; A += p[i][0] * q[1] - q[0] * p[i][1]; }
-  const idx = [...Array(n).keys()]; if (A < 0) idx.reverse(); const tri = []; let g = 0;
-  const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-  while (idx.length > 3 && g++ < 4000) { let cut = false;
-    for (let i = 0; i < idx.length; i++) { const ia = idx[(i + idx.length - 1) % idx.length], ib = idx[i], ic = idx[(i + 1) % idx.length]; const a = p[ia], b = p[ib], c = p[ic];
-      if (cr(a, b, c) <= 0) continue; let inside = false; for (const j of idx) { if (j === ia || j === ib || j === ic) continue; const q = p[j]; if (cr(a, b, q) >= 0 && cr(b, c, q) >= 0 && cr(c, a, q) >= 0) { inside = true; break; } }
-      if (inside) continue; tri.push(ia, ib, ic); idx.splice(i, 1); cut = true; break; }
-    if (!cut) { for (let i = 1; i < idx.length - 1; i++) tri.push(idx[0], idx[i], idx[i + 1]); return A < 0 ? tri : tri; } }
-  if (idx.length === 3) tri.push(idx[0], idx[1], idx[2]); return tri;
+  const n = p.length; if (n < 3) return []; if (n === 3) return [0, 1, 2]; let A = 0; for (let i = 0; i < n; i++) { const q = p[(i + 1) % n]; A += p[i][0] * q[1] - q[0] * p[i][1]; }
+  const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); const tri = [];
+  // gesloten lijst van punten; in = inspringend (alleen die kunnen in een oor liggen)
+  const nx = new Int32Array(n), pv = new Int32Array(n), inn = new Uint8Array(n); const d = A < 0 ? -1 : 1; for (let i = 0; i < n; i++) { nx[i] = (i + d + n) % n; pv[i] = (i - d + n) % n; }
+  const meet = (i) => { inn[i] = cr(p[pv[i]], p[i], p[nx[i]]) <= 0 ? 1 : 0; }; for (let i = 0; i < n; i++) meet(i);
+  let R = []; for (let i = 0; i < n; i++) if (inn[i]) R.push(i); const weg = new Uint8Array(n); let over = n, i = 0, mis = 0;
+  while (over > 3 && mis <= over) {
+    const ia = pv[i], ic = nx[i]; let oor = !inn[i];
+    if (oor) { const a = p[ia], b = p[i], c = p[ic]; for (const j of R) { if (weg[j] || !inn[j] || j === ia || j === i || j === ic) continue; const q = p[j];
+      if ((q[0] === a[0] && q[1] === a[1]) || (q[0] === b[0] && q[1] === b[1]) || (q[0] === c[0] && q[1] === c[1])) continue; if (cr(a, b, q) >= 0 && cr(b, c, q) >= 0 && cr(c, a, q) >= 0) { oor = false; break; } } }
+    if (!oor) { i = ic; mis++; continue; }
+    tri.push(ia, i, ic); weg[i] = 1; nx[ia] = ic; pv[ic] = ia; over--; mis = 0; meet(ia); meet(ic); i = ic; if (R.length > 32 && over % 64 === 0) R = R.filter((j) => !weg[j] && inn[j]);
+  }
+  // rest: driehoek, of (bij een lastige vorm) een waaier
+  const rest = [i]; for (let j = nx[i]; j !== i && rest.length < over; j = nx[j]) rest.push(j); for (let k = 1; k + 1 < rest.length; k++) tri.push(rest[0], rest[k], rest[k + 1]);
+  return tri;
 }
 function hull(P) {
   const pts = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (pts.length < 3) return pts;
