@@ -374,6 +374,7 @@ P.options = P.options || []; P.underlays = P.underlays || {}; delete P.prijzen;
   for (const o of P.options) if (!o.role) { o.role = o.kind === 'add' ? 'add' : o.kind === 'wall' ? 'wand' : (LEG[o.code] || o.kind); if (o.role === 'add') o.ck = 'add:' + o.code; else if (o.role !== 'wand') o.ck = o.role; } }
 buildCat();
 const M = []; // geladen modellen
+const isConstr = (m) => !m.data.spaces.length && !m.data.items.length && !(m.data.doors || []).length; // alleen wanden, vloeren en kolommen: een constructiemodel
 const G = { storeys: [], by: {}, items: new Map(), bnrs: [], huis: {} };
 const UI = { storey: null, bnr: '', sel: null, mode: null, vb: null, hover: null, undo: [] };
 // De app onthoudt niets tussen sessies: elke keer opnieuw inlezen. Werk bewaren gaat via Project > Opslaan.
@@ -503,6 +504,9 @@ function puntIn(poly) {
   PUNTIN.set(poly, p); return p;
 }
 const pathOf = (poly) => 'M' + poly.map((p) => p[0] + ' ' + p[1]).join('L') + 'Z';
+// keukenblok op de plattegrond: de kasten en het blad, zonder kleine onderdelen zoals een kraan en zonder vormen waarvan alleen de omhullende bekend is (schuine lijn bij een hoekkeuken)
+const kitRecht = (poly) => { let r = null; return poly.every((a, i) => { const b = poly[(i + 1) % poly.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 150) return true; const h = Math.atan2(b[1] - a[1], b[0] - a[0]) * 2 / Math.PI; if (r == null) { r = h; return true; } const d = Math.abs(h - r) % 1; return d < 0.04 || d > 0.96; }); };
+const kitPad = (k) => { const l = (k.parts || []).filter((q) => { const b = bb(q.poly); return Math.min(b[2] - b[0], b[3] - b[1]) > 200 && kitRecht(q.poly); }); return (l.length ? l : [k]).map((q) => pathOf(q.poly)).join(''); };
 
 /* ---------- deuren en ramen: hulpobjecten en draairichting ---------- */
 // geen echte deur/raam: deurkruk, scharnier, glasvlak, draairichting-aanduiding (die gebruiken we wel voor het symbool)
@@ -511,19 +515,48 @@ function DOORACC(nm) { if (/draairichting/i.test(nm)) return 'op'; if (/scharnie
 function parseOp(nm) { nm = String(nm || ''); const k = /draai[\s_-]*kiep|tilt.?and.?turn/i.test(nm) ? 'dk' : /kiep|valraam|bottom.?hung/i.test(nm) ? 'k' : /draai|turn|side.?hung|actieve deur/i.test(nm) ? 'd' : null; if (!k) return null;
   return { k, hand: /links|left/i.test(nm) ? 'L' : /rechts|right/i.test(nm) ? 'R' : '', out: /\bBU\b|naar buiten|buitendraai/i.test(nm) }; }
 
+// sparing: midden, richting langs de wand (t), normaal (n), halve breedte en diepte: de kleinste omsluitende rechthoek, de lange zijde ligt langs de wand
+function gatMaat(op) {
+  let best = Infinity, t = null; for (let i = 0; i < op.length; i++) { const a = op[i], b = op[(i + 1) % op.length]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1) continue; const u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], v = [-u[1], u[0]];
+    let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity; for (const p of op) { const x = p[0] * u[0] + p[1] * u[1], y = p[0] * v[0] + p[1] * v[1]; a0 = Math.min(a0, x); a1 = Math.max(a1, x); b0 = Math.min(b0, y); b1 = Math.max(b1, y); }
+    const A = (a1 - a0) * (b1 - b0); if (A < best - 1) { best = A; t = a1 - a0 >= b1 - b0 ? u : v; } }
+  if (!t) return null; const n = [-t[1], t[0]]; let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity; for (const p of op) { const a = p[0] * t[0] + p[1] * t[1], b = p[0] * n[0] + p[1] * n[1]; a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b); }
+  const am = (a0 + a1) / 2, bm = (b0 + b1) / 2; return { c: [t[0] * am + n[0] * bm, t[1] * am + n[1] * bm], t, n, hw: (a1 - a0) / 2, th: b1 - b0 };
+}
+/* De sparing waar een deur of raam in zit. Liggen er meer in de buurt (deuren vlak bij elkaar, of een gebouw dat schuin op de assen staat), dan de sparing
+   waar het kozijn over de grootste breedte in ligt. Geen als er alleen een sparing van een deur ernaast is: dan geldt het gat tussen de wanden (doorGap). */
+const DEURGAT = new WeakMap();
+// welk deel van de breedte van een sparing vult deze deur of dit raam
+function gatVol(g, d) { const m = Math.max(9, Math.min(120, Math.round(g.hw / 30))); let n = 0; for (let i = 0; i < m; i++) { const a = g.hw * ((2 * i + 1) / m - 1), x = g.c[0] + g.t[0] * a, y = g.c[1] + g.t[1] * a; if (pip(x, y, d.poly) || polyDist(x, y, d.poly) < g.th / 2 + 60) n++; } return n / m; }
+function deurGat(L, d) {
+  if (DEURGAT.has(d)) return DEURGAT.get(d); const db = bb(d.poly); let r = null, best = 0, vol = 0, m = null;
+  for (const q of L.openings || []) { const b = bb(q); if (b[2] < db[0] - 50 || b[0] > db[2] + 50 || b[3] < db[1] - 50 || b[1] > db[3] + 50 || polyArea(q) <= 5e4) continue; const g = gatMaat(q); if (!g || (d.t === 'd' && g.hw < 250)) continue; const v = gatVol(g, d), k = v * v * g.hw; if (k > best) { best = k; vol = v; r = q; m = g; } }
+  if (r && vol < 0.65 && isSwingDoor(d)) { const w = doorGap(L, d), g = w && gatMaat(w); if (g && gatVol(g, d) > 0.95 && Math.hypot(g.c[0] - m.c[0], g.c[1] - m.c[1]) > 500) r = null; }
+  DEURGAT.set(d, r); return r;
+}
 // deurkozijn: midden, richting langs de wand (t), normaal (n) en halve breedte van de opening
 const DOORFR = new WeakMap();
 function doorFrame(L, d) {
   if (DOORFR.has(d)) return DOORFR.get(d);
-  const db = bb(d.poly); const op = (L.openings || []).find((q) => { const b = bb(q); return !(b[2] < db[0] - 50 || b[0] > db[2] + 50 || b[3] < db[1] - 50 || b[1] > db[3] + 50) && polyArea(q) > 5e4; }) || doorGap(L, d);
+  const op = deurGat(L, d) || doorGap(L, d);
   let res = null;
-  if (op) { // kleinste omsluitende rechthoek; de lange zijde ligt langs de wand
-    let best = Infinity, t = null; for (let i = 0; i < op.length; i++) { const a = op[i], b = op[(i + 1) % op.length]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1) continue; const u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], v = [-u[1], u[0]];
-      let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity; for (const p of op) { const x = p[0] * u[0] + p[1] * u[1], y = p[0] * v[0] + p[1] * v[1]; a0 = Math.min(a0, x); a1 = Math.max(a1, x); b0 = Math.min(b0, y); b1 = Math.max(b1, y); }
-      const A = (a1 - a0) * (b1 - b0); if (A < best - 1) { best = A; t = a1 - a0 >= b1 - b0 ? u : v; } }
-    if (t) { const n = [-t[1], t[0]]; let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity; for (const p of op) { const a = p[0] * t[0] + p[1] * t[1], b = p[0] * n[0] + p[1] * n[1]; a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b); }
-      const am = (a0 + a1) / 2, bm = (b0 + b1) / 2; res = { c: [t[0] * am + n[0] * bm, t[1] * am + n[1] * bm], t, n, hw: (a1 - a0) / 2, th: b1 - b0 }; } }
+  if (op) { res = gatMaat(op); if (res && op === DOORGAP.get(d)) res = gapMaat(L, d, res) || res; }
   DOORFR.set(d, res); return res;
+}
+/* Geen sparing in het model: de wand is bij de deur opgeknipt. De omhullende van de wandkoppen ligt dan vaak een paar graden scheef (er doen hoeken van
+   andere wanden mee). De richting komt daarom van de wand zelf, de diepte van de wand naast de deur en de breedte van het vrije stuk tussen de wandkoppen.
+   Lukt dat niet vanuit het midden van de omhullende, dan vanuit de lange zijden van de deurvorm: het kozijn is de zijde die precies tussen twee wanden past. */
+function gapMaat(L, d, g) {
+  const r = g.hw + 700, bij = L.walls.filter((w) => !(w.bb[2] < g.c[0] - r || w.bb[0] > g.c[0] + r || w.bb[3] < g.c[1] - r || w.bb[1] > g.c[1] + r)), inW = (x, y) => bij.some((w) => x >= w.bb[0] && x <= w.bb[2] && y >= w.bb[1] && y <= w.bb[3] && pip(x, y, w.poly));
+  const wandR = (c0, t0) => { let t = null, lang = 250; for (const w of bij) for (let i = 0; i < w.poly.length; i++) { const a = w.poly[i], b = w.poly[(i + 1) % w.poly.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l <= lang) continue; const u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], c = u[0] * t0[0] + u[1] * t0[1]; if (Math.abs(c) < 0.95 || segDist(c0[0], c0[1], a[0], a[1], b[0], b[1])[0] > r - 300) continue; lang = l; t = c < 0 ? [-u[0], -u[1]] : u; } return t; };
+  const past = (c0, t, hw, tol) => { const n = [-t[1], t[0]], [a, b] = deurDikte(L, { c: c0, t, n, hw, th: g.th }), th = b - a; if (!(th > 30 && th < 600)) return null;
+    const c = [c0[0] + n[0] * (a + b) / 2, c0[1] + n[1] * (a + b) / 2], dicht = (s) => [-0.35, 0, 0.35].some((q) => inW(c[0] + t[0] * s + n[0] * q * th, c[1] + t[1] * s + n[1] * q * th)); if (dicht(0)) return null;
+    const tot = (z) => { let s = 0; const m = hw + tol; while (s < m && !dicht(z * (s + 10))) s += 10; if (s >= m) return null; let e = s + 10; for (let k = 0; k < 8; k++) { const h = (s + e) / 2; if (dicht(z * h)) e = h; else s = h; } return s; }, p = tot(1), m = tot(-1); if (p == null || m == null || Math.abs((p + m) / 2 - hw) > tol) return null;
+    return { c: [c[0] + t[0] * (p - m) / 2, c[1] + t[1] * (p - m) / 2], t, n, hw: (p + m) / 2, th }; };
+  { const t = wandR(g.c, g.t), f = t && past(g.c, t, g.hw, 160); if (f && gatVol(f, d) >= gatVol(g, d) - 0.1) return f; }
+  let best = null, fout = 46; if (d.t === 'd') for (let i = 0; i < d.poly.length; i++) { const a = d.poly[i], b = d.poly[(i + 1) % d.poly.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 500 || l > 3000) continue; const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], t = wandR(m, [(b[0] - a[0]) / l, (b[1] - a[1]) / l]); if (!t || Math.abs(t[0] * (b[0] - a[0]) + t[1] * (b[1] - a[1])) < 0.999 * l) continue;
+    for (const q of [0, 40, -40, 90, -90, 140, -140]) { const f = past([m[0] - t[1] * q, m[1] + t[0] * q], t, l / 2, fout); if (f && gatVol(f, d) > 0.8) { best = f; fout = Math.abs(f.hw - l / 2); } } }
+  return best;
 }
 const doorOpt = (st, key) => P.options.find((o) => o.kind === 'door' && o.st === st && o.ref === key) || null;
 const doorRm = (st, key) => P.options.find((o) => o.kind === 'doorrm' && o.st === st && o.ref === key) || null;
@@ -732,14 +765,14 @@ function rebuild() {
   BOXC.clear();
   const loaded = M.filter((m) => m.data && m.show);
   const st = bouwlagen(loaded); G.storeys = st; G.by = {};
-  for (const s of st) G.by[s.key] = { walls: [], openings: [], doors: [], spaces: [], items: [], edges: [], dalux: [], slabs: [], furn: [], facade: [], kswing: [] };
+  for (const s of st) G.by[s.key] = { walls: [], openings: [], doors: [], spaces: [], items: [], edges: [], dalux: [], slabs: [], furn: [], facade: [], kswing: [], wpts: [] };
   const atZ = (z) => { let r = null; for (const s of st) if (s.elev <= z + 150) r = s; return r || st[0]; };
   // eerst de ruimtes: die bepalen welke bouwlaag er op een plek geldt (laagOp)
   for (const m of loaded) for (const s of m.data.spaces) { if (s.gbo) continue; const t = atZ(s.z0 + 50); if (!t) continue; const p = flip(s.poly); G.by[t.key].spaces.push({ ...s, bnrIfc: s.bnr, poly: p, bb: bb(p), src: m.name }); }
   const mid = (b) => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
   const cutKeys = (z0, z1) => st.filter((s) => s.elev + 1000 >= z0 && s.elev + 1000 <= z1).map((s) => s.key);
   for (const m of loaded) {
-    const constr = !m.data.spaces.length && !m.data.items.length && !(m.data.doors || []).length; // alleen wanden, vloeren en kolommen: een constructiemodel
+    const constr = isConstr(m);
     for (const w of m.data.walls) { const p = flip(w.poly); const o = { ...w, poly: p, bb: bb(p), src: m.name, ...(w.lbo && constr ? { constr } : {}) }; for (const k of cutKeys(w.z0, w.z1)) G.by[k].walls.push(o); }
     // vloeren: bij de verdieping waarvan de vloerpas het dichtst bij de bovenkant ligt
     for (const f of m.data.slabs || []) { let best = null, bd = 700; for (const s2 of st) { const d = Math.abs(f.z1 - s2.elev); if (d < bd) { bd = d; best = s2; } } if (!best) continue; const p = flip(f.poly); G.by[best.key].slabs.push({ ...f, poly: p, bb: bb(p), src: m.name }); }
@@ -820,6 +853,7 @@ function rebuild() {
       G.items.set(o.uid, o); G.by[t.key].items.push(o);
     }
   }
+  waterPunten(loaded);
   optiesLaag(); optiesMee();
   // bouwnummers
   const set = new Set(); G.huis = {};
@@ -828,6 +862,14 @@ function rebuild() {
   G.bnrs = [...set].sort((a, b) => (parseFloat(a) - parseFloat(b)) || a.localeCompare(b));
   if (!UI.storey || !G.by[UI.storey]) { const withGeo = st.filter((s) => G.by[s.key].walls.length); UI.storey = (withGeo[1] || withGeo[0] || st[0] || {}).key || null; }
   renderSide(); fitView(); renderPlan();
+}
+// water- en afvoeraansluitingen uit een W-model, op de wand waar ze bij horen (alleen voor de keukentekening). Van een standleiding telt het hoogste punt
+function waterPunten(loaded) {
+  for (const m of loaded) for (const w of m.data.wpts || []) {
+    const x = w.x, y = -w.y, t = laagOp(w.z, x, y); if (!t) continue; const h = Math.round((w.z - t.elev) / 10) * 10; if (h < 50 || h > 1500) continue; const L = G.by[t.key], sn = snap(t.key, x, y, 250, { model: true }); if (!sn || sn.d > 250) continue;
+    let dx = sn.nx, dy = sn.ny; if (w.hx && L.walls.some((q) => pip(x, y, q.poly))) { const c = w.hx[0] * dx - w.hx[1] * dy; if (c < -0.9) { dx = -dx; dy = -dy; } } // midden in een dunne wand: de kant waar de muurplaat naartoe wijst
+    const al = L.wpts.find((q) => q.kind === w.kind && Math.hypot(q.x - x, q.y - y) < 60 && q.dx * dx + q.dy * dy > 0.5); if (al) { if (h > al.h) al.h = h; continue; }
+    L.wpts.push({ kind: w.kind, uid: w.guid, name: w.name, d: w.d, x, y, dx, dy, h }); }
 }
 /* ---------- bouwnummer van een ruimte controleren via de deuren ----------
    Ruimtes die met deuren aan elkaar zitten, horen bij dezelfde woning. Staat er in zo'n groep een enkele ruimte met het bouwnummer
@@ -1244,8 +1286,8 @@ function sloop(key) {
   }
   // dichtgezet deurgat: wandvlak aan beide kanten, op dezelfde diepte als de wand ernaast
   for (const o of P.options) { if (o.st !== key || !(o.kind === 'doorfill' || (o.kind === 'doorrm' && doorFillsGap(o)))) continue; const d = doorByKey(key, o.ref), f = d && doorFrame(L, d), h = f && doorHost(key, o.ref); if (!f || !h || !h.w) continue;
-    const zij = [1, -1].map((s) => [f.c[0] + f.t[0] * s * (f.hw + 60), f.c[1] + f.t[1] * s * (f.hw + 60)]).find(([x, y]) => pip(x, y, h.w.poly)); const [a, b] = zij ? fullThick(key, zij[0], zij[1], f.n) : [-f.th / 2 - 3, f.th / 2 + 3];
-    for (const [m, s] of [[a + 3, -1], [b - 3, 1]]) edges = edges.concat([{ x1: f.c[0] - f.t[0] * f.hw + f.n[0] * m, y1: f.c[1] - f.t[1] * f.hw + f.n[1] * m, x2: f.c[0] + f.t[0] * f.hw + f.n[0] * m, y2: f.c[1] + f.t[1] * f.hw + f.n[1] * m, nx: f.n[0] * s, ny: f.n[1] * s, w: h.w }]); }
+    const [a, b] = deurDikte(L, f);
+    for (const [m, s] of [[a, -1], [b, 1]]) edges = edges.concat([{ x1: f.c[0] - f.t[0] * f.hw + f.n[0] * m, y1: f.c[1] - f.t[1] * f.hw + f.n[1] * m, x2: f.c[0] + f.t[0] * f.hw + f.n[0] * m, y2: f.c[1] + f.t[1] * f.hw + f.n[1] * m, nx: f.n[0] * s, ny: f.n[1] * s, w: h.w }]); }
   const r = { sig, n: L.edges.length, d: D, edges, kops, weg, vol, strook }; SLOOP.set(L, r); return r;
 }
 function snap(key, x, y, tol, opt = {}) {
@@ -1329,7 +1371,7 @@ function renderPlan() {
   }
   s += `<clipPath id="wclip"><path d="${L.walls.map((w) => pathOf(w.poly)).join('')}"/></clipPath><path class="open" clip-path="url(#wclip)" d="${L.openings.map(pathOf).join('')}"/>`;
   // keukenblok gestippeld, deuren met hun draaicirkel
-  if ((L.furn || []).length) s += `<path class="kitchen" d="${L.furn.map((f) => pathOf(f.poly)).join('')}"/>`;
+  if ((L.furn || []).length) s += `<path class="kitchen" d="${L.furn.map(kitPad).join('')}"/>`;
   { const dp = (L.doors || []).filter(isSwingDoor); const keep = [], chg = [];
     for (const d of dp) (doorOpt(UI.storey, d.key) || doorRm(UI.storey, d.key) ? chg : keep).push(d);
     if (keep.length) s += `<path class="dswing" d="${keep.map((d) => pathOf(d.poly)).join('')}"/>`;
@@ -1362,8 +1404,9 @@ function wallAxis(w) {
 }
 function onAxis(ax, x, y) { let t = (x - ax.c[0]) * ax.u[0] + (y - ax.c[1]) * ax.u[1]; t = Math.max(ax.t0, Math.min(ax.t1, t)); return [ax.c[0] + ax.u[0] * t, ax.c[1] + ax.u[1] * t, t]; }
 // volle wanddikte (alle lagen: kern, stuc, tegel) loodrecht op de as
-function fullThick(key, x, y, n) {
-  const L = G.by[key]; const inAny = (px, py) => L.walls.some((q) => px >= q.bb[0] && px <= q.bb[2] && py >= q.bb[1] && py <= q.bb[3] && pip(px, py, q.poly));
+const fullThick = (key, x, y, n) => dikteOp(G.by[key], x, y, n);
+function dikteOp(L, x, y, n) {
+  const inAny = (px, py) => L.walls.some((q) => px >= q.bb[0] && px <= q.bb[2] && py >= q.bb[1] && py <= q.bb[3] && pip(px, py, q.poly));
   let a = 0, b = 0; while (a > -600 && inAny(x + n[0] * (a - 5), y + n[1] * (a - 5))) a -= 5; while (b < 600 && inAny(x + n[0] * (b + 5), y + n[1] * (b + 5))) b += 5;
   return [a - 3, b + 3];
 }
@@ -1605,26 +1648,50 @@ function groupForm(o) {
   <div class="acts"><button class="danger" data-oact="del" data-id="${o.id}">Optie verwijderen${kidsOf(o.id).length ? ' (met onderdelen)' : ''}</button></div>`;
 }
 /* ---------- wanduitslag (aanzicht van een wandvlak vanuit de kamer) ---------- */
+const BBOX = new WeakMap(); // omsluitende rechthoek per vorm, voor snel overslaan
 // wandvlak bepalen: dichtstbijzijnde vrije wandzijde bij het klikpunt; links → rechts gezien vanuit de kamer
 function faceAt(key, x, y) {
   const sn = snap(key, x, y, 1500); if (!sn) return null;
   let e = null, bd = Infinity;
   for (const q of sloop(key).edges) { const d = segDist(sn.x, sn.y, q.x1, q.y1, q.x2, q.y2)[0]; if (d < bd) { bd = d; e = q; } }
-  let ex = null; if (!e || bd > 5) { for (const o of optWalls(key)) { const p = wallPoly(o); for (let i = 0; i < 4; i++) { const a = p[i], b = p[(i + 1) % 4]; const d = segDist(sn.x, sn.y, a[0], a[1], b[0], b[1])[0]; if (d < bd) { bd = d; ex = { x1: a[0], y1: a[1], x2: b[0], y2: b[1], nx: sn.nx, ny: sn.ny, w: { name: WANDMAT[o.mat] ? WANDMAT[o.mat][0] : 'nieuwe wand', mat: WANDMAT[o.mat] ? WANDMAT[o.mat][1] : 'metalstud', z0: 0, z1: o.hw } }; } } } }
+  let ex = null; if (!e || bd > 5) for (const o of optWalls(key)) for (const z of nieuweZijden(o)) { const d = segDist(sn.x, sn.y, z.x1, z.y1, z.x2, z.y2)[0]; if (d < bd) { bd = d; ex = z; } }
   const q = ex || e; if (!q) return null;
   return faceFromEdge(key, q, ex ? null : { x: sn.x, y: sn.y });
+}
+// hoe dik is de wand naast een deur: [van, tot] langs de normaal van het kozijn. Sluit er naast de deur een haakse wand aan, dan is daar geen dikte te meten: dan telt een plek iets verderop
+function deurDikte(L, f) {
+  const inW = (x, y) => L.walls.some((w) => x >= w.bb[0] && x <= w.bb[2] && y >= w.bb[1] && y <= w.bb[3] && pip(x, y, w.poly)), l = [];
+  for (const v of [60, 20, 150, 270]) for (const s of [1, -1]) for (const d of [0, 60, -60, 120, -120]) { if (Math.abs(d) > f.th / 2) continue; const x = f.c[0] + f.t[0] * s * (f.hw + v) + f.n[0] * d, y = f.c[1] + f.t[1] * s * (f.hw + v) + f.n[1] * d; if (!inW(x, y)) continue;
+    let [a, b] = dikteOp(L, x, y, f.n); a += 3; b -= 3; const fijn = (wel, niet) => { for (let k = 0; k < 7; k++) { const m = (wel + niet) / 2; if (inW(x + f.n[0] * m, y + f.n[1] * m)) wel = m; else niet = m; } return wel; }; a = fijn(a, a - 5); b = fijn(b, b + 5); l.push([a + d, b + d]); break; }
+  const m = Math.min(...l.map((q) => q[1] - q[0]).filter((q) => q > 30)), z = l.find((q) => q[1] - q[0] > 30 && q[1] - q[0] <= m + 60); return z && z[1] - z[0] < f.th + 200 ? z : [-f.th / 2, f.th / 2];
+}
+// deuropeningen als vlak, zo diep als de wand waar ze in zitten (alleen de deuren in een wand die haaks op de gevraagde richting staat)
+const DEURVAK = new WeakMap();
+function deurVakken(key, ux, uy) {
+  const L = G.by[key]; if (!L) return []; let l = DEURVAK.get(L);
+  if (!l) { l = []; for (const d of L.doors || []) { const f = d.t === 'd' && doorFrame(L, d); if (!f || f.hw > 1500) continue; const [a, b] = deurDikte(L, f); if (b - a > 500) continue; l.push({ poly: [[-1, a], [1, a], [1, b], [-1, b]].map(([s, m]) => [f.c[0] + f.t[0] * s * f.hw + f.n[0] * m, f.c[1] + f.t[1] * s * f.hw + f.n[1] * m]), t: f.t, c: f.c }); } DEURVAK.set(L, l); }
+  const S = sloop(key); return l.filter((v) => Math.abs(v.t[0] * ux + v.t[1] * uy) < 0.5 && !(S.d.length && S.strook(v.c[0], v.c[1])));
 }
 // zichtbare stukken van een wandvlak: tussen de wanden die er haaks tegenaan staan (binnenwanden)
 function edgeIntervals(key, q) {
   const L = G.by[key]; const len = Math.hypot(q.x2 - q.x1, q.y2 - q.y1); if (!L || len < 1) return [[0, len]];
   const ux = (q.x2 - q.x1) / len, uy = (q.y2 - q.y1) / len; const qb = bb([[q.x1, q.y1], [q.x2, q.y2]]); const S = sloop(key);
   const dicht = L.walls.filter((w) => w !== q.w && !(w.bb[2] < qb[0] - 100 || w.bb[0] > qb[2] + 100 || w.bb[3] < qb[1] - 100 || w.bb[1] > qb[3] + 100)), nieuw = optWalls(key).map(wallPoly);
-  const step = 20, n = Math.max(1, Math.ceil(len / step)); const free = [];
-  for (let k = 0; k <= n; k++) { const t = Math.min(len, k * step); const x = q.x1 + ux * t + q.nx * 30, y = q.y1 + uy * t + q.ny * 30; free.push(!dicht.some((w) => pip(x, y, w.poly) && !(S.d.length && S.weg(w, x, y))) && !nieuw.some((p) => pip(x, y, p))); }
+  const step = 20, n = Math.max(1, Math.ceil(len / step)), vrij = (t) => { const x = q.x1 + ux * t + q.nx * 30, y = q.y1 + uy * t + q.ny * 30; return !dicht.some((w) => pip(x, y, w.poly) && !(S.d.length && S.weg(w, x, y))) && !nieuw.some((p) => pip(x, y, p)); };
+  const free = Array.from({ length: n + 1 }, (_, k) => vrij(Math.min(len, k * step))), grens = (wel, niet) => { for (let i = 0; i < 6; i++) { const m = (wel + niet) / 2; if (vrij(m)) wel = m; else niet = m; } return Math.round(wel); }; // op de millimeter
   const out = []; let s0 = null;
-  for (let k = 0; k <= n; k++) { if (free[k] && s0 === null) s0 = k; if ((!free[k] || k === n) && s0 !== null) { const e = free[k] ? k : k - 1; const t0 = s0 === 0 ? 0 : s0 * step - step / 2, t1 = e === n ? len : e * step + step / 2; if (t1 - t0 > 150) out.push([Math.max(0, t0), Math.min(len, t1)]); s0 = null; } }
+  for (let k = 0; k <= n; k++) { if (free[k] && s0 === null) s0 = k; if ((!free[k] || k === n) && s0 !== null) { const e = free[k] ? k : k - 1; const t0 = s0 === 0 ? 0 : grens(s0 * step, (s0 - 1) * step), t1 = e === n ? len : grens(e * step, Math.min(len, (e + 1) * step)); if (t1 - t0 > 150) out.push([Math.max(0, t0), Math.min(len, t1)]); s0 = null; } }
   return out.length ? out : [[0, len]];
 }
+// waar in de lijn van een wandvlak een deur of raam zit: [van, tot] langs de lijn, vanaf het begin van q
+function kozijnenInLijn(L, q, ux, uy) {
+  const uit = []; for (const d of L.doors || []) { let b = BBOX.get(d.poly); if (!b) BBOX.set(d.poly, b = bb(d.poly)); if (Math.abs(((b[0] + b[2]) / 2 - q.x1) * q.nx + ((b[1] + b[3]) / 2 - q.y1) * q.ny) > 1500) continue;
+    if (d.t === 'd') { const fr = doorFrame(L, d); if (!fr || Math.abs(fr.t[0] * ux + fr.t[1] * uy) < 0.99 || Math.abs((fr.c[0] - q.x1) * q.nx + (fr.c[1] - q.y1) * q.ny) > 400) continue; const a = (fr.c[0] - q.x1) * ux + (fr.c[1] - q.y1) * uy; uit.push([a - fr.hw, a + fr.hw]); continue; }
+    let a0 = Infinity, a1 = -Infinity, goed = true; for (const p of d.poly) { const n = (p[0] - q.x1) * q.nx + (p[1] - q.y1) * q.ny, a = (p[0] - q.x1) * ux + (p[1] - q.y1) * uy; if (n > 120 || n < -500) { goed = false; break; } a0 = Math.min(a0, a); a1 = Math.max(a1, a); } if (goed && a1 - a0 >= 400) uit.push([a0, a1]); }
+  return uit;
+}
+// vullen de kozijnen samen het stuk van a tot b (hooguit 15 cm ertussen, bijv. een stijl)
+const gevuld = (l, a, b) => { let t = a; for (const [p, q] of l.slice().sort((x, y) => x[0] - y[0])) { if (p > t + 150) break; t = Math.max(t, q); } return t >= b; };
 function faceFromEdge(key, q, ref) {
   // alleen het stuk tussen de aansluitende binnenwanden (rond ref, of het langste stuk)
   const len = Math.hypot(q.x2 - q.x1, q.y2 - q.y1) || 1; const ux = (q.x2 - q.x1) / len, uy = (q.y2 - q.y1) / len;
@@ -1633,23 +1700,30 @@ function faceFromEdge(key, q, ref) {
   else if (ref && ref.x != null) { const tr = (ref.x - q.x1) * ux + (ref.y - q.y1) * uy; iv = ivs.slice().sort((a, b) => Math.max(0, a[0] - tr, tr - a[1]) - Math.max(0, b[0] - tr, tr - b[1]))[0]; }
   else iv = ivs.slice().sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]))[0];
   // doorlopen over wandvlakken in het verlengde (bijv. kopse kant van een wand die gelijk ligt met de aansluitende wand)
-  const wm = (w) => (w ? w.mat || matOf(w.name) : 'overig'); let t0 = iv[0], t1 = iv[1]; const joints = []; let m0 = wm(q.w), m1 = m0; { const L2 = G.by[key]; const used = new Set([q]);
+  const wm = (w) => (w ? w.mat || matOf(w.name) : 'overig'); let t0 = iv[0], t1 = iv[1]; const joints = []; let m0 = wm(q.w), m1 = m0; { const L2 = G.by[key], S2 = sloop(key), nw2 = optWalls(key).map(wallPoly); const used = new Set([q]), dwars = (x, y) => nw2.some((p) => pip(x, y, p)) || S2.vol(x, y); let koz = null;
     for (let it = 0; it < 8 && L2; it++) { let grew = false;
       for (const e of sloop(key).edges) { if (used.has(e) || e.nx * q.nx + e.ny * q.ny < 0.999) continue; const off = (e.x1 - q.x1) * q.nx + (e.y1 - q.y1) * q.ny; if (Math.abs(off) > 5) continue;
         const ea = (e.x1 - q.x1) * ux + (e.y1 - q.y1) * uy, eb = (e.x2 - q.x1) * ux + (e.y2 - q.y1) * uy; const e0 = Math.min(ea, eb), e1 = Math.max(ea, eb); let tolJ = 25; if (e1 < t0 - 20 || e0 > t1 + 20) { // ook over een deuropening heen (wand die bij de deur is opgeknipt)
-          const g0 = e0 > t1 ? t1 : e1, g1 = e0 > t1 ? e0 : t0; if (g1 - g0 > 2000) continue;
-          const bridged = (L2.doors || []).some((d) => { if (d.t !== 'd') return false; const fr = doorFrame(L2, d); if (!fr || Math.abs(fr.t[0] * ux + fr.t[1] * uy) < 0.99) return false; const ca = (fr.c[0] - q.x1) * ux + (fr.c[1] - q.y1) * uy, cn = (fr.c[0] - q.x1) * q.nx + (fr.c[1] - q.y1) * q.ny; return Math.abs(cn) < 400 && ca - fr.hw < g0 + 120 && ca + fr.hw > g1 - 120; });
-          if (!bridged) continue; tolJ = g1 - g0 + 60; }
+          const g0 = e0 > t1 ? t1 : e1, g1 = e0 > t1 ? e0 : t0; if (g1 - g0 > 9000 || !gevuld(koz || (koz = kozijnenInLijn(L2, q, ux, uy)), g0 + 120, g1 - 120)) continue;
+          // niet langs een tussenwand die naast de deur tegen deze wand staat
+          let vrij = true; for (let t = g0 + 10; vrij && t < g1; t += 20) vrij = !dwars(q.x1 + ux * t + q.nx * 30, q.y1 + uy * t + q.ny * 30); if (!vrij) continue; tolJ = g1 - g0 + 60; }
         const el = Math.hypot(e.x2 - e.x1, e.y2 - e.y1) || 1; const sgn = ea <= eb ? 1 : -1; const tj = e0 > t0 ? t0 : t1; // aansluitpunt
         const jv = edgeIntervals(key, e).map(([a, b]) => sgn > 0 ? [ea + a, ea + b] : [ea - b, ea - a]).filter(([a, b]) => a <= t1 + tolJ && b >= t0 - tolJ).sort((p, q2) => Math.max(0, p[0] - t1, t0 - p[1]) - Math.max(0, q2[0] - t1, t0 - q2[1]))[0]; used.add(e); if (!jv) continue;
         const me = wm(e.w); // naad alleen tellen tussen wanden van verschillend materiaal
         if (jv[0] < t0 - 1) { if (me !== m0) joints.push(t0); m0 = me; t0 = jv[0]; grew = true; } if (jv[1] > t1 + 1) { if (me !== m1) joints.push(t1); m1 = me; t1 = jv[1]; grew = true; } void el; void tj; }
-      if (!grew) break; } }
+      if (!grew) break; }
+    // het einde precies op de hoek: de losse vlakken zijn in stappen van ongeveer 5 cm bepaald
+    if (L2) for (const z of [-1, 1]) { const e = z > 0 ? t1 : t0, door = (d) => { const x = q.x1 + ux * (e + z * d), y = q.y1 + uy * (e + z * d); return !dwars(x + q.nx * 30, y + q.ny * 30) && !dwars(x + q.nx * 8, y + q.ny * 8) && dwars(x - q.nx * 6, y - q.ny * 6); }; let a = 0; while (a < 80 && door(a + 10)) a += 10; for (const s of [5, 2, 1, 1, 1]) if (door(a + s)) a += s; if (z > 0) t1 += a; else t0 -= a; }
+    // een deur of raam tot in de hoek (de wand is daar in het model opgeknipt): het aanzicht loopt door tot de wand die er haaks op staat
+    if (L2) for (const z of [-1, 1]) for (let n = 0; n < 4; n++) { const e = z > 0 ? t1 : t0, k = (koz || (koz = kozijnenInLijn(L2, q, ux, uy))).filter(([a, b]) => (z > 0 ? a < e + 120 && b > e + 200 : b > e - 120 && a < e - 200)).map(([a, b]) => (z > 0 ? b : -a)); if (!k.length) break;
+      const tot = Math.max(...k), raakt = (t) => dwars(q.x1 + ux * t * z + q.nx * 30, q.y1 + uy * t * z + q.ny * 30); let t = e * z + 5; while (t < tot + 150 && !raakt(t)) t += 10; const hoek = t < tot + 150; if (hoek) while (raakt(t - 1)) t--; const nieuw = Math.max(e * z, hoek ? t - 1 : tot); if (z > 0) t1 = nieuw; else t0 = -nieuw; if (hoek) break; }
+    // een einde in de deuropening van een wand die er haaks op staat: terug tot de hoek van de kamer
+    if (L2) { const dv = deurVakken(key, ux, uy), inDeur = (t) => [30, 70, 120].some((h) => dv.some((v) => pip(q.x1 + ux * t + q.nx * h, q.y1 + uy * t + q.ny * h, v.poly))); for (const z of [-1, 1]) { const e = z > 0 ? t1 : t0; let a = 3; if (!inDeur(e - z * a)) continue; while (a < 400 && inDeur(e - z * (a + 10))) a += 10; while (a < 400 && inDeur(e - z * (a + 1))) a++; { let h = a + 1; for (let k = 0; k < 7; k++) { const m = (a + h) / 2; if (inDeur(e - z * m)) a = m; else h = m; } a = h; } if (a < 400 && t1 - t0 - a > 150) { if (z > 0) t1 -= a; else t0 += a; } } } }
   q = { ...q, x1: q.x1 + ux * t0, y1: q.y1 + uy * t0, x2: q.x1 + ux * t1, y2: q.y1 + uy * t1 };
   const nx = q.nx, ny = q.ny, rx = ny, ry = -nx; // rechts gezien vanuit de kamer
   let A = [q.x1, q.y1], B = [q.x2, q.y2]; if ((B[0] - A[0]) * rx + (B[1] - A[1]) * ry < 0) [A, B] = [B, A];
   const mid = [(A[0] + B[0]) / 2 + nx * 300, (A[1] + B[1]) / 2 + ny * 300]; const sp = spaceAt(key, mid[0], mid[1]);
-  return { jt: joints.map((t) => { const px = q.x1 - ux * t0 + ux * t, py = q.y1 - uy * t0 + uy * t; return Math.round(Math.hypot(px - A[0], py - A[1])); }).filter((u) => u > 20), ax: Math.round(A[0]), ay: Math.round(A[1]), bx: Math.round(B[0]), by: Math.round(B[1]), nx, ny, st: key, wname: q.w ? q.w.name : '', mat: q.w ? (q.w.mat || matOf(q.w.name)) : 'overig', lb: !!(q.w && q.w.lb), lbg: !!(q.w && q.w.lbg), H: roomH(sp), room: sp ? sp.name : '', bnr: sp ? sp.bnr : '' };
+  return { jt: joints.map((t) => { const px = q.x1 - ux * t0 + ux * t, py = q.y1 - uy * t0 + uy * t; return Math.round(Math.hypot(px - A[0], py - A[1])); }).filter((u) => u > 20), ax: Math.round(A[0]), ay: Math.round(A[1]), bx: Math.round(B[0]), by: Math.round(B[1]), nx, ny, st: key, wname: q.w ? q.w.name : '', mat: q.w ? (q.w.mat || matOf(q.w.name)) : 'overig', lb: !!(q.w && q.w.lb), lbg: !!(q.w && q.w.lbg), H: q.w && q.w.hw && q.w.hw < roomH(sp) - 10 ? q.w.hw : roomH(sp), room: sp ? sp.name : '', bnr: sp ? sp.bnr : '', ...(q.w && q.w.oid ? { nieuw: q.w.oid } : {}), zt: q.w && q.w.z1 != null ? Math.round(q.w.z1 - ((G.storeys.find((s2) => s2.key === key) || {}).elev || 0)) : null };
 }
 const faceU = (f, x, y) => { const L = Math.hypot(f.bx - f.ax, f.by - f.ay) || 1; return ((x - f.ax) * (f.bx - f.ax) + (y - f.ay) * (f.by - f.ay)) / L; };
 const faceD = (f, x, y) => (x - f.ax) * f.nx + (y - f.ay) * f.ny; // afstand voor het vlak, de kamer in
@@ -1672,42 +1746,154 @@ function wallFace(w, p, side) {
   if (side) { const opp = fs.filter((q) => q.e.nx * f.e.nx + q.e.ny * f.e.ny < -0.5).sort((a, b) => dist(a) - dist(b)); const other = opp.length ? opp : fs.filter((q) => q !== f).sort((a, b) => dist(a) - dist(b)); if (!other[0]) return null; f = other[0]; }
   return faceFromEdge(UI.storey, f.e, f.iv);
 }
+/* ---------- de kamers van een woning en de wandvlakken eromheen (voor de wanduitslagen per kamer) ---------- */
+// is een wand weggehaald en kreeg de samengevoegde ruimte een nieuwe naam, dan is dat één kamer
+function kamersVan(bnr) {
+  const uit = [];
+  for (const s of G.storeys) { const van = uit.length;
+    for (const sp of G.by[s.key].spaces) { if (sp.gbo || !sp.bnr || sp.bnr !== bnr) continue; const nieuw = roomRename(s.key, sp), al = nieuw && uit.slice(van).find((k) => k.nieuw === nieuw);
+      if (al) al.sps.push(sp); else uit.push({ st: s.key, laag: s.name, naam: nieuw || sp.name || 'ruimte', nieuw, sps: [sp] }); }
+    const n = {}; for (const k of uit.slice(van)) (n[k.naam] ||= []).push(k); for (const l of Object.values(n)) if (l.length > 1) l.forEach((k, i) => { k.naam += ` (${i + 1})`; }); }
+  return uit;
+}
+// de vier zijden van een nieuwe wand (optie) als wandvlak
+function nieuweZijden(o) { const p = wallPoly(o), m = WANDMAT[o.mat]; return p.map((a, i) => { const b = p[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l; if (pip((a[0] + b[0]) / 2 + nx * 3, (a[1] + b[1]) / 2 + ny * 3, p)) { nx = -nx; ny = -ny; }
+  return { x1: a[0], y1: a[1], x2: b[0], y2: b[1], nx, ny, w: { name: m ? m[0] : 'nieuwe wand', mat: m ? m[1] : 'metalstud', oid: o.id, hw: o.hw } }; }); }
+/* Alle wandvlakken aan een kamer, per wand samengevoegd en op volgorde rondom. In het model bestaat één wand vaak uit losse stukken: tegelwerk
+   op een deel, een koker in de hoek, een voorzetwand voor het reservoir. Stukken die dezelfde kant op kijken en naast elkaar (tot 700 mm diepteverschil)
+   of vlak voor elkaar (tot 350 mm) staan, vormen samen één aanzicht. */
+function kamerVlakken(key, sps) {
+  const L = G.by[key]; if (!L || !sps.length) return []; const B = bb(sps.flatMap((q) => q.poly)), S = sloop(key), nw = optWalls(key), nieuw = nw.map(wallPoly);
+  const inK = (x, y) => sps.some((q) => pip(x, y, q.poly)), bij = L.walls.filter((w) => !(w.bb[2] < B[0] - 600 || w.bb[0] > B[2] + 600 || w.bb[3] < B[1] - 600 || w.bb[1] > B[3] + 600));
+  const muur = (x, y) => nieuw.some((p) => pip(x, y, p)) || bij.some((w) => x >= w.bb[0] && x <= w.bb[2] && y >= w.bb[1] && y <= w.bb[3] && pip(x, y, w.poly) && !(S.d.length && S.weg(w, x, y)));
+  const uit = [];
+  for (const e of S.edges.concat(nw.flatMap(nieuweZijden))) {
+    if (Math.max(e.x1, e.x2) < B[0] - 400 || Math.min(e.x1, e.x2) > B[2] + 400 || Math.max(e.y1, e.y2) < B[1] - 400 || Math.min(e.y1, e.y2) > B[3] + 400) continue;
+    const l = Math.hypot(e.x2 - e.x1, e.y2 - e.y1); if (l < 40) continue; const ux = (e.x2 - e.x1) / l, uy = (e.y2 - e.y1) / l, voor = (t, d) => [e.x1 + ux * t + e.nx * d, e.y1 + uy * t + e.ny * d];
+    // zichtbaar vanuit de kamer: 15 cm voor het vlak is het de kamer en tot 30 cm staat er niets voor (dus geen spouwkant en niet de binnenkant van een voorzetwand)
+    for (const iv of edgeIntervals(key, e)) { const len = iv[1] - iv[0], n = Math.max(1, Math.round(len / 100)); let c = 0;
+      for (let i = 0; i < n; i++) { const t = iv[0] + len * (i + 0.5) / n; if (inK(...voor(t, 150)) && ![20, 60, 100, 140, 190, 240, 290].some((d) => muur(...voor(t, d)))) c++; }
+      if (len * c / n < Math.min(300, len * 0.5)) continue; const f = faceFromEdge(key, e, iv), i = uit.findIndex((q) => sameFace(q, f)); if (i < 0) { uit.push(f); continue; }
+      // een dunne laag (tegels) vlak voor de wand: de maten van de laag, de gegevens van de wand zelf
+      const q = uit[i], d = faceD(q, f.ax, f.ay), kern = q.mat === 'afwerking' ? f : q; if (d > 1 || (d > -1 && kern === f)) uit[i] = { ...(d > 1 ? f : q), wname: kern.wname, mat: kern.mat, lb: kern.lb, lbg: kern.lbg }; } }
+  // loopt een wand verder langs een open verbonden kamer, dan alleen het stuk aan deze kamer; de rest staat erbij als lengte (open)
+  const kort = (f) => { const l = Math.hypot(f.bx - f.ax, f.by - f.ay), ux = (f.bx - f.ax) / l, uy = (f.by - f.ay) / l, dl = f.delen || [{ u0: 0, u1: l, d: 0 }], plek = (u, d) => [f.ax + ux * u + f.nx * d, f.ay + uy * u + f.ny * d];
+    const vlak = (u) => Math.max(...(dl.filter((q) => u >= q.u0 && u <= q.u1).map((q) => q.d)), -1e4), zicht = (u) => { const d = vlak(u); return d > -1e4 && inK(...plek(u, d + 150)); }; const st = l / Math.max(1, Math.ceil(l / 50)); let a = null, b = null;
+    for (let u = st / 2; u < l; u += st) if (zicht(u)) { if (a == null) a = u; b = u; } if (a == null) return { ...f, H: roomH(sps[0]) };
+    const grens = (niet, wel) => { for (let i = 0; i < 12; i++) { const m = (niet + wel) / 2; if (zicht(m)) wel = m; else niet = m; } return Math.round(wel); }, ander = (u0, u1) => { for (const t of [0.5, 0.2, 0.8]) { const u = u0 + (u1 - u0) * t, d = vlak(u); const r = d > -1e4 && spaceAt(key, ...plek(u, d + 150)); if (r && !r.gbo && !sps.some((q) => q.poly === r.poly)) return r; } return null; };
+    // staat daar een andere wand van deze kamer haaks op, dan is dat de hoek (deze wand loopt erachter door)
+    const hoek = (u, z) => { for (const g of uit) if ((g.nx * ux + g.ny * uy) * z < -0.99) for (const [x, y] of [[g.ax, g.ay], [g.bx, g.by]]) { const v = (x - f.ax) * ux + (y - f.ay) * uy; if (Math.abs(v - u) < 70 && Math.abs((x - f.ax) * f.nx + (y - f.ay) * f.ny - Math.max(0, vlak(u))) < 60) return Math.round(v); } return null; };
+    const hl = a > 60 ? hoek(a, -1) : null, hr = l - b > 60 ? hoek(b, 1) : null, gevel = sps.some((q) => BUITEN.test(q.name)) && { name: '' }, rl = hl == null && (a > 60 && ander(0, a) || a > 250 && gevel), rr = hr == null && (l - b > 60 && ander(b, l) || l - b > 250 && gevel), u0 = hl != null ? hl : rl ? grens(a - st, a) : 0, u1 = hr != null ? hr : rr ? grens(b + st, b) : l; const H = f.nieuw ? f.H : roomH(sps[0]); if (u0 === 0 && u1 === l) return { ...f, H };
+    const stuk = (a0, a1) => { const [ax, ay] = plek(a0, 0), [bx, by] = plek(a1, 0); return { ax: Math.round(ax), ay: Math.round(ay), bx: Math.round(bx), by: Math.round(by), jt: (f.jt || []).map((u) => u - a0).filter((u) => u > 20 && u < a1 - a0 - 20), ...(f.delen ? { delen: f.delen.map((q) => ({ ...q, u0: Math.max(0, q.u0 - a0), u1: Math.min(a1, q.u1) - a0 })).filter((q) => q.u1 - q.u0 > 30) } : {}) }; };
+    return { ...f, H, ...stuk(u0, u1), ...(rl || rr ? { open: { ...(rl ? { l: { mm: u0, naam: rl.name } } : {}), ...(rr ? { r: { mm: Math.round(l - u1), naam: rr.name } } : {}) }, heel: stuk(rl ? 0 : u0, rr ? l : u1) } : {}) }; }; // heel = van hoek tot hoek
+  let klaar = samenVlak(uit, muur).map(kort);
+  // punten van deze kamer die op geen van deze wanden staan (kolom, wand achter een lage voorzetwand, buitengevel): hun eigen wandvlak erbij
+  const zien = () => new Set(klaar.flatMap((f) => uitslagData(f).pts.map((q) => q.key))), hoort = (q) => { const r = q.dx != null && !/^vloerpot/.test(`${q.kind} ${q.sym}`) && puntRuimte(key, q); return r && sps.some((w) => w.poly === r.poly); };
+  const pts = [...L.items.filter((it) => !it.ceil && !wcdSamen(L).in.has(it.uid) && !P.options.some((o) => o.ref === it.uid && /^(move|raamitem)$/.test(o.kind))).map((it) => ['u:' + it.uid, it]), ...P.options.filter((o) => o.st === key && /^(add|move|raam)$/.test(o.kind) && !o.inRaam).map((o) => ['o:' + o.id, o])]
+    .filter(([, q]) => q.x > B[0] - 1500 && q.x < B[2] + 1500 && q.y > B[1] - 1500 && q.y < B[3] + 1500 && hoort(q)); let gezien = zien(); const erbij = [];
+  for (const [k, q] of pts) if (!gezien.has(k)) { const f = eigenVlak(key, q, sps); if (f && !erbij.some((w) => sameFace(w, f))) erbij.push(f); }
+  const binnen = erbij.filter((f) => !f.buiten); if (binnen.length) { klaar = samenVlak(uit.concat(binnen.filter((f) => !uit.some((q) => sameFace(q, f)))), muur).map(kort); gezien = zien(); }
+  for (const f of erbij) if (f.buiten && uitslagData(f).pts.some((q) => q.key && !gezien.has(q.key))) { klaar.push({ ...f, H: roomH(sps[0]) }); gezien = zien(); }
+  return rondom(klaar);
+}
+// het wandvlak waar een punt zelf op zit. Buiten (geen ruimte ervoor) loopt de gevel door langs andere woningen: dan alleen het stuk van deze kamer
+function eigenVlak(key, p, sps) {
+  const n = Math.hypot(p.dx, p.dy) || 1, dx = p.dx / n, dy = p.dy / n; let e = null, bd = Infinity;
+  for (const q of sloop(key).edges.concat(optWalls(key).flatMap(nieuweZijden))) { if (q.nx * dx + q.ny * dy < 0.7) continue; const d = (p.x - q.x1) * q.nx + (p.y - q.y1) * q.ny; if (d < (p.lp ? -320 : -60) || d > 250) continue; const [a] = segDist(p.x, p.y, q.x1, q.y1, q.x2, q.y2); if (a < bd) { bd = a; e = q; } }
+  if (!e || bd > 330) return null; const f = faceFromEdge(key, e, { x: p.x, y: p.y }); const l = Math.hypot(f.bx - f.ax, f.by - f.ay), r0 = spaceAt0(key, p.x + e.nx * 300, p.y + e.ny * 300, true), r = r0 && !r0.gbo ? r0 : spaceAt0(key, p.x + e.nx * 300, p.y + e.ny * 300); if (r && !r.gbo && !BUITEN.test(r.name)) return sps.some((q) => q.poly === r.poly) ? f : null; // binnen, maar bij een andere ruimte
+  const us = sps.flatMap((q) => q.poly).map((q) => faceU(f, q[0], q[1])), u0 = Math.max(0, Math.min(...us) - 100), u1 = Math.min(l, Math.max(...us) + 100); if (u1 - u0 < 300) return { ...f, buiten: 1 }; const ux = (f.bx - f.ax) / l, uy = (f.by - f.ay) / l;
+  return { ...f, buiten: 1, ax: Math.round(f.ax + ux * u0), ay: Math.round(f.ay + uy * u0), bx: Math.round(f.ax + ux * u1), by: Math.round(f.ay + uy * u1), jt: (f.jt || []).map((u) => u - u0).filter((u) => u > 20 && u < u1 - u0 - 20), open: { ...(u0 > 50 ? { l: { mm: Math.round(u0), naam: '' } } : {}), ...(l - u1 > 50 ? { r: { mm: Math.round(l - u1), naam: '' } } : {}) } };
+}
+// stukken van dezelfde wand samen: het langste stuk is de basis, 'delen' zijn de losse vlakken
+function samenVlak(fs, muur) {
+  const l = (f) => Math.hypot(f.bx - f.ax, f.by - f.ay), over = fs.slice().sort((a, b) => l(b) - l(a)), uit = [];
+  while (over.length) { const b = over.shift(), g = [{ f: b, u0: 0, u1: l(b), d: 0 }];
+    for (let door = true; door;) { door = false;
+      for (const f of over) { if (f.nx * b.nx + f.ny * b.ny < 0.999) continue; const u0 = faceU(b, f.ax, f.ay), u1 = faceU(b, f.bx, f.by), d = faceD(b, f.ax, f.ay); if (Math.max(d, ...g.map((q) => q.d)) - Math.min(d, ...g.map((q) => q.d)) > 700) continue;
+        const dwars = (u, h) => { const x = b.ax + (b.bx - b.ax) * u / l(b) + b.nx * h, y = b.ay + (b.by - b.ay) * u / l(b) + b.ny * h; return muur(x, y); }; // staat er een tussenwand in de ruimte ertussen
+        if (!g.some((q) => { const a = Math.max(u0, q.u0), e = Math.min(u1, q.u1), ov = e - a; return ov > -200 && (ov < 60 || Math.abs(d - q.d) <= 350) && !(ov < -30 && dwars((a + e) / 2, Math.max(d, q.d) + 40)); })) continue;
+        g.push({ f, u0, u1, d }); over.splice(over.indexOf(f), 1); door = true; break; } }
+    if (g.length === 1) { uit.push(b); continue; } const a0 = Math.min(...g.map((q) => q.u0)), a1 = Math.max(...g.map((q) => q.u1)), lb = l(b), ux = (b.bx - b.ax) / lb, uy = (b.by - b.ay) / lb;
+    uit.push({ ...b, ax: Math.round(b.ax + ux * a0), ay: Math.round(b.ay + uy * a0), bx: Math.round(b.ax + ux * a1), by: Math.round(b.ay + uy * a1), delen: g.sort((p, q) => p.u0 - q.u0).map((q) => ({ u0: q.u0 - a0, u1: q.u1 - a0, d: Math.round(q.d), z: q.f.zt })), jt: g.flatMap((q) => (q.f.jt || []).map((u) => Math.round(u + q.u0 - a0))) }); }
+  return uit;
+}
+// op volgorde: rechts naast het ene vlak begint het volgende; te beginnen bij de bovenste wand op tekening
+function rondom(fs) {
+  const over = fs.slice(), uit = []; let nu = null; const top = (f) => (f.ny > 0.7 ? 0 : 1e7) + (f.ay + f.by) / 2 + (f.ax + f.bx) / 2e3;
+  while (over.length) { over.sort((a, b) => (nu ? Math.hypot(a.ax - nu.bx, a.ay - nu.by) - Math.hypot(b.ax - nu.bx, b.ay - nu.by) : top(a) - top(b))); nu = over.shift(); uit.push(nu); }
+  return uit;
+}
+/* Sommige dubbele wcd's bestaan in het E-model uit drie elementen: het raam ("dubbele wcd") en twee losse enkele wcd's erin. In een aanzicht is dat één dubbele wcd,
+   op het midden van de twee. in = de enkele wcd's die erbij horen, mid = de plek van de dubbele. */
+const WCDSAMEN = new WeakMap();
+function wcdSamen(L) {
+  let r = WCDSAMEN.get(L); if (r && r.n === L.items.length) return r; r = { n: L.items.length, in: new Set(), mid: new Map() }; WCDSAMEN.set(L, r); const een = L.items.filter((i) => i.kind === 'wcd-1');
+  if (een.length) for (const d of L.items) { if (d.kind !== 'wcd-2x') continue; if (r.mid.has(d.uid)) continue; const l = een.filter((e) => !r.in.has(e.uid) && Math.abs(e.x - d.x) < 170 && Math.abs(e.y - d.y) < 170 && Math.abs(e.h - d.h) < 90 && e.dx * d.dx + e.dy * d.dy > 0.9); const q = l.filter((e, i) => l.findIndex((w) => Math.hypot(w.x - e.x, w.y - e.y) < 10) === i); if (q.length !== 2 || Math.hypot(q[0].x - q[1].x, q[0].y - q[1].y) > 110) continue; // ligt alles dubbel in het model, dan tellen de plekken
+    const mid = { x: (q[0].x + q[1].x) / 2, y: (q[0].y + q[1].y) / 2, h: Math.round((q[0].h + q[1].h) / 2) }; for (const e of l) r.in.add(e.uid); for (const e of L.items) if (e.kind === 'wcd-2x' && Math.hypot(e.x - d.x, e.y - d.y) < 10 && Math.abs(e.h - d.h) < 10) r.mid.set(e.uid, mid); }
+  return r;
+}
 let US = null; // open uitslag
 function openUitslag(face) {
   if (!face) { toast('Geen wandvlak gevonden.'); return; }
-  US = { face, draw: false, sel: null }; if (UPOP && !UPOP.closed) { renderUitslag(); UPOP.focus(); } else { $('#uitslag').hidden = false; renderUitslag(); }
+  US = { face, draw: false, sel: null }; for (const q of uitslagData().ah) { const o = optById(q.id); if (o && o !== q) { o.face = { ax: face.ax, ay: face.ay, bx: face.bx, by: face.by, nx: face.nx, ny: face.ny }; o.u = q.u; } } // zelfde plek, gemeten vanaf dit wandvlak
+  if (UPOP && !UPOP.closed) { renderUitslag(); UPOP.focus(); } else { $('#uitslag').hidden = false; renderUitslag(); }
 }
-function uitslagData() {
-  const f = US.face, L = Math.hypot(f.bx - f.ax, f.by - f.ay); const G2 = G.by[f.st] || { items: [], doors: [] }; const elev = (G.storeys.find((s2) => s2.key === f.st) || {}).elev || 0;
-  // alleen elementen aan deze kant van de wand: voor het vlak en met de voorkant naar deze ruimte
-  const on = (x, y, dx, dy) => { const u = faceU(f, x, y), d = faceD(f, x, y); if (!(u > -60 && u < L + 60 && d > -45 && d < 250)) return null;
+function uitslagData(f = US.face) {
+  const L = Math.hypot(f.bx - f.ax, f.by - f.ay); const G2 = G.by[f.st] || { items: [], doors: [] }; const elev = (G.storeys.find((s2) => s2.key === f.st) || {}).elev || 0;
+  // een samengesteld aanzicht (delen) heeft stukken op verschillende diepte: de afstand telt vanaf het stuk dat daar staat
+  const diep = (u0, u1 = u0) => { if (!f.delen) return [0]; const l = f.delen.filter((q) => u1 > q.u0 - 60 && u0 < q.u1 + 60); return (l.length ? l : f.delen).map((q) => q.d); }, dVan = (u, d) => diep(u).map((q) => d - q).reduce((m, q) => (Math.abs(q) < Math.abs(m) ? q : m), Infinity);
+  // alleen elementen aan deze kant van de wand: voor het vlak en met de voorkant naar deze ruimte (het invoegpunt van een buitenlamp ligt soms diep in de gevel)
+  const on = (x, y, dx, dy, in1 = 45) => { const u = faceU(f, x, y), d = faceD(f, x, y); if (!(u > -60 && u < L + 60 && diep(u).some((q) => d - q > -in1 && d - q < 250))) return null;
     if (dx != null && dy != null && (dx || dy)) { const l = Math.hypot(dx, dy); if ((dx * f.nx + dy * f.ny) / l < 0.5) return null; } return u; };
   const pts = [];
   const byRef = new Map(P.options.filter((o) => o.ref).map((o) => [o.ref, o]));
-  for (const it of G2.items) { if (it.ceil) continue; const u = on(it.x, it.y, it.dx, it.dy); if (u == null) continue; const o = byRef.get(it.uid); if (o && o.kind === 'move') { pts.push({ u, h: it.h, sym: it.kind, ghost: 1 }); continue; } pts.push({ u, h: it.h, sym: o && o.kind === 'change' ? o.sym : it.kind, opt: o ? optTag(o) : '', rem: o && o.kind === 'remove', key: 'u:' + it.uid }); }
-  for (const o of P.options) { if (o.st !== f.st || !(o.kind === 'add' || o.kind === 'move')) continue; const u = on(o.x, o.y, o.dx, o.dy); if (u == null || /^vloerpot/.test(o.sym)) continue; pts.push({ u, h: o.h, sym: o.sym, opt: optTag(o), red: 1, key: 'o:' + o.id }); if (o.sw) { const u2 = on(o.sw.x, o.sw.y, o.sw.dx, o.sw.dy); if (u2 != null) pts.push({ u: u2, h: o.sw.h, sym: 'sch-1', red: 1, key: 's:' + o.id }); } }
+  const sam = wcdSamen(G2);
+  for (const it0 of G2.items) { if (it0.ceil || it0.kind === 'ignore' || sam.in.has(it0.uid)) continue; const mid = sam.mid.get(it0.uid), it = mid ? { ...it0, ...mid } : it0, u = on(it.x, it.y, it.dx, it.dy, it.lp ? 320 : 45); if (u == null) continue; const o = byRef.get(it.uid); if (o && (o.kind === 'move' || o.kind === 'raamitem')) { if (o.kind === 'move' || Math.hypot(it.x - o.x, it.y - o.y) > 100 || Math.abs(it.h - o.h) > 100) pts.push({ u, h: it.h, sym: it.kind, ghost: 1 }); continue; } pts.push({ u, h: it.h, sym: o && o.kind === 'change' ? o.sym : it.kind, opt: o ? optTag(o) : '', rem: o && o.kind === 'remove', key: 'u:' + it.uid }); }
+  for (const o of P.options) { if (o.st !== f.st || !/^(add|move|raam|raamitem)$/.test(o.kind)) continue; const u = on(o.x, o.y, o.dx, o.dy); if (u == null || /^vloerpot/.test(o.sym)) continue;
+    if (o.inRaam && optById(o.parent)) { pts.push({ u, h: o.h, sym: o.sym === 'wcd-2' && optById(o.parent).dir === 'v' ? 'wcd-2v' : o.sym, ...(o.kind === 'raamitem' ? {} : { opt: optTag(o), red: 1 }), inr: 1, key: 'o:' + o.parent }); continue; } // onderdeel van een afdekraam: het raam heeft de maat
+    pts.push({ u, h: o.h, sym: o.sym, opt: optTag(o), red: 1, key: 'o:' + o.id, ...(o.kind === 'raam' ? { v: o.dir === 'v', leeg: Array.from({ length: o.n || 2 }, (_, i) => i).filter((i) => !raamBezet(o).has(i)) } : {}) }); if (o.sw) { const u2 = on(o.sw.x, o.sw.y, o.sw.dx, o.sw.dy); if (u2 != null) pts.push({ u: u2, h: o.sw.h, sym: 'sch-1', red: 1, key: 's:' + o.id }); } }
+  // water en afvoer: uit het W-model en met de hand toegevoegd (keukentekening); in het aanzicht op het scherm staan ze niet
+  const wat = [...(G2.wpts || []).map((q) => ['w:' + q.uid, q]), ...(P.keuken || []).flatMap((k) => k.extra || []).filter((q) => q.st === f.st).map((q) => ['x:' + q.id, q])].map(([key, q]) => { const u = on(q.x, q.y, q.dx, q.dy, 120); return u == null ? null : { u, h: q.h, sym: q.kind, key, ...(q.d ? { d: q.d } : {}), ...(q.naam ? { naam: q.naam } : {}) }; }).filter(Boolean);
   const doors = [], near = [], dweg = [];
+  // aan beide kanten een kamer binnen: een kozijn vanaf de vloer is daar een deurkozijn, ook als het in het model als raam staat
+  const binnen = (u) => { const x = f.ax + (f.bx - f.ax) * u / L, y = f.ay + (f.by - f.ay) * u / L, kamer = (l) => { for (const d of l) { const r = spaceAt0(f.st, x + f.nx * d, y + f.ny * d, true); if (r && !r.gbo) return !BUITEN.test(r.name); } return false; }; return kamer([150, 300]) && kamer([-150, -250, -400, -600]); };
   // een sparing/opening ligt ín deze wand als hij binnen de wanddikte achter het vlak ligt en langs het vlak loopt
   const inWall = (poly) => { let un = Infinity, ux = -Infinity, dn = Infinity, dx2 = -Infinity; for (const p of poly) { const u = faceU(f, p[0], p[1]), dd = faceD(f, p[0], p[1]); un = Math.min(un, u); ux = Math.max(ux, u); dn = Math.min(dn, dd); dx2 = Math.max(dx2, dd); }
-    return dx2 < 80 && dn > -700 && ux - un >= 400 && dx2 - dn < ux - un ? [un, ux] : null; };
-  const ops = (G2.openings || []).map((op) => ({ op, r: inWall(op), b: bb(op) })).filter((q) => q.r);
+    return diep(un, ux).some((q) => dx2 - q < 80 && dn - q > -700) && ux - un >= 400 && dx2 - dn < ux - un ? [un, ux] : null; };
+  // sparing of verlaagd stuk (de wand blijft verder staan)
+  const spar = [];
+  for (const o of P.options) { if (o.kind !== 'demo' || o.st !== f.st || demoHeel(o)) continue; const q = demoPoly(o).map((w) => [faceU(f, w[0], w[1]), faceD(f, w[0], w[1])]), us = q.map((w) => w[0]), ds = q.map((w) => w[1]), u0 = Math.max(0, Math.min(...us)), u1 = Math.min(L, Math.max(...us)), dn = Math.min(...ds), dx = Math.max(...ds);
+    if (u1 - u0 < 50 || Math.abs(o.nx * f.nx + o.ny * f.ny) < 0.99 || !diep(u0, u1).some((w) => dx - w > -60 && dx - w < 80 && dn - w > -700)) continue; const z = demoZ(o); spar.push({ u0, u1, z0: z.zb, z1: Math.min(f.H, z.zt), opt: optTag(o) }); }
+  const fb = bb([[f.ax, f.ay], [f.bx, f.by]]), ver = (poly) => { const b = BBOX.get(poly) || (BBOX.set(poly, bb(poly)), BBOX.get(poly)); return b[2] < fb[0] - 1500 || b[0] > fb[2] + 1500 || b[3] < fb[1] - 1500 || b[1] > fb[3] + 1500; };
+  const ops = (G2.openings || []).filter((op) => !ver(op)).map((op) => ({ op, r: inWall(op) })).filter((q) => q.r);
   for (const d of G2.doors || []) {
-    // alleen deuren die ín deze wand zitten (niet de deur of het deurblad van een haaks aansluitende wand)
-    const db = bb(d.poly); let r = null;
-    const o = ops.find((q) => !(q.b[2] < db[0] - 50 || q.b[0] > db[2] + 50 || q.b[3] < db[1] - 50 || q.b[1] > db[3] + 50));
+    if (ver(d.poly)) continue; // alleen deuren die ín deze wand zitten (niet de deur of het deurblad van een haaks aansluitende wand)
+    // de sparing van deze deur, of die op dezelfde plek in een andere laag van de wand; zit zijn sparing in een andere wand, dan hoort hij hier niet
+    let r = null; const gat = deurGat(G2, d), gu = gat && gat.map((p) => faceU(f, p[0], p[1])), o = gat && (ops.find((q) => q.op === gat) || ops.find((q) => Math.min(q.r[1], Math.max(...gu)) - Math.max(q.r[0], Math.min(...gu)) > 0.7 * Math.max(q.r[1] - q.r[0], Math.max(...gu) - Math.min(...gu)) && Math.abs(faceD(f, ...gatMaat(gat).c)) < 900));
+    const dd = d.poly.map((p) => { const u = faceU(f, p[0], p[1]); return [u, dVan(u, faceD(f, p[0], p[1]))]; }), deel = (a, b, min) => { const l = dd.filter((q) => q[1] > a && q[1] < b).map((q) => q[0]); return l.length > 1 && Math.max(...l) - Math.min(...l) >= min ? [Math.min(...l), Math.max(...l)] : null; };
     if (o) r = o.r;
-    else { const gp = doorGap(G2, d); if (gp) r = inWall(gp); else if (!(G2.openings || []).length) { let wn = Infinity, wx = -Infinity; for (const p of d.poly) { const u = faceU(f, p[0], p[1]), dd = faceD(f, p[0], p[1]); if (dd > -450 && dd < 60) { wn = Math.min(wn, u); wx = Math.max(wx, u); } } if (wx - wn >= 450) r = [wn, wx]; } }
+    else { // geen sparing in deze wand: een raamkozijn dat er wel helemaal in zit, telt met zijn eigen maat (ook een hoekkozijn)
+      if (d.t === 'w' && dd.every((q) => q[1] > -700 && q[1] < 80)) r = deel(-700, 80, 400);
+      if (!r && gat) { // een sparing die in het model ver door de wand heen steekt: dan zegt de ligging van het kozijn zelf in welke wand hij zit
+        if (gatMaat(gat).th <= 700 || !dd.every((q) => q[1] < 80 && q[1] > -700)) continue; r = [Math.min(...gu), Math.max(...gu)]; if (r[1] - r[0] < 400) continue; }
+      // geen sparing in het model: het gat tussen de wanden, of het deel van het deurkozijn dat in de wand zit
+      if (!r) { const gp = doorGap(G2, d); r = gp ? inWall(gp) : d.t === 'd' ? deel(-600, -20, 450) || ((G2.openings || []).length ? null : deel(-450, 60, 450)) : null; } }
     if (!r) continue; let mn = r[0], mx = r[1]; if (d.key && doorDicht(f.st, d.key)) { if (Math.min(L, mx) - Math.max(0, mn) > 300) dweg.push({ u0: Math.max(0, mn), u1: Math.min(L, mx), z0: Math.max(0, d.z0 - elev), z1: Math.min(f.H, d.z1 - elev) }); continue; } // deur weg, wand loopt door
-    if (mx > -60 && mn < L + 60) near.push({ u0: mn, u1: mx, z0: d.z0 - elev, z1: d.z1 - elev }); if (mx < 0 || mn > L || Math.min(L, mx) - Math.max(0, mn) < 300) continue; 
+    if (mx > -60 && mn < L + 60) near.push({ u0: mn, u1: mx, z0: d.z0 - elev, z1: d.z1 - elev }); if (mx < 0 || mn > L || Math.min(L, mx) - Math.max(0, mn) < 300) continue;
+    // dubbele deuren in één sparing: elk deurblad op zijn eigen plek in het kozijn
+    const blad = o && d.t === 'd' && deel(-600, -20, 450); if (blad && blad[1] - blad[0] < 0.75 * (mx - mn)) { doors.push({ u0: Math.max(0, mn), u1: Math.min(L, mx), z0: Math.max(0, d.z0 - elev), z1: Math.min(f.H, d.z1 - elev), t: 'k', rawU: [mn, mx] }); mn = Math.max(mn, blad[0]); mx = Math.min(mx, blad[1]); if (mx < 0 || mn > L) continue; }
     // draairichting: uit de naam, anders uit de draaicirkel in de deurgeometrie (het verste punt buiten de wand ligt aan de scharnierkant)
     let sw = null; const dop = d.key ? doorOpt(f.st, d.key) : null; if (d.op) sw = { ...d.op };
-    else if (d.t === 'd') { let fu = 0, fd = -Infinity, bu = 0, bd2 = Infinity; for (const p of d.poly) { const u = faceU(f, p[0], p[1]), dd = faceD(f, p[0], p[1]); if (dd > fd) { fd = dd; fu = u; } if (dd < bd2) { bd2 = dd; bu = u; } }
-      const back = o ? Math.min(...o.op.map((p) => faceD(f, p[0], p[1]))) : -300;
+    else if (d.t === 'd') { let fu = 0, fd = -Infinity, bu = 0, bd2 = Infinity; const vlak = Math.max(...diep(mn, mx)); for (const p of d.poly) { const u = faceU(f, p[0], p[1]), dd = faceD(f, p[0], p[1]) - vlak; if (dd > fd) { fd = dd; fu = u; } if (dd < bd2) { bd2 = dd; bu = u; } }
+      const back = o ? Math.min(...o.op.map((p) => faceD(f, p[0], p[1]) - vlak)) : -300;
       if (fd > 400) sw = { k: 'd', hu: fu, out: false }; else if (bd2 < back - 400) sw = { k: 'd', hu: bu, out: true }; }
     if (sw && dop) { sw.fh = !!dop.fh; if (dop.fs) sw.out = !sw.out; sw.opt = 1; }
-    doors.push({ u0: Math.max(0, mn), u1: Math.min(L, mx), z0: Math.max(0, d.z0 - elev), z1: Math.min(f.H, d.z1 - elev), t: d.t, sw, rawU: [mn, mx] }); }
+    doors.push({ u0: Math.max(0, mn), u1: Math.min(L, mx), z0: Math.max(0, d.z0 - elev), z1: Math.min(f.H, d.z1 - elev), t: d.t === 'w' && d.z0 - elev < 100 && binnen((mn + mx) / 2) ? 'd' : d.t, sw, rawU: [mn, mx] }); }
+  // sparing zonder deur of raam: een doorgang (vanaf de vloer) of een gat in de wand
+  for (const q of ops) { const ds = q.op.map((p) => faceD(f, p[0], p[1])), u0 = Math.max(0, q.r[0]), u1 = Math.min(L, q.r[1]), z0 = q.op.z0 == null ? 0 : Math.max(0, q.op.z0 - elev), z1 = q.op.z1 == null ? f.H : Math.min(f.H, q.op.z1 - elev);
+    if (u1 - u0 < 300 || z1 - z0 < 100 || !diep(u0, u1).some((w) => Math.max(...ds) - w > -60) || [...doors, ...dweg].some((d) => Math.min(d.u1, u1) - Math.max(d.u0, u0) > 0.5 * Math.min(d.u1 - d.u0, u1 - u0) && d.z0 < z1 && d.z1 > z0)) continue; doors.push({ u0, u1, z0, z1, t: 'o', rawU: q.r }); near.push({ u0: q.r[0], u1: q.r[1], z0, z1 }); }
   // aanduidingen van de draairichting (hulpobjecten in het raamkozijn) op de vakken van deze wand
-  const near2 = (o) => { const u = faceU(f, o.x, o.y), dd = faceD(f, o.x, o.y); return dd > -900 && dd < 120 && u > -50 && u < L + 50 ? u : null; };
+  const near2 = (o) => { const u = faceU(f, o.x, o.y), dd = dVan(u, faceD(f, o.x, o.y)); return dd > -900 && dd < 120 && u > -50 && u < L + 50 ? u : null; };
   const glass = (G2.glass || []).map((g) => ({ g, u: near2(g) })).filter((q) => q.u != null).map(({ g }) => { let a = Infinity, b = -Infinity; for (const p of g.poly) { const u = faceU(f, p[0], p[1]); a = Math.min(a, u); b = Math.max(b, u); } return { u0: a, u1: b, z0: g.z0 - elev, z1: g.z1 - elev }; }).filter((g) => g.u1 - g.u0 > 150);
   const hinges = (G2.hinges || []).map((h) => ({ u: near2(h), z: (h.z0 + h.z1) / 2 - elev })).filter((h) => h.u != null);
   const swings = [];
@@ -1735,30 +1921,47 @@ function uitslagData() {
     const hinge = side.length ? (side.reduce((a, h) => a + h.u, 0) / side.length < (u0 + u1) / 2 ? 0 : 1) : 0;
     swings.push({ u0, u1, z0, z1, k: side.length && bot.length ? 'dk' : side.length ? 'd' : 'k', hinge, out: false });
   }
-  const ah = P.options.filter((o) => o.kind === 'achterhout' && sameFace({ ...o.face, st: o.st }, f));
+  // achterhout hoort bij het wandvlak waarop het getekend is; in een ander aanzicht van dezelfde wand schuift de maat vanaf links mee
+  const ah = P.options.filter((o) => o.kind === 'achterhout' && o.st === f.st).map((o) => { const g = o.face; if (sameFace({ ...g, st: o.st }, f)) return o; if (g.nx * f.nx + g.ny * f.ny < 0.999) return null;
+    const lg = Math.hypot(g.bx - g.ax, g.by - g.ay) || 1, x = g.ax + (g.bx - g.ax) * o.u / lg, y = g.ay + (g.by - g.ay) * o.u / lg, u = Math.round(faceU(f, x, y)); return u + o.w > 20 && u < L - 20 && diep(u, u + o.w).some((q) => Math.abs(faceD(f, x, y) - q) < 30) ? { ...o, u } : null; }).filter(Boolean);
   // keukenblok voor deze wand (tot ca. 90 cm de kamer in): per onderdeel een rechthoek in aanzicht
-  const kit = [];
-  for (const k of G2.furn || []) { const prts = k.parts && k.parts.length ? k.parts : [k];
-    for (const q of prts) { let a = Infinity, b = -Infinity, dn = Infinity; for (const p of q.poly) { const dd = faceD(f, p[0], p[1]); if (dd < -60 || dd > 950) continue; const u = faceU(f, p[0], p[1]); a = Math.min(a, u); b = Math.max(b, u); dn = Math.min(dn, dd); }
-      if (!(b - a > 120) || dn > 250) continue; const r = { u0: Math.max(0, a), u1: Math.min(L, b), z0: Math.max(0, q.z0 - elev), z1: Math.min(f.H, q.z1 - elev) }; if (r.u1 - r.u0 < 120 || r.z1 - r.z0 < 60) continue;
+  const kit = [], kasten = [];
+  for (const k of G2.furn || []) { if (ver(k.poly)) continue; const prts = k.parts && k.parts.length ? k.parts : [k];
+    for (const q of prts) { let a = Infinity, b = -Infinity, dn = Infinity; for (const p of q.poly) { const u = faceU(f, p[0], p[1]), dd = dVan(u, faceD(f, p[0], p[1])); if (dd < -60 || dd > 950) continue; a = Math.min(a, u); b = Math.max(b, u); dn = Math.min(dn, dd); }
+      if (!(b - a > 120) || dn > 250) continue; const r = { u0: Math.max(0, a), u1: Math.min(L, b), z0: Math.max(0, q.z0 - elev), z1: Math.min(f.H, q.z1 - elev) }; if (r.u1 - r.u0 < 120 || r.z1 - r.z0 < 60) continue; kasten.push({ ...r });
       const m = kit.find((x) => Math.abs(x.z0 - r.z0) < 60 && Math.abs(x.z1 - r.z1) < 60 && x.u0 < r.u1 + 30 && x.u1 > r.u0 - 30); if (m) { m.u0 = Math.min(m.u0, r.u0); m.u1 = Math.max(m.u1, r.u1); } else kit.push(r); } }
-  return { L, pts, doors, dweg, ah, near, swings, kit, jt: (f.jt || []).filter((u) => u > 20 && u < L - 20) };
+  return { L, pts, wat, doors, dweg, spar, ah, near, swings, kit, kasten, jt: (f.jt || []).filter((u) => u > 20 && u < L - 20) };
 }
-function frontSym(p) {
-  const ML = { th: 'T', co2: 'CO2', wtw: 'V', vf: 'VF', bel: 'B', data: 'D', ll: 'LL', cai: 'CAI', ev: 'EV', zonw: 'ZW', gk: 'GK', aard: 'CAP', gong: 'S', lap: 'X' };
-  const cls0 = (p.ghost ? 'fg' : p.red || p.opt ? 'fr' : 'fb') + (p.key && !p.ghost ? ' fed' : '') + (p.sel ? ' fsel' : ''); const da = p.key && !p.ghost ? ` data-ue="${esc(p.key)}"` : '';
-  if (ML[p.sym]) { const y = -p.h; const w = p.sym === 'co2' || p.sym === 'vf' ? 150 : 110; return `<g class="${cls0}"${da}><rect x="${p.u - w / 2}" y="${y - 50}" width="${w}" height="100" rx="10"/><text x="${p.u}" y="${y + 22}" text-anchor="middle" font-size="62" font-weight="700" style="fill:${p.ghost ? '#d91c1c' : p.red || p.opt ? '#c8158a' : '#1e8a3e'};stroke:none">${ML[p.sym]}</text>${p.opt && !p.ghost ? `<text x="${p.u}" y="${y - 80}" text-anchor="middle" class="ftag">${esc(p.opt)}</text>` : ''}</g>`; }
-  if (/^lp-(wand|buiten)$/.test(p.sym)) { const y = -p.h; return `<g class="${cls0}"${da}><circle cx="${p.u}" cy="${y}" r="55"/><path d="M${p.u - 39} ${y - 39}L${p.u + 39} ${y + 39}M${p.u + 39} ${y - 39}L${p.u - 39} ${y + 39}" style="stroke:#1e8a3e;stroke-width:8"/></g>`; }
-  const w = /wcd-2|wcd-mk/.test(p.sym) ? 160 : /wcd-3/.test(p.sym) ? 230 : /wcd-4/.test(p.sym) ? 300 : 85; const x = p.u - w / 2, y = -(p.h + 42);
-  const cls = (p.ghost ? 'fg' : p.red || p.opt ? 'fr' : 'fb') + (p.key && !p.ghost ? ' fed' : '') + (p.sel ? ' fsel' : ''); let s2 = `<g class="${cls}"${p.key && !p.ghost ? ` data-ue="${esc(p.key)}"` : ''}><rect x="${x}" y="${y}" width="${w}" height="85" rx="8"/>`;
-  if (/^sch/.test(p.sym)) { if (p.sym === 'sch-2') s2 += `<rect x="${p.u - 28}" y="${y + 18}" width="24" height="48" rx="3"/><rect x="${p.u + 4}" y="${y + 18}" width="24" height="48" rx="3"/>`; else s2 += `<rect x="${p.u - 16}" y="${y + 18}" width="32" height="48" rx="3"/>`; }
-  else { const n = Math.max(1, Math.round(w / 80)); for (let i = 0; i < n; i++) s2 += `<circle cx="${x + (i + .5) * w / n}" cy="${y + 42}" r="22"/>`; }
-  if (p.rem) s2 += `<path d="M${x - 20} ${y - 20}L${x + w + 20} ${y + 105}M${x + w + 20} ${y - 20}L${x - 20} ${y + 105}" class="frx"/>`;
-  if (p.opt) s2 += `<text x="${p.u}" y="${y - 30}" text-anchor="middle" class="ftag">${esc(p.opt)}</text>`;
+// letters voor elementen zonder contactdoos of schakelaar; de andere elementen krijgen zo nodig een aanduiding onder de doos (WM, KK, 2x230V)
+const FRONTL = { th: 'T', co2: 'CO2', wtw: 'V', vf: 'VF', bel: 'B', data: 'D', 'data-ll': 'LL', ll: 'LL', cai: 'CAI', ev: 'EV', 'ev-lader': 'LS', zonw: 'ZW', gk: 'GK', aard: 'CAP', gong: 'S', lap: 'X', bm: 'BM', rm: 'R', aardlek: 'ALS', 'pv-omvormer': 'PV' };
+// breedte en hoogte van een element in aanzicht; het afdekraam steekt 7 mm buiten de vakken, een onderdeel erin (inr) vult zijn eigen vakken
+function frontMaat(p) {
+  const r = /^raam-(\d)/.exec(p.sym); if (r) { const l = 71 * r[1] + 14; return p.v ? [85, l] : [l, 85]; }
+  if (p.inr) { const n = raamVak(p.sym) * 71; return p.sym === 'wcd-2v' ? [71, n] : [n, 71]; }
+  if (/^lp-(wand|buiten)$/.test(p.sym)) return [110, 110]; if (/^w-/.test(p.sym)) return [90, 90]; if (/^mv-/.test(p.sym)) return [130, 130]; if (FRONTL[p.sym]) return [FRONTL[p.sym].length > 1 ? 150 : 110, 100];
+  return p.sym === 'wcd-2v' ? [85, 160] : [/^wcd-3/.test(p.sym) ? 230 : /^wcd-4/.test(p.sym) ? 300 : /^wcd-(2|mk|sch)|^sch-1x2/.test(p.sym) ? 160 : 85, 85];
+}
+// element in aanzicht op ware grootte; t = tekstgrootte (1 = scherm), p.ty = extra hoogte van het optienummer als er al een staat
+function frontSym(p, t = 1) {
+  const kl = p.ghost ? 'fg' : p.red || p.opt ? 'fr' : /^w-/.test(p.sym) ? 'fw' : 'fb', kleur = { fg: '#d91c1c', fr: '#c8158a', fb: '#1e8a3e', fw: '#1565a8' }[kl], [w, hh] = frontMaat(p), x = p.u - w / 2, y = -p.h - hh / 2, m = -p.h, L = FRONTL[p.sym];
+  const letter = (cls, ty, n, s) => `<text x="${p.u}" y="${ty}" text-anchor="middle"${cls ? ` class="${cls}"` : ` font-weight="700"`} style="${cls && t === 1 ? '' : `font-size:${Math.round(n)}px;`}${cls ? '' : `fill:${kleur};stroke:none`}">${esc(s)}</text>`, knop = (cx) => `<rect x="${cx}" y="${m - 24}" width="${p.sym === 'sch-2' ? 24 : 32}" height="48" rx="3"/>`, gat = (cx, cy = m) => `<circle cx="${cx}" cy="${cy}" r="22"/>`;
+  let s2 = `<g class="${kl}${p.key && !p.ghost ? ' fed' : ''}${p.sel ? ' fsel' : ''}"${p.key && !p.ghost ? ` data-ue="${esc(p.key)}"` : ''}>`;
+  if (/^lp-(wand|buiten)$/.test(p.sym)) s2 += `<circle cx="${p.u}" cy="${m}" r="55"/><path d="M${p.u - 39} ${m - 39}L${p.u + 39} ${m + 39}M${p.u + 39} ${m - 39}L${p.u - 39} ${m + 39}" style="stroke:${kleur};stroke-width:8"/>`;
+  else if (p.sym === 'w-afvoer') s2 += `<circle cx="${p.u}" cy="${m}" r="45"/><circle cx="${p.u}" cy="${m}" r="20"/><path d="M${p.u - 45} ${m}H${p.u + 45}M${p.u} ${m - 45}V${m + 45}" class="fwk"/>`;
+  else if (/^w-/.test(p.sym)) s2 += `<circle cx="${p.u}" cy="${m}" r="45"/>${letter('', m + 21, 58, { 'w-koud': 'K', 'w-warm': 'W', 'w-vw': 'V' }[p.sym] || '')}`;
+  else if (/^mv-/.test(p.sym)) s2 += `<circle cx="${p.u}" cy="${m}" r="65"/><circle cx="${p.u}" cy="${m}" r="32"/>`;
+  else if (L) { const n = Math.min(62, (w - 8) / (0.7 * L.length)); s2 += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="10"/>${letter('', m + n * 0.36, n, L)}`; }
+  else { s2 += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="8"/>`;
+    if (/^raam-/.test(p.sym)) for (const i of p.leeg || []) { const q = 7 + 35.5 + 71 * i, [cx, cy] = p.v ? [p.u, y + q] : [x + q, m]; s2 += `<rect class="fblind" x="${cx - 24}" y="${cy - 24}" width="48" height="48" rx="4"/>`; }
+    else if (p.sym === 'sch-2') s2 += knop(p.u - 28) + knop(p.u + 4); else if (p.sym === 'sch-1x2') s2 += knop(p.u - w / 4 - 16) + knop(p.u + w / 4 - 16); else if (p.sym === 'wcd-sch') s2 += gat(p.u - w / 4) + knop(p.u + w / 4 - 16); else if (/^sch/.test(p.sym)) s2 += knop(p.u - 16); else if (p.sym === 'wcd-2v') s2 += gat(p.u, m - hh / 4) + gat(p.u, m + hh / 4);
+    else { const n = Math.max(1, Math.round(w / 76)); for (let i = 0; i < n; i++) s2 += gat(x + (i + 0.5) * w / n); } const lab = (SYMDATA.lab[p.sym] || [])[1]; if (lab) s2 += letter('', y + hh + 14 + 46 * t, 54 * t, lab); }
+  if (p.rem) s2 += `<path d="M${x - 20} ${y - 20}L${x + w + 20} ${y + hh + 20}M${x + w + 20} ${y - 20}L${x - 20} ${y + hh + 20}" class="frx"/>`;
+  if (p.opt && !p.ghost) s2 += letter('ftag', y - 30 * t - (p.ty || 0), 78 * t, p.opt);
   return s2 + '</g>';
 }
+const doosHalf = (sym, v) => { const a = BOXW(sym || '') / 2, b = BOXH(sym || '') / 2; return v ? [b, a] : [a, b]; }; // halve breedte en hoogte van de inbouwdoos
 // past de doos (u = midden, h = hoogte) helemaal in de wand? niet in/tegen een deur, niet over een wandaansluiting, niet buiten het vlak
-function ueBad(D, sym, u, h) { const hw = BOXW(sym || '') / 2, hh = BOXH(sym || '') / 2;
+function ueBad(D, sym, u, h, v) { const [hw, hh] = doosHalf(sym, v);
   if (u - hw < -1 || u + hw > D.L + 1) return 'eind';
   if ((D.near || D.doors).some((d) => !(h - hh > d.z1 || h + hh < d.z0) && u + hw + DOORMARGE > d.u0 && u - hw - DOORMARGE < d.u1)) return 'deur';
   if ((D.jt || []).some((j) => u + hw > j - 5 && u - hw < j + 5)) return 'naad'; return null; }
@@ -1772,52 +1975,72 @@ function uLegend(D) {
   const rows = [...m.values()].map((e) => ({ ...e, name: NAMES[e.sym] || e.sym, stl: ST[e.st], hl: [...e.hs].sort((a, b) => a - b).join(' / '), tl: [...e.tags].join(', ') }));
   const extra = [];
   const cnt = (ds) => new Set(ds.map((d) => Math.round(d.u0 / 50) + '|' + Math.round(d.u1 / 50))).size; // één opening = één deur, ook als het model er twee in heeft
-  const dd = D.doors.filter((d) => d.t !== 'w'), ww = D.doors.filter((d) => d.t === 'w');
+  const dd = D.doors.filter((d) => d.t === 'd'), ww = D.doors.filter((d) => d.t === 'w');
   if (dd.length) extra.push({ k: 'deur', name: 'Deur', n: cnt(dd) }); if (ww.length) extra.push({ k: 'raam', name: 'Raam', n: cnt(ww) });
   const SWN = { d: 'Draairichting draaiend', k: 'Kiepraam', dk: 'Draai-kiepraam' };
   for (const k of ['d', 'k', 'dk']) { const ss = D.swings.filter((q) => q.k === k); if (ss.length) extra.push({ k: 'sw-' + k, name: SWN[k] + (ss.some((q) => q.out) ? ' (gestreept = draait van je af)' : ''), n: 0 }); }
   if (D.kit.length) extra.push({ k: 'kit', name: 'Keukenblok', n: 0 });
+  if ((D.spar || []).length) extra.push({ k: 'spar', name: 'Sparing: dit deel van de wand vervalt', n: D.spar.length });
   if (D.ah.length) extra.push({ k: 'ah', name: 'Achterhout', n: D.ah.length });
   if (D.jt.length) extra.push({ k: 'naad', name: 'Naad tussen wanden van verschillend materiaal', n: D.jt.length });
   return { rows, extra };
 }
 function legSym(r) { return frontSym({ u: 0, h: 0, sym: r.sym, ghost: r.st === 'g', rem: r.st === 'x', red: r.st === 'o' || r.st === 'x' }); }
-function legExtra(k) { if (k === 'kit') return '<rect class="ukit" x="-130" y="-80" width="260" height="160"/>'; if (/^sw-/.test(k)) return '<rect class="udoor" x="-90" y="-95" width="180" height="190"/>' + swingSvg({ u0: -90, u1: 90, z0: -95, z1: 95, k: k.slice(3), hinge: 0 }); return k === 'deur' || k === 'raam' ? '<rect class="udoor" x="-110" y="-80" width="220" height="160"/>' : k === 'ah' ? '<g class="uah"><rect x="-120" y="-70" width="240" height="140"/></g>' : '<path class="ujoint" d="M0 -90V90"/>'; }
+function legExtra(k) { if (k === 'spar') return '<path class="uweg" d="M-110 -80H110V80H-110ZM-110 -80L110 80M110 -80L-110 80"/>'; if (k === 'kit') return '<rect class="ukit" x="-130" y="-80" width="260" height="160"/>'; if (/^sw-/.test(k)) return '<rect class="udoor" x="-90" y="-95" width="180" height="190"/>' + swingSvg({ u0: -90, u1: 90, z0: -95, z1: 95, k: k.slice(3), hinge: 0 }); return k === 'deur' || k === 'raam' ? '<rect class="udoor" x="-110" y="-80" width="220" height="160"/>' : k === 'ah' ? '<g class="uah"><rect x="-120" y="-70" width="240" height="140"/></g>' : '<path class="ujoint" d="M0 -90V90"/>'; }
 function renderLegend(D) {
   const { rows, extra } = uLegend(D); const el = $('#uLeg'); if (!el) return;
   if (!rows.length && !extra.length) { el.innerHTML = ''; return; }
-  const ic = (inner) => `<svg viewBox="-170 -110 340 220" aria-hidden="true">${inner}</svg>`;
+  const ic = (inner) => `<svg viewBox="-190 -115 380 230" aria-hidden="true">${inner}</svg>`;
   el.innerHTML = `<b>Legenda</b><ul>${rows.map((r) => `<li>${ic(legSym(r))}<span><b>${r.n}×</b> ${esc(r.name)}<small>${esc(r.stl)} · h ${esc(r.hl)} mm${r.tl ? ' · ' + esc(r.tl) : ''}</small></span></li>`).join('')}${extra.map((x) => `<li>${ic(legExtra(x.k))}<span>${x.n > 1 && x.k !== 'naad' ? '<b>' + x.n + '×</b> ' : ''}${esc(x.name)}</span></li>`).join('')}</ul>`;
 }
 // draairichtingssymbool in aanzicht: de punt wijst naar de scharnieren; gestreept = draait van je af
 function swingSvg(q) { const { u0, u1 } = q, z0 = -q.z0, z1 = -q.z1, zm = (z0 + z1) / 2, um = (u0 + u1) / 2; const h = q.hinge ? u1 : u0, l = q.hinge ? u0 : u1; let d = '';
   if (q.k === 'd' || q.k === 'dk') d += `M${l} ${z1}L${h} ${zm}L${l} ${z0}`; if (q.k === 'k' || q.k === 'dk') d += `M${u0} ${z1}L${um} ${z0}L${u1} ${z1}`;
   return `<path class="uswing${q.out ? ' away' : ''}${q.opt ? ' opt' : ''}" d="${d}"/>`; }
-function renderUitslag() {
-  if (!US) return; const f = US.face; const D = uitslagData(); const { L, pts, doors, ah } = D; const H = f.H;
-  for (const p of pts) { if (p.key && US.drag && p.key === US.drag.key) { p.u = US.drag.u; p.h = US.drag.h; } if (p.key && p.key === US.selE) p.sel = 1; }
-  US.pts = pts;
-  const pad = 450; const vb = [-pad, -(H + 380), L + pad * 2, H + 380 + 520];
-  let s2 = `<rect class="ufloor" x="${-pad}" y="0" width="${L + 2 * pad}" height="60"/><rect class="uwall" x="0" y="${-H}" width="${L}" height="${H}"/>`;
-  for (const d of doors) s2 += `<rect class="udoor" x="${d.u0}" y="${-d.z1}" width="${d.u1 - d.u0}" height="${d.z1 - d.z0}"/><text class="ulab" x="${(d.u0 + d.u1) / 2}" y="${-d.z1 + 120}" text-anchor="middle">${d.t === 'w' ? 'raam' : 'deur'}</text>`;
-  for (const d of D.dweg) s2 += `<rect class="uweg" x="${d.u0}" y="${-d.z1}" width="${d.u1 - d.u0}" height="${d.z1 - d.z0}"/><text class="ulab uwegt" x="${(d.u0 + d.u1) / 2}" y="${-d.z1 + 120}" text-anchor="middle">deur vervalt</text>`;
-  for (const o of ah) { const sel = US.sel === o.id; s2 += `<g class="uah${sel ? ' sel' : ''}" data-ah="${o.id}"><rect x="${o.u}" y="${-(o.z + o.h)}" width="${o.w}" height="${o.h}"/><text x="${o.u + o.w / 2}" y="${-(o.z + o.h / 2) + 35}" text-anchor="middle">${esc(optTag(o))}</text></g>`; }
-  for (const p of pts) s2 += frontSym(p);
-  // dozen die (deels) in een deuropening of tegen het kozijn zitten: rood markeren
-  for (const q of D.kit) s2 += `<rect class="ukit" x="${q.u0}" y="${-q.z1}" width="${q.u1 - q.u0}" height="${q.z1 - q.z0}"/>`;
+/* Het aanzicht als SVG, voor het scherm en voor de PDF. t = grootte van tekst en maatlijnen ten opzichte van het scherm (in de PDF hangt die van de schaal af);
+   voor de PDF (o.pdf) alleen een rood kader om nieuwe punten die niet passen, en een korte vloerlijn. */
+function uitslagSvg(f, D, t = 1, o2 = {}) {
+  const { L, pts, doors, ah } = D, H = f.H, LR = Math.round(L), px = (n) => (t === 1 ? '' : ` style="font-size:${Math.round(n * t)}px"`), rand = o2.pdf ? 40 * t : 450, tekst = (cls, x, y, s, anc = 'middle', n = 78, extra = '') => `<text class="${cls}" x="${Math.round(x)}" y="${Math.round(y)}" text-anchor="${anc}"${px(n)}${extra}>${esc(s)}</text>`;
+  const open = f.open || {}; let s2 = `<rect class="ufloor" x="${-rand}" y="0" width="${L + 2 * rand}" height="60"/><rect class="uwall${f.nieuw ? ' nw' : ''}" x="0" y="${-H}" width="${L}" height="${H}"${open.l || open.r ? ' style="stroke:none"' : ''}/>`;
+  // de wand loopt verder langs een open verbonden kamer: daar geen hoek maar een stippellijn, met de rest van de lengte
+  if (open.l || open.r) { s2 += `<path class="urand" d="M0 ${open.l ? -H : `0V${-H}`}H${L}${open.r ? '' : 'V0'}"/>`;
+    for (const [k, x, d] of [['l', 0, -1], ['r', L, 1]]) if (open[k]) { const tx = x + d * 60 * t; s2 += `<path class="uopen" d="M${x} 0V${-H}"/>` + tekst('ulab', tx, -H / 2, open[k].naam ? `loopt ${Math.round(open[k].mm)} mm door: ${open[k].naam}` : 'gevel loopt door', 'middle', 60, ` transform="rotate(${d < 0 ? -90 : 90} ${Math.round(tx)} ${Math.round(-H / 2)})"`); } }
+  // stukken op een andere diepte (koker, voorzetwand) en stukken die niet tot het plafond komen
+  for (const q of f.delen || [{ u0: 0, u1: L, d: 0, z: f.zt }]) { const u0 = Math.max(0, q.u0), u1 = Math.min(L, q.u1), z = q.z && q.z < H - 300 ? q.z : H; if (u1 - u0 < 30 || (Math.abs(q.d) < 20 && z === H)) continue; s2 += `<path class="udeel" d="M${Math.round(u0)} 0V${-z}H${Math.round(u1)}V0"/>`; }
+  const gaten = []; for (const d of doors) { const q = gaten.find((w) => Math.abs(w.u0 - d.u0) < 25 && Math.abs(w.u1 - d.u1) < 25 && w.z0 < d.z1 && w.z1 > d.z0); if (q) { q.z0 = Math.min(q.z0, d.z0); q.z1 = Math.max(q.z1, d.z1); if (d.t === 'd') q.t = 'd'; } else gaten.push({ ...d }); } // kozijn, deurblad en stelkozijn in dezelfde opening als één
+  for (const d of gaten.sort((a, b) => b.u1 - b.u0 - (a.u1 - a.u0))) s2 += `<rect class="udoor" x="${d.u0}" y="${-d.z1}" width="${d.u1 - d.u0}" height="${d.z1 - d.z0}"/>` + tekst('ulab', (d.u0 + d.u1) / 2, -d.z1 + 60 + 60 * t, d.t === 'w' ? 'raam' : d.t === 'd' ? 'deur' : d.t === 'k' ? '' : d.z0 < 100 ? 'doorgang' : 'sparing', 'middle', 60);
+  for (const d of D.dweg) s2 += `<rect class="uweg" x="${d.u0}" y="${-d.z1}" width="${d.u1 - d.u0}" height="${d.z1 - d.z0}"/>` + tekst('ulab uwegt', (d.u0 + d.u1) / 2, -d.z1 + 60 + 60 * t, 'deur vervalt', 'middle', 60);
+  for (const d of D.spar || []) s2 += `<rect class="uweg" x="${d.u0}" y="${-d.z1}" width="${d.u1 - d.u0}" height="${d.z1 - d.z0}"/><path class="uweg" d="M${d.u0} ${-d.z0}L${d.u1} ${-d.z1}M${d.u0} ${-d.z1}L${d.u1} ${-d.z0}"/>` + tekst('ulab uwegt', (d.u0 + d.u1) / 2, -d.z1 + 60 + 60 * t, `${d.opt ? d.opt + ' ' : ''}${mm(d.u1 - d.u0)} × ${mm(d.z1 - d.z0)}`, 'middle', 60);
+  for (const o of ah) s2 += `<g class="uah${o2.sel === o.id ? ' sel' : ''}" data-ah="${o.id}"><rect x="${o.u}" y="${-(o.z + o.h)}" width="${o.w}" height="${o.h}"/>${tekst('', o.u + o.w / 2, -(o.z + o.h / 2) + 35 * t, optTag(o), 'middle', 70)}</g>`;
+  nummersUitElkaar(pts, t); for (const p of pts) if (/^raam-/.test(p.sym)) s2 += frontSym(p, t); for (const p of pts) if (!/^raam-/.test(p.sym)) s2 += frontSym(p, t);
+  for (const q of D.kit) s2 += `<rect class="ukit${o2.kaal ? ' vast' : ''}" x="${q.u0}" y="${-q.z1}" width="${q.u1 - q.u0}" height="${q.z1 - q.z0}"/>`;
   for (const q of D.swings) s2 += swingSvg(q);
   for (const j of D.jt) s2 += `<path class="ujoint" d="M${j} 0V${-H}"/>`;
-  let nBad = 0; for (const p of pts) { if (p.ghost || p.rem) continue; const hw = BOXW(p.sym || '') / 2, hh = BOXH(p.sym || '') / 2; const bad = ueBad(D, p.sym, p.u, p.h);
-    if (bad) { nBad++; s2 += `<rect class="ubad" x="${p.u - hw - 25}" y="${-(p.h + hh + 25)}" width="${hw * 2 + 50}" height="${hh * 2 + 50}"/>`; } }
-  // maatvoering: hoogtes en kettingmaat onder
-  const LR = Math.round(L); const xs = [...new Set([0, LR, ...pts.map((p) => Math.round(p.u)), ...ah.flatMap((o) => [Math.round(o.u), Math.round(o.u + o.w)]), ...doors.flatMap((d) => [Math.round(d.u0), Math.round(d.u1)])])].filter((v) => v >= 0 && v <= LR).sort((a, b) => a - b);
-  const dy = 230; s2 += `<path class="udim" d="M0 ${dy}H${L}${xs.map((x) => `M${x} ${dy - 50}V${dy + 50}M${x - 25} ${dy + 25}L${x + 25} ${dy - 25}`).join('')}"/>`;
-  for (let i = 0; i < xs.length - 1; i++) { const a = xs[i], b = xs[i + 1]; if (b - a < 60) continue; s2 += `<text class="udt" x="${(a + b) / 2}" y="${dy - 40}" text-anchor="middle">${b - a}</text>`; }
-  s2 += `<path class="udim" d="M0 ${dy + 200}H${L}M0 ${dy + 150}V${dy + 250}M${L} ${dy + 150}V${dy + 250}"/><text class="udt b" x="${L / 2}" y="${dy + 170}" text-anchor="middle">${Math.round(L)}</text>`;
-  const hs = [...new Set([...pts.map((p) => p.h), ...ah.flatMap((o) => [o.z, o.z + o.h])])].filter((h) => h > 0 && h < H).sort((a, b) => a - b);
-  const hx = -200; s2 += `<path class="udim" d="M${hx} 0V${-H}${[0, ...hs, H].map((h) => `M${hx - 50} ${-h}H${hx + 50}`).join('')}"/>`;
-  for (const h of hs) s2 += `<text class="udt" x="${hx - 30}" y="${-h + 25}" text-anchor="end">${h}</text>`;
-  s2 += `<text class="udt" x="${hx - 30}" y="${-H + 25}" text-anchor="end">${H}</text>`;
+  // dozen die (deels) in een deuropening of tegen het kozijn zitten: rood markeren
+  let nBad = 0; for (const p of pts) { if (p.ghost || p.rem || p.inr || (o2.pdf && !p.red)) continue; const [hw, hh] = doosHalf(p.sym, p.v); if (!ueBad(D, p.sym, p.u, p.h, p.v)) continue; nBad++; s2 += `<rect class="ubad" x="${p.u - hw - 25}" y="${-(p.h + hh + 25)}" width="${hw * 2 + 50}" height="${hh * 2 + 50}"/>`; }
+  if (o2.kaal) return { s: s2, nBad }; // de keukentekening heeft eigen maatlijnen
+  // maatvoering: kettingmaat onder; getallen die niet naast elkaar passen, gaan een regel lager
+  const mp = pts.filter((p) => !p.inr), xs = [...new Set([0, LR, ...mp.map((p) => Math.round(p.u)), ...ah.flatMap((o) => [Math.round(o.u), Math.round(o.u + o.w)]), ...(D.spar || []).concat(doors, D.dweg, (f.delen || []).filter((q) => Math.abs(q.d) >= 40)).flatMap((d) => [Math.round(d.u0), Math.round(d.u1)])])].filter((v) => v >= 0 && v <= LR).sort((a, b) => a - b);
+  const enkel = xs.length === 2, dy = 60 + 170 * t, k = 50 * t, kd = 25 * t, rij = [-Infinity, -Infinity, -Infinity, -Infinity], ry = [-40 * t, 90 * t, 170 * t, 250 * t]; if (!enkel) s2 += `<path class="udim" d="M0 ${dy}H${L}${xs.map((x) => `M${x} ${dy - k}V${dy + k}M${x - kd} ${dy + kd}L${x + kd} ${dy - kd}`).join('')}"/>`;
+  for (let i = 0; i < xs.length - 1; i++) { const v = xs[i + 1] - xs[i], m = (xs[i] + xs[i + 1]) / 2, b = String(v).length * 22 * t + 16 * t; if (v < 20 || enkel) continue; let r = rij.findIndex((e) => m - b >= e); if (r < 0) r = rij.indexOf(Math.min(...rij)); rij[r] = m + b; s2 += tekst('udt', m, dy + ry[r], v); }
+  const dt = dy + (enkel ? 0 : rij[3] > 0 ? 420 : rij[2] > 0 ? 340 : rij[1] > 0 ? 260 : 200) * t; s2 += `<path class="udim" d="M0 ${dt}H${L}M0 ${dt - k}V${dt + k}M${L} ${dt - k}V${dt + k}"/>` + tekst('udt b', L / 2, dt - 30 * t, LR);
+  // hoogtes links, met genoeg ruimte ertussen
+  const hs = [...new Set([...mp.map((p) => Math.round(p.h)), ...ah.flatMap((o) => [o.z, o.z + o.h]), ...(D.spar || []).flatMap((d) => [Math.round(d.z0), Math.round(d.z1)])])].filter((h) => h > 0 && h < H).sort((a, b) => a - b), hp = hs.slice(); const st = 82 * t;
+  for (let i = 0; i < hp.length; i++) hp[i] = Math.max(hp[i], (i ? hp[i - 1] : -Infinity) + st); for (let i = hp.length - 1; i >= 0; i--) hp[i] = Math.min(hp[i], (i < hp.length - 1 ? hp[i + 1] : H) - st);
+  const hx = -(o2.pdf ? 130 * t : 200) - (open.l ? 90 * t : 0); s2 += `<path class="udim" d="M${hx} 0V${-H}${[0, ...hs, H].map((h) => `M${hx - k} ${-h}H${hx + k}`).join('')}${hs.map((h, i) => (Math.abs(hp[i] - h) > 8 * t ? `M${hx - k} ${-h}L${hx - k - 40 * t} ${-hp[i]}` : '')).join('')}"/>`;
+  const los = hs.some((h, i) => Math.abs(hp[i] - h) > 8 * t) ? 100 * t : 60 * t; hs.forEach((h, i) => { s2 += tekst('udt', hx - los, -hp[i] + 27 * t, h, 'end'); }); s2 += tekst('udt', hx - los, -H + 27 * t, H, 'end');
+  return { s: s2, nBad, links: -hx + los + 190 * t, rechts: (open.r ? 130 : 50) * t, onder: dt + 60 * t, boven: Math.max(0, ...pts.filter((p) => p.opt && !p.ghost).map((p) => p.h + frontMaat(p)[1] / 2 + (p.ty || 0) + 110 * t - H)) };
+}
+// optienummers die over elkaar vallen, gaan een regel hoger; bij een afdekraam staan ze boven het raam
+function nummersUitElkaar(pts, t = 1) {
+  const los = [], l = pts.filter((p) => p.opt && !p.ghost), top = (p) => { const r = p.inr && pts.find((q) => q.key === p.key && /^raam-/.test(q.sym)); return r ? r.h + frontMaat(r)[1] / 2 : p.h + frontMaat(p)[1] / 2; };
+  for (const p of l.sort((a, b) => (/^raam-/.test(a.sym) ? 1 : 0) - (/^raam-/.test(b.sym) ? 1 : 0) || top(a) - top(b) || a.u - b.u)) { const w = String(p.opt).length * 21 * t + 14 * t; let y = top(p); while (los.some((q) => Math.abs(q.u - p.u) < q.w + w && Math.abs(q.y - y) < 80 * t)) y += 84 * t; los.push({ u: p.u, y, w }); p.ty = y - (p.h + frontMaat(p)[1] / 2); }
+}
+function renderUitslag() {
+  if (!US) return; const f = US.face; const D = uitslagData(); const { L, pts, ah } = D; const H = f.H;
+  for (const p of pts) { if (p.key && US.drag && p.key === US.drag.key) { p.u = US.drag.u; p.h = US.drag.h; } if (p.key && p.key === US.selE) p.sel = 1; }
+  US.pts = pts; const T = uitslagSvg(f, D, 1, { sel: US.sel }), nBad = T.nBad; let s2 = T.s;
+  const pad = Math.max(450, T.links), top = Math.max(380, T.boven + 60), vb = [-pad, -(H + top), L + pad + 450, H + top + Math.max(520, T.onder + 30)];
   if (US.ghost) { const g = US.ghost; s2 += `<rect class="uah ghost" x="${Math.min(g.u0, g.u1)}" y="${-Math.max(g.z0, g.z1)}" width="${Math.abs(g.u1 - g.u0)}" height="${Math.abs(g.z1 - g.z0)}"/>`; }
   const sv = $('#usvg'); sv.setAttribute('viewBox', vb.map(Math.round).join(' ')); sv.innerHTML = s2; renderUEdit(); US.D = D; renderLegend(D);
   const nm = naamKort(f.wname);
@@ -1868,9 +2091,9 @@ function renderUEdit() {
 // verplaatsen langs het wandvlak / andere hoogte
 function ueMove(key, u, h) {
   const f = US.face; const L = Math.hypot(f.bx - f.ax, f.by - f.ay) || 1; const inf = ueInfo(key); if (!inf) return false;
-  h = Math.max(0, Math.min(f.H, Math.round(h / 10) * 10)); const hw = BOXW(inf.sym || '') / 2;
+  h = Math.max(0, Math.min(f.H, Math.round(h / 10) * 10)); const [hw, hb] = doosHalf(inf.sym, inf.o && inf.o.kind === 'raam' && inf.o.dir === 'v');
   // de doos moet helemaal in de wand zitten: niet over het eind van het wandvlak en niet in/tegen een deuropening
-  { const hh = BOXH(inf.sym || ''); const mg = hw + DOORMARGE; let tries = 0; u = Math.max(hw, Math.min(L - hw, u));
+  { const hh = hb * 2; const mg = hw + DOORMARGE; let tries = 0; u = Math.max(hw, Math.min(L - hw, u));
     const D = uitslagData(); const blk = [...D.near.filter((dr) => !(h - hh / 2 > dr.z1 || h + hh / 2 < dr.z0)).map((dr) => [dr.u0 - mg, dr.u1 + mg]), ...D.jt.map((j) => [j - hw - 5, j + hw + 5])];
     let dir = 0; for (let k = 0; k < 4; k++) { let moved = false; for (const [a, b] of blk) { if (u > a && u < b) { const toA = (u - a < b - u && a >= hw) || b > L - hw; u = toA ? a : b; dir = toA ? -1 : 1; tries++; moved = true; } } if (!moved) break; }
     if (dir) u = dir < 0 ? Math.floor((u - 1) / 10) * 10 : Math.ceil((u + 1) / 10) * 10; // afronden van de deur/naad af
@@ -2584,7 +2807,7 @@ function commitPlace(pl) {
   }
 }
 /* ---------- controle: inbouwdoos aan de andere kant van de wand ---------- */
-const BOXW = (sym) => (/-4$/.test(sym) ? 284 : /-3$|wcd-sch/.test(sym) ? 213 : /^wcd-2(x)?$|perilex|kook3f/.test(sym) ? 142 : 71);
+const BOXW = (sym) => (/^raam-\d/.test(sym) ? 71 * +sym.slice(5) : /-4$/.test(sym) ? 284 : /-3$|wcd-sch/.test(sym) ? 213 : /^wcd-2(x)?$|perilex|kook3f/.test(sym) ? 142 : 71);
 const BOXH = (sym) => (/-2v$/.test(sym) ? 142 : 71);
 // p = {st, x, y, dx, dy, h, sym}; skip = set van item-uid's en optie-id's die niet meetellen
 function backToBack(p, skip = new Set()) {
@@ -2759,7 +2982,7 @@ function bnrBronHtml0() {
 function renderModels() {
   const cf = G.conflicts || [];
   $('#models').innerHTML = (M.length ? M.map((m) => {
-    const d = m.data; const info = d ? `${d.schema} · ${d.walls.length ? d.walls.length + ' wanddelen · ' + d.spaces.length + ' ruimtes' : ''}${d.items.length ? ' · ' + d.items.filter((i) => i.wcd).length + ' wcd' : ''}` : '';
+    const d = m.data, n = (t, een, meer) => (t ? `${t} ${t === 1 ? een : meer}` : ''); const info = d ? [d.schema, n(d.walls.length, 'wanddeel', 'wanddelen'), n(d.spaces.length, 'ruimte', 'ruimtes'), n(d.items.filter((i) => i.wcd).length, 'wcd', 'wcd'), n(d.items.filter((i) => i.mv).length, 'ventiel', 'ventielen'), n((d.wpts || []).length, 'water- of afvoerpunt', 'water- en afvoerpunten')].filter(Boolean).join(' · ') : '';
     return `<div class="mdl${m.err ? ' err' : ''}"><div class="mn" title="${esc(m.name)}">${esc(m.name)}</div>
     ${d ? `<div class="mi">${esc(info)}</div><div class="mc"><label><input type="checkbox" data-mshow="${m.id}" ${m.show ? 'checked' : ''}> tonen</label>${d.items.length ? `<label><input type="checkbox" data-mitems="${m.id}" ${m.items ? 'checked' : ''}> elektrapunten</label>` : ''}<button class="lnk" data-mdel="${m.id}">verwijderen</button></div>`
       : `<div class="mi">${esc(m.status)}</div><div class="bar"><i style="width:${m.pct}%"></i></div>`}</div>`;
@@ -4310,13 +4533,13 @@ function pdfPageFor(st, bnr) {
   return null;
 }
 // de opties van één bouwnummer en bouwlaag als SVG in een verborgen laag van de tekening
-function overlayGroup(bnr, st) {
+function overlayGroup(bnr, st, punten) {
   const keep = { storey: UI.storey, bnr: UI.bnr, sel: UI.sel, mode: UI.mode, hover: UI.hover, meas: UI.meas, roomPrev: UI.roomPrev }; const opts = P.options;
   let s = '';
   try { UI.storey = st; UI.bnr = bnr; UI.sel = null; UI.mode = null; UI.hover = null; UI.meas = []; UI.roomPrev = null; P.options = opts.filter((o) => o.bnr === bnr); renderItems.capture = true; s = renderItems() || ''; }
   finally { renderItems.capture = false; P.options = opts; Object.assign(UI, keep); }
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('style', 'opacity:0;pointer-events:none'); g.innerHTML = s; $('#plan').appendChild(g);
-  g.querySelectorAll('.it:not(.ghost), .dim, .hit, .selhalo, .selglow, .famlink, .lab.hover').forEach((e) => e.remove());
+  g.querySelectorAll(`${punten ? '' : '.it:not(.ghost), '}.dim, .hit, .selhalo, .selglow, .famlink, .lab.hover`).forEach((e) => e.remove());
   return g;
 }
 const PDFSAFE = { '→': '->', '←': '<-', '↔': '<->', '✓': 'v', '↳': '-', '≥': '>=', '≤': '<=', '−': '-', '·': '·' };
@@ -4352,14 +4575,14 @@ function drawSvgInto(page, root, M, fonts) {
   };
   const text = (el, E, st) => {
     const str = el.textContent; if (!str || !str.trim()) return; const fc = cssRgb(st.fill === 'currentColor' ? st.color : st.fill); if (!fc) return;
-    const T = mMul(M, E); const font = +st.weight >= 600 ? fonts.b : fonts.r; const t = pdfTxt(font, str);
+    const T = mMul(M, E); const font = +st.weight >= 600 ? (st.schuin && fonts.bi) || fonts.b : fonts.r; const t = pdfTxt(font, str);
     const x = +el.getAttribute('x') || 0, y = +el.getAttribute('y') || 0; const k = scaleOf(T); const size = st.fs * k; if (!(size > 0.5)) return;
     const [ux, uy] = mApply(T, x, y); const bx = T[0], by = T[1]; const bl = Math.hypot(bx, by) || 1; const ang = Math.atan2(by, bx);
     const w = font.widthOfTextAtSize(t, size); const sh = st.anchor === 'middle' ? w / 2 : st.anchor === 'end' ? w : 0;
     page.drawText(t, { x: ux - Math.cos(ang) * sh, y: uy - Math.sin(ang) * sh, size, font, color: fc.c, opacity: fc.a * st.op, rotate: PDFLib.radians(ang) });
     void bl;
   };
-  const styleOf = (el, opMul) => { const cs = getComputedStyle(el); return { stroke: cs.stroke, fill: cs.fill, sw: parseFloat(cs.strokeWidth) || 0, dash: cs.strokeDasharray && cs.strokeDasharray !== 'none' ? cs.strokeDasharray.split(/[ ,]+/).map(parseFloat).filter((v) => v > 0) : null, cap: cs.strokeLinecap, op: opMul * (+cs.opacity || 1), fop: +cs.fillOpacity, sop: +cs.strokeOpacity, color: cs.color, ns: cs.vectorEffect === 'non-scaling-stroke', fs: parseFloat(cs.fontSize) || 7, weight: cs.fontWeight, anchor: el.getAttribute('text-anchor') || cs.textAnchor }; };
+  const styleOf = (el, opMul) => { const cs = getComputedStyle(el); return { stroke: cs.stroke, fill: cs.fill, sw: parseFloat(cs.strokeWidth) || 0, dash: cs.strokeDasharray && cs.strokeDasharray !== 'none' ? cs.strokeDasharray.split(/[ ,]+/).map(parseFloat).filter((v) => v > 0) : null, cap: cs.strokeLinecap, op: opMul * (+cs.opacity || 1), fop: +cs.fillOpacity, sop: +cs.strokeOpacity, color: cs.color, ns: cs.vectorEffect === 'non-scaling-stroke', fs: parseFloat(cs.fontSize) || 7, weight: cs.fontWeight, schuin: cs.fontStyle === 'italic', anchor: el.getAttribute('text-anchor') || cs.textAnchor }; };
   // symbool uit <defs>: eigen attributen, anders de stijl van het <use>-element
   const walkDef = (el, E, base) => {
     const st = { ...base }; const at = (k) => el.getAttribute && el.getAttribute(k);
@@ -4431,16 +4654,15 @@ async function exportPdf() {
   <div class="ifcx"><label class="ck"><input type="radio" name="pdfs" value="w" checked> Eén woning</label><select id="pdfW">${bnrs.map((b) => `<option value="${esc(b)}" ${b === UI.bnr ? 'selected' : ''}>Bouwnummer ${esc(b)}${G.huis && G.huis[b] ? ' · huisnr ' + esc(G.huis[b]) : ''} (${P.options.filter((o) => o.bnr === b).length})</option>`).join('')}</select>
   <label class="ck"><input type="radio" name="pdfs" value="a"> Alle woningen met opties</label><span class="muted">${bnrs.length} woningen, elk een eigen PDF in een zip</span></div>
   <label style="display:block;margin-top:10px">Kader met opties <select id="pdfPos"><option value="rt">rechtsboven</option><option value="lt">linksboven</option><option value="rb">rechtsonder</option><option value="lb">linksonder</option></select></label>`;
-  const d = $('#dlg'); const r = dialog('Opties als PDF op de verkooptekening', body, [{ label: 'Exporteren', cls: 'primary' }, { label: 'Annuleren' }]);
+  const d = $('#dlgB'); const r = dialog('Koperstekening als PDF', body, [{ label: 'Exporteren', cls: 'primary' }, { label: 'Annuleren' }]);
   let mode = 'w', wv = $('#pdfW').value, pos = P.pdfPos || 'rt'; $('#pdfPos').value = pos;
-  d.addEventListener('change', () => { const c = d.querySelector('input[name=pdfs]:checked'); if (c) mode = c.value; wv = $('#pdfW').value; pos = $('#pdfPos').value; });
-  $('#pdfW').onchange = () => { d.querySelector('input[name=pdfs][value=w]').checked = true; mode = 'w'; wv = $('#pdfW').value; };
+  d.onchange = (e) => { if (e.target.id === 'pdfW') d.querySelector('input[name=pdfs][value=w]').checked = true; const c = d.querySelector('input[name=pdfs]:checked'); if (c) mode = c.value; wv = $('#pdfW').value; pos = $('#pdfPos').value; };
   const res = await r; if (res.i !== 0) return; P.pdfPos = pos;
   const list = mode === 'a' ? bnrs : [wv]; const files = []; const srcCache = {};
   try {
     for (let bi = 0; bi < list.length; bi++) {
       const bnr = list[bi]; prog(`PDF bouwnummer ${bnr}`, Math.round(100 * bi / list.length));
-      const out = await PDFLib.PDFDocument.create(); out.setTitle(`Kopersopties bouwnummer ${bnr}`); out.setProducer('Kopersopties elektra'); out.setCreator('B-IM Menheerse');
+      const out = await PDFLib.PDFDocument.create(); out.setTitle(`Koperstekening bouwnummer ${bnr}`); out.setProducer('Kopersopties elektra'); out.setCreator('B-IM Menheerse');
       const fonts = { r: await out.embedFont(PDFLib.StandardFonts.Helvetica), b: await out.embedFont(PDFLib.StandardFonts.HelveticaBold) };
       const sts = G.storeys.filter((s) => P.options.some((o) => o.bnr === bnr && o.st === s.key)); const kaders = []; // één kader per pagina; staan twee bouwlagen op hetzelfde blad, dan ook op dezelfde pagina
       for (const s of sts) {
@@ -4468,11 +4690,324 @@ async function exportPdf() {
         if (al) al.st.push(s.key); else kaders.push({ blad, page, sc0, st: [s.key] });
       }
       for (const q of kaders) drawOptionFrame(q.page, fonts, bnr, q.st, pos, q.sc0);
-      files.push({ name: `${fname('')}_kopersopties_bnr_${String(bnr).replace(/[^\w.-]+/g, '_')}.pdf`, data: await out.save() });
+      files.push({ name: `${fname('')}_koperstekening_bnr_${String(bnr).replace(/[^\w.-]+/g, '_')}.pdf`, data: await out.save() });
     }
   } catch (err) { console.error(err); progDone(); toast('PDF maken lukte niet: ' + (err && err.message || err)); return; }
   progDone(); window.__lastPdf = files;
-  if (files.length === 1) await download(files[0].name, files[0].data); else await download(`${fname('')}_kopersopties_PDF.zip`, await makeZip(files));
+  if (files.length === 1) await download(files[0].name, files[0].data); else await download(`${fname('')}_koperstekeningen_PDF.zip`, await makeZip(files));
+}
+
+/* ---------- wanduitslagen per kamer als PDF ----------
+   Per bouwlaag een plattegrond van de woning met bij elke wand een aanzichtsymbool (letter en bladnummer), daarna per kamer de wanden in aanzicht
+   op schaal, met een plattegrondje, een legenda en de opties van die kamer. A3 liggend, maten op papier in punten. */
+const UPB = { w: 1190.55, h: 841.89, m: 30, kop: 40, kol: 236, tus: 20, pt: 72 / 25.4, schaal: [20, 25, 30, 40, 50, 75, 100] };
+const upLetter = (i) => (i < 26 ? '' : String.fromCharCode(64 + Math.floor(i / 26))) + String.fromCharCode(65 + i % 26);
+const hoofd = (s) => String(s || '').replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+// staat er iets op de wand: een punt, een optie, achterhout, een deur of stuk wand dat vervalt
+const uitslagVol = (D) => !!(D.pts.length || D.ah.length || D.dweg.length || D.spar.length || D.swings.some((q) => q.opt));
+// volgorde van de kamers in de PDF: woonkamer en keuken, slaapkamers, natte ruimtes, verkeersruimte, berging en techniek, buitenruimte
+const KVOLG = [/woon|keuken|eet/i, /slaap|werk|studeer|hobby|atelier/i, /bad|douche/i, /toilet|w\.?\s?c\b/i, /hal|gang|entree|overloop|verkeer/i, /./, /balkon|terras|tuin|loggia/i];
+const kVolg = (n) => (/balkon|terras|tuin|loggia/i.test(n) ? 6 : KVOLG.findIndex((r) => r.test(n)));
+// aan welke ruimte(s) een optie ligt: een wand of deur aan beide kanten
+function optieRuimtes(o) {
+  const plek = []; if (o.kind === 'demo' || o.kind === 'wall') { const mx = (o.x1 + o.x2) / 2, my = (o.y1 + o.y2) / 2, l = Math.hypot(o.x2 - o.x1, o.y2 - o.y1) || 1, nx = -(o.y2 - o.y1) / l, ny = (o.x2 - o.x1) / l, d = (o.t || Math.abs(o.o2 - o.o1) || 100) + 150; plek.push([mx + nx * d, my + ny * d], [mx - nx * d, my - ny * d]); }
+  else if (/^door/.test(o.kind)) { const d = doorByKey(o.st, o.ref), f = d && doorFrame(G.by[o.st], d); if (f) for (const m of [1, -1]) plek.push([f.c[0] + f.n[0] * m * (f.th + 200), f.c[1] + f.n[1] * m * (f.th + 200)]); }
+  if (!plek.length) { const [x, y] = anchor(o); if (x == null) return []; const n = Math.hypot(o.dx || 0, o.dy || 0) || 1, f = o.face || {}; plek.push([x + ((o.dx || 0) / n + (f.nx || 0)) * 150, y + ((o.dy || 0) / n + (f.ny || 0)) * 150]); }
+  return plek.map(([x, y]) => puntRuimte(o.st, { x, y, kind: '' })).filter(Boolean);
+}
+// lengte (mm) langs de rand van een kamer waar in de geladen modellen niets staat: geen wand, geen kozijn en geen ruimte die er direct op aansluit
+function randZonderWand(k) {
+  if (BUITEN.test(k.naam)) return 0; const L = G.by[k.st], B = bb(k.sps.flatMap((q) => q.poly)), bij = (b) => !(b[2] < B[0] - 600 || b[0] > B[2] + 600 || b[3] < B[1] - 600 || b[1] > B[3] + 600), vast = [...L.walls.filter((w) => bij(w.bb)).map((w) => w.poly), ...(L.doors || []).map((d) => d.poly).filter((q) => bij(bb(q)))].map((q) => [q, bb(q)]), rs = L.spaces.filter((q) => !q.gbo && bij(q.bb)); let n = 0;
+  for (const q of k.sps) for (let i = 0; i < q.poly.length; i++) { const a = q.poly[i], b = q.poly[(i + 1) % q.poly.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 600) continue; let nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l; if (pip((a[0] + b[0]) / 2 + nx * 5, (a[1] + b[1]) / 2 + ny * 5, q.poly)) { nx = -nx; ny = -ny; }
+    for (let t = 100; t < l; t += 200) { const x = a[0] + (b[0] - a[0]) * t / l, y = a[1] + (b[1] - a[1]) * t / l, op = (d, pl) => pip(x + nx * d, y + ny * d, pl); if (!rs.some((r) => r.poly !== q.poly && (op(60, r.poly) || op(130, r.poly))) && !vast.some(([pl, g]) => x > g[0] - 500 && x < g[2] + 500 && y > g[1] - 500 && y < g[3] + 500 && [-40, 10, 40, 90, 150, 220, 300, 400].some((d) => op(d, pl)))) n += 200; } }
+  return n;
+}
+// de kamers van een woning met hun wanden (letter A, B, C… rondom), de opties en de punten die niet op een wand zitten
+function kamerBladen(bnr) {
+  const opt = P.options.filter((o) => o.bnr === bnr && o.kind !== 'raamitem').map((o) => ({ o, r: optieRuimtes(o) })), constr = M.some((m) => m.data && m.data.walls.length && isConstr(m));
+  const ks = kamersVan(bnr).map((k, i) => ({ ...k, i, l: G.storeys.findIndex((q) => q.key === k.st) })).sort((a, b) => a.l - b.l || kVolg(a.naam) - kVolg(b.naam) || a.naam.localeCompare(b.naam, 'nl', { numeric: true }) || a.i - b.i);
+  for (const k of ks) { const b = bb(k.sps.flatMap((q) => q.poly)), kl = Math.max(250, Math.min(600, 0.6 * Math.min(b[2] - b[0], b[3] - b[1]))); // korte lege stukjes (penant, zijkant van een koker) niet, behalve in een kleine kast
+    k.vl = kamerVlakken(k.st, k.sps).map((f) => ({ f, D: uitslagData(f) })).filter(({ f, D }) => uitslagVol(D) || (D.L >= kl && !/glazen|glaswand|douche(wand|scherm)/i.test(f.wname))); }
+  // een punt aan de gevel dat al op het blad van het balkon staat, niet nog een keer bij de kamer erachter
+  const sl = (v) => v.D.pts.map((q) => q.key).filter(Boolean), elders = (k, s2) => ks.some((q) => q !== k && q.vl.some((v) => !v.f.buiten && sl(v).includes(s2))); for (const k of ks) k.vl = k.vl.filter((v) => !v.f.buiten || !sl(v).every((q) => elders(k, q)));
+  const weg = new Set(P.options.filter((o) => o.ref && /^(move|remove|raamitem)$/.test(o.kind)).map((o) => o.ref)), op = new Set(ks.flatMap((k) => k.vl.flatMap(sl)));
+  for (const k of ks) { const in1 = (r) => r && k.sps.some((q) => q.poly === r.poly); k.los = {}; k.vl.forEach((v, i) => { v.letter = upLetter(i); v.vol = uitslagVol(v.D); });
+    for (const it of G.by[k.st].items) if (it.kind !== 'ignore' && !wcdSamen(G.by[k.st]).in.has(it.uid) && !op.has('u:' + it.uid) && !weg.has(it.uid) && in1(puntRuimte(k.st, it))) k.los[it.kind] = (k.los[it.kind] || 0) + 1;
+    k.kaal = !constr && randZonderWand(k) >= 1000; k.opties = opt.filter((q) => q.o.st === k.st && q.r.some(in1)).map((q) => q.o); k.np = k.vl.reduce((n, v) => n + v.D.pts.filter((q) => !q.ghost).length, 0); }
+  return ks;
+}
+// materiaal van de wand; zit er tegelwerk of een plaat voor, dan de wand erachter
+function wandMat(f) {
+  const nm = (k) => matName(k).replace(/ \(.*\)$/, ''); if (f.mat !== 'afwerking') return nm(f.mat); const L = G.by[f.st];
+  for (const a of [0.5, 0.25, 0.75]) for (const d of [20, 40, 70, 110]) { const x = f.ax + (f.bx - f.ax) * a - f.nx * d, y = f.ay + (f.by - f.ay) * a - f.ny * d, w = L.walls.find((q) => q.mat !== 'afwerking' && x >= q.bb[0] && x <= q.bb[2] && y >= q.bb[1] && y <= q.bb[3] && pip(x, y, q.poly)); if (w) return `${nm(w.mat)} met afwerking`; }
+  return nm(f.mat);
+}
+/* aanzichtsymbolen bij de wanden: een rondje met de letter en een punt naar de wand. Per wand de plek in de kamer waar geen punt, naam of ander rondje staat.
+   r0 = straal in mm (tekening), bezet = { x, y, r, w (gewicht) }, blad(v) = bladnummer onder de letter */
+function aanzichtSymbolen(ks, r0, bezet, blad) {
+  const groot = (k) => Math.sqrt(k.sps.reduce((a, q) => a + polyArea(q.poly), 0)), l = ks.flatMap((k) => { const r = Math.round(r0 * Math.max(0.68, Math.min(1, groot(k) / r0 / 5.8))); return k.vl.map((v) => ({ k, v, r })); }); // in een kleine ruimte (toilet, meterkast) kleinere rondjes
+  for (let ronde = 0; ronde < 3; ronde++) for (const q of l) { const { k, v, r } = q, f = v.f, L = v.D.L, ux = (f.bx - f.ax) / L, uy = (f.by - f.ay) / L, vol = bezet.concat(l.filter((w) => w !== q && w.x != null).map((w) => ({ x: w.x, y: w.y, r: w.r * 1.05, w: 2 }))); let best = null;
+    for (const a of [0.5, 0.42, 0.58, 0.34, 0.66, 0.25, 0.75, 0.15, 0.85]) for (const d of [1.75, 2.3, 3, 3.8, 4.8, 6]) { const x = f.ax + ux * L * a + f.nx * d * r, y = f.ay + uy * L * a + f.ny * d * r;
+      let c = Math.abs(a - 0.5) * 2 + d * 0.5 + (f.buiten || k.sps.some((w) => pip(x, y, w.poly)) ? 0 : 60); for (const b of vol) { const o = b.r + r * 1.12 - Math.hypot(b.x - x, b.y - y); if (o > 0) c += (4 + 12 * o / r) * (b.w || 1); } if (!best || c < best.c) best = { c, x, y }; } q.x = best.x; q.y = best.y; }
+  return l.map(({ v, r, x, y }) => { const f = v.f, h = Math.atan2(-f.ny, -f.nx), p = (g, m) => `${Math.round(x + Math.cos(h + g) * r * m)} ${Math.round(y + Math.sin(h + g) * r * m)}`, X = Math.round(x), Y = Math.round(y), n2 = v.letter.length > 1, nr = blad && blad(v);
+    const txt = (dy, n, b, q) => `<text x="${X}" y="${Math.round(y + dy * r)}" text-anchor="middle" style="fill:#1a2329;font:${b ? 700 : 400} ${Math.round(n * r)}px Arial,sans-serif">${esc(q)}</text>`;
+    return `<path d="M${p(-0.8, 1)}L${p(0, 1.7)}L${p(0.8, 1)}Z" style="fill:#1a2329;stroke:none"/><circle cx="${X}" cy="${Y}" r="${r}" style="fill:#fff;stroke:#1a2329;stroke-width:${Math.max(1, Math.round(r * 0.13))}"/>`
+      + (nr ? `<path d="M${X - r} ${Math.round(y + 0.1 * r)}H${X + r}" style="fill:none;stroke:#1a2329;stroke-width:${Math.max(1, Math.round(r * 0.07))}"/>${txt(-0.08, n2 ? 0.8 : 0.95, 1, v.letter)}${txt(0.78, 0.68, 0, nr)}` : txt(n2 ? 0.36 : 0.42, n2 ? 0.95 : 1.2, 1, v.letter)); }).join('');
+}
+/* Hulp voor de PDF's met aanzichten: bladen met een kop, tekst, SVG op schaal, uitsneden en de plattegrond van een woning. klaar() ruimt de hulpelementen op. */
+async function pdfBladen(titel, bnr) {
+  const { rgb, pushGraphicsState, popGraphicsState, moveTo, lineTo, closePath, clip, endPath } = PDFLib, B = UPB, NS = 'http://www.w3.org/2000/svg', X = document.createElementNS(NS, 'svg'); X.setAttribute('style', 'position:absolute;left:-9999px;top:0;width:100px;height:100px;visibility:hidden'); document.body.append(X);
+  const out = await PDFLib.PDFDocument.create(); out.setTitle(`${titel} bouwnummer ${bnr}`); out.setProducer('Kopersopties elektra'); out.setCreator('B-IM Menheerse');
+  const fonts = { r: await out.embedFont(PDFLib.StandardFonts.Helvetica), b: await out.embedFont(PDFLib.StandardFonts.HelveticaBold), bi: await out.embedFont(PDFLib.StandardFonts.HelveticaBoldOblique) }, kl = { inkt: rgb(0.1, 0.137, 0.16), grijs: rgb(0.36, 0.41, 0.44), lijn: rgb(0.78, 0.81, 0.83), roze: rgb(0.784, 0.082, 0.541), rood: rgb(0.85, 0.11, 0.11), wit: rgb(1, 1, 1) };
+  const T = (pg, s, x, y, o = {}) => { const f = o.f || (o.b ? fonts.b : fonts.r), z = o.s || 7.2, q = pdfTxt(f, s), w = f.widthOfTextAtSize(q, z); pg.drawText(q, { x: o.rechts ? x - w : o.midden ? x - w / 2 : x, y, size: z, font: f, color: o.c || kl.inkt }); return w; };
+  const breek = (s, w, z, b) => { const f = b && b !== true ? b : b ? fonts.b : fonts.r, l = []; let c = ''; for (const wd of pdfTxt(f, s).split(' ')) { const t = c ? c + ' ' + wd : wd; if (c && f.widthOfTextAtSize(t, z) > w) { l.push(c); c = wd; } else c = t; } if (c) l.push(c); return l; };
+  const teken = (pg, inhoud, M) => { const g = document.createElementNS(NS, 'g'); g.innerHTML = inhoud; X.appendChild(g); try { drawSvgInto(pg, g, M, fonts); } finally { g.remove(); } };
+  const knip = (pg, polys, fn) => { pg.pushOperators(pushGraphicsState(), ...polys.flatMap((q) => [...q.map(([x, y], i) => (i ? lineTo(x, y) : moveTo(x, y))), closePath()]), clip(), endPath()); try { fn(); } finally { pg.pushOperators(popGraphicsState()); } };
+  const huis = G.huis && G.huis[bnr], sub = (laag) => [`Bouwnummer ${bnr}`, huis && `huisnummer ${huis}`, laag, P.project].filter(Boolean).join(' · ');
+  const nieuwBlad = (titel, sub, r1) => { const pg = out.addPage([B.w, B.h]), y = B.h - B.m; T(pg, titel, B.m, y - 14, { b: 1, s: 17 }); T(pg, sub, B.m, y - 29, { s: 8.5, c: kl.grijs }); if (r1) T(pg, r1, B.w - B.m, y - 14, { b: 1, s: 10, rechts: 1 });
+    pg.drawLine({ start: { x: B.m, y: y - B.kop + 2 }, end: { x: B.w - B.m, y: y - B.kop + 2 }, thickness: 1, color: kl.inkt }); return pg; };
+  const puntG = new Map(), punten = (st, schaal, eind) => { const pk = `${st}|${schaal}|${eind ? 1 : 0}`; if (!puntG.has(pk)) { const ks0 = P.schaal; P.schaal = schaal; let g; try { g = overlayGroup(bnr, st, true); } finally { P.schaal = ks0; } g.querySelectorAll(`text,.tag,.maat,.link,.arrow${eind ? ',.ghost,.x' : ''}`).forEach((e) => e.remove()); puntG.set(pk, g); } return puntG.get(pk); };
+  // plattegrond van een bouwlaag: M = van tekening naar blad, f = punten per mm, v = het deel [x0, y0, x1, y1] dat nodig is, hier = de kamers in kleur,
+  // schaal = grootte van de symbolen, binnen = alleen de punten in deze ruimtes, zonder wat vervalt. Geeft de ruimtes van de woning terug
+  const grond = (pg, st, M, f, v, hier, schaal = 12, binnen = null) => { const L = G.by[st], inV = (q) => !(q[2] < v[0] || q[0] > v[2] || q[3] < v[1] || q[1] > v[3]), naar = (poly) => poly.map(([x, y]) => mApply(M, x, y));
+    const mijn = L.spaces.filter((q) => q.bnr === bnr && !q.gbo && inV(q.bb)), wn = L.walls.filter((w) => inV(w.bb)), lw = (n) => Math.max(1, Math.round(n / f)), dr = (L.doors || []).filter((d) => isSwingDoor(d) && inV(bb(d.poly))), op = L.openings.filter((q) => inV(bb(q))), weg = (d) => doorRm(st, d.key) || doorOpt(st, d.key);
+    teken(pg, mijn.map((q) => `<path d="${pathOf(q.poly)}" style="fill:${hier.has(q) ? '#fdf6e3' : '#f4f6f6'};stroke:none"/>`).join('') + `<path d="${wn.map((w) => pathOf(w.poly)).join('')}" style="fill:#6d7981;stroke:none"/>`, M);
+    const gat = op.map(pathOf).concat((L.doors || []).filter((d) => d.t === 'w' && inV(bb(d.poly))).map((d) => pathOf(d.poly))); // sparingen en kozijnen, alleen voor zover ze in een wand liggen
+    if (gat.length && wn.length) knip(pg, wn.map((w) => naar(w.poly)), () => teken(pg, gat.map((q) => `<path d="${q}" style="fill:#fff;stroke:#6d7981;stroke-width:${lw(0.4)}"/>`).join(''), M));
+    teken(pg, `<path d="${(L.furn || []).filter((q) => inV(bb(q.poly))).map(kitPad).join('')}" style="fill:none;stroke:#8a96a0;stroke-width:${lw(0.4)};stroke-dasharray:${lw(2)} ${lw(1.5)}"/>` + dr.map((d) => `<path d="${pathOf(d.poly)}" style="fill:none;stroke:${weg(d) ? '#d91c1c' : '#8a96a0'};stroke-width:${lw(0.5)}${weg(d) ? `;stroke-dasharray:${lw(3)} ${lw(2)}` : ''}"/>`).join(''), M);
+    const pt = () => drawSvgInto(pg, punten(st, schaal, !!binnen), M, fonts); if (binnen) knip(pg, binnen.map((q) => naar(q.poly)), pt); else pt(); return mijn; };
+  return { out, fonts, kl, B, T, breek, teken, knip, sub, nieuwBlad, grond, klaar: () => { X.remove(); for (const g of puntG.values()) g.remove(); } };
+}
+// één woning: alle gekozen kamers (kies = de kamers, leeg = ook wanden waar niets op staat)
+async function wanduitslagPdf(bnr, ks, leeg = true, meld = prog) {
+  const { out, fonts, kl: { inkt, grijs, lijn, roze, rood, wit }, B, T, breek, teken, knip, sub, nieuwBlad, grond, klaar } = await pdfBladen('Wanduitslagen', bnr);
+  const boven = B.h - B.m - B.kop - 12, onder = B.m + 12, aW = B.w - 2 * B.m - B.kol - B.tus, aH = boven - onder, kx = B.w - B.m - B.kol;
+  const onderschrift = (f) => `${f.nieuw ? 'Nieuwe wand · ' + f.wname : f.buiten ? 'Buitenkant gevel · ' + wandMat(f) : wandMat(f)} · ${Math.round(Math.hypot(f.bx - f.ax, f.by - f.ay))} × ${f.H} mm`;
+  // plattegrond in een vak op het blad; geeft de schaal en de omrekening terug
+  const plan = (pg, st, ks1, vak, vast, symbolen) => { const b = bb(ks1.flatMap((k) => k.sps.flatMap((q) => q.poly)).concat(ks1.flatMap((k) => k.vl.flatMap((v) => { const d = v.f.buiten ? 700 : 0; return [[v.f.ax + v.f.nx * d, v.f.ay + v.f.ny * d], [v.f.bx + v.f.nx * d, v.f.by + v.f.ny * d]]; })))), mg = 450; let f = Math.min(vak.w / (b[2] - b[0] + 2 * mg), vak.h / (b[3] - b[1] + 2 * mg), B.pt / 40), S = 0; if (vast) { S = vast.find((q) => B.pt / q <= f + 1e-9) || vast[vast.length - 1]; f = Math.min(f, B.pt / S); }
+    const M = [f, 0, 0, -f, vak.x + vak.w / 2 - (b[0] + b[2]) / 2 * f, vak.y + vak.h / 2 + (b[1] + b[3]) / 2 * f];
+    knip(pg, [[[vak.x, vak.y], [vak.x + vak.w, vak.y], [vak.x + vak.w, vak.y + vak.h], [vak.x, vak.y + vak.h]]], () => { const mijn = grond(pg, st, M, f, [b[0] - 700, b[1] - 700, b[2] + 700, b[3] + 700], new Set(ks1.flatMap((k) => k.sps))); if (symbolen) teken(pg, symbolen(f, mijn), M); }); return { f, S }; };
+  // punten en plafondpunten op de plattegrond: daar komt geen aanzichtsymbool overheen
+  const bezetOp = (st) => [...G.by[st].items.filter((i) => i.bnr === bnr && i.kind !== 'ignore'), ...P.options.filter((o) => o.st === st && o.bnr === bnr && o.x != null && /^(add|move|raam|change)$/.test(o.kind))].map((i) => (i.ceil || i.dx == null ? { x: i.x, y: i.y, r: 110 } : { x: i.x + i.dx * 130, y: i.y + i.dy * 130, r: 130 })).concat((G.by[st].doors || []).filter(isSwingDoor).map((d) => { const b = bb(d.poly); return { x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, r: 350, w: 0.25 }; }));
+  try {
+    // indeling: per kamer de grootste schaal waarop alles op één blad past, anders 1:50 (of kleiner) over meer bladen
+    const lagen = G.storeys.filter((q) => ks.some((k) => k.st === q.key)); let nr = lagen.length;
+    for (const k of ks) { const l = k.vl.filter((v) => leeg || v.vol); k.niet = k.vl.filter((v) => !l.includes(v)); let kies = null;
+      for (const S of B.schaal) { const q = B.pt / S, t = 6.4 / 78 / q, bl = l.map((v) => { const U = uitslagSvg(v.f, v.D, t, { pdf: 1 }); return { v, U, q, w: Math.max((U.links + v.D.L + U.rechts) * q, 19 + fonts.r.widthOfTextAtSize(pdfTxt(fonts.r, onderschrift(v.f)), 7.4) + (v.f.lb ? 82 : 0)), boven: 22 + U.boven * q, rest: (v.f.H + U.onder) * q }; });
+        if (bl.some((b) => b.w > aW || b.boven + b.rest > aH)) continue;
+        const verdeel = (schuif) => { const rijen = []; for (const b of bl) { const r = (schuif ? rijen : rijen.slice(-1)).find((q2) => q2.w + 18 + b.w <= aW); if (r) { r.l.push(b); r.w += 18 + b.w; } else rijen.push({ l: [b], w: b.w }); }
+          const bladen = []; let y = 0; for (const r of rijen) { r.boven = Math.max(...r.l.map((b) => b.boven)); r.h = r.boven + Math.max(...r.l.map((b) => b.rest)); if (!bladen.length || y + 14 + r.h > aH) { bladen.push([]); y = -14; } bladen[bladen.length - 1].push(r); y += 14 + r.h; } return bladen; };
+        let bladen = verdeel(false); if (bladen.length > 1) { const b2 = verdeel(true); if (b2.length === 1) bladen = b2; } // een korte wand mag naast een eerdere als het blad dan wel past
+        const past = bladen.length <= 1; if (past || !kies) kies = { S, bladen: bladen.length ? bladen : [[]] }; if (past || S >= 50) break; kies = null; }
+      k.in = kies || { S: 0, bladen: [[]] }; k.blad = nr + 1; k.in.bladen.forEach((r, i) => { for (const q of r) for (const b of q.l) b.v.blad = k.blad + i; }); for (const v of k.niet) v.blad = k.blad; nr += k.in.bladen.length; }
+    const paginas = [], voet = 'Maten in mm. Elke wand is getekend zoals je hem vanuit de kamer ziet; hoogtes zijn vanaf de vloer tot het hart van het punt. Groen = bestaand, magenta = kopersoptie, rood gestreept = vervalt of oude plek.';
+    // plattegrond per bouwlaag met alle symbolen en de bladwijzer
+    for (const s of lagen) { const kl = ks.filter((k) => k.st === s.key), pg = nieuwBlad('Plattegrond met wanduitslagen', sub(s.name), ''); paginas.push(pg); meld(`Wanduitslagen bouwnummer ${bnr}: plattegrond`, 5); await new Promise((r) => setTimeout(r));
+      const { S } = plan(pg, s.key, kl, { x: B.m, y: onder, w: aW, h: aH }, [40, 50, 75, 100, 125, 150, 200], (f, mijn) => { const bz = bezetOp(s.key), n = (q) => roomRename(s.key, q) || q.name, z = 7.5 / f, lb = mijn.map((q) => { const p = q.bb[2] - q.bb[0] < 1200 || q.bb[3] - q.bb[1] < 600 ? null : pip((q.bb[0] + q.bb[2]) / 2, (q.bb[1] + q.bb[3]) / 2, q.poly) ? [(q.bb[0] + q.bb[2]) / 2, (q.bb[1] + q.bb[3]) / 2] : puntIn(q.poly); if (!p) return null; const t = n(q), w = t.length * z * 0.27 + 110, vrij = (dy) => !bz.some((i) => i.w == null && Math.abs(i.y - p[1] - dy) < i.r + z * 0.6 && Math.abs(i.x - p[0]) < w); return { x: p[0], y: p[1] + ([0, 1.8, -1.8, 3, -3].find((g) => vrij(g * z)) || 0) * z, t }; }).filter(Boolean);
+        return lb.map((q) => `<text x="${Math.round(q.x)}" y="${Math.round(q.y + z * 0.35)}" text-anchor="middle" style="fill:#46535b;font:${Math.round(z)}px Arial,sans-serif">${esc(q.t)}</text>`).join('') + aanzichtSymbolen(kl, 9 / f, [...bz, ...lb.flatMap((q) => { const w = q.t.length * z * 0.27; return [-w, -w / 2, 0, w / 2, w].map((d) => ({ x: q.x + d, y: q.y, r: z * 0.7 })); })], (v) => v.blad); });
+      if (S) T(pg, `schaal 1:${S} op A3`, B.w - B.m, B.h - B.m - 14, { b: 1, s: 10, rechts: 1 });
+      let y = boven - 8; T(pg, 'Bladen', kx, y, { b: 1, s: 8.5 }); y -= 14;
+      for (const k of kl) { const w = k.vl.filter((v) => !k.niet.includes(v)).map((v) => v.letter), r = k.in.bladen.length > 1 ? `${k.blad}–${k.blad + k.in.bladen.length - 1}` : String(k.blad); T(pg, r, kx, y, { b: 1, s: 8 }); const n = breek(hoofd(k.naam), B.kol - 100, 8); n.forEach((q, i) => T(pg, q, kx + 30, y - i * 9.6, { s: 8 })); T(pg, w.length ? `wand ${w[0]}${w.length > 1 ? ' t/m ' + w[w.length - 1] : ''}` : 'geen wanden', kx + B.kol, y, { s: 8, c: grijs, rechts: 1 }); y -= 6 + n.length * 9.6; }
+      y -= 8; for (const q of breek('Elk rondje wijst naar een wand. De letter is de wand, het cijfer eronder het blad waarop de wanduitslag staat.', B.kol, 7.2)) { T(pg, q, kx, y, { c: grijs }); y -= 9; } }
+    for (const [i, k] of ks.entries()) { meld(`Wanduitslagen bouwnummer ${bnr}: ${k.naam}`, 10 + Math.round(88 * i / ks.length)); await new Promise((r) => setTimeout(r));
+      // zijkolom: plattegrondje, legenda, opties en wat er niet op een wand staat
+      const rij = [], D = { pts: k.vl.flatMap((v) => v.D.pts), doors: [], swings: k.vl.flatMap((v) => v.D.swings), kit: k.vl.flatMap((v) => v.D.kit), ah: k.vl.flatMap((v) => v.D.ah), jt: k.vl.flatMap((v) => v.D.jt), spar: k.vl.flatMap((v) => v.D.spar) }, { rows, extra } = uLegend(D), kopje = (t) => rij.push({ h: 17, k: 1, f: (pg, y) => T(pg, t, kx, y - 11, { b: 1, s: 8.5 }) });
+      const icoon = (pg, g, y, m) => teken(pg, g, [m, 0, 0, -m, kx + 14, y]), regel = (g, l1, l2, br = 260) => { const m = Math.min(0.1, 28 / br); const a = breek(l1, B.kol - 34, 7.2), b = l2 ? breek(l2, B.kol - 34, 6.4) : [], h = Math.max(b.length ? 19 : 22, a.length * 8.8 + b.length * 7.8 + 4); rij.push({ h, f: (pg, y) => { icoon(pg, g, y - 9.5, m); let yy = y - (b.length ? 7.4 : 12); for (const q of a) { T(pg, q, kx + 34, yy); yy -= 8.8; } for (const q of b) { T(pg, q, kx + 34, yy + 0.8, { s: 6.4, c: grijs }); yy -= 7.8; } } }); };
+      if (rows.length || extra.length) { kopje('Legenda'); for (const r of rows) regel(legSym(r), `${r.n}× ${r.name}`, `${r.stl} · hoogte ${r.hl} mm${r.tl ? ' · ' + r.tl : ''}`, Math.max(...frontMaat(r)) * (frontMaat(r)[1] > 100 ? 1.6 : 1)); for (const x of extra) regel(legExtra(x.k), x.name, '', 290); }
+      const os = new Map(); for (const o of k.opties) { const q = optTag(o) + '|' + optDesc(o), e = os.get(q) || { t: optTag(o), d: optDesc(o), n: 0 }; e.n++; os.set(q, e); }
+      if (os.size) { const ins = Math.max(34, ...[...os.values()].map((e) => fonts.b.widthOfTextAtSize(pdfTxt(fonts.b, e.t), 7.2) + 7)); kopje('Opties in deze kamer'); for (const e of [...os.values()].sort((a, b) => a.t.localeCompare(b.t, 'nl', { numeric: true }))) { const l = breek(`${e.n > 1 ? e.n + '× ' : ''}${e.d}`, B.kol - ins, 7.2); rij.push({ h: l.length * 8.8 + 3, f: (pg, y) => { T(pg, e.t, kx, y - 7.4, { b: 1, c: roze }); l.forEach((q, j) => T(pg, q, kx + ins, y - 7.4 - j * 8.8)); } }); } }
+      const nt = [Object.keys(k.los).length ? 'Niet in een aanzicht: ' + Object.entries(k.los).map(([q, n]) => `${n}× ${(NAMES[q] || q).toLowerCase()}`).join(', ') + '.' : '', k.niet.length ? `Zonder punten of opties, niet getekend: wand ${k.niet.map((v) => v.letter).join(', ')}.` : '', !k.vl.length ? 'Bij deze kamer zijn geen wanden gevonden in de geladen modellen.' : k.kaal ? 'Let op: langs een deel van deze kamer staat geen wand in de geladen modellen; die wand is hier niet getekend.' : ''].filter(Boolean);
+      for (const q of nt) { const l = breek(q, B.kol, 7); rij.push({ h: l.length * 8.6 + 8, f: (pg, y) => l.forEach((w, j) => T(pg, w, kx, y - 12 - j * 8.6, { s: 7, c: grijs })) }); }
+      const totaal = rij.reduce((a, r) => a + r.h, 0), ph = Math.max(130, Math.min(215, aH - 10 - totaal)); let n = 0;
+      for (let j = 0; j < k.in.bladen.length || n < rij.length; j++) { const pg = nieuwBlad(`Wanduitslagen ${k.naam}${j ? ' (vervolg)' : ''}`, sub(k.laag), k.in.S ? `schaal 1:${k.in.S} op A3` : ''); paginas.push(pg);
+        plan(pg, k.st, [k], { x: kx, y: boven - ph, w: B.kol, h: ph }, null, (f) => aanzichtSymbolen([k], 8 / f, bezetOp(k.st))); pg.drawRectangle({ x: kx, y: boven - ph, width: B.kol, height: ph, borderColor: lijn, borderWidth: 0.7 });
+        let y = boven - ph - 10; while (n < rij.length && (y - rij[n].h - (rij[n].k && rij[n + 1] ? rij[n + 1].h : 0) >= onder || y > boven - ph - 11)) { rij[n].f(pg, y); y -= rij[n].h; n++; }
+        let ry = boven; for (const r of k.in.bladen[j] || []) { let x = B.m; const vloer = ry - r.h + Math.max(...r.l.map((b) => b.rest - b.v.f.H * b.q)), y0 = vloer;
+          for (const b of r.l) { const { v, U, q } = b, cy = y0 + v.f.H * q + U.boven * q + 11; pg.drawCircle({ x: x + 7.5, y: cy, size: 7.2, color: inkt }); { const w = fonts.b.widthOfTextAtSize(v.letter, 8.6); pg.drawText(v.letter, { x: x + 7.5 - w / 2, y: cy - 3.1, size: 8.6, font: fonts.b, color: wit }); }
+            let tx = x + 19; tx += T(pg, onderschrift(v.f), tx, cy - 2.7, { s: 7.4 }); if (v.f.lb) T(pg, v.f.lbg ? ' · waarschijnlijk dragend' : ' · dragend', tx, cy - 2.7, { s: 7.4, c: rood, b: 1 });
+            teken(pg, U.s, [q, 0, 0, -q, x + U.links * q, y0]); x += b.w + 18; } ry -= r.h + 14; } } }
+    paginas.forEach((pg, i) => { T(pg, voet, B.m, B.m - 8, { s: 6.4, c: grijs }); T(pg, `${new Date().toLocaleDateString('nl-NL')} · blad ${i + 1} van ${paginas.length}`, B.w - B.m, B.h - B.m - 29, { s: 8.5, c: grijs, rechts: 1 }); });
+    return await out.save();
+  } finally { klaar(); }
+}
+
+// venster: één woning (met de kamers om uit te kiezen) of alle woningen met opties
+async function exportUitslagen() {
+  if (!window.PDFLib) { toast('De PDF-bibliotheek is niet geladen.'); return; }
+  const bnrs = G.bnrs.filter((b) => G.storeys.some((s) => G.by[s.key].spaces.some((q) => !q.gbo && q.bnr === b))), met = bnrs.filter((b) => P.options.some((o) => o.bnr === b));
+  if (!bnrs.length) { toast('Er is nog geen woning met kamers. Geef de woning eerst een bouwnummer bij Ruimtes aanwijzen.'); return; }
+  const w0 = bnrs.includes(UI.bnr) ? UI.bnr : met[0] || bnrs[0], huis = (b) => (G.huis && G.huis[b] ? ' · huisnr ' + esc(G.huis[b]) : ''), no = (b) => P.options.filter((o) => o.bnr === b).length;
+  const body = `<p class="muted" style="margin-top:0">Per kamer een A3 met alle wanden in aanzicht, op schaal en met maten, een plattegrondje en een legenda. Vooraan een plattegrond van de woning met bij elke wand een symbool: de letter van de wanduitslag en het bladnummer.</p>
+  <div class="ifcx"><label class="ck"><input type="radio" name="upm" value="w" checked> Eén woning</label><select id="upW">${bnrs.map((b) => `<option value="${esc(b)}" ${b === w0 ? 'selected' : ''}>Bouwnummer ${esc(b)}${huis(b)}${no(b) ? ` (${no(b)} ${no(b) === 1 ? 'optie' : 'opties'})` : ''}</option>`).join('')}</select>
+  <label class="ck"><input type="radio" name="upm" value="a" ${met.length ? '' : 'disabled'}> Alle woningen met opties</label><span class="muted">${met.length ? `${met.length} ${met.length === 1 ? 'woning' : 'woningen'}, elk een eigen PDF${met.length > 1 ? ' in een zip' : ''}` : 'nog geen opties vastgelegd'}</span></div>
+  <div id="upK" class="upk"></div>
+  <label class="ck"><input type="checkbox" id="upO"> Alleen kamers met opties</label>
+  <label class="ck"><input type="checkbox" id="upL" checked> Ook wanden zonder punten of opties tekenen</label>`;
+  const r = dialog('Wanduitslagen per kamer als PDF', body, [{ label: 'Exporteren', cls: 'primary' }, { label: 'Annuleren' }]);
+  let mode = 'w', wv = w0, leeg = true, alleenO = false, ks = [], kies = new Set();
+  const lijst = () => { ks = mode === 'w' ? kamerBladen(wv) : []; kies = new Set(ks.map((k, i) => i).filter((i) => !alleenO || ks[i].opties.length)); toon(); };
+  const toon = () => { const el = $('#upK'); if (mode !== 'w') { el.innerHTML = ''; return; } const lagen = [...new Set(ks.map((k) => k.laag))], kaal = ks.filter((k) => k.kaal && !BUITEN.test(k.naam));
+    el.innerHTML = lagen.map((l) => `${lagen.length > 1 ? `<b>${esc(l)}</b>` : ''}<div class="upl">${ks.map((k, i) => (k.laag !== l ? '' : `<label class="ck"><input type="checkbox" data-upk="${i}" ${kies.has(i) ? 'checked' : ''}> ${esc(hoofd(k.naam))} <span class="muted">${k.vl.length} ${k.vl.length === 1 ? 'wand' : 'wanden'}${k.np ? `, ${k.np} ${k.np === 1 ? 'punt' : 'punten'}` : ''}${k.opties.length ? `, <b>${k.opties.length} ${k.opties.length === 1 ? 'optie' : 'opties'}</b>` : ''}</span></label>`)).join('')}</div>`).join('') + (kaal.length ? `<p class="has">Langs een deel van ${kaal.length === ks.length ? 'alle kamers' : esc(kaal.map((k) => hoofd(k.naam)).join(', '))} staat geen wand in de geladen modellen. Laad ook het constructiemodel als de dragende wanden daarin zitten.</p>` : ''); };
+  lijst();
+  $('#dlgB').onchange = (e) => { const t = e.target; if (t.dataset.upk) { if (t.checked) kies.add(+t.dataset.upk); else kies.delete(+t.dataset.upk); return; }
+    if (t.id === 'upL') { leeg = t.checked; return; } if (t.id === 'upW') { wv = t.value; mode = 'w'; $('#dlgB').querySelector('input[name=upm][value=w]').checked = true; } if (t.name === 'upm') mode = t.value; if (t.id === 'upO') alleenO = t.checked; lijst(); };
+  const res = await r; if (res.i !== 0) return; const files = [], over = []; const lijstB = mode === 'a' ? met : [wv];
+  try {
+    for (const [i, b] of lijstB.entries()) { if (lijstB.length > 1) { prog(`Wanduitslagen bouwnummer ${b}`, Math.round(100 * i / lijstB.length)); await new Promise((q) => setTimeout(q)); }
+      const kl = mode === 'a' ? kamerBladen(b).filter((k) => !alleenO || k.opties.length) : ks.filter((k, j) => kies.has(j)); if (!kl.length) { over.push(b); continue; }
+      files.push({ name: `${fname('')}_wanduitslagen_bnr_${String(b).replace(/[^\w.-]+/g, '_')}.pdf`, data: await wanduitslagPdf(b, kl, leeg, lijstB.length > 1 ? (t) => prog(t, Math.round(100 * i / lijstB.length)) : prog) }); }
+  } catch (err) { console.error(err); progDone(); toast('PDF maken lukte niet: ' + (err && err.message || err)); return; }
+  progDone(); window.__lastPdf = files; if (!files.length) { toast(mode === 'a' ? 'Geen kamers met opties gevonden.' : 'Kies minstens één kamer.'); return; }
+  if (files.length === 1) await download(files[0].name, files[0].data); else await download(`${fname('')}_wanduitslagen_PDF.zip`, await makeZip(files)); if (over.length) toast(`Zonder kamers met opties, dus overgeslagen: ${over.join(', ')}`);
+}
+
+/* ---------- keukeninstallatietekening als PDF ----------
+   Aanzicht van de keukenwand en een bovenaanzicht. Alle maten lopen vanaf één kant: de binnenwand waar de keuken het dichtst bij staat (om te zetten).
+   Elke aansluiting heeft een eigen maatlijn met naam en afstand en daarnaast een opmerking; de hoogtes staan gestapeld naast de wand.
+   Wat de gebruiker invult (kopers, leverancier, opmerkingen, water en afvoer) staat in P.keuken en gaat mee in Project opslaan: per keuken, met een punt
+   in de kamer. Krijgt de woning een ander bouwnummer, dan blijven de gegevens er zo bij. */
+const KOOK = /^(perilex|kook3f)$/, KEUKEN = /keuken|kitchen/i;
+const WNAAM = { 'w-koud': 'Koud water', 'w-warm': 'Warm water', 'w-vw': 'Water vaatwasser', 'w-water': 'Wateraansluiting', 'w-ov': 'Aansluiting' };
+const WHOOGTE = { 'w-koud': 600, 'w-warm': 600, 'w-vw': 500, 'w-afvoer': 400, 'w-ov': 600 };
+// waar een aansluiting voor is: afkortingen die in E-modellen bij 'bestemming' staan
+const BESTEMMING = { ak: 'Afzuigkap', rk: 'Recirculatiekap', fo: 'Fornuis of kookplaat', k2f: 'Kookplaat, 2 fasen', k3f: 'Kookplaat, 3 fasen', kk: 'Koelkast', vw: 'Vaatwasser', vwm: 'Vaatwasser', ov: 'Oven', mo: 'Magnetron of oven', qk: 'Quooker', wm: 'Wasmachine', wd: 'Droger' };
+const aanslNaam = (p) => p.naam || (p.sym === 'w-afvoer' ? `Afvoer ${p.d || 40} mm` : WNAAM[p.sym] || (NAMES[p.sym] || p.sym).replace(/ \(.*\)$/, ''));
+// opmerking als de gebruiker zelf niets heeft ingevuld: de bestemming uit het model, anders wat uit de soort of de plek volgt
+function aanslOpm(p, best) { const b = String(best || '').trim(); if (b) return BESTEMMING[b.toLowerCase().replace(/[^a-z0-9]/g, '')] || b; return KOOK.test(p.sym) ? 'Kookplaat' : /^wcd-(2|3|4)/.test(p.sym) && p.h >= 1000 && p.h <= 1400 && p.blad ? 'Huishoudelijk gebruik' : ''; }
+// naam op de tekening, met het optienummer of anders wat de optie doet
+const aanslMet = (e) => (!e.opt || e.opt === '?' || e.opt === 'raam' ? e.naam : /\d/.test(e.opt) ? `${e.opt} ${e.naam}` : `${e.naam} (${e.opt.replace('verpl.', 'verplaatst')})`);
+const keukenVan = (b) => (P.keuken || []).find((q) => G.by[q.st] && G.by[q.st].spaces.some((r) => !r.gbo && r.bnr === b && pip(q.x, q.y, r.poly))); // wat er voor de keuken van deze woning is ingevuld
+const vlakSleutel = (f) => [f.st, ...[f.ax, f.ay, f.bx, f.by].map((v) => Math.round(v / 20))].join('_');
+/* De wanden van de keuken(s) van een woning, van hoek tot hoek (ook als de kamer open is naar de woonkamer). kies = staat de keuken ertegen: een keukenblok
+   over minstens een meter met aansluitingen, of een kookaansluiting. */
+function keukenWanden(bnr) {
+  const uit = [];
+  for (const k of kamerBladen(bnr)) { if (BUITEN.test(k.naam)) continue;
+    const l = k.vl.filter((v) => !v.f.buiten).map((v) => { const f = v.f.heel ? { ...v.f, ...v.f.heel, open: undefined, heel: undefined } : v.f, D = f === v.f ? v.D : uitslagData(f);
+      const blok = (q) => { const g = q.kit.map((r) => [r.u0, r.u1]).sort((a, b) => a[0] - b[0]); let n = 0, e = -Infinity; for (const [a, b] of g) { n += Math.max(0, b - Math.max(a, e)); e = Math.max(e, b); } return { n, k0: g.length ? g[0][0] : null, k1: g.length ? e : null }; };
+      // of de keuken ertegen staat, hangt af van het stuk wand bij deze kamer zelf; de rest van de wand is van de kamer ernaast
+      const { n: kit, k0: e0, k1: e1 } = blok(v.D), { k0, k1 } = blok(D), p = v.D.pts.filter((q) => q.key && !q.ghost && !q.rem && !q.inr), bij = p.concat(v.D.wat).filter((q) => e0 != null && q.u > e0 - 250 && q.u < e1 + 250).length, kook = p.some((q) => KOOK.test(q.sym));
+      // de kookplek (vrijstaand fornuis) kan naast het blok liggen: die hoort bij de keuken
+      const ku = D.pts.filter((q) => q.key && !q.ghost && !q.rem && KOOK.test(q.sym)).map((q) => q.u), z0 = Math.max(0, Math.min(k0 ?? Infinity, ...ku.map((u) => u - 300))), z1 = Math.min(D.L, Math.max(k1 ?? -Infinity, ...ku.map((u) => u + 300))), zone = z1 > z0 ? [z0, z1] : null;
+      return { k, f, D, L: D.L, letter: v.letter, sl: vlakSleutel(f), kit, k0: zone && zone[0], k1: zone && zone[1], kook, kies: kook || (kit >= 1000 && bij > 0) || (kit >= 500 && v.D.wat.length > 0 && bij > 1), punt: kit + (kook ? 1500 : 0) + 200 * bij }; });
+    if (KEUKEN.test(k.naam) || l.some((w) => w.kook || w.kit >= 1000)) uit.push(...l); }
+  uit.sort((a, b) => b.punt - a.punt); if (uit.length && !uit.some((w) => w.kies)) uit[0].kies = true; return uit;
+}
+// de aansluitingen op een keukenwand. Standaard aan: wat bij het keukenblok zit (ook een koelkast ernaast), zonder schakelaars, lichtpunten, bediening en gewone stopcontacten ernaast
+function keukenPunten(w, d = {}) {
+  const uit = []; for (const q of [...w.D.pts, ...w.D.wat]) { if (!q.key || q.ghost || q.rem || q.inr || uit.some((e) => e.key === q.key)) continue; const naast = q.h < 250 || q.h >= 700 ? 700 : 250, zone = w.k0 == null || (q.u > w.k0 - naast && q.u < w.k1 + naast), it = q.key[0] === 'u' ? G.items.get(q.key.slice(2)) : null, r = /^raam-/.test(q.sym) ? P.options.filter((o) => 'o:' + o.parent === q.key && o.inRaam) : [];
+    const p = { ...q, blad: w.k0 != null && q.u > w.k0 - 50 && q.u < w.k1 + 50, ...(r.length ? { naam: `${aanslNaam(q)}: ${r.map((o) => aanslNaam({ sym: o.sym }).toLowerCase()).join(' + ')}` } : {}) }, std = q.key[0] === 'x' || (zone && !/^(sch-|th$|co2|wtw|vf|bel|bm|rm|gong|lp-|mv-|aard)/.test(q.sym));
+    uit.push({ ...p, naam: aanslNaam(p), aan: d.aan && q.key in d.aan ? !!d.aan[q.key] : std, opm: d.opm && q.key in d.opm ? d.opm[q.key] : aanslOpm(p, it && it.best) }); }
+  // ligt hetzelfde element twee keer op dezelfde plek in het model, dan één keer
+  return uit.sort((a, b) => a.u - b.u || a.h - b.h).filter((p, i, l) => !l.slice(0, i).some((q) => q.naam === p.naam && Math.abs(q.u - p.u) < 12 && Math.abs(q.h - p.h) < 12 && !p.opt && !q.opt));
+}
+// vanaf welke kant de maten lopen: de hoek die het dichtst bij de keuken ligt
+function keukenZij(w, pts, d = {}) { if (d.zij && d.zij[w.sl]) return d.zij[w.sl]; const l = pts.filter((p) => p.aan).map((p) => p.u), a = w.k0 != null ? w.k0 : Math.min(w.L, ...l), b = w.L - (w.k1 != null ? w.k1 : Math.max(0, ...l)); if (Math.abs(a - b) > 50 || !l.length) return a < b ? 'l' : 'r'; return Math.min(...l) < w.L - Math.max(...l) ? 'l' : 'r'; }
+/* Punten voor het bovenaanzicht: plafond, ventilatie, vloer en kookeiland. u langs de keukenwand, v = afstand tot die wand. */
+function keukenBoven(w, d = {}) {
+  const { k, f } = w, L = G.by[k.st], diep = Math.max(...k.sps.flatMap((q) => q.poly.map((v) => faceD(f, v[0], v[1])))), V = Math.min(diep, 4500), opWand = new Set(k.vl.flatMap((v) => v.D.pts.map((q) => q.key))), ref = new Map(P.options.filter((o) => o.ref).map((o) => [o.ref, o])), uit = [];
+  const erbij = (key, q, sym, meer) => { const u = faceU(f, q.x, q.y), v = faceD(f, q.x, q.y), r = puntRuimte(k.st, q); if (!(u > 0 && u < w.L && v > 0 && v <= V + 1) || !r || !k.sps.some((e) => e.poly === r.poly) || opWand.has(key)) return; const los = !FREE_SYM.test(sym) && !/^mv-/.test(sym), p = { key, u, v, h: q.h, sym, los, ...meer };
+    const std = sym !== 'rm' && (los || k.sps.every((e) => KEUKEN.test(e.name) && !/woon/i.test(e.name)) || w.k0 == null || (u > w.k0 - 800 && u < w.k1 + 800 && v < 3500)); uit.push({ ...p, naam: aanslNaam(p) + (los ? ` (h ${q.h})` : ''), aan: d.aan && key in d.aan ? !!d.aan[key] : std, opm: d.opm && key in d.opm ? d.opm[key] : aanslOpm(p, q.best) }); };
+  for (const it of L.items) { if (it.kind === 'ignore' || wcdSamen(L).in.has(it.uid)) continue; const o = ref.get(it.uid); if (o && /^(move|remove|raamitem)$/.test(o.kind)) continue; erbij('u:' + it.uid, it, o && o.kind === 'change' ? o.sym : it.kind, o ? { opt: optTag(o) } : {}); }
+  for (const o of P.options) if (o.st === k.st && o.x != null && /^(add|move|raam)$/.test(o.kind) && !o.inRaam) erbij('o:' + o.id, o, o.sym, { opt: optTag(o), red: 1 });
+  return { V, pts: uit.sort((a, b) => a.u - b.u || a.v - b.v).filter((p, i, l) => !l.slice(0, i).some((q) => q.naam === p.naam && Math.abs(q.u - p.u) < 12 && Math.abs(q.v - p.v) < 12 && !p.opt && !q.opt)) };
+}
+/* Maatlijnen vanaf één kant. z = plek van de binnenwand, s = 1 als die rechts zit en -1 links. rijen: onder elkaar vanaf y0, de kortste eerst, met naam en maat in de lijn en
+   de opmerking aan de buitenkant. kolom: de maten haaks daarop, naast elkaar vanaf x0 (omhoog bij ri = -1, omlaag bij 1). q = punten op papier per mm, br(tekst, grootte, soort) = breedte in punten. */
+function eenzijdig({ rijen, kolom, z, s, y0, x0, ri, q, br, rh = 16 }) {
+  const p = 1 / q, n = (v) => Math.round(v * 10) / 10, inkt = '#1a2329', ln = (d, dik = 0.6, kl = inkt) => `<path d="${d}" style="fill:none;stroke:${kl};stroke-width:${n(dik * p)}"/>`, stip = (d) => `<path d="${d}" style="fill:none;stroke:#7b878f;stroke-width:${n(0.6 * p)};stroke-dasharray:${n(0.8 * p)} ${n(2.6 * p)}"/>`;
+  const tx = (x, y, t, a, m = {}) => `<text x="${n(x)}" y="${n(y)}" text-anchor="${a}" style="fill:${m.kl || inkt};font:${m.st || '400'} ${n((m.g || 8) * p)}px Arial,sans-serif">${esc(t)}</text>`; let st = '', s2 = '', y = y0, buiten = 0;
+  for (const r of rijen.slice().sort((a, b) => a.maat - b.maat || b.van - a.van)) { const o = r.opm || [], h = Math.max(rh, 7 + 9.4 * o.length) * p, ym = y + h / 2, t = `${r.naam} ${mm(r.maat)}`, w = br(t, 8) * p, kl = r.rood ? '#c8158a' : inkt, past = r.maat * q > br(t, 8) + 26; st += stip(`M${n(r.u)} ${n(r.van)}V${n(ym + 4 * p)}`);
+    if (past) { s2 += ln(`M${n(r.u)} ${n(ym)}H${n(z - s * (15 * p + w))}M${n(z - s * 8 * p)} ${n(ym)}H${n(z)}`); s2 += tx(z - s * 11.5 * p, ym + 2.8 * p, t, s > 0 ? 'end' : 'start', { kl }); }
+    else { const xt = r.u - s * 7 * p; s2 += ln(`M${n(r.u)} ${n(ym)}H${n(z)}`) + `<rect x="${n(s > 0 ? xt - w - 2 * p : xt - 2 * p)}" y="${n(ym - 5 * p)}" width="${n(w + 4 * p)}" height="${n(10 * p)}" style="fill:#fff;stroke:none"/>` + tx(xt, ym + 2.8 * p, t, s > 0 ? 'end' : 'start', { kl }); }
+    s2 += ln(`M${n(r.u)} ${n(ym - 4 * p)}V${n(ym + 4 * p)}M${n(z)} ${n(ym - 4 * p)}V${n(ym + 4 * p)}`); o.forEach((l, i) => { s2 += tx(z + s * 10 * p, ym + (2.8 + 9.4 * (i - (o.length - 1) / 2)) * p, l, s > 0 ? 'start' : 'end', { st: 'italic 700' }); buiten = Math.max(buiten, (12 + br(l, 8, 'bi')) * p); }); y += h; }
+  const m = new Map(); for (const k of kolom) { const v0 = Math.round(k.maat), v = [...m.keys()].find((q) => Math.abs(q - v0) <= 5) ?? v0, e = m.get(v); if (!e || Math.abs(k.van - z) > Math.abs(e.van - z)) m.set(v, k); }
+  [...m.entries()].sort((a, b) => a[0] - b[0]).forEach(([v, k], i) => { const x = x0 + s * i * 27 * p, ym = ri * v / 2, t = mm(v), ruim = v * q > 25; st += stip(`M${n(k.van)} ${n(ri * v)}H${n(x)}`); s2 += ln(`M${n(x - 4 * p)} ${n(ri * v)}H${n(x + 4 * p)}M${n(x - 4 * p)} 0H${n(x + 4 * p)}` + (ruim ? `M${n(x)} 0V${n(ym - ri * 6.5 * p)}M${n(x)} ${n(ym + ri * 6.5 * p)}V${n(ri * v)}` : `M${n(x)} 0V${n(ri * v)}`));
+    s2 += ruim ? tx(x, ym + 2.8 * p, t, 'middle') : tx(x - s * 6 * p, ym + 2.8 * p, t, s > 0 ? 'end' : 'start'); buiten = Math.max(buiten, Math.abs(x - z) + 14 * p); });
+  if (m.size) st += stip(`M${n(z)} 0H${n(x0 + s * (m.size - 1) * 27 * p)}`); if (rijen.length) st += stip(`M${n(z)} 0V${n(y)}`);
+  return { s: st + s2, onder: y, buiten };
+}
+// vooraanzicht van een keukenwand. wand = de tekening zelf (binnen het deel u = clip[0] tot clip[1]), maten = de maatlijnen
+function keukenAanzicht(w, pts, zij, q, br, breek) {
+  const { f, L } = w, H = f.H, p = 1 / q, z = zij === 'r' ? L : 0, s = zij === 'r' ? 1 : -1, af = (u) => Math.round(zij === 'r' ? L - u : u), t = 7.5 / 78 / q, aan = pts.filter((e) => e.aan), n = (v) => Math.round(v * 10) / 10;
+  const ver = Math.max(1200, ...aan.map((e) => af(e.u)), ...(w.k0 != null ? [af(w.k0), af(w.k1)] : [])) + 450, deel = L - ver > 700 ? ver : L, clip = zij === 'r' ? [L - deel, L] : [0, deel], rand = zij === 'r' ? clip[0] : clip[1];
+  // zonder optienummer erboven: dat staat al bij de maatlijn
+  const el = [...aan.filter((e) => !/^w-/.test(e.sym)), ...w.D.pts.filter((q) => q.inr && aan.some((e) => e.key === q.key))].map((e) => ({ ...e, opt: '', red: e.red || e.opt ? 1 : 0 })), wat = aan.filter((e) => /^w-/.test(e.sym)), wand = uitslagSvg({ ...f, open: undefined }, { ...w.D, kit: w.D.kasten, pts: el }, t, { pdf: 1, kaal: 1 }).s + wat.map((e) => frontSym(e, t)).join('');
+  const M = eenzijdig({ z, s, y0: 60 + 8 * p, x0: z + s * 26 * p, ri: -1, q, br, rijen: aan.map((e) => ({ u: e.u, van: -e.h + frontMaat(e)[1] / 2 + 2 * p, naam: aanslMet(e) + (e.h < 20 ? ' (op vloerhoogte)' : aan.some((q) => q !== e && Math.abs(q.u - e.u) < 25) ? ` (h ${mm(e.h)})` : ''), maat: af(e.u), rood: e.red || e.opt, opm: e.opm ? breek(e.opm) : [] })), kolom: aan.filter((e) => e.h >= 20).map((e) => ({ maat: e.h, van: e.u + s * (frontMaat(e)[0] / 2 + 2 * p) })) });
+  let m = `<path d="M${z} ${-H}V60" style="fill:none;stroke:#1a2329;stroke-width:${n(1.4 * p)}"/>` + M.s;
+  if (deel < L) { const x = rand, k = 5 * p, y = -H / 2; m += `<path d="M${n(x)} ${-H - 6 * p}V${n(y - 2 * k)}l${n(-k)} ${n(k)}l${n(2 * k)} ${n(2 * k)}l${n(-k)} ${n(k)}V${n(60 + 6 * p)}" style="fill:none;stroke:#5b6870;stroke-width:${n(0.6 * p)}"/><text x="${n(x - s * 9 * p)}" y="${n(-H + 60 * p)}" text-anchor="middle" transform="rotate(${s > 0 ? -90 : 90} ${n(x - s * 9 * p)} ${n(-H + 60 * p)})" style="fill:#5b6870;font:400 ${n(7 * p)}px Arial,sans-serif">wand loopt door, totaal ${Math.round(L)} mm</text>`; }
+  const links = zij === 'r' ? (deel < L ? 18 : 8) * p : M.buiten + 4 * p, rechts = zij === 'r' ? M.buiten + 4 * p : (deel < L ? 18 : 8) * p; return { wand, maten: m, clip, vak: [clip[0] - links, -H - 8 * p, clip[1] + rechts, M.onder + 4 * p] };
+}
+// de maatlijnen van het bovenaanzicht: de keukenwand ligt boven, x = u langs de wand, y = afstand tot de wand
+function keukenOnder(w, b, zij, q, br, breek) {
+  const { L } = w, p = 1 / q, z = zij === 'r' ? L : 0, s = zij === 'r' ? 1 : -1, af = (u) => Math.round(zij === 'r' ? L - u : u), aan = b.pts.filter((e) => e.aan), ver = Math.max(1200, ...aan.map((e) => af(e.u)), ...(w.k0 != null ? [af(w.k0), af(w.k1)] : [])) + 500, deel = L - ver > 700 ? ver : L, x0 = zij === 'r' ? L - deel : 0, x1 = zij === 'r' ? L : deel;
+  const V = Math.max(Math.min(b.V, 1500), Math.min(b.V, Math.max(1800, ...aan.map((e) => e.v)) + 600)), dik = 330, clip = [x0 - (deel < L && zij === 'r' ? 0 : dik), -dik, x1 + (deel < L && zij === 'l' ? 0 : dik), V + (b.V - V < 50 ? dik : 0)];
+  const M = eenzijdig({ z, s, y0: clip[3] + 8 * p, x0: z + s * (dik + 20 * p), ri: 1, q, br, rijen: aan.map((e) => ({ u: e.u, van: e.v + 60, naam: aanslMet(e), maat: af(e.u), rood: e.red || e.opt, opm: e.opm ? breek(e.opm) : [] })), kolom: aan.map((e) => ({ maat: e.v, van: e.u + s * 60 })) });
+  const buiten = Math.max(M.buiten, dik); return { maten: M.s, clip, vak: [zij === 'r' ? clip[0] - 6 * p : -buiten - 4 * p, clip[1] - 2 * p, zij === 'r' ? L + buiten + 4 * p : clip[2] + 6 * p, Math.max(M.onder, clip[3]) + 4 * p] };
+}
+// de PDF: per gekozen keukenwand een blad met het aanzicht, per keuken een bovenaanzicht (vanaf de grootste gekozen wand). d = wat de gebruiker heeft ingevuld
+async function keukenPdf(bnr, ws, d = {}, meld = prog) {
+  const { out, fonts, kl, B, T, breek, teken, knip, sub, nieuwBlad, grond, klaar } = await pdfBladen('Keukeninstallatie', bnr), br = (t, g, k) => { const f = fonts[k || 'r']; return f.widthOfTextAtSize(pdfTxt(f, t), g); }, splits = (t) => breek(t, 215, 8, fonts.bi);
+  const bk = 38, boven = B.h - B.m - B.kop - 12, onder = B.m + bk + 16, aW = B.w - 2 * B.m, aH = boven - onder, huis = G.huis && G.huis[bnr], datum = new Date().toLocaleDateString('nl-NL'), bladen = [];
+  const passend = (maak) => { let r = null; for (const S of [10, 20, 25, 30, 40, 50, 75, 100]) { const q = B.pt / S, a = maak(q); r = { S, q, a }; if ((a.vak[2] - a.vak[0]) * q <= aW + 1 && (a.vak[3] - a.vak[1]) * q <= aH + 1) break; } const { a, q } = r; return { ...r, M: [q, 0, 0, -q, B.m + (aW - (a.vak[2] - a.vak[0]) * q) / 2 - a.vak[0] * q, boven + a.vak[1] * q] }; };
+  const vakPt = (M, x0, y0, x1, y1) => [[mApply(M, x0, y0), mApply(M, x1, y0), mApply(M, x1, y1), mApply(M, x0, y1)]];
+  try {
+    const kamers = [...new Set(ws.map((w) => w.k))];
+    for (const k of kamers) { const l = ws.filter((w) => w.k === k), P1 = new Map(l.map((w) => { const pts = keukenPunten(w, d); return [w, { pts, zij: keukenZij(w, pts, d) }]; }));
+      for (const w of l) { meld(`Keukeninstallatie bouwnummer ${bnr}: wand ${w.letter}`, 20); await new Promise((r) => setTimeout(r)); const { pts, zij } = P1.get(w), { S, a, M } = passend((q) => keukenAanzicht(w, pts, zij, q, br, splits));
+        const pg = nieuwBlad(`Keukeninstallatie · aanzicht wand ${w.letter}`, sub(`${hoofd(k.naam)}, ${k.laag}`), `schaal 1:${S} op A3`); bladen.push({ pg, voet: `Maten in mm vanaf de ${zij === 'r' ? 'rechter' : 'linker'} binnenwand tot het hart van de aansluiting; hoogtes vanaf de vloer.` });
+        knip(pg, vakPt(M, a.clip[0] - (a.clip[0] < 1 ? 20 : 0), -w.f.H - 30, a.clip[1] + (a.clip[1] > w.L - 1 ? 20 : 0), 130), () => teken(pg, a.wand, M)); teken(pg, a.maten, M); }
+      const w = l[0], { zij } = P1.get(w), b = keukenBoven(w, d), { S, q, a, M } = passend((q2) => keukenOnder(w, b, zij, q2, br, splits)), f = w.f, ux = (f.bx - f.ax) / w.L, uy = (f.by - f.ay) / w.L, plek = (u, v) => [f.ax + ux * u + f.nx * v, f.ay + uy * u + f.ny * v];
+      meld(`Keukeninstallatie bouwnummer ${bnr}: bovenaanzicht`, 70); await new Promise((r) => setTimeout(r)); const pg = nieuwBlad('Keukeninstallatie · bovenaanzicht', sub(`${hoofd(k.naam)}, ${k.laag}`), `schaal 1:${S} op A3`), Mw = [q * ux, -q * f.nx, q * uy, -q * f.ny, M[4] - q * (f.ax * ux + f.ay * uy), M[5] + q * (f.ax * f.nx + f.ay * f.ny)], [x0, y0, x1, y1] = a.clip;
+      bladen.push({ pg, voet: b.pts.some((e) => e.aan) ? `Maten in mm tot het hart van het punt: opzij vanaf de ${zij === 'r' ? 'rechter' : 'linker'} binnenwand, omlaag vanaf de keukenwand (wand ${w.letter}). De aansluitingen op de wand staan in het aanzicht.` : 'In deze keuken staan geen punten in het plafond, in de vloer of op een kookeiland. De aansluitingen op de wand staan in het aanzicht.' });
+      knip(pg, vakPt(M, x0, y0, x1, y1), () => { grond(pg, k.st, Mw, q, bb([plek(x0, y0), plek(x1, y0), plek(x1, y1), plek(x0, y1)]), new Set(k.sps), Math.max(6, Math.min(12, Math.round(0.95 / q))), k.sps); for (const v of l) { const { pts } = P1.get(v); for (const e of pts) if (e.aan && /^w-/.test(e.sym)) { const x = v.f.ax + (v.f.bx - v.f.ax) * e.u / v.L + v.f.nx * 75, y = v.f.ay + (v.f.by - v.f.ay) * e.u / v.L + v.f.ny * 75; teken(pg, frontSym({ ...e, u: faceU(f, x, y), h: -faceD(f, x, y) }, 7 / 78 / q), M); } } });
+      // de letter van elke getekende keukenwand, in de wand zelf
+      teken(pg, l.map((v) => { const nu = v.f.nx * ux + v.f.ny * uy, nv = v.f.nx * f.nx + v.f.ny * f.ny, ls = (p) => (Math.abs(nu) > 0.7 ? [p[0], Math.max(y0, Math.min(y1, p[1]))] : [Math.max(x0, Math.min(x1, p[0])), p[1]]), A = ls([faceU(f, v.f.ax, v.f.ay), faceD(f, v.f.ax, v.f.ay)]), E = ls([faceU(f, v.f.bx, v.f.by), faceD(f, v.f.bx, v.f.by)]); if (Math.hypot(E[0] - A[0], E[1] - A[1]) < 400) return '';
+        const um = faceU(v.f, ...plek((A[0] + E[0]) / 2, (A[1] + E[1]) / 2)), dl = (v.f.delen || []).filter((e) => um >= e.u0 && um <= e.u1).sort((a, b) => b.d - a.d)[0], dd = (dl ? dl.d : 0) - 165, cx = (A[0] + E[0]) / 2 + nu * dd, cy = (A[1] + E[1]) / 2 + nv * dd, t = `wand ${v.letter}`, w2 = (br(t, 8, 'b') + 8) / q, h2 = 12 / q; return `<g transform="translate(${Math.round(cx)} ${Math.round(cy)})${Math.abs(nu) > 0.7 ? ' rotate(-90)' : ''}"><rect x="${Math.round(-w2 / 2)}" y="${Math.round(-h2 / 2)}" width="${Math.round(w2)}" height="${Math.round(h2)}" style="fill:#fff;stroke:#6d7981;stroke-width:${Math.round(0.5 / q)}"/><text x="0" y="${Math.round(2.8 / q)}" text-anchor="middle" style="fill:#1a2329;font:700 ${Math.round(8 / q)}px Arial,sans-serif">${esc(t)}</text></g>`; }).join('') + a.maten, M); }
+    // onderhoek: de gegevens die op een keukentekening moeten staan
+    const velden = [['Project', P.project || '', 180], ['Bouwnummer', bnr + (huis ? ` · huisnr ${huis}` : ''), 120], ['Koper(s)', d.koper || '', 210], ['Datum', datum, 70], ['Keukenleverancier / contactpersoon', d.lev || '', 250], ['Kookplaat en afzuiging: soort en aansluiting', d.kap || '', 0]];
+    bladen.forEach(({ pg, voet }, i) => { let x = B.m; const y = B.m + 8; for (const [k, v, w0] of velden) { const w = w0 || B.w - B.m - x; pg.drawRectangle({ x, y, width: w, height: bk, borderColor: kl.lijn, borderWidth: 0.7 }); T(pg, k, x + 5, y + bk - 9, { s: 6.2, c: kl.grijs }); breek(v, w - 10, 8, true).slice(0, 3).forEach((r, j) => T(pg, r, x + 5, y + bk - 18.5 - j * 8.8, { s: 8, b: 1 })); x += w; }
+      T(pg, voet, B.m, B.m - 4, { s: 6.6, c: kl.grijs }); T(pg, `blad ${i + 1} van ${bladen.length}`, B.w - B.m, B.h - B.m - 29, { s: 8.5, c: kl.grijs, rechts: 1 }); });
+    return await out.save();
+  } finally { klaar(); }
+}
+
+// venster: de gegevens op de tekening, per wand een voorbeeld en een lijst met de aansluitingen (aan of uit, opmerking) en water of afvoer toevoegen
+async function exportKeuken() {
+  if (!window.PDFLib) { toast('De PDF-bibliotheek is niet geladen.'); return; }
+  const bnrs = G.bnrs.filter((b) => G.storeys.some((s) => G.by[s.key].spaces.some((q) => !q.gbo && q.bnr === b))); if (!bnrs.length) { toast('Er is nog geen woning met kamers. Geef de woning eerst een bouwnummer bij Ruimtes aanwijzen.'); return; }
+  let b = bnrs.includes(UI.bnr) ? UI.bnr : bnrs[0], ws = [], d = {}, rij = []; const hy = (x) => esc(x ?? '');
+  const cx = document.createElement('canvas').getContext('2d'), br = (t, g, k) => { cx.font = `${k === 'bi' ? 'italic 700' : '400'} ${g}px Arial, sans-serif`; return cx.measureText(t).width; }, breek = (t) => { const l = []; let c = ''; for (const w of String(t).split(' ')) { const n = c ? c + ' ' + w : w; if (c && br(n, 8, 'bi') > 215) { l.push(c); c = w; } else c = n; } if (c) l.push(c); return l; };
+  const r = dialog('Keukeninstallatie als PDF', `<p class="muted" style="margin-top:0">Een aanzicht van de keukenwand en een bovenaanzicht. Alle maten lopen vanaf één binnenwand, met voor elke aansluiting een eigen maatlijn. Wat je hier invult, blijft bij het project.</p>
+  <div class="ifcx keug"><label for="keW">Bouwnummer</label><select id="keW">${bnrs.map((q) => `<option value="${esc(q)}" ${q === b ? 'selected' : ''}>${esc(q)}${G.huis && G.huis[q] ? ' · huisnr ' + esc(G.huis[q]) : ''}</option>`).join('')}</select>
+  <label for="keK">Koper(s)</label><input id="keK" type="text" data-kf="koper" maxlength="90"><label for="keL">Keukenleverancier of contactpersoon</label><input id="keL" type="text" data-kf="lev" maxlength="120">
+  <label for="keA">Kookplaat en afzuiging</label><input id="keA" type="text" data-kf="kap" maxlength="160" placeholder="bijv. kookplaat met ingebouwde afzuiging, aangesloten op recirculatie"></div><div id="keB"></div>`, [{ label: 'Exporteren', cls: 'primary' }, { label: 'Annuleren' }]);
+  const box = $('#dlg').firstElementChild, el = $('#dlgB'), toets = $('#dlg').onkeydown; box.classList.add('breed'); $('#dlg').onkeydown = (e) => { if (e.key === 'Enter' && /^(INPUT|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); e.target.blur(); return; } toets(e); };
+  const zet = (k, sl, v) => { if (sl == null) d[k] = v; else (d[k] = d[k] || {})[sl] = v; P.keuken = P.keuken || []; if (!P.keuken.includes(d)) { const m = ws[0] ? ws[0].k : kamersVan(b)[0], [x, y] = puntIn(m.sps[0].poly); Object.assign(d, { st: m.st, x: Math.round(x), y: Math.round(y) }); P.keuken.push(d); } persist(); };
+  const gekozen = () => ws.filter((w) => (d.wand && w.sl in d.wand ? d.wand[w.sl] : w.kies));
+  const beeld = (i) => { const w = ws[i], h = el.querySelector(`[data-kv="${i}"]`); if (!h) return; const pts = keukenPunten(w, d), a = keukenAanzicht(w, pts, keukenZij(w, pts, d), 0.105, br, breek), [x0, y0, x1, y1] = a.vak;
+    h.innerHTML = `<svg viewBox="${Math.round(x0)} ${Math.round(y0)} ${Math.round(x1 - x0)} ${Math.round(y1 - y0)}" role="img" aria-label="Voorbeeld van wand ${esc(w.letter)}"><clipPath id="kev${i}"><rect x="${Math.round(a.clip[0] - 20)}" y="${-w.f.H - 30}" width="${Math.round(a.clip[1] - a.clip[0] + 40)}" height="${w.f.H + 160}"/></clipPath><g clip-path="url(#kev${i})">${a.wand}</g>${a.maten}</svg>`; };
+  const lijst = (l, kol, rechts) => { const pts = l.slice().sort((p, q) => rechts(p)[0] - rechts(q)[0]); return `<table class="keu"><tr><th></th><th>Aansluiting</th><th>${kol[0]}</th><th>${kol[1]}</th><th>Opmerking op de tekening</th></tr>${pts.map((p) => { const x = p.key.startsWith('x:') ? p.key.slice(2) : null, m = rechts(p);
+    return `<tr${p.aan ? '' : ' class="uit"'}><td><input type="checkbox" data-ka="${hy(p.key)}" ${p.aan ? 'checked' : ''} aria-label="Op de tekening"></td><td>${hy(p.naam)}${p.opt ? ` <span class="muted">${hy(p.opt)}</span>` : ''}</td><td>${x ? `<input type="number" step="1" min="0" data-kx="${hy(x)}" data-f="a" value="${m[0]}">` : m[0]}</td><td>${x ? `<input type="number" step="10" min="0" data-kx="${hy(x)}" data-f="h" value="${m[1]}">` : m[1]}</td><td><div class="keo"><input type="text" data-ko="${hy(p.key)}" value="${hy(p.opm)}" maxlength="120" aria-label="Opmerking bij ${hy(p.naam)}">${x ? `<button type="button" class="lnk" data-kdel="${hy(x)}">verwijderen</button>` : ''}</div></td></tr>`; }).join('')}</table>`; };
+  const toon = () => { const g = new Set(gekozen()), nat = G.storeys.some((s) => (G.by[s.key].wpts || []).length); rij = [];
+    $('#keB').innerHTML = !ws.length ? '<p class="has">In deze woning is geen keuken gevonden: geen kamer met keuken in de naam, geen keukenblok en geen kookaansluiting.</p>' : ws.map((w, i) => { const aan = g.has(w), pts = aan ? keukenPunten(w, d) : [], zij = aan ? keukenZij(w, pts, d) : 'l';
+      return `<section class="keuw"><div class="keuk"><label class="ck"><input type="checkbox" data-kw="${i}" ${aan ? 'checked' : ''}> <b>Wand ${hy(w.letter)}</b> <span class="muted">${hy(hoofd(w.k.naam))} · ${Math.round(w.L)} mm${w.kit > 300 ? ' · keukenblok' : ''}${w.kook ? ' · kookaansluiting' : ''}</span></label>${aan ? `<label>Maten vanaf <select data-kz="${i}"><option value="l" ${zij === 'l' ? 'selected' : ''}>de linker binnenwand</option><option value="r" ${zij === 'r' ? 'selected' : ''}>de rechter binnenwand</option></select></label>` : ''}</div>${!aan ? '' : `<div class="keuv" data-kv="${i}"></div>${lijst(pts, ['Afstand', 'Hoogte'], (p) => [Math.round(zij === 'r' ? w.L - p.u : p.u), Math.round(p.h)])}
+      <div class="keux"><span>Water of afvoer toevoegen</span><select data-kn="${i}">${Object.keys(WHOOGTE).map((k) => `<option value="${k}">${hy(aanslNaam({ sym: k }))}</option>`).join('')}</select><label>afstand <input type="number" step="1" min="0" data-kna="${i}"></label><label>hoogte <input type="number" step="10" min="0" data-knh="${i}" value="600"></label><button type="button" data-kadd="${i}">Toevoegen</button></div>`}</section>`; }).join('')
+      + [...new Set([...g].map((w) => w.k))].map((k) => { const w = [...g].find((q) => q.k === k), q = keukenBoven(w, d), zij = keukenZij(w, keukenPunten(w, d), d); return q.pts.length ? `<section class="keuw"><div class="keuk"><b>Bovenaanzicht</b> <span class="muted">${hy(hoofd(k.naam))}: plafond, ventilatie en kookeiland</span></div>${lijst(q.pts, [`Vanaf ${zij === 'r' ? 'rechts' : 'links'}`, `Vanaf wand ${hy(w.letter)}`], (p) => [Math.round(zij === 'r' ? w.L - p.u : p.u), Math.round(p.v)])}</section>` : ''; }).join('')
+      + (ws.length && !nat ? '<p class="muted">Water en afvoer staan niet in de geladen modellen. Laad ook het W-installatiemodel, of voeg ze hierboven toe. Een stopcontact erbij of verplaatsen doe je als optie op de plattegrond; daarna staat het hier vanzelf.</p>' : ''); ws.forEach((w, i) => { if (g.has(w)) beeld(i); }); };
+  const laad = () => { d = keukenVan(b) || {}; ws = keukenWanden(b); for (const q of el.querySelectorAll('[data-kf]')) q.value = d[q.dataset.kf] || ''; toon(); };
+  // zelf toegevoegde aansluiting: op de wand vastgelegd, zodat hij blijft kloppen als de maten vanaf de andere kant lopen
+  const plek = (w, a) => { const pts = keukenPunten(w, d), u = Math.max(0, Math.min(w.L, keukenZij(w, pts, d) === 'r' ? w.L - a : a)), f = w.f; return { x: f.ax + (f.bx - f.ax) * u / w.L, y: f.ay + (f.by - f.ay) * u / w.L, dx: f.nx, dy: f.ny }; };
+  const opnieuw = () => { ws = keukenWanden(b); toon(); };
+  el.onchange = (e) => { const t = e.target, q = t.dataset; if (t.id === 'keW') { b = t.value; laad(); return; } if (q.kf) { zet(q.kf, null, t.value.trim()); return; } if (q.kw) { zet('wand', ws[+q.kw].sl, t.checked ? 1 : 0); toon(); return; } if (q.kz) { zet('zij', ws[+q.kz].sl, t.value); toon(); return; }
+    if (q.ka) { zet('aan', q.ka, t.checked ? 1 : 0); t.closest('tr').classList.toggle('uit', !t.checked); } else if (q.ko) zet('opm', q.ko, t.value.trim()); else if (q.kn) { el.querySelector(`[data-knh="${q.kn}"]`).value = WHOOGTE[t.value]; return; }
+    else if (q.kx) { const x = (d.extra || []).find((v) => v.id === q.kx), w = x && ws.find((v) => v.D.wat.some((z) => z.key === 'x:' + x.id) && gekozen().includes(v)), v = Math.round(+t.value); if (!x || !w || !(v >= 0)) return; if (q.f === 'h') x.h = v; else Object.assign(x, plek(w, v)); zet('extra', null, d.extra); opnieuw(); return; } else return; ws.forEach((w, i) => beeld(i)); };
+  el.onclick = (e) => { const t = e.target.closest('[data-kadd],[data-kdel]'); if (!t) return; const q = t.dataset; if (q.kdel) { zet('extra', null, (d.extra || []).filter((v) => v.id !== q.kdel)); opnieuw(); return; }
+    const w = ws[+q.kadd], get = (k) => el.querySelector(`[data-${k}="${q.kadd}"]`), a = get('kna').value, h = Math.round(+get('knh').value), kind = get('kn').value; if (a === '' || !(+a >= 0) || +a > w.L || !(h >= 0) || h > w.f.H) { toast(`Vul een afstand (0 tot ${Math.round(w.L)} mm) en een hoogte in.`); get('kna').focus(); return; }
+    zet('extra', null, [...(d.extra || []), { id: 'k' + Date.now().toString(36), kind, st: w.f.st, ...plek(w, +a), h }]); opnieuw(); };
+  laad(); const res = await r; if (res.i !== 0) return; const kies = gekozen(); if (!kies.length) { toast('Kies minstens één wand.'); return; } let data;
+  try { data = await keukenPdf(b, kies, d); } catch (err) { console.error(err); progDone(); toast('PDF maken lukte niet: ' + (err && err.message || err)); return; }
+  progDone(); const naam = `${fname('')}_keuken_bnr_${String(b).replace(/[^\w.-]+/g, '_')}.pdf`; window.__lastPdf = [{ name: naam, data }]; await download(naam, data);
 }
 
 /* ---------- export ---------- */
@@ -4510,7 +5045,7 @@ $('#ex-csv').onclick = () => {
 /* ---------- project: nieuw, openen, opslaan ---------- */
 function dialog(title, bodyHtml, buttons) {
   return new Promise((res) => {
-    const d = $('#dlg'); $('#dlgT').textContent = title; $('#dlgB').innerHTML = bodyHtml;
+    const d = $('#dlg'); $('#dlgT').textContent = title; $('#dlgB').onchange = $('#dlgB').onclick = null; d.firstElementChild.classList.remove('breed'); $('#dlgB').innerHTML = bodyHtml;
     $('#dlgA').innerHTML = buttons.map((b, i) => `<button type="button" data-dv="${i}" class="${b.cls || ''}">${esc(b.label)}</button>`).join('');
     d.hidden = false; const inp = d.querySelector('input'); (inp || d.querySelector('.primary') || d.querySelector('button')).focus();
     const done = (v) => { d.hidden = true; d.onclick = null; d.onkeydown = null; res(v); };
@@ -4557,6 +5092,7 @@ $('#im-json').addEventListener('change', async (e) => {
 });
 $('#ex-ifc').onclick = () => exportIfc();
 $('#ex-pdf').onclick = () => exportPdf();
+$('#ex-wup').onclick = () => exportUitslagen(); $('#ex-keu').onclick = () => exportKeuken();
 $('#ex-svg').onclick = () => {
   const st = G.storeys.find((s) => s.key === UI.storey);
   const css = $('#plancss').textContent;
@@ -4594,5 +5130,5 @@ new ResizeObserver(() => { if (UI.vb) { fitView(); setVB(); } }).observe(svg);
 renderModels(); renderLibs(); renderSettings(); renderSide(); renderUL(); renderPlan(); renderCache(); setTab('opties');
 clearCache(); // eerder bewaarde modellen uit oudere versies opruimen
 document.addEventListener('click', (e) => { if (!e.target.closest('details.pmenu, details.xmenu')) closeMenus(); });
-window.__ko = { rebuild, woningRuimtes, volgendNr, handWoningen, nummerVoorstel, modelWoningen, zetNummers, bladPastBij, bladRuimtes, bladScore, bladNr, bnrLijst, bouwlagen, laagOp, puntLaag, storeyTop, bnrLagen, sloop, opInWand, ulLig, ulPas, ulForStorey, pdfPageFor, pdfVectors, PDFS, woningLijnen, besteplek, lijnPassing, ulSegments, bnrContours, startCut, wallAxis, demoZ, set3D, v3Pick, v3Kies, v3Cam, v3SelBox, v3Shape, renderSide, buildIfc, setDoorRm, doorHost, doorFillsGap, makeGroup, groupSuggest, buildCat, renderPlan, itemToRaam, raamAddNew, raamAddItem, raamSync, stdLib, get STDLIB() { return STDLIB; }, loadLib, libItem, get LIBS() { return LIBS; }, eigenOptie, eigenWeg, V3, v3Build, dimsFor, exportPdf, pdfPageFor, snap, spaceAt0, spaceAt, roomRename, commitCut, setDoorOpt, doorFrame, doorSwitches, doorOpt, ueBad, doorHit, uitslagData, US: () => US, CAT: () => CAT, readXlsx, rowsToCat, detect, bwAt, dimsFor, detectRoom, select, faceAt, openUitslag, get P() { return P; }, M, G, UI, rebuild, setBnr, itemAction, startMode, commitPlace, placeAt, snap, calc, backToBack, ueMove, openUitslag, faceAt, autoAlign, startRooms, doorBar, doorGap, wallSides, wallFace, snapPt, exportIfc, buildIfc, makeZip, UL, startAlign, pdfSnap, ulToPlan, planToUl, solve2 };
+window.__ko = { exportKeuken, keukenVan, keukenWanden, keukenPunten, keukenZij, keukenBoven, keukenAanzicht, keukenPdf, frontSym, frontMaat, nummersUitElkaar, deurGat, gatMaat, doorFrame, doorGap, gapMaat, deurDikte, deurVakken, kamersVan, kamerVlakken, kamerBladen, wanduitslagPdf, uitslagSvg, rebuild, woningRuimtes, volgendNr, handWoningen, nummerVoorstel, modelWoningen, zetNummers, bladPastBij, bladRuimtes, bladScore, bladNr, bnrLijst, bouwlagen, laagOp, puntLaag, storeyTop, bnrLagen, sloop, opInWand, ulLig, ulPas, ulForStorey, pdfPageFor, pdfVectors, PDFS, woningLijnen, besteplek, lijnPassing, ulSegments, bnrContours, startCut, wallAxis, demoZ, set3D, v3Pick, v3Kies, v3Cam, v3SelBox, v3Shape, renderSide, buildIfc, setDoorRm, doorHost, doorFillsGap, makeGroup, groupSuggest, buildCat, renderPlan, itemToRaam, raamAddNew, raamAddItem, raamSync, stdLib, get STDLIB() { return STDLIB; }, loadLib, libItem, get LIBS() { return LIBS; }, eigenOptie, eigenWeg, V3, v3Build, dimsFor, exportPdf, pdfPageFor, snap, spaceAt0, spaceAt, roomRename, commitCut, setDoorOpt, doorFrame, doorSwitches, doorOpt, ueBad, doorHit, uitslagData, US: () => US, CAT: () => CAT, readXlsx, rowsToCat, detect, bwAt, dimsFor, detectRoom, select, faceAt, openUitslag, get P() { return P; }, M, G, UI, rebuild, setBnr, itemAction, startMode, commitPlace, placeAt, snap, calc, backToBack, ueMove, openUitslag, faceAt, autoAlign, startRooms, doorBar, doorGap, wallSides, wallFace, snapPt, exportIfc, buildIfc, makeZip, UL, startAlign, pdfSnap, ulToPlan, planToUl, solve2 };
 }

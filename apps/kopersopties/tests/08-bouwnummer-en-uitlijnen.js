@@ -2,8 +2,8 @@
 // en een tekening op de wandlijnen van een woning passen.
 const { assert, uitApp } = require('./_hulp');
 const G = { by: {}, storeys: [], bnrs: [], conflicts: [], items: new Map() }; const meld = [];
-const ctx = uitApp(['pip', 'bb', 'segDist', 'polyDist', 'polyArea', 'doorFrame', 'anchor', 'descendants', 'nextCode', 'deurParen', 'bnrViaDeuren', 'puntRuimte', 'optiesMee', 'applyRooms', 'fft1', 'fft2', 'rasterAs', 'p2', 'richtingen', 'hoofdRichting', 'asLijnen', 'eerste', 'perRichting', 'dekking', 'dekkingBij', 'lijnPassing', 'woningLijnen', 'MINDEK', 'besteplek'],
-  { setTimeout: (f) => { f(); return 0; }, G, P: { options: [], rooms: [] }, DIRTY: false, BOXC: new Map(), DOORFR: new WeakMap(), DOORGAP: new WeakMap(), entry: () => null, optLabel: (o) => o.id, spaceAt: () => null, toast: (t) => meld.push(t), optById: (id) => ctx.P.options.find((q) => q.id === id) || null, kidsOf: (id) => ctx.P.options.filter((q) => q.parent === id) });
+const ctx = uitApp(['pip', 'bb', 'segDist', 'polyDist', 'polyArea', 'doorFrame', 'deurGat', 'gatMaat', 'gatVol', 'isSwingDoor', 'anchor', 'descendants', 'nextCode', 'deurParen', 'bnrViaDeuren', 'puntRuimte', 'optiesMee', 'applyRooms', 'fft1', 'fft2', 'rasterAs', 'p2', 'richtingen', 'hoofdRichting', 'asLijnen', 'eerste', 'perRichting', 'dekking', 'dekkingBij', 'lijnPassing', 'woningLijnen', 'MINDEK', 'besteplek'],
+  { setTimeout: (f) => { f(); return 0; }, G, P: { options: [], rooms: [] }, DIRTY: false, BOXC: new Map(), DOORFR: new WeakMap(), DEURGAT: new WeakMap(), DOORGAP: new WeakMap(), entry: () => null, optLabel: (o) => o.id, spaceAt: () => null, toast: (t) => meld.push(t), optById: (id) => ctx.P.options.find((q) => q.id === id) || null, kidsOf: (id) => ctx.P.options.filter((q) => q.parent === id) });
 const { bnrViaDeuren, optiesMee, applyRooms, lijnPassing, woningLijnen, besteplek, dekkingBij, bb, MINDEK } = ctx;
 const rh = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 

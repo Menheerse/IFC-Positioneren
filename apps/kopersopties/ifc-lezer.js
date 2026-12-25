@@ -87,6 +87,16 @@ const DEFAULT_RULES = [
   { re: 'serie|series|2-way|wissel|intermediate|kruis', kind: 'sch-2', sw: 1 },
   { re: 'switch|schakelaar', kind: 'sch-1', sw: 1 },
 ];
+// aansluitingen in een W-model, voor de keukentekening (eerste match wint). Een muurplaat zegt meestal niet of het koud of warm water is
+const WRULES = [
+  [/ventiel|lucht|radiator|brandblus|hemelwater|spatwater|waterdicht|waterproof|verwarming|koeling|wasautomaat|wasmachine/i, ''],
+  [/vaatwas|\bvwm\b|v\.w\.m/i, 'w-vw'],
+  [/(muurplaat|wandplaat|tappunt|aansluit|kraan|water).*\b(warm|hot|ww)\b|\b(warm|hot|ww)[ _-]?(muurplaat|wandplaat|tappunt|aansluit|kraan|tapwater|water)/i, 'w-warm'],
+  [/(muurplaat|wandplaat|tappunt|aansluit|kraan|water).*\b(koud|cold|kw)\b|\b(koud|cold|kw)[ _-]?(muurplaat|wandplaat|tappunt|aansluit|kraan|tapwater|water)/i, 'w-koud'],
+  [/muurplaat|wandplaat|tappunt|tapkraan|hoekstopkraan|(tap)?water\s?-?aansluit|aansluit\w* (tap)?water|wall ?plate/i, 'w-water'],
+  [/(afvoer|riool|riolerings?|lozings?)\s?-?(aansl|punt)|aansl\w* (afvoer|riool)|\bsifon\b|(bocht|knie|elbow|bend)\b.*\b(32|40|50)\s?mm/i, 'w-afvoer'],
+];
+const WTYPES = ['IFCFLOWTERMINAL', 'IFCFLOWFITTING', 'IFCFLOWCONTROLLER', 'IFCBUILDINGELEMENTPROXY', 'IFCDISTRIBUTIONELEMENT', 'IFCDISTRIBUTIONFLOWELEMENT', 'IFCSANITARYTERMINAL', 'IFCWASTETERMINAL', 'IFCPIPEFITTING', 'IFCVALVE'];
 const WCDWORD = /socket|wcd|stopcontact|wandcontactdoos|outlet|3611/i;
 const ELEC_TYPES = new Set(['IFCUNITARYCONTROLELEMENT', 'IFCSENSOR', 'IFCCONTROLLER', 'IFCACTUATOR', 'IFCALARM', 'IFCFLOWINSTRUMENT', 'IFCFLOWTERMINAL', 'IFCBUILDINGELEMENTPROXY', 'IFCFLOWCONTROLLER', 'IFCOUTLET', 'IFCSWITCHINGDEVICE',
   'IFCELECTRICAPPLIANCE', 'IFCCOMMUNICATIONSAPPLIANCE', 'IFCAUDIOVISUALAPPLIANCE', 'IFCDISTRIBUTIONCONTROLELEMENT', 'IFCDISTRIBUTIONELEMENT', 'IFCFLOWFITTING', 'IFCDISTRIBUTIONFLOWELEMENT',
@@ -288,7 +298,7 @@ class Model {
       const all = base.concat(top);
       let z0 = Infinity, z1 = -Infinity; for (const p of all) { if (p[2] < z0) z0 = p[2]; if (p[2] > z1) z1 = p[2]; }
       const vert = Math.abs(wd[2]) > 0.98 * Math.hypot(wd[0], wd[1], wd[2]) && Math.abs(M[8]) > 0.98;
-      const part = { poly: vert ? base.map((p) => [p[0], p[1]]) : hull(all.map((p) => [p[0], p[1]])), z0, z1 };
+      const part = { poly: vert ? base.map((p) => [p[0], p[1]]) : hull(all.map((p) => [p[0], p[1]])), z0, z1 }; if (this.omtrek && vert) part.vorm = part.poly;
       if (this.mesh) { const m = []; let gt = this.gaten(a[0].r, U); if (gt.length > 12) { part.perf = 1; gt = []; } /* geperforeerde plaat: dicht tekenen, maar doorschijnend */ const lijnen = [prof, ...gt].map(zonderDubbel).filter((l) => l.length >= 3); const q = lijnen.length > 1 ? metGaten(lijnen[0], lijnen.slice(1)) : lijnen[0] || [];
         const op = (p, w) => { const v = ap(M, [p[0], p[1], 0]); return w ? [v[0] + wd[0], v[1] + wd[1], v[2] + wd[2]] : v; }; const b0 = q.map((p) => op(p)), t0 = q.map((p) => op(p, 1)); const tri = ear2(q);
         for (let i = 0; i < tri.length; i += 3) { for (const k of [tri[i], tri[i + 1], tri[i + 2]]) m.push(...b0[k]); for (const k of [tri[i], tri[i + 2], tri[i + 1]]) m.push(...t0[k]); }
@@ -299,13 +309,15 @@ class Model {
     }
     if (t === 'IFCBOOLEANCLIPPINGRESULT' || t === 'IFCBOOLEANRESULT') return this.solids(a[1].r, W, U, depth + 1);
     if (t === 'IFCFACETEDBREP' || t === 'IFCFACETEDBREPWITHVOIDS') {
-      const shell = this.get(a[0].r); const pts = []; const m = this.mesh ? [] : null;
+      const shell = this.get(a[0].r); const pts = []; const m = this.mesh ? [] : null; let plat = null, platA = 0;
       for (const f of shell[0]) { const bs = this.get(f.r)[0]; const lus = []; for (let bi = 0; bi < bs.length; bi++) { const lp = this.get(this.get(bs[bi].r)[0].r); const fp = lp[0].map((p) => ap(W, this.pt(p))); for (const p of fp) pts.push(p);
+        if (this.omtrek && bi === 0 && fp.length >= 3 && fp.every((p) => Math.abs(p[2] - fp[0][2]) * U.len < 1)) { let A = 0; for (let i = 0; i < fp.length; i++) { const u = fp[i], v = fp[(i + 1) % fp.length]; A += u[0] * v[1] - v[0] * u[1]; } A = Math.abs(A) / 2; if (A > platA) { platA = A; plat = fp; } } // grootste liggende vlak
         if (m && fp.length >= 3) { if (this.type(bs[bi].r) === 'IFCFACEOUTERBOUND') lus.unshift(fp); else lus.push(fp); } }
         if (m && lus.length && m.length < 600000) vlakTri(lus, m); }
       if (pts.length < 3) return out;
       let z0 = Infinity, z1 = -Infinity; for (const p of pts) { if (p[2] < z0) z0 = p[2]; if (p[2] > z1) z1 = p[2]; }
-      out.push({ poly: hull(pts.map((p) => [p[0], p[1]])), z0, z1, ...(m && m.length ? { mesh: m } : {}) }); return out;
+      const H = hull(pts.map((p) => [p[0], p[1]])), P2 = plat && plat.map((p) => [p[0], p[1]]), doos = (l) => [0, 1].flatMap((k) => [Math.min(...l.map((p) => p[k])), Math.max(...l.map((p) => p[k]))]);
+      out.push({ poly: H, z0, z1, ...(m && m.length ? { mesh: m } : {}), ...(P2 && doos(P2).every((v, i) => Math.abs(v - doos(H)[i]) * U.len < 5) ? { vorm: P2 } : {}) }); return out; // vorm = de echte omtrek, bijv. van een hoekblad
     }
     if (t === 'IFCTRIANGULATEDFACESET' || t === 'IFCPOLYGONALFACESET' || t === 'IFCTRIANGULATEDIRREGULARNETWORK') { // IFC4 driehoeksnetten
       const pl = this.get(a[0].r); const L = pl && pl[0] || []; const pts = L.map((p) => ap(W, [p[0], p[1], p[2] || 0]));
@@ -477,6 +489,7 @@ class Model {
 
     // kandidaten verzamelen
     const want = new Set(), metBnr = this.bevat(['ouwn', 'OUWN', 'oningn', 'ONINGN', 'aveln', 'AVELN', 'wnr', 'WNR', "'bnr", "'BNR", "'Bnr"]); // bouwnummers op installatie-elementen: alleen opzoeken als het woord in het bestand staat
+    const metBest = this.bevat(['estemming', 'ESTEMMING']); // waar een wcd voor is (bijv. vaatwasser, wasemkap)
     const wallLike = new Set(); const elec = [], solids = [], slabIds = [], spaces = this.of('IFCSPACE'), dalux = [];
     for (const [t, ids] of this.byType) {
       if (ELEC_TYPES.has(t)) for (const q of ids) {
@@ -485,7 +498,7 @@ class Model {
         const isW = WCDWORD.test(nm) || t === 'IFCOUTLET';
         const rule = R.find((r) => r.rx.test(nm) && (!r.wcd || isW));
         if (!rule || rule.kind === 'ignore') { this.cache.delete(q); continue; }
-        elec.push([q, rule, nm]); if (rule.sw || rule.lp || rule.kind === 'rm' || metBnr) want.add(q);
+        elec.push([q, rule, nm]); if (rule.sw || rule.lp || rule.kind === 'rm' || metBnr || (metBest && (rule.wcd || /^(perilex|kook3f|cee|data|ll)/.test(rule.kind)))) want.add(q);
       }
       if (SOLID_TYPES.has(t)) for (const q of ids) { solids.push(q); if (t.startsWith('IFCWALL')) want.add(q); }
       // constructiemodellen (Tekla e.d.): prefab betonwanden komen vaak als proxy of onderdeel; alleen als de naam op een wand wijst
@@ -510,7 +523,8 @@ class Model {
       // hart van de vorm: in sommige modellen ligt het invoegpunt op de vloer en zit de hoogte in de vorm zelf
       let zb = null; try { zb = this.zBereik(q, M, U); } catch { zb = null; }
       const bn = metBnr ? bnrUit(this.props(q)) : '', bnOk = bn !== '' && !(+bn === 0) && !/^\s*(-+|x|\?|n\.?\s*v\.?\s*t\.?|geen|algemeen|cvz|div(ersen)?)\s*$/i.test(String(bn));
-      items.push({ code, id: q, ...(bnOk ? { bnr0: bn } : {}), ...(zb ? { gz: sc((zb[0] + zb[1]) / 2), gh: sc(zb[1] - zb[0]) } : {}),
+      let best = ''; if (metBest && want.has(q)) { const pr = this.props(q); for (const k of Object.keys(pr)) if (/(^|\.)bestemming$/i.test(k) && !/^\s*(-+|x|\?|n\.?\s*v\.?\s*t\.?|geen)?\s*$/i.test(String(pr[k] ?? ''))) { best = String(pr[k]).trim().slice(0, 60); break; } }
+      items.push({ code, id: q, ...(best ? { best } : {}), ...(bnOk ? { bnr0: bn } : {}), ...(zb ? { gz: sc((zb[0] + zb[1]) / 2), gh: sc(zb[1] - zb[0]) } : {}),
         guid: a[0], name: a[2] || '', otype: a[4] || '', kind: rule.kind, sw: !!rule.sw, wcd: !!rule.wcd, lp: !!rule.lp, ceil: !!rule.ceil, misc: !!rule.misc, mv: !!rule.mv,
         bw: /(^|[:_\s])bw(\b|$)/i.test(nm), x: sc(M[9]), y: sc(M[10]), z: sc(M[11]),
         lx: [M[0], M[3]], ly: [M[1], M[4]], lz: [M[2], M[5]], storey: cont.get(q) || null,
@@ -518,6 +532,10 @@ class Model {
       });
     }
     { const t = bnrTekst(items.map((i) => i.bnr0)); for (const i of items) if (i.bnr0 != null) i.bnr0 = t(i.bnr0); }
+    // water- en afvoeraansluitingen (staat er geen naam bij, dan zegt de omschrijving wat het is)
+    const wpts = [], isE = new Set(elec.map((e) => e[0]));
+    for (const t of WTYPES) for (const q of this.of(t)) { if (isE.has(q)) continue; const a = this.get(q); const nm = [a[2], a[4], a[3]].filter((v) => typeof v === 'string' && v).join(' '), w = nm && WRULES.find((r) => r[0].test(nm)); if (!w || !w[1]) { this.cache.delete(q); continue; }
+      const M = this.prodPlace(q), d = nm.match(/\b(\d{2,3})\s?mm\b/i); wpts.push({ kind: w[1], guid: a[0], name: nm.slice(0, 80), ...(d && w[1] === 'w-afvoer' ? { d: +d[1] } : {}), x: sc(M[9]), y: sc(M[10]), z: sc(M[11]), hx: [M[0], M[3]] }); this.cache.delete(q); }
     // Dalux-blokken (bouwnummer + huisnummer)
     const dx = dalux.map((q) => {
       const p = this.props(q); const M = this.prodPlace(q);
@@ -630,9 +648,9 @@ class Model {
       try {
         const a = this.get(q) || []; const nm = String(a[2] || '') + ' ' + String(a[4] || ''); let ps = {}; try { ps = this.props(q) || {}; } catch { ps = {}; }
         const all = nm + ' ' + Object.values(ps).join(' '); if (!/keuken|kitchen|aanrecht|73\.10|kook/i.test(all)) { this.cache.delete(q); continue; }
-        const W = this.prodPlace(q); const b = this.body(q, W, U); if (!b.parts || !b.parts.length) continue;
+        const W = this.prodPlace(q); this.omtrek = true; let b; try { b = this.body(q, W, U); } finally { this.omtrek = false; } if (!b.parts || !b.parts.length) continue;
         const pts = []; let z0 = Infinity, z1 = -Infinity; for (const pt of b.parts) { for (const p of pt.poly) pts.push(p); if (pt.z0 < z0) z0 = pt.z0; if (pt.z1 > z1) z1 = pt.z1; }
-        const h = hull(pts); if (h.length >= 3) furn.push({ poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(z0), z1: sc(z1), name: String(a[2] || ''), parts: b.parts.length > 1 && b.parts.length < 40 ? b.parts.map((pt) => ({ poly: hull(pt.poly).map(([x, y]) => [sc(x), sc(y)]), z0: sc(pt.z0), z1: sc(pt.z1) })) : null });
+        const h = hull(pts); if (h.length >= 3) furn.push({ poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(z0), z1: sc(z1), name: String(a[2] || ''), parts: b.parts.length > 1 && b.parts.length < 400 ? b.parts.map((pt) => ({ poly: (pt.vorm || hull(pt.poly)).map(([x, y]) => [sc(x), sc(y)]), z0: sc(pt.z0), z1: sc(pt.z1) })) : null });
       } catch { /* zonder geometrie */ }
       this.cache.delete(q);
     }
@@ -646,7 +664,7 @@ class Model {
     const counts = {};
     for (const it of items) counts[it.kind] = (counts[it.kind] || 0) + 1;
     post({ type: 'progress', id, msg: 'Klaar', pct: 100 });
-    return { schema: this.schema, app: this.app, entities: this.count, storeys, items, spaces: sp, walls, openings, doors, swings, slabs, furn, facade, dalux: dx, counts, U: S, geo: Object.fromEntries(geo), ps, ty, off: { S: this.S.slice(0, this.T.length), E: this.E.slice(0, this.T.length) } };
+    return { schema: this.schema, app: this.app, entities: this.count, storeys, items, wpts, spaces: sp, walls, openings, doors, swings, slabs, furn, facade, dalux: dx, counts, U: S, geo: Object.fromEntries(geo), ps, ty, off: { S: this.S.slice(0, this.T.length), E: this.E.slice(0, this.T.length) } };
   }
 }
 

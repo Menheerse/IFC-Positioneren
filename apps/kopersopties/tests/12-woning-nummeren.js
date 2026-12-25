@@ -2,8 +2,8 @@
 const { assert, uitApp } = require('./_hulp');
 const rh = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 const G = { by: {}, storeys: [], bnrs: [], conflicts: [], items: new Map() };
-const ctx = uitApp(['pip', 'bb', 'segDist', 'polyDist', 'polyArea', 'puntIn', 'doorFrame', 'anchor', 'deurParen', 'langsRuimtes', 'ruimteBasis', 'verbindingen', 'woningDelen', 'woningRuimtes', 'isWoonk', 'woningenZonder', 'volgendNr', 'puntRuimte', 'optiesMee', 'applyRooms'],
-  { G, P: { options: [], rooms: [] }, DIRTY: false, BOXC: new Map(), PUNTIN: new WeakMap(), VERB: new WeakMap(), NOG: new WeakMap(), DOORFR: new WeakMap(), DOORGAP: new WeakMap(), ALG: /lift|trappenhuis|corridor|galerij|fietsen|hydrofoor|verkeersruimte|centrale hal|entree|schacht/i, WOONV: /woon|keuken|slaap|bad|toilet|douche|\bw\.?\s?c\b/i,
+const ctx = uitApp(['pip', 'bb', 'segDist', 'polyDist', 'polyArea', 'puntIn', 'doorFrame', 'deurGat', 'gatMaat', 'gatVol', 'isSwingDoor', 'anchor', 'deurParen', 'langsRuimtes', 'ruimteBasis', 'verbindingen', 'woningDelen', 'woningRuimtes', 'isWoonk', 'woningenZonder', 'volgendNr', 'puntRuimte', 'optiesMee', 'applyRooms'],
+  { G, P: { options: [], rooms: [] }, DIRTY: false, BOXC: new Map(), PUNTIN: new WeakMap(), VERB: new WeakMap(), NOG: new WeakMap(), DOORFR: new WeakMap(), DEURGAT: new WeakMap(), DOORGAP: new WeakMap(), ALG: /lift|trappenhuis|corridor|galerij|fietsen|hydrofoor|verkeersruimte|centrale hal|entree|schacht/i, WOONV: /woon|keuken|slaap|bad|toilet|douche|\bw\.?\s?c\b/i,
     setTimeout: () => 0, toast() {}, optLabel: (o) => o.id, optById: () => null, descendants: () => [], entry: () => null, spaceAt: (k, x, y) => G.by[k].spaces.find((s) => !s.gbo && ctx.pip(x, y, s.poly)) || null });
 
 /* twee woningen naast elkaar (A links, B rechts), muur van 300 mm ertussen, elk met: een hal, een woonkamer met open keuken, een slaapvleugel
