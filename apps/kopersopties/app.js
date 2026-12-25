@@ -540,9 +540,11 @@ function doorFrame(L, d) {
   if (DOORFR.has(d)) return DOORFR.get(d);
   const op = deurGat(L, d) || doorGap(L, d);
   let res = null;
-  if (op) { res = gatMaat(op); if (res && op === DOORGAP.get(d)) res = gapMaat(L, d, res) || res; }
+  if (op) { res = gatMaat(op); if (res && op === DOORGAP.get(d)) { res = gapMaat(L, d, res) || res; if (!inGat(res, d)) res = null; } }
   DOORFR.set(d, res); return res;
 }
+// past de deur in dit gat? Ter hoogte van de wand mag de deurvorm niet veel breder zijn dan het gat (anders is het een toevallig gat naast een deur in een groot kozijn)
+function inGat(g, d) { let a = Infinity, b = -Infinity; for (const p of d.poly) { const x = p[0] - g.c[0], y = p[1] - g.c[1]; if (Math.abs(x * g.n[0] + y * g.n[1]) > g.th / 2 + 60) continue; const u = x * g.t[0] + y * g.t[1]; a = Math.min(a, u); b = Math.max(b, u); } return !(b - a > 2 * g.hw + 150); }
 /* Geen sparing in het model: de wand is bij de deur opgeknipt. De omhullende van de wandkoppen ligt dan vaak een paar graden scheef (er doen hoeken van
    andere wanden mee). De richting komt daarom van de wand zelf, de diepte van de wand naast de deur en de breedte van het vrije stuk tussen de wandkoppen.
    Lukt dat niet vanuit het midden van de omhullende, dan vanuit de lange zijden van de deurvorm: het kozijn is de zijde die precies tussen twee wanden past. */
@@ -1877,7 +1879,7 @@ function uitslagData(f = US.face) {
       if (!r && gat) { // een sparing die in het model ver door de wand heen steekt: dan zegt de ligging van het kozijn zelf in welke wand hij zit
         if (gatMaat(gat).th <= 700 || !dd.every((q) => q[1] < 80 && q[1] > -700)) continue; r = [Math.min(...gu), Math.max(...gu)]; if (r[1] - r[0] < 400) continue; }
       // geen sparing in het model: het gat tussen de wanden, of het deel van het deurkozijn dat in de wand zit
-      if (!r) { const gp = doorGap(G2, d); r = gp ? inWall(gp) : d.t === 'd' ? deel(-600, -20, 450) || ((G2.openings || []).length ? null : deel(-450, 60, 450)) : null; } }
+      if (!r) { const fr = doorFrame(G2, d), gp = fr && [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => [fr.c[0] + fr.t[0] * p * fr.hw + fr.n[0] * q * fr.th / 2, fr.c[1] + fr.t[1] * p * fr.hw + fr.n[1] * q * fr.th / 2]); r = gp ? inWall(gp) : d.t === 'd' ? deel(-600, -20, 450) || ((G2.openings || []).length ? null : deel(-450, 60, 450)) : null; } }
     if (!r) continue; let mn = r[0], mx = r[1]; if (d.key && doorDicht(f.st, d.key)) { if (Math.min(L, mx) - Math.max(0, mn) > 300) dweg.push({ u0: Math.max(0, mn), u1: Math.min(L, mx), z0: Math.max(0, d.z0 - elev), z1: Math.min(f.H, d.z1 - elev) }); continue; } // deur weg, wand loopt door
     if (mx > -60 && mn < L + 60) near.push({ u0: mn, u1: mx, z0: d.z0 - elev, z1: d.z1 - elev }); if (mx < 0 || mn > L || Math.min(L, mx) - Math.max(0, mn) < 300) continue;
     // dubbele deuren in één sparing: elk deurblad op zijn eigen plek in het kozijn

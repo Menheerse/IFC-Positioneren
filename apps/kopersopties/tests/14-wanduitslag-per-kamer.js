@@ -2,7 +2,7 @@
 const { assert, uitApp } = require('./_hulp');
 const G = { by: {}, storeys: [{ key: 'S0', name: 'begane grond', elev: 0 }], items: new Map() }, P = { options: [] }, M = [], UI = { storey: 'S0' };
 const CATN = { '5.02': 'Extra dubbele wcd', '3.89': 'Afdekraam' };
-const app = uitApp(['esc', 'pip', 'bb', 'segDist', 'polyDist', 'polyArea', 'cvxHull', 'wallAxis', 'demoPoly', 'wandAs', 'demoHeel', 'demoZ', 'doorDicht', 'sloop', 'spaceAt0', 'spaceAt', 'roomRename', 'roomH', 'wallPoly', 'optWalls', 'edgeIntervals', 'gatMaat', 'gatVol', 'deurGat', 'doorGap', 'gapMaat', 'dikteOp', 'deurDikte', 'deurVakken',
+const app = uitApp(['esc', 'pip', 'bb', 'segDist', 'polyDist', 'polyArea', 'cvxHull', 'wallAxis', 'demoPoly', 'wandAs', 'demoHeel', 'demoZ', 'doorDicht', 'sloop', 'spaceAt0', 'spaceAt', 'roomRename', 'roomH', 'wallPoly', 'optWalls', 'edgeIntervals', 'gatMaat', 'gatVol', 'deurGat', 'doorGap', 'gapMaat', 'inGat', 'dikteOp', 'deurDikte', 'deurVakken',
   'doorFrame', 'isSwingDoor', 'doorOpt', 'doorRm', 'doorByKey', 'doorFillsGap', 'doorInDemo', 'kozijnenInLijn', 'gevuld', 'faceFromEdge', 'faceU', 'faceD', 'sameFace', 'kamersVan', 'nieuweZijden', 'kamerVlakken', 'samenVlak', 'eigenVlak', 'rondom', 'uitslagData', 'wcdSamen', 'puntRuimte', 'optById',
   'raamBezet', 'raamKids', 'raamVak', 'BOXW', 'BOXH', 'doosHalf', 'ueBad', 'frontMaat', 'frontSym', 'nummersUitElkaar', 'swingSvg', 'uitslagSvg', 'mm', 'upLetter', 'uitslagVol', 'kVolg', 'anchor', 'optieRuimtes', 'randZonderWand', 'isConstr', 'kamerBladen', 'aanzichtSymbolen'],
 { G, P, M, UI, SLOOP: new WeakMap(), WANDAS: new WeakMap(), DEURGAT: new WeakMap(), DOORFR: new WeakMap(), DOORGAP: new WeakMap(), DEURVAK: new WeakMap(), WCDSAMEN: new WeakMap(), BBOX: new WeakMap(), BUITEN: /balkon|terras|tuin|loggia/i, DOORMARGE: 30, FRONTL: { data: 'D' }, SYMDATA: { lab: {} }, WANDMAT: { 'metalstud-100': ['Metalstud met gips, 100 mm', 'metalstud', 100] },
@@ -97,6 +97,10 @@ const wijd = rh(0, 0, 7000, 300), smal = rh(1000, 0, 2176, 300); assert(app.deur
 const hk = { t: 'd', key: 'H', z0: 0, z1: 2300, name: 'deur', poly: [[3995, -5], [3995, 960], [4075, 960], [4960, 900], [4900, 500], [4600, 150], [4075, -5]] }, LH = () => laag({ walls: [wand(rh(-100, -100, 4070, 0)), wand(rh(4070, -100, 6100, -40)), wand(rh(-100, 3000, 6100, 3100)), wand(rh(-100, 0, 0, 3000)), wand(rh(4000, 950, 4070, 3000))], doors: [hk], spaces: [slaap, ruimte('Hal', rh(4070, 0, 6000, 3000))] });
 LH(); const kf = app.doorFrame(G.by.S0, hk); assert(kf && Math.abs(Math.abs(kf.t[1]) - 1) < 1e-6 && Math.round(kf.hw * 2) === 950 && Math.round(kf.th) === 70 && Math.round(kf.c[0]) === 4035, 'deur zonder sparing: kozijn recht in de wand, met de vrije breedte en de dikte van de wand');
 fs = app.kamerVlakken('S0', [slaap]); assert(lengte(fs.find((f) => f.ny > 0.9)) === 4000, 'de wand stopt in de hoek van de kamer en loopt niet de deuropening in');
+
+/* tuindeur in een groot kozijn zonder sparing: een toevallig gat van 550 mm tussen twee wandstukjes is niet het kozijn van een deur van 923 mm */
+const tuin = { t: 'd', key: 'T', z0: 25, z1: 2368, name: 'deur', poly: [[3065, -328], [3071, -225], [3117, -23], [3206, 163], [3335, 325], [3497, 454], [3683, 543], [3885, 589], [3988, 595], [3988, -332], [3968, -400], [3230, -458], [3102, -458], [3065, -332]] };
+assert(app.doorFrame({ openings: [], walls: [wand(rh(3400, -300, 3510, -200)), wand(rh(4060, -300, 4200, -200))] }, tuin) === null, 'een gat dat te smal is voor de deur geldt niet als kozijn');
 
 /* een rand zonder wand (constructiemodel niet geladen) wordt gemeld */
 laag({ walls: [wand(rh(-100, -100, 4100, 0)), wand(rh(-100, 3000, 4100, 3100)), wand(rh(-100, 0, 0, 3000))], spaces: [slaap] }); assert(app.kamerBladen('A1')[0].kaal === true, 'ontbreekt er een wand in de geladen modellen, dan komt daar een melding over');
