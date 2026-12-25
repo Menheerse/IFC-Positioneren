@@ -242,10 +242,6 @@ def wcd_2v(v):
     v.w(rh(RAAM, RAAM+HART, r=4), 8, 8, "wit", rh(INZET, INZET, 0, HART/2), rh(INZET, INZET, 0, -HART/2))
     for y in (-HART/2, HART/2): v.w(ci(33, 0, y), 0, 50, "doos"); wcd(v, 0, y)
 
-def wcd_2x(v):
-    for x in (-50, 50):
-        v.w(rh(RAAM, RAAM, x, r=4), 8, 8, "wit", rh(INZET, INZET, x)); v.w(ci(33, x), 0, 50, "doos"); wcd(v, x)
-
 def wcd_mk(v): opbouw(2, 1)(v)
 
 def cee(water):
@@ -300,7 +296,7 @@ COMPONENTEN = [
  ("wcd-2", "Wandcontactdoos dubbel, 2-voudig afdekraam", OUT, P, "wand", 300, "62", wcds(2)),
  ("wcd-2-duo", "Wandcontactdoos dubbel, op enkele inbouwdoos", OUT, P, "wand", 300, "62", wcd_duo),
  ("wcd-2v", "Wandcontactdoos dubbel, verticaal", OUT, P, "wand", 300, "62", wcd_2v),
- ("wcd-2x", "Wandcontactdoos 2x enkel, naast elkaar", OUT, P, "wand", 300, "62", wcd_2x),
+ ("wcd-2x", "Wandcontactdoos dubbel, 2x inbouwdoos", OUT, P, "wand", 300, "62", wcds(2)),
  ("wcd-3", "Wandcontactdoos dubbel en enkel, 3-voudig afdekraam", OUT, P, "wand", 300, "62", wcds(3)),
  ("wcd-mk", "Wandcontactdoos dubbel, opbouw (meterkast)", OUT, P, "wand", None, "62", opbouw(2, 1)),
  ("wcd-4", "Wandcontactdoos 4-voudig, opbouw", OUT, P, "wand", None, "62", opbouw(2, 2)),

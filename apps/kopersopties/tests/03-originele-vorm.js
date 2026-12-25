@@ -1,6 +1,6 @@
 // Kopersopties: de IFC-lezer bewaart de originele vorm (Body) van elektrapunten en deuren als STEP-tekst,
 // zodat de IFC-export de echte vorm kan overnemen in plaats van een blokje.
-const { lezer, eModel, assert } = require('./_hulp');
+const { lezer, eModel, assert, uitApp } = require('./_hulp');
 
 (async () => {
   const parse = lezer();
@@ -24,7 +24,7 @@ const { lezer, eModel, assert } = require('./_hulp');
   const g = M.geo || {};
   assert(['9010', '9009', '9007', '9006', '9005', '9003', '9001'].every((k) => typeof g[k] === 'string') && !g['9000'], 'alle onderdelen van de vorm als STEP-tekst, zonder de context');
   assert(/^IFCEXTRUDEDAREASOLID\(#9003,#2,#9004,70\.\)$/.test(g['9005'] || ''), 'STEP-tekst zonder nummer en puntkomma');
-  assert(M.U === 1, 'eenheid van het model (mm) meegegeven');
+  assert(M.U === 1 && M.ang === 1, 'eenheid van het model (mm en radialen) meegegeven');
 
   // IFC4-vorm die niet in IFC2x3 bestaat: geen originele vorm (de export valt terug op een blokje)
   const M4 = await parse(add(eModel([{ name: 'WCD enkel', x: 0, y: 0, z: 300 }]), extra([
@@ -33,6 +33,16 @@ const { lezer, eModel, assert } = require('./_hulp');
   const i4 = M4.items.find((q) => q.name === 'WCD enkel met vorm');
   assert(i4 && i4.rep == null && !(M4.geo || {})['9013'], 'driehoeksnet (IFC4) wordt niet overgenomen');
 })().catch(e => { console.error('FAIL', e); process.exitCode = 1; });
+
+// bogen in de vorm: het bronmodel rekent in graden, de export in radialen
+{
+  const app = uitApp(['vormHoeken'], {}), gm = { ang: Math.PI / 180, geo: { 5: 'IFCCIRCLE(#1,4.)', 6: 'IFCLINE(#1,#2)' } }, boog = (b, v, w) => `IFCTRIMMEDCURVE(#${b},(IFCPARAMETERVALUE(${v})),(IFCPARAMETERVALUE(${w})),.T.,.PARAMETER.)`;
+  assert(app.vormHoeken(gm, boog(5, '89.99999999999963', '180.')) === boog(5, '1.5707963267948901', '3.141592653589793'), 'boog in graden wordt een boog in radialen');
+  assert(app.vormHoeken(gm, boog(5, '2.544443745170816E-13', '1.E-05')) === boog(5, '0.', '1.7453292519943297E-7'), 'heel kleine hoeken blijven geldige STEP-getallen');
+  assert(app.vormHoeken(gm, boog(6, '0.', '180.')) === boog(6, '0.', '180.'), 'een lijn heeft geen hoek: niet omrekenen');
+  assert(app.vormHoeken(gm, 'IFCREVOLVEDAREASOLID(#1,#2,#3,360.)') === 'IFCREVOLVEDAREASOLID(#1,#2,#3,6.283185307179586)' && app.vormHoeken(gm, 'IFCEXTRUDEDAREASOLID(#1,#2,#3,360.)') === 'IFCEXTRUDEDAREASOLID(#1,#2,#3,360.)', 'omwenteling wel, extrusie niet');
+  assert(app.vormHoeken({ ...gm, ang: 1 }, boog(5, '1.5', '3.')) === boog(5, '1.5', '3.'), 'model in radialen: niets omrekenen');
+}
 
 // 3D-bibliotheek: elk symbool van de tool heeft een standaardvorm voor de IFC-export
 {
@@ -45,4 +55,5 @@ const { lezer, eModel, assert } = require('./_hulp');
   assert(!mis.length, `alle ${keys.length} symbolen hebben een standaardvorm${mis.length ? ' (mist: ' + mis.join(', ') + ')' : ''}`);
   const cee = ctx.lib3d('cee'), d = Math.max(...cee.filter((q) => q[0] === 'b').map((q) => q[5] + q[6]));
   assert(d >= 100, 'CEE 400V is een opbouwkast (minstens 100 mm diep)');
+  const ramen = (k) => ctx.lib3d(k).filter((q) => q[0] === 'b' && q[5] === 0).map((q) => q[3]).join(); assert(ramen('wcd-2x') === '151' && ramen('wcd-2') === '151', 'dubbele wcd met twee dozen: één afdekraam');
 }

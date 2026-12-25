@@ -837,19 +837,21 @@ function rebuild() {
   if (G.bnrBron) { for (const s of st) bnrVerspreiden(s); bnrBronTel(); }
   bnrVertaal(); applyRooms(false);
   // elektrapunten
-  G.items = new Map();
+  G.items = new Map(); const los = losseDelen(loaded);
   for (const m of loaded) {
     if (!m.items) continue;
-    for (const it of m.data.items) {
+    for (const it of m.data.items.flatMap(los)) {
       const { t, zt } = puntLaag(it); if (!t) continue;
       if (it.mv && (zt - t.elev < 1500 || (it.storeyElev != null && zt - it.storeyElev > 100 && zt - it.storeyElev < 1500))) continue; // geen ventiel in het plafond, maar een aansluiting op de unit of een gevelrooster vlak boven de vloer
       const o = { ...it, uid: it.guid, y: -it.y, st: t.key, h: Math.round((zt - t.elev) / 10) * 10, model: m.name };
       // opties uit een eerder opgeslagen project die de oude hoogte (van het invoegpunt) hadden overgenomen: gelijk trekken
       if (zt !== it.z) { const t0 = laagOp(it.ceil ? it.z - 700 : it.z, it.x, -it.y); const h0 = t0 ? Math.round((it.z - t0.elev) / 10) * 10 : null; if (t0 === t && h0 !== o.h) for (const q of P.options) if (q.ref === o.uid && q.h === h0) { q.h = o.h; if (q.hStd === h0) q.hStd = o.h; } }
+      if (it.delen) optiesNaarMidden(o, t);
       if (it.ceil) { o.dx = 0; o.dy = -1; const sp = puntRuimte(t.key, o); o.bnr = sp ? sp.bnr : ''; o.room = sp ? sp.name : ''; G.items.set(o.uid, o); G.by[t.key].items.push(o); continue; }
-      const sn = snap(t.key, o.x, o.y, 300, { model: true });
+      let sn = snap(t.key, o.x, o.y, 300, { model: true }); const kant = it.lz && Math.hypot(it.lz[0], it.lz[1]) > 0.7 ? [it.lz[0], -it.lz[1]] : null;
+      if (sn && kant && Math.abs(sn.nx * kant[0] + sn.ny * kant[1]) < 0.5) sn = snap(t.key, o.x, o.y, 300, { model: true, n: kant }); // vlak bij een hoek: niet de wand die haaks op het element zelf staat
       if (sn && sn.d < 300) { o.dx = sn.nx; o.dy = sn.ny; o.wall = sn.w; if (o.bw && sn.w) sn.w.bwItem = true; }
-      else if (it.lz && Math.hypot(it.lz[0], it.lz[1]) > 0.7) { o.dx = it.lz[0]; o.dy = -it.lz[1]; }
+      else if (kant) [o.dx, o.dy] = kant;
       else { o.dx = 0; o.dy = -1; }
       const sp = puntRuimte(t.key, o); o.bnr = sp ? sp.bnr : ''; o.room = sp ? sp.name : '';
       G.items.set(o.uid, o); G.by[t.key].items.push(o);
@@ -864,6 +866,20 @@ function rebuild() {
   G.bnrs = [...set].sort((a, b) => (parseFloat(a) - parseFloat(b)) || a.localeCompare(b));
   if (!UI.storey || !G.by[UI.storey]) { const withGeo = st.filter((s) => G.by[s.key].walls.length); UI.storey = (withGeo[1] || withGeo[0] || st[0] || {}).key || null; }
   renderSide(); fitView(); renderPlan();
+}
+/* Een dubbele wcd of data-aansluiting die in het model uit losse elementen bestaat, is één punt (it.delen, zie eenProduct in de lezer).
+   Staat er in een eerder opgeslagen project al een optie op een los onderdeel, dan geldt die voor het hele punt als het onderdeel op dezelfde plek zit (de jack
+   van een data-aansluiting). Zit het ernaast (één wcd van de twee), dan blijven het daar losse punten: anders raakt die optie zijn punt kwijt. */
+function losseDelen(loaded) {
+  const refs = new Map(P.options.filter((q) => q.ref).map((q) => [q.ref, q]));
+  if (refs.size) for (const m of loaded) for (const it of m.data.items) { if (!it.delen || refs.has(it.guid)) continue; const l = it.delen.slice(1).filter((d) => refs.has(d.guid)); if (l.length !== 1 || Math.hypot(l[0].x - it.x, l[0].y - it.y) > 5) continue;
+    const q = refs.get(l[0].guid); refs.delete(q.ref); q.ref = it.guid; refs.set(q.ref, q); }
+  return (it) => (it.delen && it.delen.some((d, i) => i && refs.has(d.guid)) ? it.delen : [it]);
+}
+// opties uit een eerder project die op het raam zelf staan: van het invoegpunt van het raam naar het midden van de wcd's
+function optiesNaarMidden(o, t) {
+  const d = o.delen[0], h0 = Math.round((puntLaag(d).zt - t.elev) / 10) * 10; for (const q of P.options) { if (q.ref !== o.uid || q.hStd !== h0) continue; // hStd = de hoogte in het model toen de optie werd vastgelegd
+    if (Math.abs(q.x - d.x) < 2 && Math.abs(q.y + d.y) < 2) { q.x = o.x; q.y = o.y; } if (q.h === h0) q.h = o.h; q.hStd = o.h; }
 }
 // water- en afvoeraansluitingen uit een W-model, op de wand waar ze bij horen (alleen voor de keukentekening). Van een standleiding telt het hoogste punt
 function waterPunten(loaded) {
@@ -1299,6 +1315,7 @@ function snap(key, x, y, tol, opt = {}) {
   // voorkeur voor het wandvlak aan de kant van de ruimte waar je klikt (binnenblad, niet de spouw- of buitenkant)
   const here = spaceAt0(key, x, y, true); let bs = Infinity; const S = opt.model ? null : sloop(key);
   for (const e of (S ? S.edges : L.edges).concat(extra)) {
+    if (opt.n && Math.abs(e.nx * opt.n[0] + e.ny * opt.n[1]) < 0.5) continue; // alleen wandvlakken met deze voorkant (of recht ertegenover)
     if (x < Math.min(e.x1, e.x2) - tol || x > Math.max(e.x1, e.x2) + tol || y < Math.min(e.y1, e.y2) - tol || y > Math.max(e.y1, e.y2) + tol) continue;
     const [d, qx, qy] = segDist(x, y, e.x1, e.y1, e.x2, e.y2); if (d >= tol) continue;
     let sc = d; const fx = qx + e.nx * 25, fy = qy + e.ny * 25;
@@ -1791,7 +1808,7 @@ function kamerVlakken(key, sps) {
   let klaar = samenVlak(uit, muur).map(kort);
   // punten van deze kamer die op geen van deze wanden staan (kolom, wand achter een lage voorzetwand, buitengevel): hun eigen wandvlak erbij
   const zien = () => new Set(klaar.flatMap((f) => uitslagData(f).pts.map((q) => q.key))), hoort = (q) => { const r = q.dx != null && !/^vloerpot/.test(`${q.kind} ${q.sym}`) && puntRuimte(key, q); return r && sps.some((w) => w.poly === r.poly); };
-  const pts = [...L.items.filter((it) => !it.ceil && !wcdSamen(L).in.has(it.uid) && !P.options.some((o) => o.ref === it.uid && /^(move|raamitem)$/.test(o.kind))).map((it) => ['u:' + it.uid, it]), ...P.options.filter((o) => o.st === key && /^(add|move|raam)$/.test(o.kind) && !o.inRaam).map((o) => ['o:' + o.id, o])]
+  const pts = [...L.items.filter((it) => !it.ceil && !P.options.some((o) => o.ref === it.uid && /^(move|raamitem)$/.test(o.kind))).map((it) => ['u:' + it.uid, it]), ...P.options.filter((o) => o.st === key && /^(add|move|raam)$/.test(o.kind) && !o.inRaam).map((o) => ['o:' + o.id, o])]
     .filter(([, q]) => q.x > B[0] - 1500 && q.x < B[2] + 1500 && q.y > B[1] - 1500 && q.y < B[3] + 1500 && hoort(q)); let gezien = zien(); const erbij = [];
   for (const [k, q] of pts) if (!gezien.has(k)) { const f = eigenVlak(key, q, sps); if (f && !erbij.some((w) => sameFace(w, f))) erbij.push(f); }
   const binnen = erbij.filter((f) => !f.buiten); if (binnen.length) { klaar = samenVlak(uit.concat(binnen.filter((f) => !uit.some((q) => sameFace(q, f)))), muur).map(kort); gezien = zien(); }
@@ -1825,15 +1842,6 @@ function rondom(fs) {
   while (over.length) { over.sort((a, b) => (nu ? Math.hypot(a.ax - nu.bx, a.ay - nu.by) - Math.hypot(b.ax - nu.bx, b.ay - nu.by) : top(a) - top(b))); nu = over.shift(); uit.push(nu); }
   return uit;
 }
-/* Sommige dubbele wcd's bestaan in het E-model uit drie elementen: het raam ("dubbele wcd") en twee losse enkele wcd's erin. In een aanzicht is dat één dubbele wcd,
-   op het midden van de twee. in = de enkele wcd's die erbij horen, mid = de plek van de dubbele. */
-const WCDSAMEN = new WeakMap();
-function wcdSamen(L) {
-  let r = WCDSAMEN.get(L); if (r && r.n === L.items.length) return r; r = { n: L.items.length, in: new Set(), mid: new Map() }; WCDSAMEN.set(L, r); const een = L.items.filter((i) => i.kind === 'wcd-1');
-  if (een.length) for (const d of L.items) { if (d.kind !== 'wcd-2x') continue; if (r.mid.has(d.uid)) continue; const l = een.filter((e) => !r.in.has(e.uid) && Math.abs(e.x - d.x) < 170 && Math.abs(e.y - d.y) < 170 && Math.abs(e.h - d.h) < 90 && e.dx * d.dx + e.dy * d.dy > 0.9); const q = l.filter((e, i) => l.findIndex((w) => Math.hypot(w.x - e.x, w.y - e.y) < 10) === i); if (q.length !== 2 || Math.hypot(q[0].x - q[1].x, q[0].y - q[1].y) > 110) continue; // ligt alles dubbel in het model, dan tellen de plekken
-    const mid = { x: (q[0].x + q[1].x) / 2, y: (q[0].y + q[1].y) / 2, h: Math.round((q[0].h + q[1].h) / 2) }; for (const e of l) r.in.add(e.uid); for (const e of L.items) if (e.kind === 'wcd-2x' && Math.hypot(e.x - d.x, e.y - d.y) < 10 && Math.abs(e.h - d.h) < 10) r.mid.set(e.uid, mid); }
-  return r;
-}
 let US = null; // open uitslag
 function openUitslag(face) {
   if (!face) { toast('Geen wandvlak gevonden.'); return; }
@@ -1849,8 +1857,7 @@ function uitslagData(f = US.face) {
     if (dx != null && dy != null && (dx || dy)) { const l = Math.hypot(dx, dy); if ((dx * f.nx + dy * f.ny) / l < 0.5) return null; } return u; };
   const pts = [];
   const byRef = new Map(P.options.filter((o) => o.ref).map((o) => [o.ref, o]));
-  const sam = wcdSamen(G2);
-  for (const it0 of G2.items) { if (it0.ceil || it0.kind === 'ignore' || sam.in.has(it0.uid)) continue; const mid = sam.mid.get(it0.uid), it = mid ? { ...it0, ...mid } : it0, u = on(it.x, it.y, it.dx, it.dy, it.lp ? 320 : 45); if (u == null) continue; const o = byRef.get(it.uid); if (o && (o.kind === 'move' || o.kind === 'raamitem')) { if (o.kind === 'move' || Math.hypot(it.x - o.x, it.y - o.y) > 100 || Math.abs(it.h - o.h) > 100) pts.push({ u, h: it.h, sym: it.kind, ghost: 1 }); continue; } pts.push({ u, h: it.h, sym: o && o.kind === 'change' ? o.sym : it.kind, opt: o ? optTag(o) : '', rem: o && o.kind === 'remove', key: 'u:' + it.uid }); }
+  for (const it of G2.items) { if (it.ceil || it.kind === 'ignore') continue; const u = on(it.x, it.y, it.dx, it.dy, it.lp ? 320 : 45); if (u == null) continue; const o = byRef.get(it.uid); if (o && (o.kind === 'move' || o.kind === 'raamitem')) { if (o.kind === 'move' || Math.hypot(it.x - o.x, it.y - o.y) > 100 || Math.abs(it.h - o.h) > 100) pts.push({ u, h: it.h, sym: it.kind, ghost: 1 }); continue; } pts.push({ u, h: it.h, sym: o && o.kind === 'change' ? o.sym : it.kind, opt: o ? optTag(o) : '', rem: o && o.kind === 'remove', key: 'u:' + it.uid }); }
   for (const o of P.options) { if (o.st !== f.st || !/^(add|move|raam|raamitem)$/.test(o.kind)) continue; const u = on(o.x, o.y, o.dx, o.dy); if (u == null || /^vloerpot/.test(o.sym)) continue;
     if (o.inRaam && optById(o.parent)) { pts.push({ u, h: o.h, sym: o.sym === 'wcd-2' && optById(o.parent).dir === 'v' ? 'wcd-2v' : o.sym, ...(o.kind === 'raamitem' ? {} : { opt: optTag(o), red: 1 }), inr: 1, key: 'o:' + o.parent }); continue; } // onderdeel van een afdekraam: het raam heeft de maat
     pts.push({ u, h: o.h, sym: o.sym, opt: optTag(o), red: 1, key: 'o:' + o.id, ...(o.kind === 'raam' ? { v: o.dir === 'v', leeg: Array.from({ length: o.n || 2 }, (_, i) => i).filter((i) => !raamBezet(o).has(i)) } : {}) }); if (o.sw) { const u2 = on(o.sw.x, o.sw.y, o.sw.dx, o.sw.dy); if (u2 != null) pts.push({ u: u2, h: o.sw.h, sym: 'sch-1', red: 1, key: 's:' + o.id }); } }
@@ -3029,7 +3036,9 @@ function renderSide() {
 // eigenschappen van het gekozen element, rechtstreeks uit het IFC-bestand; pas gelezen als het blok open staat
 function eigElement() { const s = UI.sel; if (!s) return null; const f = (src, id) => (src && id != null ? { src, id } : null);
   if (s.w) return f(s.w.src, s.w.id); if (s.g) return f(s.g.src, s.g.id); if (s.d) { const d = doorByKey(UI.storey, s.d); return d && f(d.src, d.id); }
-  const it = s.u ? G.items.get(s.u) : s.o ? (() => { const o = optById(s.o); return o && o.ref ? G.items.get(o.ref) : null; })() : null; return it ? f(it.model, it.id) : null; }
+  const it = s.u ? G.items.get(s.u) : s.o ? (() => { const o = optById(s.o); return o && o.ref ? G.items.get(o.ref) : null; })() : null; return it ? { ...f(it.model, it.id), delen: it.delen } : null; }
+// typenaam van een onderdeel ('Familie:Type:ID' → 'Type')
+const deelNaam = (d) => String(d.name || NAMES[d.kind] || '').replace(/:\d+$/, '').split(':').pop();
 const eigWaarde = (v) => (v === true ? 'Ja' : v === false ? 'Nee' : typeof v === 'number' ? (Math.round(v * 1000) / 1000).toLocaleString('nl-NL', { useGrouping: false }) : String(v));
 async function eigVul(d) {
   const { src, id } = d.dataset; const uit = d.querySelector('.eigb'); if (uit.dataset.klaar) return; uit.dataset.klaar = 1; const m = M.find((q) => q.name === src);
@@ -3041,8 +3050,8 @@ async function eigVul(d) {
       + e.sets.map((q) => `<details><summary>${esc(q.naam)}${q.type ? ' <span class="muted">(type)</span>' : ''}</summary><table class="eigt">${q.rows.map(([k, v]) => rij(k, v)).join('')}</table></details>`).join('');
   } catch { uit.innerHTML = '<p class="muted">Het bestand is niet meer te lezen (verplaatst of gewijzigd). Laad het model opnieuw.</p>'; }
 }
-document.addEventListener('toggle', (e) => { const d = e.target; if (!d.matches || !d.matches('details.eig')) return; UI.eigOpen = d.open; if (d.open) eigVul(d); }, true);
-function renderSel() { selPaneel(); const x = eigElement(); if (!x) return; $('#selpanel').insertAdjacentHTML('beforeend', `<details class="eig" data-src="${esc(x.src)}" data-id="${x.id}" ${UI.eigOpen ? 'open' : ''}><summary>Eigenschappen uit het model</summary><div class="eigb"></div></details>`); }
+document.addEventListener('toggle', (e) => { const d = e.target; if (!d.matches || !d.matches('details.eig')) return; if (!d.dataset.deel) UI.eigOpen = d.open; if (d.open) eigVul(d); }, true);
+function renderSel() { selPaneel(); const x = eigElement(); if (!x) return; $('#selpanel').insertAdjacentHTML('beforeend', `<details class="eig" data-src="${esc(x.src)}" data-id="${x.id}" ${UI.eigOpen ? 'open' : ''}><summary>Eigenschappen uit het model</summary><div class="eigb"></div></details>${(x.delen || []).slice(1).map((d) => `<details class="eig" data-deel="1" data-src="${esc(x.src)}" data-id="${d.id}"><summary>Onderdeel: ${esc(deelNaam(d))}</summary><div class="eigb"></div></details>`).join('')}`); }
 function selPaneel() {
   const el = $('#selpanel'); const s = UI.sel;
   if (!s) { el.innerHTML = `<p class="muted">${V3.on ? 'Klik op een elektrapunt, wand, deur, kozijn of ander element in 3D.' : 'Klik op een elektrapunt of optie in de tekening.'}</p>`; return; }
@@ -3087,7 +3096,7 @@ function selPaneel() {
   ${ex ? `<div class="has">Optie ${esc(optTag(ex))} vastgelegd. <button class="lnk" data-sel-o="${ex.id}">bekijken</button></div>` : ''}
   ${it.wcd || it.sw ? `<div class="fields one"><label>Hoogte (mm +vl)<input type="number" step="10" min="0" max="3000" value="${ex && ex.kind === 'move' && Math.hypot(ex.x - it.x, ex.y - it.y) < 5 ? ex.h : it.h}" data-ith="${esc(it.uid)}"></label></div>` : ''}
   <div class="acts">${acts.map(([a, l]) => `<button data-act="${a}" data-u="${esc(it.uid)}">${esc(l)}</button>`).join('')}</div>
-  <small class="muted">${esc(it.name)}</small>`;
+  <small class="muted">${esc(it.name)}${it.delen ? `<br>In het model ${it.delen.length} losse elementen; in de app één punt, dus verplaatsen of laten vervallen geldt voor alle ${it.delen.length}.` : ''}</small>`;
 }
 // vrije hoogte van de ruimte (vloer tot plafond), anders 2600 mm
 function roomH(sp) { const h = sp && sp.z1 != null && sp.z0 != null ? Math.round((sp.z1 - sp.z0) / 10) * 10 : 0; return h > 1800 && h < 6000 ? h : 2600; }
@@ -4175,15 +4184,14 @@ const IFCCOL = { Nieuw: [200, 21, 138], Gewijzigd: [200, 21, 138], Verplaatst: [
 // uitvoering van hetzelfde punt (keuze bij de optie als de optielijst meer IFC-componenten noemt)
 const VAR_OF = { 'wcd-2-duo': 'wcd-2', 'wcd-2v': 'wcd-2', 'wcd-2x': 'wcd-2', 'sch-1x2': 'sch-2', 'data-ll': 'data', 'ev-lader': 'ev', 'lp-verhuisfitting': 'lp-plafond' };
 const varBase = (k) => VAR_OF[k] || k;
-const VAR_LAB = { 'wcd-2': '2-voudig raam', 'wcd-2-duo': 'duo op enkele doos', 'wcd-2v': 'verticaal', 'wcd-2x': '2× enkele doos', 'sch-2': 'serieschakelaar', 'sch-1x2': '2 enkele onder 1 raam', data: 'afgemonteerd', 'data-ll': 'niet afgemonteerd', ev: 'aansluitpunt', 'ev-lader': 'laadstation', 'lp-plafond': 'lichtpunt', 'lp-verhuisfitting': 'verhuisfitting' };
+const VAR_LAB = { 'wcd-2': '2-voudig raam', 'wcd-2-duo': 'duo op enkele doos', 'wcd-2v': 'verticaal', 'wcd-2x': '2× doos', 'sch-2': 'serieschakelaar', 'sch-1x2': '2 enkele onder 1 raam', data: 'afgemonteerd', 'data-ll': 'niet afgemonteerd', ev: 'aansluitpunt', 'ev-lader': 'laadstation', 'lp-plafond': 'lichtpunt', 'lp-verhuisfitting': 'verhuisfitting' };
 const LIB_ALIAS = { 'wcd-s': 'wcd-1', 'wcd-wd': 'wcd-1', 'wcd-wm': 'wcd-1', 'wcd-er': 'wcd-1', 'wcd-ak': 'wcd-1', 'wcd-kk': 'wcd-1', 'wcd-mv': 'wcd-1', 'wcd-vw': 'wcd-1', 'wcd-combi': 'wcd-1', 'wcd-oven': 'wcd-1', 'wcd-q': 'wcd-1', 'wcd-cd': 'wcd-1', 'wcd-wp': 'wcd-1', 'sch-w': 'sch-1', 'sch-k': 'sch-1' };
 function lib3d(sym) {
   const P = []; const doos = (x = 0, z = 0) => P.push(['c', x, z, 34, -45, 45]); const plaat = (w = 80, h = 80, x = 0, z = 0) => P.push(['b', x, z, w, h, 0, 9]);
   const wcd = (x = 0, z = 0) => { doos(x, z); P.push(['c', x, z, 20, 9, 4]); }; const wip = (w = 55, x = 0, z = 0) => P.push(['b', x, z, w, 55, 9, 4]);
   const s = LIB_ALIAS[sym] || sym; let m;
-  if ((m = s.match(/^wcd-([1-4])$/))) { const n = +m[1]; plaat(71 * n + 9); for (let i = 0; i < n; i++) wcd((i - (n - 1) / 2) * 71); }
+  if ((m = s.match(/^wcd-([1-4])$/) || s.match(/^wcd-(2)x$/))) { const n = +m[1]; plaat(71 * n + 9); for (let i = 0; i < n; i++) wcd((i - (n - 1) / 2) * 71); }
   else if (s === 'wcd-2v') { plaat(80, 151); wcd(0, 35.5); wcd(0, -35.5); }
-  else if (s === 'wcd-2x') { plaat(80, 80, -50); plaat(80, 80, 50); wcd(-50); wcd(50); }
   else if (s === 'wcd-mk') { P.push(['b', 0, 0, 150, 80, 0, 45]); P.push(['c', -35, 0, 20, 45, 4], ['c', 35, 0, 20, 45, 4]); }
   else if (s === 'wcd-sch') { plaat(151); wcd(-35.5); doos(35.5); wip(55, 35.5); }
   else if (s === 'wcd-1-sw' || s === 'wcd-2-sw') { const n = s === 'wcd-2-sw' ? 2 : 1; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 86; doos(x); P.push(['b', x, 0, 84, 84, 0, 14], ['b', x, -3, 70, 74, 14, 22]); } }
@@ -4225,6 +4233,17 @@ function lib3d(sym) {
   else return null;
   return P;
 }
+// hoeken in een overgenomen vorm (bogen en omwentelingen): de export rekent in radialen, het bronmodel meestal in graden
+function vormHoeken(gm, txt) {
+  const f = gm.ang || 1; if (Math.abs(f - 1) < 1e-9) return txt; const rad = (v) => { const w = v * f; if (Math.abs(w) < 1e-12) return '0.'; const t = String(w); return (t.includes('.') ? t : t.replace(/(?=e|$)/, '.')).replace('e', 'E'); };
+  if (/^IFCTRIMMEDCURVE\s*\(/i.test(txt)) { const b = txt.match(/#(\d+)/); return b && /^IFC(CIRCLE|ELLIPSE)\s*\(/i.test(gm.geo[b[1]] || '') ? txt.replace(/(IFCPARAMETERVALUE\s*\()\s*([-+.\dE]+)\s*\)/gi, (_, a, v) => a + rad(+v) + ')') : txt; }
+  return /^IFCREVOLVEDAREASOLID\s*\(/i.test(txt) ? txt.replace(/,\s*([-+.\dE]+)\s*\)\s*$/i, (_, v) => `,${rad(+v)})`) : txt;
+}
+// assen (x, y, z) en plek (o) van een los onderdeel, gezien vanuit het punt waar het bij hoort (in de assen van het raam)
+function deelStelsel(it, d) {
+  const as = (R, k) => [R[k], R[3 + k], R[6 + k]], A = [0, 1, 2].map((k) => as(it.R, k)), naar = (v) => A.map((a) => a[0] * v[0] + a[1] * v[1] + a[2] * v[2]);
+  return { x: naar(as(d.R, 0)), y: naar(as(d.R, 1)), z: naar(as(d.R, 2)), o: naar([d.x - it.x, d.y + it.y, d.z - it.z]) };
+}
 function buildIfc(opts, title, boxes = []) {
   const L = []; let n = 0; const E = (s) => { n++; L.push(`#${n}=${s};`); return '#' + n; };
   const ts = Math.floor(Date.now() / 1000);
@@ -4265,18 +4284,23 @@ function buildIfc(opts, title, boxes = []) {
   const copyGeo = (gm, id, stl) => {
     const k = stl + '|' + gm.name + '|' + id; if (geoMemo.has(k)) return geoMemo.get(k);
     const txt = gm.geo[id]; if (txt == null) return body; // context → die van dit bestand
-    const ref = E(reRefs(txt, (r) => copyGeo(gm, r, stl))); geoMemo.set(k, ref);
+    const ref = E(reRefs(vormHoeken(gm, txt), (r) => copyGeo(gm, r, stl))); geoMemo.set(k, ref);
     if (/^IFCSHAPEREPRESENTATION\s*\(/i.test(txt)) { const m = txt.match(/\(([^()]*)\)\s*\)\s*$/); if (m) for (const r of m[1].match(/#\d+/g) || []) E(`IFCSTYLEDITEM(${copyGeo(gm, +r.slice(1), stl)},(${styleOf(stl)}),$)`); }
     return ref;
   };
   let omOps = null; // bibliotheekobjecten kijken naar -Y, de export rekent met +y = de ruimte in: halve slag om de z-as
-  const geoShape = (gm, rid, stl, om) => {
+  const geoItem = (gm, rid, stl, op) => {
     const k = 'map|' + stl + '|' + gm.name + '|' + rid; let map = geoMemo.get(k);
     if (!map) { map = E(`IFCREPRESENTATIONMAP(${A0},${copyGeo(gm, rid, stl)})`); geoMemo.set(k, map); }
-    if (om && !omOps) omOps = `${dir3(-1, 0, 0)},${dir3(0, -1, 0)}`;
-    const mi = E(`IFCMAPPEDITEM(${map},${E(`IFCCARTESIANTRANSFORMATIONOPERATOR3D(${om ? omOps : '$,$'},${P0},${fD(gm.U || 1)},$)`)})`); E(`IFCSTYLEDITEM(${mi},(${styleOf(stl)}),$)`);
-    return E(`IFCPRODUCTDEFINITIONSHAPE($,$,(${E(`IFCSHAPEREPRESENTATION(${body},'Body','MappedRepresentation',(${mi}))`)}))`);
+    const mi = E(`IFCMAPPEDITEM(${map},${E(`IFCCARTESIANTRANSFORMATIONOPERATOR3D(${op})`)})`); E(`IFCSTYLEDITEM(${mi},(${styleOf(stl)}),$)`); return mi;
   };
+  const geoSamen = (l) => E(`IFCPRODUCTDEFINITIONSHAPE($,$,(${E(`IFCSHAPEREPRESENTATION(${body},'Body','MappedRepresentation',(${l.join(',')}))`)}))`);
+  const geoShape = (gm, rid, stl, om) => {
+    if (om && !omOps) omOps = `${dir3(-1, 0, 0)},${dir3(0, -1, 0)}`;
+    return geoSamen([geoItem(gm, rid, stl, `${om ? omOps : '$,$'},${P0},${fD(gm.U || 1)},$`)]);
+  };
+  // een punt dat in het model uit losse elementen bestaat: alle onderdelen in één element, elk op zijn plek
+  const delenShape = (gm, it, stl) => geoSamen(it.delen.filter((d) => d.rep != null && d.R).map((d) => { const q = deelStelsel(it, d); return geoItem(gm, d.rep, stl, `${dir3(...q.x)},${dir3(...q.y)},${pt3(...q.o)},${fD(gm.U || 1)},${dir3(...q.z)}`); }));
   // vormen uit de 3D-bibliotheek
   const libSolid = (q) => {
     const [t] = q;
@@ -4319,10 +4343,10 @@ function buildIfc(opts, title, boxes = []) {
     const mo = o.parent && optById(o.parent); const it = o.ref && G.items.get(o.ref);
     return [['Bouwnummer', 'x', o.bnr], ['Huisnummer', 'x', G.huis && G.huis[o.bnr]], ['Optiecode', 'x', optTag(o)], ['Omschrijving', 't', optDesc(o)], ['Status', 'x', st], ['Ruimte', 'x', o.room],
       ['Prijs', 'm', optPrice(o)], ['Moederoptie', 'x', mo ? `${optTag(mo)} ${optDesc(mo)}`.trim() : null], ['Brandwerende doos', 'b', o.bw ? true : null], ['Aparte groep', 'b', o.ag ? true : null],
-      ['Ten behoeve van', 'x', o.tbv], ['Opmerking', 't', o.note], ['Oorspronkelijk element', 'x', it ? it.guid : null], ['Optie-id', 'x', o.id], ['Vastgelegd op', 'x', o.d]].concat(extra);
+      ['Ten behoeve van', 'x', o.tbv], ['Opmerking', 't', o.note], ['Oorspronkelijk element', 'x', it ? it.guid : null], ['Andere onderdelen', 'x', it && it.delen ? it.delen.slice(1).map((d) => d.guid).join(', ') : null], ['Optie-id', 'x', o.id], ['Vastgelegd op', 'x', o.d]].concat(extra);
   };
   const SYMW = (sym) => sym === 'pv-paneel' ? 1720 : /^raam-(\d)/.test(sym) ? 71 * +sym.slice(5) + 10 : /^vloerpot/.test(sym) ? 250 : /-4$/.test(sym) ? 284 : /-3$|wcd-sch/.test(sym) ? 213 : /-2|perilex|kook3f/.test(sym) ? 142 : 71;
-  const SYMN = { 'wcd-2-duo': 'Wandcontactdoos dubbel duo', 'sch-1x2': 'Schakelaar 2x enkelpolig', 'lp-verhuisfitting': 'Verhuisfitting', 'data-ll': 'Data-leiding (niet afgemonteerd)', 'ibd-brandwerend': 'Brandwerende inbouwdoos', aardlek: 'Aardlekschakelaar', 'ev-lader': 'Laadstation', 'pv-paneel': 'PV-paneel', 'pv-omvormer': 'PV-omvormer', 'raam-1': 'Afdekraam 1-voudig', 'raam-2': 'Afdekraam 2-voudig', 'raam-3': 'Afdekraam 3-voudig', 'raam-4': 'Afdekraam 4-voudig', 'raam-5': 'Afdekraam 5-voudig', 'wcd-1': 'Wandcontactdoos enkel', 'wcd-2': 'Wandcontactdoos dubbel', 'wcd-2v': 'Wandcontactdoos dubbel (verticaal)', 'wcd-2x': 'Wandcontactdoos 2× enkel', 'wcd-3': 'Wandcontactdoos 3-voudig', 'wcd-mk': 'Wandcontactdoos meterkast', 'wcd-4': 'Wandcontactdoos 4-voudig', 'wcd-1-sw': 'Wandcontactdoos enkel spatwaterdicht', 'wcd-2-sw': 'Wandcontactdoos dubbel spatwaterdicht', 'sch-1': 'Schakelaar enkelpolig', 'sch-2': 'Schakelaar serie', 'wcd-sch': 'Wandcontactdoos met schakelaar', 'wcd-s': 'Wandcontactdoos geschakeld', 'vloerpot-1': 'Vloerpot enkele wcd', 'vloerpot-2': 'Vloerpot dubbele wcd', 'vloerpot-2d': 'Vloerpot dubbele wcd en data', perilex: 'Perilex 2x230V (kookgroep, 2 groepen)', kook3f: 'Perilex 400V (3-fase)', cee: 'CEE-form 400V', 'cee-sw': 'CEE-form 400V waterdicht', 'lp-plafond': 'Lichtpunt plafond', 'lp-wand': 'Lichtpunt wand', ll: 'Loze leiding', th: 'Ruimtethermostaat', co2: 'CO2-bediening', data: 'Data/CAI', rm: 'Rookmelder' };
+  const SYMN = { 'wcd-2-duo': 'Wandcontactdoos dubbel duo', 'sch-1x2': 'Schakelaar 2x enkelpolig', 'lp-verhuisfitting': 'Verhuisfitting', 'data-ll': 'Data-leiding (niet afgemonteerd)', 'ibd-brandwerend': 'Brandwerende inbouwdoos', aardlek: 'Aardlekschakelaar', 'ev-lader': 'Laadstation', 'pv-paneel': 'PV-paneel', 'pv-omvormer': 'PV-omvormer', 'raam-1': 'Afdekraam 1-voudig', 'raam-2': 'Afdekraam 2-voudig', 'raam-3': 'Afdekraam 3-voudig', 'raam-4': 'Afdekraam 4-voudig', 'raam-5': 'Afdekraam 5-voudig', 'wcd-1': 'Wandcontactdoos enkel', 'wcd-2': 'Wandcontactdoos dubbel', 'wcd-2v': 'Wandcontactdoos dubbel (verticaal)', 'wcd-2x': 'Wandcontactdoos dubbel (2× doos)', 'wcd-3': 'Wandcontactdoos 3-voudig', 'wcd-mk': 'Wandcontactdoos meterkast', 'wcd-4': 'Wandcontactdoos 4-voudig', 'wcd-1-sw': 'Wandcontactdoos enkel spatwaterdicht', 'wcd-2-sw': 'Wandcontactdoos dubbel spatwaterdicht', 'sch-1': 'Schakelaar enkelpolig', 'sch-2': 'Schakelaar serie', 'wcd-sch': 'Wandcontactdoos met schakelaar', 'wcd-s': 'Wandcontactdoos geschakeld', 'vloerpot-1': 'Vloerpot enkele wcd', 'vloerpot-2': 'Vloerpot dubbele wcd', 'vloerpot-2d': 'Vloerpot dubbele wcd en data', perilex: 'Perilex 2x230V (kookgroep, 2 groepen)', kook3f: 'Perilex 400V (3-fase)', cee: 'CEE-form 400V', 'cee-sw': 'CEE-form 400V waterdicht', 'lp-plafond': 'Lichtpunt plafond', 'lp-wand': 'Lichtpunt wand', ll: 'Loze leiding', th: 'Ruimtethermostaat', co2: 'CO2-bediening', data: 'Data/CAI', rm: 'Rookmelder' };
   const symName = (sym) => SYMN[sym] || NAMES[sym] || sym;
   const point = (o, st, sym, x, y, h, dx, dy, key, isSw, tpl, vert) => {
     const vp = /^vloerpot/.test(sym); const w = SYMW(sym);
@@ -4332,7 +4356,7 @@ function buildIfc(opts, title, boxes = []) {
     if (gm) { // originele vorm: assen van het voorbeeld, gedraaid naar de nieuwe wand; hoogte ten opzichte van de montagehoogte
       const th = -(Math.atan2(dy || 0, dx || 0) - Math.atan2(tpl.dy || 0, tpl.dx || 0));
       const zr = (vp ? 0 : h) + ((tpl.z - elevOf(tpl.st)) - (tpl.h || 0));
-      pl = placeR(o.st, x, y, zr, tpl.R, th); shp = geoShape(gm, tpl.rep, st);
+      pl = placeR(o.st, x, y, zr, tpl.R, th); shp = tpl.delen ? delenShape(gm, tpl, st) : geoShape(gm, tpl.rep, st);
     } else { pl = vert ? E(`IFCLOCALPLACEMENT(${stOf[o.st].pl},${E(`IFCAXIS2PLACEMENT3D(${pt3(x, -y, h)},${dir3(dy || 0, dx || 0, 0)},${DZ})`)})`) : place(o.st, x, y, vp ? 0 : h, -dy || 1, dx || 0); shp = (bl && geoShape({ ...bl.lib, name: 'bibliotheek|' + bl.lib.name }, bl.it.rep, st, true)) || libShape(sym, st) || shape([vp ? box(0, 0, w, w, -80, 80) : box(0, 25, w, 50, -35, 70)], st); } // lokale x langs de wand, +y = de ruimte in
     const ent = isSw || /^(sch|th|co2)/.test(sym) ? 'IFCFLOWCONTROLLER' : sym === 'll' ? 'IFCFLOWSEGMENT' : 'IFCFLOWTERMINAL';
     const el = E(`${ent}('${ifcGuid(key)}',${oh},${ifcStr(o.blind ? 'Blindplaat' : `${optTag(o) ? optTag(o) + ' ' : ''}${symName(sym)}`)},${ifcStr(optDesc(o))},${ifcStr(st + ' – ' + symName(sym))},${pl},${shp},$)`);
@@ -4355,7 +4379,8 @@ function buildIfc(opts, title, boxes = []) {
       const sym = o.kind === 'remove' ? (it ? it.kind : o.sym) : o.sym;
       const src = o.kind === 'remove' || o.kind === 'change' ? (it || o) : o;
       // eigen vorm: bij verplaatsen en vervallen het element zelf, bij wijzigen een voorbeeld van het nieuwe symbool (anders het element zelf)
-      const tp = it && (o.kind === 'remove' || o.kind === 'raamitem' || (o.kind === 'move' && (!o.sym || o.sym === it.kind))) ? it : o.kind === 'change' ? (findTpl(sym, o.st, src.x, src.y) || (it && it.kind === sym ? it : null)) : undefined;
+      const inRaam = o.kind === 'raamitem' && it && it.delen && it.wcd ? { ...it, delen: it.delen.slice(1) } : null; // in een afdekraam: zonder het eigen raam
+      const tp = inRaam || it && (o.kind === 'remove' || o.kind === 'raamitem' || (o.kind === 'move' && (!o.sym || o.sym === it.kind))) ? inRaam || it : o.kind === 'change' ? (findTpl(sym, o.st, src.x, src.y) || (it && it.kind === sym ? it : null)) : undefined;
       els.push(point(o, st, sym, src.x, src.y, src.h != null ? src.h : o.h, src.dx, src.dy, o.id, false, tp));
       if (o.sw) els.push(point(o, st, 'sch-1', o.sw.x, o.sw.y, o.sw.h || 1050, o.sw.dx, o.sw.dy, o.id + '|sch', true));
       if (o.raam && o.kind !== 'remove') els.push(point(o, st, o.raam, src.x, src.y, src.h != null ? src.h : o.h, src.dx, src.dy, o.id + '|raam', false, null));
@@ -4734,7 +4759,7 @@ function kamerBladen(bnr) {
   const sl = (v) => v.D.pts.map((q) => q.key).filter(Boolean), elders = (k, s2) => ks.some((q) => q !== k && q.vl.some((v) => !v.f.buiten && sl(v).includes(s2))); for (const k of ks) k.vl = k.vl.filter((v) => !v.f.buiten || !sl(v).every((q) => elders(k, q)));
   const weg = new Set(P.options.filter((o) => o.ref && /^(move|remove|raamitem)$/.test(o.kind)).map((o) => o.ref)), op = new Set(ks.flatMap((k) => k.vl.flatMap(sl)));
   for (const k of ks) { const in1 = (r) => r && k.sps.some((q) => q.poly === r.poly); k.los = {}; k.vl.forEach((v, i) => { v.letter = upLetter(i); v.vol = uitslagVol(v.D); });
-    for (const it of G.by[k.st].items) if (it.kind !== 'ignore' && !wcdSamen(G.by[k.st]).in.has(it.uid) && !op.has('u:' + it.uid) && !weg.has(it.uid) && in1(puntRuimte(k.st, it))) k.los[it.kind] = (k.los[it.kind] || 0) + 1;
+    for (const it of G.by[k.st].items) if (it.kind !== 'ignore' && !op.has('u:' + it.uid) && !weg.has(it.uid) && in1(puntRuimte(k.st, it))) k.los[it.kind] = (k.los[it.kind] || 0) + 1;
     k.kaal = !constr && randZonderWand(k) >= 1000; k.opties = opt.filter((q) => q.o.st === k.st && q.r.some(in1)).map((q) => q.o); k.np = k.vl.reduce((n, v) => n + v.D.pts.filter((q) => !q.ghost).length, 0); }
   return ks;
 }
@@ -4893,7 +4918,9 @@ function keukenWanden(bnr) {
       const ku = D.pts.filter((q) => q.key && !q.ghost && !q.rem && KOOK.test(q.sym)).map((q) => q.u), z0 = Math.max(0, Math.min(k0 ?? Infinity, ...ku.map((u) => u - 300))), z1 = Math.min(D.L, Math.max(k1 ?? -Infinity, ...ku.map((u) => u + 300))), zone = z1 > z0 ? [z0, z1] : null;
       return { k, f, D, L: D.L, letter: v.letter, sl: vlakSleutel(f), kit, k0: zone && zone[0], k1: zone && zone[1], kook, kies: kook || (kit >= 1000 && bij > 0) || (kit >= 500 && v.D.wat.length > 0 && bij > 1), punt: kit + (kook ? 1500 : 0) + 200 * bij }; });
     if (KEUKEN.test(k.naam) || l.some((w) => w.kook || w.kit >= 1000)) uit.push(...l); }
-  uit.sort((a, b) => b.punt - a.punt); if (uit.length && !uit.some((w) => w.kies)) uit[0].kies = true; return uit;
+  // ontbreekt er een wand in het model, dan ziet de kamer ernaast deze wand ook: één keer, bij de keuken zelf
+  const e = (w) => (KEUKEN.test(w.k.naam) ? 1 : 0); uit.sort((a, b) => e(b) - e(a) || b.punt - a.punt); const l = uit.filter((w, i) => uit.findIndex((q) => q.sl === w.sl) === i).sort((a, b) => b.punt - a.punt);
+  if (l.length && !l.some((w) => w.kies)) l[0].kies = true; return l;
 }
 // de aansluitingen op een keukenwand. Standaard aan: wat bij het keukenblok zit (ook een koelkast ernaast), zonder schakelaars, lichtpunten, bediening en gewone stopcontacten ernaast
 function keukenPunten(w, d = {}) {
@@ -4910,7 +4937,7 @@ function keukenBoven(w, d = {}) {
   const { k, f } = w, L = G.by[k.st], diep = Math.max(...k.sps.flatMap((q) => q.poly.map((v) => faceD(f, v[0], v[1])))), V = Math.min(diep, 4500), opWand = new Set(k.vl.flatMap((v) => v.D.pts.map((q) => q.key))), ref = new Map(P.options.filter((o) => o.ref).map((o) => [o.ref, o])), uit = [];
   const erbij = (key, q, sym, meer) => { const u = faceU(f, q.x, q.y), v = faceD(f, q.x, q.y), r = puntRuimte(k.st, q); if (!(u > 0 && u < w.L && v > 0 && v <= V + 1) || !r || !k.sps.some((e) => e.poly === r.poly) || opWand.has(key)) return; const los = !FREE_SYM.test(sym) && !/^mv-/.test(sym), p = { key, u, v, h: q.h, sym, los, ...meer };
     const std = sym !== 'rm' && (los || k.sps.every((e) => KEUKEN.test(e.name) && !/woon/i.test(e.name)) || w.k0 == null || (u > w.k0 - 800 && u < w.k1 + 800 && v < 3500)); uit.push({ ...p, naam: aanslNaam(p) + (los ? ` (h ${q.h})` : ''), aan: d.aan && key in d.aan ? !!d.aan[key] : std, opm: d.opm && key in d.opm ? d.opm[key] : aanslOpm(p, q.best) }); };
-  for (const it of L.items) { if (it.kind === 'ignore' || wcdSamen(L).in.has(it.uid)) continue; const o = ref.get(it.uid); if (o && /^(move|remove|raamitem)$/.test(o.kind)) continue; erbij('u:' + it.uid, it, o && o.kind === 'change' ? o.sym : it.kind, o ? { opt: optTag(o) } : {}); }
+  for (const it of L.items) { if (it.kind === 'ignore') continue; const o = ref.get(it.uid); if (o && /^(move|remove|raamitem)$/.test(o.kind)) continue; erbij('u:' + it.uid, it, o && o.kind === 'change' ? o.sym : it.kind, o ? { opt: optTag(o) } : {}); }
   for (const o of P.options) if (o.st === k.st && o.x != null && /^(add|move|raam)$/.test(o.kind) && !o.inRaam) erbij('o:' + o.id, o, o.sym, { opt: optTag(o), red: 1 });
   return { V, pts: uit.sort((a, b) => a.u - b.u || a.v - b.v).filter((p, i, l) => !l.slice(0, i).some((q) => q.naam === p.naam && Math.abs(q.u - p.u) < 12 && Math.abs(q.v - p.v) < 12 && !p.opt && !q.opt)) };
 }

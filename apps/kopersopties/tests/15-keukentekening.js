@@ -2,9 +2,9 @@
 const { assert, uitApp, lezer, eModel } = require('./_hulp');
 const G = { by: {}, storeys: [{ key: 'S0', name: 'begane grond', elev: 0 }], items: new Map(), huis: {} }, P = { options: [] }, M = [], UI = { storey: 'S0' };
 const app = uitApp(['esc', 'pip', 'bb', 'segDist', 'polyDist', 'polyArea', 'cvxHull', 'wallAxis', 'demoPoly', 'wandAs', 'demoHeel', 'demoZ', 'doorDicht', 'sloop', 'snap', 'laagOp', 'laagGeldt', 'waterPunten', 'spaceAt0', 'spaceAt', 'roomRename', 'roomH', 'wallPoly', 'optWalls', 'edgeIntervals', 'gatMaat', 'gatVol', 'deurGat', 'doorGap', 'gapMaat', 'inGat', 'dikteOp', 'deurDikte',
-  'deurVakken', 'doorFrame', 'isSwingDoor', 'doorOpt', 'doorRm', 'doorByKey', 'doorFillsGap', 'doorInDemo', 'kozijnenInLijn', 'gevuld', 'faceFromEdge', 'faceU', 'faceD', 'sameFace', 'kamersVan', 'nieuweZijden', 'kamerVlakken', 'samenVlak', 'eigenVlak', 'rondom', 'uitslagData', 'wcdSamen', 'puntRuimte', 'optById', 'raamBezet', 'raamKids', 'raamVak', 'BOXW', 'BOXH', 'doosHalf',
+  'deurVakken', 'doorFrame', 'isSwingDoor', 'doorOpt', 'doorRm', 'doorByKey', 'doorFillsGap', 'doorInDemo', 'kozijnenInLijn', 'gevuld', 'faceFromEdge', 'faceU', 'faceD', 'sameFace', 'kamersVan', 'nieuweZijden', 'kamerVlakken', 'samenVlak', 'eigenVlak', 'rondom', 'uitslagData', 'puntRuimte', 'optById', 'raamBezet', 'raamKids', 'raamVak', 'BOXW', 'BOXH', 'doosHalf',
   'ueBad', 'frontMaat', 'frontSym', 'nummersUitElkaar', 'swingSvg', 'uitslagSvg', 'mm', 'upLetter', 'uitslagVol', 'kVolg', 'anchor', 'optieRuimtes', 'randZonderWand', 'isConstr', 'kamerBladen', 'aanslNaam', 'aanslOpm', 'aanslMet', 'vlakSleutel', 'keukenVan', 'keukenWanden', 'keukenPunten', 'keukenZij', 'keukenBoven', 'eenzijdig', 'keukenAanzicht', 'keukenOnder'],
-{ G, P, M, UI, SLOOP: new WeakMap(), WANDAS: new WeakMap(), DEURGAT: new WeakMap(), DOORFR: new WeakMap(), DOORGAP: new WeakMap(), DEURVAK: new WeakMap(), WCDSAMEN: new WeakMap(), BBOX: new WeakMap(), BUITEN: /balkon|terras|tuin|loggia/i, DOORMARGE: 30, FRONTL: { data: 'D' }, SYMDATA: { lab: { perilex: ['', '2x230V'] } }, WANDMAT: {}, KVOLG: [/woon|keuken/i, /./],
+{ G, P, M, UI, SLOOP: new WeakMap(), WANDAS: new WeakMap(), DEURGAT: new WeakMap(), DOORFR: new WeakMap(), DOORGAP: new WeakMap(), DEURVAK: new WeakMap(), BBOX: new WeakMap(), BUITEN: /balkon|terras|tuin|loggia/i, DOORMARGE: 30, FRONTL: { data: 'D' }, SYMDATA: { lab: { perilex: ['', '2x230V'] } }, WANDMAT: {}, KVOLG: [/woon|keuken/i, /./],
   matOf: () => 'overig', optTag: (o) => o.code || '', optDesc: () => '', doorHost: () => null, FREE_SYM: /^(lp-plafond|rm|bm|vloerpot)/, KOOK: /^(perilex|kook3f)$/, KEUKEN: /keuken|kitchen/i, WNAAM: { 'w-koud': 'Koud water', 'w-warm': 'Warm water', 'w-water': 'Wateraansluiting' }, BESTEMMING: { ak: 'Afzuigkap', vw: 'Vaatwasser' },
   NAMES: { 'wcd-1': 'Enkele wcd', 'wcd-2': 'Dubbele wcd (2-voudig raam)', 'wcd-2x': 'Dubbele wcd (2× doos)', perilex: 'Perilex 2x230V (kookgroep, 2 groepen)', 'sch-1': 'Schakelaar', 'lp-plafond': 'Lichtpunt plafond', 'mv-out': 'Afvoerventiel ventilatie', rm: 'Rookmelder', data: 'Data-aansluiting' } });
 const rh = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], wand = (p) => ({ poly: p, bb: app.bb(p), name: 'wand', mat: 'cellenbeton', z0: 0, z1: 2600 }), ruimte = (name, p) => ({ name, bnr: 'A1', gbo: false, poly: p, bb: app.bb(p), z0: 0, z1: 2600 });
@@ -14,20 +14,26 @@ function laag(L) { L = { walls: [], openings: [], doors: [], spaces: [], items: 
 const punt = (uid, x, y, dx, dy, h, kind = 'wcd-1', meer = {}) => ({ uid, kind, x, y, dx, dy, h, ceil: false, bnr: 'A1', ...meer });
 
 /* Woonkamer en keuken met een open verbinding. Het keukenblok (vier kasten van 600) staat tegen de bovenwand, in de hoek rechts; x loopt naar rechts en y naar beneden.
-   De bovenwand is 8000 lang, waarvan 3500 bij de keuken. De dubbele wcd op 6000 bestaat in het model uit een raam en twee losse wcd's. */
+   De bovenwand is 8000 lang, waarvan 3500 bij de keuken. */
 const L1 = () => laag({ walls: [wand(rh(-100, -100, 8100, 0)), wand(rh(-100, 4000, 8100, 4100)), wand(rh(-100, 0, 0, 4000)), wand(rh(8000, 0, 8100, 4000))], spaces: [ruimte('Woonkamer', rh(0, 0, 4500, 4000)), ruimte('Keuken', rh(4500, 0, 8000, 4000))],
   furn: [{ name: 'keuken', poly: rh(5600, 0, 8000, 600), z0: 0, z1: 900, parts: [0, 1, 2, 3].map((i) => ({ poly: rh(5600 + i * 600, 0, 6200 + i * 600, 600), z0: 0, z1: 900 })) }],
-  items: [punt('woon', 1000, 0, 0, 1, 300, 'wcd-2'), punt('vw', 7400, 0, 0, 1, 100, 'wcd-1', { best: 'VW' }), punt('kook', 6500, 0, 0, 1, 460, 'perilex'), punt('dub', 6076, 0, 0, 1, 1160, 'wcd-2x'), punt('d1', 5965, 0, 0, 1, 1200), punt('d2', 6035, 0, 0, 1, 1200), punt('vw2', 7400, 0, 0, 1, 100, 'wcd-1', { best: 'VW' }),
+  items: [punt('woon', 1000, 0, 0, 1, 300, 'wcd-2'), punt('vw', 7400, 0, 0, 1, 100, 'wcd-1', { best: 'VW' }), punt('kook', 6500, 0, 0, 1, 460, 'perilex'), punt('dub', 6000, 0, 0, 1, 1200, 'wcd-2x'), punt('vw2', 7400, 0, 0, 1, 100, 'wcd-1', { best: 'VW' }),
     punt('sch', 5700, 0, 0, 1, 1050, 'sch-1'), punt('lp', 6800, 1500, 0, -1, 2600, 'lp-plafond', { ceil: true }), punt('mv', 7000, 800, 0, -1, 2600, 'mv-out', { ceil: true, mv: true }), punt('eil', 6400, 2500, 0, -1, 460, 'wcd-1'), punt('rm', 6000, 2000, 0, -1, 2600, 'rm', { ceil: true })] });
 L1();
 let ws = app.keukenWanden('A1'), w = ws.find((q) => q.kies);
 assert(ws.filter((q) => q.kies).length === 1 && w.f.ny > 0.9 && w.k.naam === 'Keuken', 'keukenwand: de wand met het keukenblok en de kookaansluiting, en alleen die');
 assert(Math.round(w.L) === 8000 && w.k0 === 5600 && w.k1 === 8000 && w.D.kasten.length === 4, 'van hoek tot hoek, ook door de open woonkamer heen; de kasten blijven los');
 let pts = app.keukenPunten(w), naam = (p) => `${p.naam}@${Math.round(p.u)}/${p.h}`;
-assert(pts.filter((p) => p.aan).map(naam).join() === 'Dubbele wcd@6000/1200,Perilex 2x230V@6500/460,Enkele wcd@7400/100', 'aansluitingen: een dubbele wcd uit drie elementen telt als één, een dubbel getekend punt één keer');
+assert(pts.filter((p) => p.aan).map(naam).join() === 'Dubbele wcd@6000/1200,Perilex 2x230V@6500/460,Enkele wcd@7400/100', 'aansluitingen op volgorde, een dubbel getekend punt één keer');
 assert(!pts.find((p) => p.sym === 'sch-1').aan && !pts.find((p) => p.key === 'u:woon').aan, 'schakelaar en stopcontact in de woonkamer staan standaard uit');
 assert(pts.find((p) => p.key === 'u:vw').opm === 'Vaatwasser' && pts.find((p) => p.sym === 'perilex').opm === 'Kookplaat' && pts.find((p) => p.sym === 'wcd-2x').opm === 'Huishoudelijk gebruik', 'opmerking uit de bestemming in het model, uit de soort of uit de plek boven het blad');
 assert(app.keukenZij(w, pts) === 'r' && app.keukenZij(w, pts, { zij: { [w.sl]: 'l' } }) === 'l', 'maten vanaf de hoek waar de keuken tegenaan staat, om te zetten');
+
+/* loopt het keukenblok door tot in de woonkamer, dan hebben beide kamers dezelfde wand: één keer, bij de keuken */
+{ const L = L1(); L.furn[0].parts.push({ poly: rh(3400, 0, 5600, 600), z0: 0, z1: 900 }); L.furn[0].poly = rh(3400, 0, 8000, 600); L.items.push(punt('w2', 3900, 0, 0, 1, 1200, 'wcd-2'));
+  const l = app.keukenWanden('A1'), k = l.filter((q) => q.kies); assert(k.length === 1 && k[0].k.naam === 'Keuken' && new Set(l.map((q) => q.sl)).size === l.length, 'een keukenwand die in twee kamers in beeld is, komt één keer op de tekening'); L1(); w = app.keukenWanden('A1').find((q) => q.kies); pts = app.keukenPunten(w); }
+/* vlak bij een hoek: het punt hangt aan de wand waar het zelf naar staat, niet aan de dichtstbijzijnde */
+{ const a = app.snap('S0', 7998, 20, 300, { model: true }), b = app.snap('S0', 7998, 20, 300, { model: true, n: [0, 1] }); assert(a.nx === -1 && b.ny === 1 && Math.round(b.d) === 20, 'wandvlak kiezen op de stand van het element'); }
 
 /* tekening: elke aansluiting een eigen lijn met naam en afstand, de kortste boven; elke hoogte één keer */
 const br = (t, g) => t.length * g * 0.5, breek = (t) => [t], tekst = (s) => [...s.matchAll(/<text x="(-?[\d.]+)" y="(-?[\d.]+)"[^>]*>([^<]*)</g)].map((m) => [+m[1], +m[2], m[3]]);

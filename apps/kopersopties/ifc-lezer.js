@@ -395,20 +395,20 @@ class Model {
     return { parts: out, axis };
   }
 
-  // hoogte-bereik [z0, z1] van de vorm van een element; de vorm van een type wordt één keer gemeten en daarna alleen verplaatst
+  // omhullende van de vorm van een element: [z0, z1] en daarna in de plattegrond x0, y0, x1, y1; de vorm van een type wordt één keer gemeten en daarna alleen verplaatst
   zBereik(prod, W, U) {
-    const a = this.get(prod); if (!a || !a[6]) return null; const pds = this.get(a[6].r); let z0 = Infinity, z1 = -Infinity; const mem = this.zmem || (this.zmem = new Map());
-    const neem = (z) => { if (z < z0) z0 = z; if (z > z1) z1 = z; };
+    const a = this.get(prod); if (!a || !a[6]) return null; const pds = this.get(a[6].r); const B = [Infinity, -Infinity, Infinity, Infinity, -Infinity, -Infinity]; const mem = this.zmem || (this.zmem = new Map());
+    const neem = (x, y, z) => { if (z < B[0]) B[0] = z; if (z > B[1]) B[1] = z; if (x < B[2]) B[2] = x; if (y < B[3]) B[3] = y; if (x > B[4]) B[4] = x; if (y > B[5]) B[5] = y; };
     for (const r of (pds && pds[2]) || []) { const rep = this.get(r.r); if (!rep || !/^(Body|Facetation|Body-FallBack|Mesh)$/.test(rep[1] || '')) continue;
       for (const it of rep[3] || []) {
-        if (this.type(it.r) !== 'IFCMAPPEDITEM') { for (const p of this.solids(it.r, W, U)) { neem(p.z0); neem(p.z1); } continue; }
+        if (this.type(it.r) !== 'IFCMAPPEDITEM') { for (const p of this.solids(it.r, W, U)) for (const v of p.poly) { neem(v[0], v[1], p.z0); neem(v[0], v[1], p.z1); } continue; }
         const b = this.get(it.r), key = b[0].r; let k = mem.get(key);
         if (k === undefined) { const src = this.get(key); let x0 = Infinity, y0 = Infinity, c0 = Infinity, x1 = -Infinity, y1 = -Infinity, c1 = -Infinity;
           for (const q of (this.get(src[1].r) || [])[3] || []) for (const p of this.solids(q.r, I(), U)) { for (const v of p.poly) { if (v[0] < x0) x0 = v[0]; if (v[0] > x1) x1 = v[0]; if (v[1] < y0) y0 = v[1]; if (v[1] > y1) y1 = v[1]; } if (p.z0 < c0) c0 = p.z0; if (p.z1 > c1) c1 = p.z1; }
           k = x1 > -Infinity ? [x0, y0, c0, x1, y1, c1] : null; mem.set(key, k); }
-        if (!k) continue; const M = this.mapM(b, W); for (const x of [k[0], k[3]]) for (const y of [k[1], k[4]]) for (const z of [k[2], k[5]]) neem(ap(M, [x, y, z])[2]);
+        if (!k) continue; const M = this.mapM(b, W); for (const x of [k[0], k[3]]) for (const y of [k[1], k[4]]) for (const z of [k[2], k[5]]) neem(...ap(M, [x, y, z]));
       } }
-    return z1 > -Infinity ? [z0, z1] : null;
+    return B[1] > -Infinity ? B : null;
   }
   // driehoeken met kleur per object van een bibliotheek (lib.kleur: kleur per vormdeel)
   vormen(lib) {
@@ -512,7 +512,7 @@ class Model {
 
     // elektrapunten
     post({ type: 'progress', id, msg: 'Elektrapunten', pct: 74 });
-    const items = []; const geo = new Map();
+    let items = []; const geo = new Map(), hart = new Map();
     for (const [q, rule, nm] of elec) {
       const a = this.get(q); const M = this.prodPlace(q);
       // schakelletter(s): schakelcode, schakelcode 2, Switch ID, Schakelletter
@@ -521,7 +521,7 @@ class Model {
         for (const k of Object.keys(pr)) { const kk = k.split('.').pop().toLowerCase(); if (/^(schakelcode( \d)?|switch id|schakelletter|schakel ?code)$/.test(kk)) { const v = String(pr[k] ?? '').trim(); if (v && v.toLowerCase() !== 'x' && v !== '-' && !vals.includes(v)) vals.push(v); } }
         code = vals.join('/'); }
       // hart van de vorm: in sommige modellen ligt het invoegpunt op de vloer en zit de hoogte in de vorm zelf
-      let zb = null; try { zb = this.zBereik(q, M, U); } catch { zb = null; }
+      let zb = null; try { zb = this.zBereik(q, M, U); } catch { zb = null; } if (zb) hart.set(q, { x: sc((zb[2] + zb[4]) / 2), y: sc((zb[3] + zb[5]) / 2), b: sc(Math.max(zb[4] - zb[2], zb[5] - zb[3])) });
       const bn = metBnr ? bnrUit(this.props(q)) : '', bnOk = bn !== '' && !(+bn === 0) && !/^\s*(-+|x|\?|n\.?\s*v\.?\s*t\.?|geen|algemeen|cvz|div(ersen)?)\s*$/i.test(String(bn));
       let best = ''; if (metBest && want.has(q)) { const pr = this.props(q); for (const k of Object.keys(pr)) if (/(^|\.)bestemming$/i.test(k) && !/^\s*(-+|x|\?|n\.?\s*v\.?\s*t\.?|geen)?\s*$/i.test(String(pr[k] ?? ''))) { best = String(pr[k]).trim().slice(0, 60); break; } }
       items.push({ code, id: q, ...(best ? { best } : {}), ...(bnOk ? { bnr0: bn } : {}), ...(zb ? { gz: sc((zb[0] + zb[1]) / 2), gh: sc(zb[1] - zb[0]) } : {}),
@@ -532,6 +532,7 @@ class Model {
       });
     }
     { const t = bnrTekst(items.map((i) => i.bnr0)); for (const i of items) if (i.bnr0 != null) i.bnr0 = t(i.bnr0); }
+    items = eenProduct(items, hart);
     // water- en afvoeraansluitingen (staat er geen naam bij, dan zegt de omschrijving wat het is)
     const wpts = [], isE = new Set(elec.map((e) => e[0]));
     for (const t of WTYPES) for (const q of this.of(t)) { if (isE.has(q)) continue; const a = this.get(q); const nm = [a[2], a[4], a[3]].filter((v) => typeof v === 'string' && v).join(' '), w = nm && WRULES.find((r) => r[0].test(nm)); if (!w || !w[1]) { this.cache.delete(q); continue; }
@@ -655,17 +656,43 @@ class Model {
       this.cache.delete(q);
     }
     // welke eigenschappensets en welk type horen bij de getoonde elementen (de inhoud wordt pas gelezen als erom gevraagd wordt)
-    const toon = new Set(); for (const l of [items, walls, slabs, doors, facade]) for (const x of l) toon.add(x.id);
+    const toon = new Set(); for (const l of [items, items.flatMap((i) => i.delen || []), walls, slabs, doors, facade]) for (const x of l) toon.add(x.id);
     const ps = {}, ty = {};
     for (const [T, k] of [['IFCRELDEFINESBYPROPERTIES', 0], ['IFCRELDEFINESBYTYPE', 1]]) for (const r of this.of(T)) { const a = this.get(r); this.cache.delete(r); if (!a || !a[5] || !a[5].r) continue;
       for (const o of a[4] || []) if (o && toon.has(o.r)) { if (k) ty[o.r] = a[5].r; else (ps[o.r] || (ps[o.r] = [])).push(a[5].r); } }
     const stName = new Map(storeys.map((s) => [s.id, s]));
-    for (const it of items) { const s = stName.get(it.storey); it.storeyElev = s ? s.elev : null; }
+    for (const it of items.flatMap((i) => [i, ...(i.delen || [])])) { const s = stName.get(it.storey); it.storeyElev = s ? s.elev : null; }
     const counts = {};
     for (const it of items) counts[it.kind] = (counts[it.kind] || 0) + 1;
     post({ type: 'progress', id, msg: 'Klaar', pct: 100 });
-    return { schema: this.schema, app: this.app, entities: this.count, storeys, items, wpts, spaces: sp, walls, openings, doors, swings, slabs, furn, facade, dalux: dx, counts, U: S, geo: Object.fromEntries(geo), ps, ty, off: { S: this.S.slice(0, this.T.length), E: this.E.slice(0, this.T.length) } };
+    return { schema: this.schema, app: this.app, entities: this.count, storeys, items, wpts, spaces: sp, walls, openings, doors, swings, slabs, furn, facade, dalux: dx, counts, U: S, ang: U.ang, geo: Object.fromEntries(geo), ps, ty, off: { S: this.S.slice(0, this.T.length), E: this.E.slice(0, this.T.length) } };
   }
+}
+
+/* ---------- één product, meer elementen ----------
+   Sommige elektrapunten bestaan in het model uit losse elementen: een dubbele wcd als raam ("dmv twee elementen") met de enkele wcd's
+   er los in, of een data-aansluiting als leiding met de jack erbij. Voor de koper is dat één punt. Het raam (of de leiding) blijft over,
+   op het midden van de onderdelen; delen = alle elementen zoals ze in het model staan, het raam eerst. hart = midden (x, y) en breedte
+   van de vorm per element: het invoegpunt van een raam ligt soms aan de zijkant. */
+const RAAMVAK = { 'wcd-2': 2, 'wcd-2x': 2, 'wcd-2v': 2, 'wcd-3': 3, 'wcd-4': 4 }, JACK = /jack|rj\s?-?45|connector/i;
+function eenProduct(items, hart) {
+  const weg = new Set(), hz = (i) => (i.gz != null && i.gh <= 600 ? i.gz : i.z), hm = (i) => (Math.abs(hz(i) - i.z) > 100 ? hz(i) : i.z), gem = (l, f) => Math.round(l.reduce((a, i) => a + f(i), 0) * 10 / l.length) / 10;
+  // één element per plek: ligt alles dubbel in het model, dan krijgt elk raam zijn eigen wcd's
+  const perPlek = (l) => { const u = []; for (const e of l) if (!u.some((q) => Math.hypot(q.x - e.x, q.y - e.y, hz(q) - hz(e)) < 15)) u.push(e); return u; };
+  const samen = (r, l) => { for (const e of l) weg.add(e); const delen = [{ ...r }, ...l]; r.delen = delen; r.x = gem(l, (e) => e.x); r.y = gem(l, (e) => e.y); r.z = gem(l, hm); if (r.gz != null) r.gz = r.z;
+    if (Math.hypot(r.lz[0], r.lz[1]) < 0.7) r.lz = l[0].lz; for (const k of ['bnr0', 'best']) { const e = !r[k] && l.find((q) => q[k]); if (e) r[k] = e[k]; } r.bw = r.bw || l.some((e) => e.bw); };
+  const een = items.filter((i) => i.kind === 'wcd-1');
+  if (een.length) for (const r of items) {
+    const n = RAAMVAK[r.kind]; if (!n) continue; const h = hart.get(r.id), v = h && h.b < 450 ? h : null, c = v || r, ver = v ? n * 36 + 25 : 170; // zonder bruikbare vorm telt het invoegpunt, met meer speling
+    const l = perPlek(een.filter((e) => !weg.has(e) && Math.abs(e.x - c.x) < ver && Math.abs(e.y - c.y) < ver && Math.hypot(e.x - c.x, e.y - c.y) < ver && Math.abs(hz(e) - hz(r)) < n * 36 + 20)); if (l.length !== n) continue;
+    // naast of boven elkaar met de maat van een inbouwdoos ertussen, en hun midden is het midden van het raam
+    let a = l[0], b = l[1], ver2 = 0; for (const p of l) for (const q of l) { const d = Math.hypot(p.x - q.x, p.y - q.y, hz(p) - hz(q)); if (d > ver2) { ver2 = d; a = p; b = q; } } if (ver2 < (n - 1) * 55 || ver2 > (n - 1) * 110) continue;
+    const mx = gem(l, (e) => e.x) - c.x, my = gem(l, (e) => e.y) - c.y, k = Math.hypot(b.x - a.x, b.y - a.y), opzij = k > 30 ? Math.abs(mx * (b.y - a.y) - my * (b.x - a.x)) / k : Math.hypot(mx, my);
+    if (opzij < 45 && Math.hypot(mx, my) < (v ? 45 : 130)) samen(r, l);
+  }
+  const data = items.filter((i) => i.kind === 'data');
+  for (const r of data) { if (JACK.test(r.name)) continue; const l = perPlek(data.filter((e) => JACK.test(e.name) && !weg.has(e) && Math.hypot(e.x - r.x, e.y - r.y) < 40 && Math.abs(hz(e) - hz(r)) < 90)); if (l.length) samen(r, l); }
+  return weg.size ? items.filter((i) => !weg.has(i)) : items;
 }
 
 /* ---------- hulpfuncties ---------- */
