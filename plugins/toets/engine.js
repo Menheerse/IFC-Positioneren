@@ -221,7 +221,7 @@ function semantics(m,SC,add,ent){
     if(!cust.has(nn))cust.set(nn,0);cust.set(nn,cust.get(nn)+1)}
   // praktijk
   const sites=g('IFCSITE');let geo='';
-  for(const i of sites){const a=args(m,i);if(/^\(42,24,53/.test(a[9])&&/^\(-71,-15,-29/.test(a[10]))W('waarschuwing','boston','Locatie van het terrein staat nog op de Revit-standaard (Boston, VS)',i,'RefLatitude 42°24′53″, RefLongitude −71°15′29″');else if(a[9]==='$')W('info','geen locatie','Terrein heeft geen lengte- en breedtegraad',i)}
+  for(const i of sites){const a=args(m,i);const gr=t=>{const v=String(t||'').replace(/[()\s]/g,'').split(',').map(Number);return v.length<3||v.some(x=>!isFinite(x))?NaN:v[0]+v[1]/60+v[2]/3600},b=gr(a[9]),l=gr(a[10]);if(Math.abs(b-42.36)<.2&&Math.abs(l+71.06)<.4)W('waarschuwing','boston','Locatie van het terrein staat nog op een standaardplek van Revit (omgeving Boston, VS)',i,`RefLatitude ${b.toFixed(4)}°, RefLongitude ${l.toFixed(4)}°`);else if(a[9]==='$')W('info','geen locatie','Terrein heeft geen lengte- en breedtegraad',i)}
   const orph=g('IFCPROPERTYSET').concat(g('IFCELEMENTQUANTITY')).filter(i=>!psUsed.has(i));
   for(const i of orph)W('info','weespset','Eigenschappenset is aan geen enkel object of type gekoppeld',i,nm(i));
   for(const i of types)if(!typed.has(i))W('info','leegtype','Type zonder object in dit model',i,nm(i));

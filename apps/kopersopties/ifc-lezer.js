@@ -515,10 +515,10 @@ class Model {
     let items = []; const geo = new Map(), hart = new Map();
     for (const [q, rule, nm] of elec) {
       const a = this.get(q); const M = this.prodPlace(q);
-      // schakelletter(s): schakelcode, schakelcode 2, Switch ID, Schakelletter
+      // schakelletter(s): schakelcode, schakelcode 2, SWITCHCODE, Switch ID, Schakelletter
       let code = '';
       if (rule.sw || rule.lp) { const pr = this.props(q); const vals = [];
-        for (const k of Object.keys(pr)) { const kk = k.split('.').pop().toLowerCase(); if (/^(schakelcode( \d)?|switch id|schakelletter|schakel ?code)$/.test(kk)) { const v = String(pr[k] ?? '').trim(); if (v && v.toLowerCase() !== 'x' && v !== '-' && !vals.includes(v)) vals.push(v); } }
+        for (const k of Object.keys(pr)) { const kk = k.split('.').pop().toLowerCase(); if (/^(schakelcode( \d)?|switch ?code( ?\d)?|switch id|schakelletter|schakel ?code)$/.test(kk)) { const v = String(pr[k] ?? '').trim(); if (v && v.toLowerCase() !== 'x' && v !== '-' && !vals.includes(v)) vals.push(v); } }
         code = vals.join('/'); }
       // hart van de vorm: in sommige modellen ligt het invoegpunt op de vloer en zit de hoogte in de vorm zelf
       let zb = null; try { zb = this.zBereik(q, M, U); } catch { zb = null; } if (zb) hart.set(q, { x: sc((zb[2] + zb[4]) / 2), y: sc((zb[3] + zb[5]) / 2), b: sc(Math.max(zb[4] - zb[2], zb[5] - zb[3])) });

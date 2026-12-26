@@ -28,7 +28,7 @@ const IFC = (() => {
     const dataStart = p;
     let cap = 1 << 20;
     let starts = new Uint32Array(cap), ends = new Uint32Array(cap);
-    let maxId = 0, count = 0, dataEnd = -1;
+    let maxId = 0, count = 0, dataEnd = -1, ruim = false;
     const placements = [], projects = [], grids = [], rooted = [];
     while (p < n) {
       const c = bytes[p];
@@ -44,6 +44,7 @@ const IFC = (() => {
           const ts = p;
           while (((d = bytes[p]) >= 65 && d <= 90) || (d >= 48 && d <= 57) || d === 95) p++;
           const tl = p - ts;
+          if (bytes[p] <= 32 || bytes[p] === 40 && bytes[p + 1] <= 32) ruim = true;   // witruimte rond het haakje, zie zonderWit
           if (tl === 17 && is(bytes, ts, 'IFCLOCALPLACEMENT')) kind = 1;
           else if (tl === 10 && is(bytes, ts, 'IFCPROJECT')) kind = 2;
           else if (tl === 7 && is(bytes, ts, 'IFCGRID')) kind = 3;
@@ -82,7 +83,22 @@ const IFC = (() => {
     const truncated = dataEnd < 0;
     if (truncated) dataEnd = n;
     return { bytes, starts, ends, maxId, count, dataStart, dataEnd, truncated,
-      placementIds: placements, projectId: projects[0] || 0, gridIds: grids, rootedIds: rooted, memo: new Map() };
+      placementIds: placements, projectId: projects[0] || 0, gridIds: grids, rootedIds: rooted, ruim, memo: new Map() };
+  }
+  /* Sommige programma's (zoals SolidWorks) schrijven spaties in de regels: IFCWALL ( 'guid', #2 ). Dat mag volgens STEP, maar
+     de rest van deze kern zoekt op IFCWALL('. Daarom gaat witruimte in de DATA-sectie eruit, buiten teksten en opmerkingen;
+     de inhoud blijft gelijk en elke regel eindigt op een nieuwe regel. */
+  function zonderWit(b, van) {
+    const n = b.length, out = new Uint8Array(n + 16); out.set(b.subarray(0, van)); let o = van, inStr = false;
+    for (let i = van; i < n; i++) {
+      const c = b[i];
+      if (inStr) { out[o++] = c; if (c === 39) inStr = false; continue; }
+      if (c === 47 && b[i + 1] === 42) { const s = i; i += 2; while (i < n && !(b[i] === 42 && b[i + 1] === 47)) i++; i = Math.min(i + 1, n - 1); out.set(b.subarray(s, i + 1), o); o += i + 1 - s; continue; }
+      if (c <= 32) { if ((c === 10 || c === 13) && o > van && (out[o - 1] === 59 || out[o - 1] === 47)) out[o++] = 10; continue; }
+      if (c === 39) inStr = true;
+      out[o++] = c;
+    }
+    return out.subarray(0, o);
   }
 
   function splitArgs(s) {
@@ -232,7 +248,8 @@ const IFC = (() => {
 
   /* Bestand inlezen: index, eenheid, plaatsingspunten (in mm) en stramienen. */
   function load(bytes, name) {
-    const m = scan(bytes);
+    let m = scan(bytes);
+    if (m.ruim) { bytes = zonderWit(bytes, m.dataStart); m = scan(bytes); }
     m.name = name;
     m.roots = [];
     const head = dec.decode(bytes.subarray(0, Math.min(m.dataStart, 65536)));

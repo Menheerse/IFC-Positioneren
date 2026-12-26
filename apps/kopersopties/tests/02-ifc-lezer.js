@@ -21,6 +21,13 @@ const { lezer, eModel, assert } = require('./_hulp');
   const w = byName.get('WCD enkel');
   assert(w && w.x === 3000 && w.y === 0 && w.z === 3000 && w.storey === M.storeys[0].id, 'positie in mm, hoogte = bouwlaag + 300 mm');
 
+  // schakelletter: verschillende namen voor de eigenschap
+  for (const nm of ['schakelcode', 'SWITCHCODE', 'Switch Code', 'Switch ID']) {
+    const t = eModel([{ name: 'Plafondlichtpunt', x: 0, y: 0, z: 2600 }]), el = +t.match(/#(\d+)=IFCFLOWTERMINAL\(/)[1];
+    const K = await parse(t.replace('ENDSEC;\nEND-ISO', `#9001=IFCPROPERTYSINGLEVALUE('${nm}',$,IFCTEXT('d'),$);\n#9002=IFCPROPERTYSET('0ps0000000000000000001',$,'Electrical',$,(#9001));\n#9003=IFCRELDEFINESBYPROPERTIES('0rp0000000000000000001',$,$,$,(#${el}),#9002);\nENDSEC;\nEND-ISO`), 'k.ifc');
+    assert(K.items[0].code === 'd', `schakelletter uit de eigenschap ${nm}`);
+  }
+
   // IFC4: eigen klassen voor armaturen, centraaldozen en ventielen
   const M5 = await parse(eModel([{ name: 'Centraaldoos lichtpunt', type: 'IFCJUNCTIONBOX', x: 0, y: 0, z: 2600 }, { name: 'Plafondarmatuur', type: 'IFCLIGHTFIXTURE', x: 1000, y: 0, z: 2600 }, { name: 'Afvoerventiel badkamer', type: 'IFCAIRTERMINAL', x: 2000, y: 0, z: 2600 }, { name: 'Aardlekschakelaar', type: 'IFCPROTECTIVEDEVICE', x: 3000, y: 0, z: 1500 }], 'IFC4'), 'e4.ifc');
   assert(M5.items.map((i) => i.kind).join(' ') === 'lp-plafond lp-plafond mv-out', 'IFC4: centraaldoos, armatuur en ventiel herkend; een aardlekschakelaar in de meterkast telt niet als lichtschakelaar');

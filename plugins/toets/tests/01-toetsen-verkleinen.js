@@ -43,3 +43,8 @@ const h = R.doc(a.res, 'model <b>.ifc', 'vandaag', 'v1');
 assert(h.includes('Toets aan de IFC-standaard') && h.includes('Getoetste regels van buildingSMART') && h.includes('PJS003') && h.includes('Geen verschillen') && h.includes('model &lt;b&gt;.ifc'), 'rapport: onderdelen aanwezig en naam veilig getoond');
 assert(!h.includes('Officiële validatie geannuleerd'), 'klein model: geen melding over de officiële validatie');
 assert(R.report(Object.assign({}, a.res, { size: 3e8, newSize: 2.4e8 }), 'groot.ifc').includes('Officiële validatie geannuleerd'), 'boven 256 MB: melding dat de officiële validatie is geannuleerd');
+// standaardplekken van Revit rond Boston
+for (const [lat, lon, ja] of [['(42,24,53,508911)', '(-71,-15,-29,-58837)', 1], ['(42,23,13,199999)', '(-71,-14,-31,-199999)', 1], ['( 42, 21, 30 )', '( -71, -3, -35 )', 1], ['(52,22,25,687866)', '(4,53,27,364082)', 0], ['(42,53,0)', '(-78,-52,0)', 0]]) {
+  const w = Buffer.from(IFC.demo('klant')).toString('latin1').replace(/=IFCSITE\([^;]*;/, `=IFCSITE('0SIT000000000000000001',$,'Terrein',$,$,$,$,$,.ELEMENT.,${lat},${lon},0.,$,$);`);
+  assert(n(go(new Uint8Array(Buffer.from(w, 'latin1'))), 'boston') === ja, `locatie ${lat} ${lon}: ${ja ? 'wel' : 'geen'} melding`);
+}
