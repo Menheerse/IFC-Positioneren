@@ -9,7 +9,7 @@ const { lezer, eModel, assert } = require('./_hulp');
     ['Wandcontactdoos 2-voudig', 'wcd-2'], ['WCD tweevoudig', 'wcd-2'], ['WCD dubbel boven elkaar', 'wcd-2v'], ['WCD drievoudig', 'wcd-3'],
     ['WCD enkel', 'wcd-1'], ['Stopcontact spatwaterdicht', 'wcd-1-sw'], ['WCD 2-voudig spatwaterdicht', 'wcd-2-sw'], ['WCD perilex', 'perilex'], ['Perilex wcd 2x230V', 'perilex'], ['Perilex 400V', 'kook3f'], ['Perilex 3-fase', 'kook3f'], ['CEE-form 400V 16A', 'cee'], ['CEE form 400V waterdicht IP44', 'cee-sw'],
     ['Schakelaar enkelpolig', 'sch-1'], ['Wisselschakelaar', 'sch-2'], ['Rookmelder', 'rm'], ['Plafondlichtpunt', 'lp-plafond'],
-    ['Wandlichtpunt', 'lp-wand'], ['Ruimtethermostaat', 'th'], ['Data-aansluiting cat6', 'data'], ['Wipper', null],
+    ['Wandlichtpunt', 'lp-wand'], ['Ruimtethermostaat', 'th'], ['Data-aansluiting cat6', 'data'], ['E_Connection_Point_Lighting_Centralbox_C100', 'lp-plafond'], ['Connection Point_Lighting', 'lp-plafond'], ['E_Connection_Point_Data', 'data'], ['E_Connection_Point_Centralbox_C80', null], ['Wipper', null],
   ];
   const M = await parse(eModel(pts.map(([name], i) => ({ name, x: 1000 + i * 500, y: 0, z: 300 }))), 'e.ifc');
   assert(M.schema === 'IFC2X3' && M.storeys.length === 1 && M.storeys[0].elev === 2700, 'E-model: één bouwlaag op +2700 mm');
