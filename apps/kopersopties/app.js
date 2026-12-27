@@ -541,6 +541,7 @@ function doorFrame(L, d) {
   const op = deurGat(L, d) || doorGap(L, d);
   let res = null;
   if (op) { res = gatMaat(op); if (res && op === DOORGAP.get(d)) { res = gapMaat(L, d, res) || res; if (!inGat(res, d)) res = null; } }
+  if (!res && d.koz) res = gatMaat(d.koz); // geen sparing in de wand: het kozijn zelf (de draairichting komt uit de naam ervan)
   DOORFR.set(d, res); return res;
 }
 // past de deur in dit gat? Ter hoogte van de wand mag de deurvorm niet veel breder zijn dan het gat (anders is het een toevallig gat naast een deur in een groot kozijn)
@@ -782,7 +783,7 @@ function rebuild() {
     for (const fa of m.data.facade || []) { const parts = fa.parts.map((q) => ({ ...q, poly: flip(q.poly), mesh: q.mesh ? q.mesh.map((v, i) => (i % 3 === 1 ? -v : v)) : null })).filter((q) => fa.c === 'f' || fa.c === 'h' || minRect2(q.poly).t <= 450); if (!parts.length) continue; const b = bb(parts.flatMap((q) => q.poly)), t = laagOp(fa.z0 + 50, ...mid(b)); if (!t) continue; G.by[t.key].facade.push({ id: fa.id, c: fa.c, name: fa.name, z0: fa.z0, z1: fa.z1, parts, bb: b, src: m.name }); }
     for (const w of m.data.doors || []) { const p = flip(w.poly); const nm = w.name || ''; const ac = DOORACC(nm);
       if (ac) { if (ac === 'skip') continue; const b = bb(p), t = laagOp(w.z0, ...mid(b)); if (!t) continue; const o = { poly: p, bb: b, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, z0: w.z0, z1: w.z1, name: nm, t: w.t, op: ac === 'op' ? parseOp(nm) : null }; (G.by[t.key][ac === 'op' ? 'ops' : ac] ||= []).push(o); continue; }
-      const b0 = bb(p); const o = { id: w.id, poly: p, z0: w.z0, z1: w.z1, t: w.t, name: nm, src: m.name, rep: w.rep, R: w.R, org: w.org, op: parseOp(nm), key: (nm.match(/:(\d+)$/) || [])[1] ? 'D' + nm.match(/:(\d+)$/)[1] : 'D' + Math.round((b0[0] + b0[2]) / 2) + '_' + Math.round((b0[1] + b0[3]) / 2) }; for (const k of cutKeys(w.z0, w.z1)) G.by[k].doors.push(o); }
+      const b0 = bb(p); const o = { id: w.id, poly: p, z0: w.z0, z1: w.z1, t: w.t, name: nm, src: m.name, rep: w.rep, R: w.R, org: w.org, op: parseOp(nm), ...(w.koz ? { koz: w.koz.map(([x, y]) => [x, -y]) } : {}), key: (nm.match(/:(\d+)$/) || [])[1] ? 'D' + nm.match(/:(\d+)$/)[1] : 'D' + Math.round((b0[0] + b0[2]) / 2) + '_' + Math.round((b0[1] + b0[3]) / 2) }; for (const k of cutKeys(w.z0, w.z1)) G.by[k].doors.push(o); }
     // draairichting in gevelkozijnen: het plattegrondsymbool uit het model (blad en draaicirkel), bij de bouwlaag van het kozijn
     for (const k of m.data.swings || []) { const lines = k.lines.map(flip), t = lines.length && laagOp(k.z, ...mid(bb(lines.flat()))); if (t) G.by[t.key].kswing.push({ ...k, lines }); }
     for (const fu of m.data.furn || []) { const p = flip(fu.poly), t = laagOp(fu.z0 + 50, ...mid(bb(p))); if (!t) continue; G.by[t.key].furn.push({ ...fu, poly: p, bb: bb(p), parts: fu.parts ? fu.parts.map((q) => ({ ...q, poly: flip(q.poly) })) : null }); }
@@ -2180,7 +2181,7 @@ const optById = (id) => P.options.find((q) => q.id === id) || null;
 const kidsOf = (id) => P.options.filter((q) => q.parent === id);
 function descendants(id) { const out = []; const walk = (x) => { for (const k of kidsOf(x)) { out.push(k.id); walk(k.id); } }; walk(id); return out; }
 function anchor(o) { if (o.kind === 'achterhout') { const f = o.face, L = Math.hypot(f.bx - f.ax, f.by - f.ay) || 1, t = (o.u + o.w / 2) / L; return [f.ax + (f.bx - f.ax) * t, f.ay + (f.by - f.ay) * t]; } return o.kind === 'wall' || o.kind === 'demo' ? [(o.x1 + o.x2) / 2, (o.y1 + o.y2) / 2] : [o.x, o.y]; }
-function optPrice(o) { if (o.kind === 'wall') { const e = wandVan(o); return e ? e.price : null; } const e = o.role === 'move' ? C('move') : (o.ck && entry(o.ck)); return e ? e.price : null; }
+function optPrice(o) { if (o.kind === 'wall') { const e = wandVan(o); return e ? e.price : null; } const e = (o.ck && entry(o.ck)) || (o.role === 'move' ? C('move') : null); return e ? e.price : null; }
 function optLabel(o) { return `${optTag(o)} ${optDesc(o)}`.trim(); }
 function delOpt(id) {
   const o = optById(id); if (!o) return; pushUndo(); const ids = new Set([id, ...descendants(id)]);
@@ -2913,7 +2914,10 @@ function calc(bnr) {
   const lines = []; const warn = [];
   const add = (code, desc, n, p, note) => lines.push({ code: code || '', desc, n, p: p == null || p === 0 ? null : p, note: note || '' });
   // verplaatsen, met staffel als de lijst die heeft
-  const moves = os.filter((o) => o.role === 'move'); const mv = C('move'); const st = C('staffel');
+  // een lijst kan aparte regels hebben voor een wandpunt, een plafondlichtpunt en een rookmelder: elk met een eigen prijs, de staffel telt de wandpunten
+  const alleM = os.filter((o) => o.role === 'move'), mv0 = moveEntryFor({ kind: '' }), eigenM = new Map(); for (const o of alleM) { const e = o.ck && entry(o.ck); if (e && mv0 && e.key !== mv0.key) { if (!eigenM.has(e.key)) eigenM.set(e.key, { e, n: 0 }); eigenM.get(e.key).n++; } }
+  for (const { e, n } of eigenM.values()) add(e.code, e.desc, n, e.price, '');
+  const moves = alleM.filter((o) => { const e = o.ck && entry(o.ck); return !(e && eigenM.has(e.key)); }); const mv = mv0; const st = C('staffel');
   const mvDesc = mv ? mv.desc : (moves[0] && moves[0].desc) || ROLES.move;
   if (moves.length) {
     const excl = st && /badkamer|keuken/i.test(st.desc); const nStaf = st ? (excl ? moves.filter((o) => !o.wet).length : moves.length) : 0;

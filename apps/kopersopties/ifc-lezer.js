@@ -128,6 +128,19 @@ function bnrVolledig(sp) {
   const laag = new Map(); if (aan) for (const x of sp) if (x.vol) { const k = x.vol.split('.')[0], g = laag.get(x.storey) || laag.set(x.storey, new Map()).get(x.storey); g.set(k, (g.get(k) || 0) + 1); }
   for (const x of sp) { if (aan && x.vol) { x.bnr = x.vol; x.uitRnr = true; } else if (aan && x.gbo && /^\d{1,3}$/.test(x.bnr) && laag.has(x.storey)) x.bnr = `${[...laag.get(x.storey)].sort((a, b) => b[1] - a[1])[0][0]}.${x.bnr}`; delete x.vol; delete x.rnr; }
 }
+/* Deurblad zonder draaicirkel in het model, maar met de draairichting (L of R) achteraan in de naam van het kozijn ('... s926x2315 L'): teken de draaicirkel
+   erbij. Het blad ligt gelijk met de kant van het kozijn waar de deur naartoe opent; L = scharnieren links als je de deur naar je toe trekt. */
+function draaiUitNaam(doors) {
+  const mid = (p) => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const [x, y] of p) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } return [(a + c) / 2, (b + d) / 2, a, b, c, d]; };
+  const koz = doors.map((d) => ({ d, m: /[ _]([LR])(?::\d+)?$/.exec(d.name || '') })).filter((q) => q.m).map((q) => ({ ...q, b: mid(q.d.poly) })); if (!koz.length) return 0; let n = 0;
+  for (const d of doors) { if (d.t !== 'd' || d.poly.length !== 4 || d.z1 - d.z0 < 1500) continue; const p = d.poly, e = [0, 1].map((i) => [p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]]), l = e.map((q) => Math.hypot(...q)), i = l[0] > l[1] ? 0 : 1, br = l[i]; if (br < 500 || br > 1400 || l[1 - i] > 100) continue;
+    const c = mid(p), u = [e[i][0] / br, e[i][1] / br], k = koz.find((q) => q.d !== d && Math.abs(q.d.z0 - d.z0) < 150 && c[0] > q.b[2] - 30 && c[0] < q.b[4] + 30 && c[1] > q.b[3] - 30 && c[1] < q.b[5] + 30); if (!k) continue;
+    let nv = [-u[1], u[0]]; const s = (c[0] - k.b[0]) * nv[0] + (c[1] - k.b[1]) * nv[1]; if (Math.abs(s) < 10) continue; if (s < 0) nv = [-nv[0], -nv[1]];
+    const li = [nv[1], -nv[0]], z = k.m[1] === 'L' ? 1 : -1, H = [c[0] + li[0] * z * br / 2, c[1] + li[1] * z * br / 2], t = [-li[0] * z, -li[1] * z], poly = [H]; // kijkend tegen nv in is links = (nv.y, -nv.x)
+    for (let q = 0; q <= 12; q++) { const w = q * Math.PI / 24; poly.push([H[0] + (t[0] * Math.cos(w) + nv[0] * Math.sin(w)) * br, H[1] + (t[1] * Math.cos(w) + nv[1] * Math.sin(w)) * br]); }
+    d.poly = poly; d.draai = k.m[1]; d.koz = k.d.poly; n++; }
+  return n;
+}
 const RNRNAAM = /^(?:[\d.]+\s+)?(?:[a-z]{2,5}_)?ruimtenummer$/i;
 const UTF8 = new TextDecoder('utf-8');
 // geometrie-entiteiten die in IFC2x3 bestaan en dus mee kunnen naar de IFC2x3-export
@@ -684,6 +697,7 @@ class Model {
     const counts = {};
     for (const it of items) counts[it.kind] = (counts[it.kind] || 0) + 1;
     post({ type: 'progress', id, msg: 'Klaar', pct: 100 });
+    draaiUitNaam(doors);
     return { schema: this.schema, app: this.app, entities: this.count, storeys, items, wpts, spaces: sp, walls, openings, doors, swings, slabs, furn, facade, dalux: dx, counts, U: S, ang: U.ang, geo: Object.fromEntries(geo), ps, ty, off: { S: this.S.slice(0, this.T.length), E: this.E.slice(0, this.T.length) } };
   }
 }
