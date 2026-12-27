@@ -607,7 +607,10 @@ class Model {
       if (!gbo && (/:\d{4,}$/.test(nm) || [label, nmLong].some((t) => /^(GO|BVO|VVO|NVO|GVO|TO)\b/.test(t) || /(vloer|gebruiks|verhuur)\w*oppervlak/i.test(t)))) continue;
       if (!bnr && gbo) { const mm = [label, nmLong, nm].map((t) => String(t).match(/(?:^|\s)(\S*\d\S*)\s+GBO\b/i) || String(t).match(/^\s*(\d{2,4})(?![\d.,])\b/)).find(Boolean); if (mm) bnr = mm[1]; } // '501 GBO', 'C103 GBO', '0.01 GBO'
       let rnr = ''; for (const key in p) if (RNRNAAM.test(key.slice(key.indexOf('.') + 1)) && p[key]) rnr = p[key];
-      sp.push({ name: String(label), nr: String(nm), rnr, guid: a[0] || '', bnr, gbo, poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1), storey: cont.get(q) || parent.get(q) || null });
+      // oppervlakte (netto uit de hoeveelheden, anders uit een eigenschap) en woningtype, voor op de tekening
+      let m2 = 0, wt = ''; for (const s of (this.ps && this.ps.get(q)) || []) { if (this.type(s) !== 'IFCELEMENTQUANTITY') continue; for (const r of (this.get(s) || [])[5] || []) { const h = r && r.r && this.type(r.r) === 'IFCQUANTITYAREA' ? this.get(r.r) : null; if (h && /^net(to)?\s?floor\s?area$/i.test(h[0] || '')) m2 = +h[3] || 0; } }
+      for (const key in p) { const k = key.slice(key.indexOf('.') + 1); if (!m2 && /^(area|oppervlakte?)$/i.test(k)) m2 = +p[key] || 0; if (/^(?:[\d.]+\s+)?(?:[a-z]{2,5}_)?woningtype$|^[\d.]+\s+type$/i.test(k) && p[key] != null && String(p[key]).length < 13) wt = String(p[key]); }
+      sp.push({ ...(m2 > 0 ? { m2: m2 > 2000 ? m2 / 1e6 : m2 } : {}), ...(wt ? { wt } : {}), name: String(label), nr: String(nm), rnr, guid: a[0] || '', bnr, gbo, poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1), storey: cont.get(q) || parent.get(q) || null });
     }
     { const t = bnrTekst(sp.map((x) => x.bnr)); for (const x of sp) x.bnr = t(x.bnr); bnrVolledig(sp); }
     // wanden en overige doorsneden
@@ -663,7 +666,7 @@ class Model {
     }
     // kozijnen en gevelelementen voor de 3D-weergave: per onderdeel een omhullende met hoogte
     post({ type: 'progress', id, msg: 'Kozijnen en gevelelementen', pct: 97 });
-    const facade = []; let nfp = 0, nmesh = 0; this.mesh = true;
+    const facade = []; let nhek = 0, nfp = 0, nmesh = 0; this.mesh = true;
     const FCLS = (T, nm) => {
       if (/draairichting|deurkruk|kruk|symbool|2d|annotat|maatvoer|elektra|afdekraam|wcd|schakel|regeling|mv.?unit|inbouwdoos|leiding/i.test(nm)) return null;
       if (/glas|glass|vlakvulling|beglazing/i.test(nm) && !/paneel|panel/i.test(nm)) return 'g';
@@ -684,7 +687,8 @@ class Model {
         const a = this.get(q) || [];
         const W = this.prodPlace(q); const b = this.body(q, W, U); if (!b.parts || !b.parts.length) { this.cache.delete(q); continue; }
         const parts = []; let z0 = Infinity, z1 = -Infinity;
-        for (const pt of b.parts.slice(0, 400)) { if (pt.poly.length < 3 || !(pt.z1 > pt.z0)) continue; const h = hull(pt.poly); if (h.length < 3) continue; const ms = pt.mesh && nmesh + pt.mesh.length < 9e6 ? Int32Array.from(pt.mesh, sc) : null; if (ms) nmesh += ms.length; parts.push({ poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(pt.z0), z1: sc(pt.z1), ...(ms ? { mesh: ms } : {}), ...(pt.perf ? { perf: 1 } : {}) }); if (pt.z0 < z0) z0 = pt.z0; if (pt.z1 > z1) z1 = pt.z1; }
+        for (const pt of b.parts.slice(0, 400)) { if (pt.poly.length < 3 || !(pt.z1 > pt.z0)) continue; const h = hull(pt.poly); if (h.length < 3) continue; const bbh = c === 'h' && pt.mesh && sc(Math.max(...h.map((p) => p[0])) - Math.min(...h.map((p) => p[0]))) > 300 && sc(Math.max(...h.map((p) => p[1])) - Math.min(...h.map((p) => p[1]))) > 300; /* hekwerk om de hoek of schuin: de omhullende is te grof voor de plattegrond, dus altijd met de echte vorm */
+          const ms = pt.mesh && (nmesh + pt.mesh.length < 9e6 || (bbh && (nhek += pt.mesh.length) < 2e6)) ? Int32Array.from(pt.mesh, sc) : null; if (ms) nmesh += ms.length; parts.push({ poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(pt.z0), z1: sc(pt.z1), ...(ms ? { mesh: ms } : {}), ...(pt.perf ? { perf: 1 } : {}) }); if (pt.z0 < z0) z0 = pt.z0; if (pt.z1 > z1) z1 = pt.z1; }
         if (parts.length) { facade.push({ id: q, c, name: String(a[2] || ''), z0: sc(z0), z1: sc(z1), parts }); nfp += parts.length; }
       } catch { /* zonder geometrie */ }
       this.cache.delete(q);
