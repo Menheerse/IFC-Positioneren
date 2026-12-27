@@ -18,7 +18,7 @@ vm.runInContext(fs.readFileSync(path.join(root, 'ifc-lezer.js'), 'utf8'), ctx);
   assert(lib.items.length > 59 && lib.skip === 0, `alle objecten hebben een bruikbare vorm (${lib.items.length})`);
   const keys = JSON.parse('[' + fs.readFileSync(path.join(root, 'app.js'), 'utf8').match(/"keys": \[([^\]]+)\]/)[1] + ']');
   const heeft = new Set(lib.items.flatMap((i) => i.keys));
-  const mist = keys.filter((k) => !heeft.has(k));
+  const mist = keys.filter((k) => !heeft.has(/^ap3?$/.test(k) ? 'll' : k));
   assert(!mist.length, `alle ${keys.length} symbolen van de tool hebben een object` + (mist.length ? ': mist ' + mist.join(', ') : ''));
   const cee = lib.items.find((i) => i.keys.includes('cee'));
   assert(cee && /^IFCSHAPEREPRESENTATION\(/.test(lib.geo[cee.rep]), 'CEE 400V: vorm als STEP-tekst');

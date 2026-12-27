@@ -57,6 +57,7 @@ if (IN_WORKER) self.onmessage = async (e) => {
 
 /* ---------- herkenningsregels (eerste match wint) ---------- */
 const DEFAULT_RULES = [
+  { re: 'switch[ _]bimetal', kind: 'th', misc: 1 }, // de thermostaat in de Stabicad-bibliotheek
   { re: 'wipper|inbouwdoos|afdekraam|afdekplaat|blindplaat|bimetal|DaluxIdBlock|sokkel|lasdoos|kabeldoos|pvc[\\s_-]*bui[sz]|mantelbuis|installatiebuis|kabelgoot|kabelbaan', kind: 'ignore' },
   // aansluitpunten waarbij het typekenmerk achter de dubbele punt zegt waar de leiding voor is (Connection Point_Wired...:th)
   { re: 'connection[ _]point[ _]wired[^:]*:data\\b', kind: 'data', misc: 1 },
@@ -64,14 +65,20 @@ const DEFAULT_RULES = [
   { re: 'connection[ _]point[ _]wired[^:]*:th\\b', kind: 'th', misc: 1 },
   { re: 'connection[ _]point[ _](not[ _])?wired[^:]*:zonw\\b', kind: 'zonw', misc: 1 },
   { re: 'connection[ _]point[ _]not[ _]wired[^:]*:(mk|wd|wm|ll|data|cai|th)\\b', kind: 'll', misc: 1 },
-  { re: 'ventilation valve.*_in\\b|valve_mepcontent_productcode_in|toevoerventiel|inblaasventiel|luna s\\d|dvscp', kind: 'mv-in', mv: 1, ceil: 1 },
-  { re: 'ventilation valve|afvoerventiel|afzuigventiel|luna e\\d|dvsc\\d|air terminal', kind: 'mv-out', mv: 1, ceil: 1 },
-  { re: 'rookmelder|smoke detector|smoke alarm|detector[_ -]smoke|rook-?/?warmtemelder', kind: 'rm', ceil: 1 },
+  // zonder typekenmerk ('Default')
+  { re: 'connection[ _]point[ _]not[ _]wired', kind: 'll', misc: 1 },
+  { re: 'connection[ _]point[ _]3p-', kind: 'ap3', misc: 1 },
+  { re: 'connection[ _]point[ _]1p-', kind: 'ap', misc: 1 },
+  { re: 'connection[ _]point[ _]outdoor[ _]lighting', kind: 'gk', misc: 1 },
+  { re: 'ventilation valve.*_in\\b|valve_mepcontent_productcode_in|toevoerventiel|ventiel.*toevoer|inblaasventiel|luna s\\d|dvscp', kind: 'mv-in', mv: 1, ceil: 1 },
+  { re: 'ventilation valve|afvoerventiel|afzuigventiel|ventiel.*afvoer|luna e\\d|dvsc\\d|air terminal', kind: 'mv-out', mv: 1, ceil: 1 },
+  { re: 'rookmelder|smoke detector|smoke alarm|detector[_ -](?:smoke|flue[ _]gas)|rook-?/?warmtemelder', kind: 'rm', ceil: 1 },
   { re: 'thermostaat|thermostat|ruimtevoeler|klokthermostaat', kind: 'th', misc: 1 },
   { re: 'co2|co₂|co 2', kind: 'co2', misc: 1 },
   { re: 'wtw|ventilatieschakelaar|standenschakelaar|3-standen|bedieningsschakelaar ventilatie|mv-schakelaar|bedieningspaneel', kind: 'wtw', misc: 1 },
   { re: 'videofoon|intercom|binnenpost|huistelefoon', kind: 'vf', misc: 1 },
-  { re: 'beldrukker|deurbel|belknop|bel drukker', kind: 'bel', misc: 1 },
+  { re: 'beldrukker|deurbel|push-button[ _]wall|belknop|bel drukker', kind: 'bel', misc: 1 },
+  { re: '(?:^|[ _])bell(?:[ _]|$)', kind: 'gong', misc: 1 },
   { re: 'data-?cat|cat ?6|\\butp\\b|connection[ _]point[ _]data|data-aansluiting|data aansluiting|datapunt|signaalleiding', kind: 'data', misc: 1 },
   { re: 'bewegingsmelder|aanwezigheidsdetector|\\bpir\\b', kind: 'bm', misc: 1, ceil: 1 },
   { re: 'melder|sensor|detector', kind: 'ignore' },
@@ -116,6 +123,8 @@ const BNRNAAM = /^(?:[\d.]+\s+)?(?:[a-z]{2,5}_)?(?:bouwnummer|bouwnr\.?|bwnr\.?|
 function brandTekst(v) { if (v === true) return 'ja'; const t = String(v == null || v === false ? '' : v).replace(/^[\s`'"]+|[\s`'"]+$/g, ''); return /^(0+([.,]0+)?(\s?min\w*\.?)?|-+|x|\?|nee|no|none|geen|false|n\.?\s*v\.?\s*t\.?)$/i.test(t) ? '' : t; }
 const bnrUit = (p) => { for (const key in p) { if (p[key] == null || p[key] === '' || !BNRNAAM.test(key.split('.').pop()) && !BNRNAAM.test(key.slice(key.indexOf('.') + 1))) continue; return p[key]; } return ''; };
 // een bouwnummer als 0.03 of 2.10 staat soms als getal in het model: overal evenveel cijfers achter de punt
+// bouwnummer in de naam van een groep of zone, bijv. 'Model Group:22 indeling type BG BWNR 43:326619' of 'Bouwnummer 12'
+const bnrGroep = (t) => { const m = /(?:^|[^a-z])(?:bouwnummer|bouwnr|bwnr|bnr|woningnummer|kavelnummer|kavel)[\s._:-]*([a-z]{0,2}\d[\w.]*)/i.exec(String(t || '').replace(/:\d{4,}$/, '')); return m ? m[1].replace(/\.+$/, '') : ''; };
 function bnrTekst(l) { const nr = l.filter((v) => typeof v === 'number'); let d = 0; for (const v of nr) { const t = String(Math.round(v * 1e6) / 1e6); d = Math.max(d, t.includes('.') ? t.length - t.indexOf('.') - 1 : 0); } return (v) => (typeof v === 'number' ? v.toFixed(Math.min(d, 4)) : String(v == null ? '' : v).trim()); }
 /* Soms is het bouwnummer alleen het nummer binnen de verdieping (04) en staat het hele nummer in het ruimtenummer (5.04.09). Dan wordt het 5.04.
    Alleen als hetzelfde korte nummer echt op meer verdiepingen een andere woning is: er staat op elk van die verdiepingen een woonkamer. Bij een
@@ -140,6 +149,7 @@ function trapTreden(meshes, sc) {
     for (const [a, b] of [[p[0], p[1]], [p[1], p[2]], [p[2], p[0]]]) { const ka = a[0] + ',' + a[1], kb = b[0] + ',' + b[1]; if (ka === kb) continue; const k = ka < kb ? ka + '|' + kb : kb + '|' + ka; if (g.r.has(k)) g.r.delete(k); else g.r.set(k, [a[0], a[1], b[0], b[1]]); } }
   let l = [...lagen.values()].filter((g) => g.o > 2e4 && g.r.size).map((g) => ({ z: g.z, c: [Math.round(g.mx / g.o), Math.round(g.my / g.o)], o: g.o, r: [...g.r.values()] })).sort((a, b) => a.z - b.z);
   l = l.filter((g, i) => !l.some((h, j) => j > i && h.z - g.z < 90 && Math.hypot(h.c[0] - g.c[0], h.c[1] - g.c[1]) < 60)); // onderkant van een trede
+  { const gr = l.map((g) => g.o).sort((a, b) => a - b)[l.length >> 1]; l = l.filter((g) => g.o > gr * 0.35); const k = l.findIndex((g, i) => i && g.z - l[i - 1].z > 300); if (k > 2) l = l.slice(0, k); } // leuningen en palen boven de trap
   return l.length >= 3 && l.length < 80 && z1 - z0 > 400 ? { z0, z1, t: l } : null;
 }
 /* Draairuimte van een draai-kiepraam in de gevel: één object met een kwartcirkel (draaien) en over de volle breedte een ondiepe wig (kiepen).
@@ -411,7 +421,10 @@ class Model {
         const go = (v) => { if (v && v.r) walk(v.r, d + 1); else if (Array.isArray(v)) for (const q of v) go(q); }; for (const v of aa) go(v); };
       walk(item, 0); if (pts.length < 3) return out;
       let z0 = Infinity, z1 = -Infinity; for (const p of pts) { if (p[2] < z0) z0 = p[2]; if (p[2] > z1) z1 = p[2]; }
-      out.push({ poly: hull(pts.map((p) => [p[0], p[1]])), z0, z1 }); return out;
+      const m = []; if (this.vlakken && t.endsWith('SURFACEMODEL')) try { // vlakken met rechte randen (zo zet Revit trappen in een IFC2x3)
+        for (const sh of a[0]) for (const f of (this.get(sh.r) || [])[0] || []) { const lus = []; for (const b of this.get(f.r)[0]) { const lp = this.get(this.get(b.r)[0].r)[0]; if (!Array.isArray(lp)) continue; const fp = lp.map((p) => ap(W, this.pt(p))); if (fp.length < 3) continue; if (this.type(b.r) === 'IFCFACEOUTERBOUND') lus.unshift(fp); else lus.push(fp); } if (lus.length && m.length < 600000) vlakTri(lus, m); }
+      } catch { m.length = 0; }
+      out.push({ poly: hull(pts.map((p) => [p[0], p[1]])), z0, z1, ...(m.length ? { mesh: m } : {}) }); return out;
     }
     if (t === 'IFCMAPPEDITEM') {
       const src = this.get(a[0].r); const M = this.mapM(a, W);
@@ -591,6 +604,8 @@ class Model {
         R: M.slice(0, 9), rep: (() => { try { return this.geoRep(q, geo); } catch { return null; } })(),
       });
     }
+    // staat er op dezelfde plek al een thermostaat of leiding voor een thermostaat, dan is de bimetaalschakelaar geen eigen punt
+    items = items.filter((i) => !/bimetal/i.test(i.name) || !items.some((q) => q !== i && q.kind === 'th' && !/bimetal/i.test(q.name) && Math.hypot(q.x - i.x, q.y - i.y) < 150 && Math.abs(q.z - i.z) < 400));
     { const t = bnrTekst(items.map((i) => i.bnr0)); for (const i of items) if (i.bnr0 != null) i.bnr0 = t(i.bnr0); }
     items = eenProduct(items, hart);
     // water- en afvoeraansluitingen (staat er geen naam bij, dan zegt de omschrijving wat het is)
@@ -606,12 +621,13 @@ class Model {
 
     // ruimtes
     post({ type: 'progress', id, msg: 'Ruimtes', pct: 80 });
-    const sp = [];
+    const sp = [], groep = new Map(); // ruimte → bouwnummer van de groep waar hij in zit
+    { const S = new Set(spaces); for (const q of this.of('IFCRELASSIGNSTOGROUP')) { const a = this.get(q); this.cache.delete(q); const g = a && a[6] && a[6].r ? this.get(a[6].r) : null, n = g ? bnrGroep(g[2]) || bnrGroep(g[3]) || bnrGroep(g[4]) : ''; if (n) for (const o of a[4] || []) if (o && S.has(o.r)) groep.set(o.r, n); } }
     for (const q of spaces) {
-      const a = this.get(q); const W = this.prodPlace(q); const b = this.body(q, W, U);
-      const part = b.parts && b.parts[0]; if (!part) continue;
+      const a = this.get(q); const W = this.prodPlace(q); let b; this.omtrek = this.mesh = true; try { b = this.body(q, W, U); } finally { this.omtrek = this.mesh = false; }
+      const part = b.parts && b.parts[0]; if (!part) continue; const hl = part.mesh ? hoogteLijnen(part.mesh, part.z0, sc) : [];
       const p = this.props(q);
-      let bnr = bnrUit(p);
+      let bnr = bnrUit(p); if (bnr === '' || bnr == null) bnr = groep.get(q) || '';
       const nmLong = a[7] || '', nm = a[2] || '';
       let label = nmLong || nm;
       for (const key in p) if (/identity data\.name$/i.test(key) && p[key]) label = p[key];
@@ -624,7 +640,7 @@ class Model {
       // oppervlakte (netto uit de hoeveelheden, anders uit een eigenschap) en woningtype, voor op de tekening
       let m2 = 0, wt = ''; for (const s of (this.ps && this.ps.get(q)) || []) { if (this.type(s) !== 'IFCELEMENTQUANTITY') continue; for (const r of (this.get(s) || [])[5] || []) { const h = r && r.r && this.type(r.r) === 'IFCQUANTITYAREA' ? this.get(r.r) : null; if (h && /^net(to)?\s?floor\s?area$/i.test(h[0] || '')) m2 = +h[3] || 0; } }
       for (const key in p) { const k = key.slice(key.indexOf('.') + 1); if (!m2 && /^(area|oppervlakte?)$/i.test(k)) m2 = +p[key] || 0; if (/^(?:[\d.]+\s+)?(?:[a-z]{2,5}_)?woningtype$|^[\d.]+\s+type$/i.test(k) && p[key] != null && String(p[key]).length < 13) wt = String(p[key]); }
-      sp.push({ ...(m2 > 0 ? { m2: m2 > 2000 ? m2 / 1e6 : m2 } : {}), ...(wt ? { wt } : {}), name: String(label), nr: String(nm), rnr, guid: a[0] || '', bnr, gbo, poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1), storey: cont.get(q) || parent.get(q) || null });
+      sp.push({ ...(m2 > 0 ? { m2: m2 > 2000 ? m2 / 1e6 : m2 } : {}), ...(wt ? { wt } : {}), name: String(label), nr: String(nm), rnr, guid: a[0] || '', bnr, gbo, ...(hl.length ? { hl } : {}), poly: (part.vorm || part.poly).map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1), storey: cont.get(q) || parent.get(q) || null });
     }
     { const t = bnrTekst(sp.map((x) => x.bnr)); for (const x of sp) x.bnr = t(x.bnr); bnrVolledig(sp); }
     // wanden en overige doorsneden
@@ -710,12 +726,12 @@ class Model {
     this.mesh = false;
     // keukenblok (en ander vast meubilair): contour en hoogte, voor een gestippelde weergave
     // trappen: de treden van boven gezien (randen van de horizontale vlakken, per hoogte)
-    const trap = []; this.mesh = true;
+    const trap = []; this.mesh = this.vlakken = true;
     for (const T of ['IFCSTAIRFLIGHT', 'IFCSTAIR']) for (const q of this.of(T)) {
       try { if (trap.length > 3000) break; const W = this.prodPlace(q), b = this.body(q, W, U); if (b.parts && b.parts.length) { const t = trapTreden(b.parts.flatMap((p) => (p.mesh ? [p.mesh] : [])), sc); if (t) trap.push({ id: q, name: String((this.get(q) || [])[2] || ''), ...t }); } } catch { /* trap zonder bruikbare geometrie */ }
       this.cache.delete(q);
     }
-    this.mesh = false;
+    this.mesh = this.vlakken = false;
     const furn = [];
     for (const T of ['IFCFURNISHINGELEMENT', 'IFCFURNITURE', 'IFCSYSTEMFURNITUREELEMENT']) for (const q of this.of(T)) {
       try {
@@ -737,6 +753,7 @@ class Model {
     const counts = {};
     for (const it of items) counts[it.kind] = (counts[it.kind] || 0) + 1;
     post({ type: 'progress', id, msg: 'Klaar', pct: 100 });
+    { const los = []; for (const q of this.of('IFCBUILDINGELEMENTPROXY')) { const nm = String((this.get(q) || [])[2] || ''); if (!/^(operation|swing|draaicirkel|deurzwaai)/i.test(nm)) continue; try { const b = this.body(q, this.prodPlace(q), U); for (const p of b.parts || []) los.push({ poly: p.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(p.z0) }); } catch { /* zonder vorm */ } } if (los.length) draaiLos(doors, los); }
     draaiUitNaam(doors);
     return { schema: this.schema, app: this.app, entities: this.count, storeys, items, wpts, spaces: sp, walls, openings, doors, swings, trap, slabs, furn, facade, dalux: dx, counts, U: S, ang: U.ang, geo: Object.fromEntries(geo), ps, ty, off: { S: this.S.slice(0, this.T.length), E: this.E.slice(0, this.T.length) } };
   }
@@ -800,6 +817,31 @@ function metGaten(buiten, gaten) {
   return P;
 }
 // vlak in 3D (buitenlijn en eventuele gaten) naar driehoeken; bolle vlakken als waaier
+/* Hoogtelijnen onder een schuin dak: waar is het plafond 1500, 2100 en 2600 mm boven de vloer? Snijdt de schuine vlakken van de ruimte op die hoogtes
+   en voegt stukken in elkaars verlengde samen. Geeft [hoogte, x1, y1, x2, y2] in mm. */
+function hoogteLijnen(m, vloer, sc) {
+  const uit = [], v0 = sc(vloer);
+  for (const h of [1500, 2100, 2600]) { const z = v0 + h, l = [];
+    for (let i = 0; i + 8 < m.length; i += 9) { const p = [0, 3, 6].map((k) => [sc(m[i + k]), sc(m[i + k + 1]), sc(m[i + k + 2])]);
+      const u = [0, 1, 2].map((k) => p[1][k] - p[0][k]), w = [0, 1, 2].map((k) => p[2][k] - p[0][k]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], s = Math.abs(n[2]) / (Math.hypot(...n) || 1); if (s < 0.1 || s > 0.995) continue; // recht of plat vlak
+      const X = []; for (let k = 0; k < 3; k++) { const a = p[k], b = p[(k + 1) % 3]; if ((a[2] > z) !== (b[2] > z)) { const t = (z - a[2]) / (b[2] - a[2]); X.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } }
+      if (X.length === 2 && Math.hypot(X[0][0] - X[1][0], X[0][1] - X[1][1]) > 1) l.push(X); }
+    for (let klaar = false; !klaar;) { klaar = true;
+      for (let i = 0; i < l.length && klaar; i++) for (let j = i + 1; j < l.length; j++) { const [a, b] = l[i], [c, d] = l[j], L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], pr = (q) => (q[0] - a[0]) * t[0] + (q[1] - a[1]) * t[1], af = (q) => Math.abs((q[1] - a[1]) * t[0] - (q[0] - a[0]) * t[1]);
+        if (af(c) > 5 || af(d) > 5 || Math.max(pr(c), pr(d)) < -5 || Math.min(pr(c), pr(d)) > L + 5) continue; const q = [0, L, pr(c), pr(d)], lo = Math.min(...q), hi = Math.max(...q); l[i] = [[a[0] + t[0] * lo, a[1] + t[1] * lo], [a[0] + t[0] * hi, a[1] + t[1] * hi]]; l.splice(j, 1); klaar = false; break; } }
+    for (const [a, b] of l) if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 300) uit.push([h, ...[...a, ...b].map(Math.round)]); }
+  return uit;
+}
+/* Draaicirkels die als los object naast de deur in het model staan (Revit-familie 'Operation'): een kwartcirkel van deurbreed, aan het scharnier van de deur.
+   De deur krijgt die vorm, net als deuren waar de draaicirkel in zit. Geeft het aantal. */
+function draaiLos(doors, los) {
+  const kw = los.filter((q) => { const p = q.poly; if (p.length < 7) return false; return p.some((h) => { const d = p.filter((e) => e !== h).map((e) => Math.hypot(e[0] - h[0], e[1] - h[1])).filter((e) => e > 1), hi = Math.max(...d), lo = Math.min(...d); return hi > 500 && hi < 1500 && (hi - lo) / hi < 0.02; }); }); let n = 0;
+  const box = (p) => [Math.min(...p.map((e) => e[0])), Math.min(...p.map((e) => e[1])), Math.max(...p.map((e) => e[0])), Math.max(...p.map((e) => e[1]))], koz = doors.filter((d) => d.t === 'w').map((d) => [d, box(d.poly)]);
+  for (const d of doors) { if (d.t !== 'd' || d.z1 - d.z0 < 1500) continue; const b = box(d.poly), br = Math.max(b[2] - b[0], b[3] - b[1]); if (Math.min(b[2] - b[0], b[3] - b[1]) > 400) continue; // heeft al een draaicirkel
+    const q = kw.find((k) => { const c = box(k.poly), br2 = Math.max(c[2] - c[0], c[3] - c[1]); return !k.weg && Math.abs(k.z0 - d.z0) < 300 && Math.abs(br2 - br) < 150 && c[0] < b[2] + 60 && c[2] > b[0] - 60 && c[1] < b[3] + 60 && c[3] > b[1] - 60 && Math.max(Math.min(b[2], c[2]) - Math.max(b[0], c[0]), Math.min(b[3], c[3]) - Math.max(b[1], c[1])) > br * 0.8; }); if (!q) continue;
+    q.weg = 1; const m = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], k = koz.find(([w, c]) => Math.abs(w.z0 - d.z0) < 300 && m[0] > c[0] - 30 && m[0] < c[2] + 30 && m[1] > c[1] - 30 && m[1] < c[3] + 30); d.koz = k ? k[0].poly : d.poly; d.poly = q.poly; n++; }
+  return n;
+}
 function vlakTri(lus, m) {
   const f = lus[0], n = f.length; let nx = 0, ny = 0, nz = 0; for (let i = 0; i < n; i++) { const a = f[i], b = f[(i + 1) % n]; nx += (a[1] - b[1]) * (a[2] + b[2]); ny += (a[2] - b[2]) * (a[0] + b[0]); nz += (a[0] - b[0]) * (a[1] + b[1]); }
   const X = Math.abs(nx), Y = Math.abs(ny), Z = Math.abs(nz); const u = X >= Y && X >= Z ? 1 : 0, v = Z >= X && Z >= Y ? 1 : 2; const p2 = (l) => l.map((q) => [q[u], q[v], q]);

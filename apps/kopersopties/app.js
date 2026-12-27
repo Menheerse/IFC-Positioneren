@@ -1,7 +1,7 @@
 /* Kopersopties elektra — hoofdapplicatie */
 {
 const BOXC = new Map(); // contour per verdieping|bouwnummer
-const SYMDATA = {"lab": {"wcd-1-sw": ["", ""], "perilex": ["", "2x230V"], "wcd-s": ["", "S"], "kook3f": ["", "400V"], "cee": ["", "400V"], "cee-sw": ["", "400V"], "zonw": ["", "ZW"], "cai": ["", "CAI"], "aard": ["", "CAP"], "gk": ["", "GK"], "gong": ["", "S"], "wcd-wd": ["", "WD"], "wcd-wm": ["", "WM"], "wcd-er": ["", "ER"], "wcd-ak": ["", "AK"], "wcd-kk": ["", "KK"], "wcd-mv": ["", "MV"], "wcd-vw": ["", "VW"], "wcd-combi": ["", "Combi"], "wcd-oven": ["", "Oven"], "wcd-q": ["", "Q"], "wcd-cd": ["", "CD"], "wcd-wp": ["", "WP"], "sch-t": ["", "T"], "sch-dim": ["", "D"], "wcd-2-duo": ["", "duo"], "lp-verhuisfitting": ["", "VHF"], "data-ll": ["", "LL"], "ev-lader": ["", "LS"], "pv-omvormer": ["", ""], "aardlek": ["", ""]}, "keys": ["wcd-1", "wcd-2", "wcd-2v", "wcd-2x", "wcd-3", "wcd-mk", "wcd-4", "wcd-1-sw", "wcd-2-sw", "sch-1", "sch-2", "wcd-sch", "wcd-s", "lp-plafond", "lp-wand", "rm", "th", "co2", "wtw", "vf", "bel", "data", "ll", "bm", "vloerpot-1", "vloerpot-2", "vloerpot-2d", "perilex", "sch-w", "sch-k", "sch-t", "sch-dim", "lp-buiten", "lap", "zonw", "cai", "aard", "ev", "gk", "gong", "kook3f", "cee", "cee-sw", "vloerpot-2c", "vloerpot-2dc", "wcd-wd", "wcd-wm", "wcd-er", "wcd-ak", "wcd-kk", "wcd-mv", "wcd-vw", "wcd-combi", "wcd-oven", "wcd-q", "wcd-cd", "wcd-wp", "mv-in", "mv-out", "wcd-2-duo", "sch-1x2", "lp-verhuisfitting", "data-ll", "ibd-brandwerend", "aardlek", "ev-lader", "pv-paneel", "pv-omvormer", "raam-1", "raam-2", "raam-3", "raam-4", "raam-5"]};
+const SYMDATA = {"lab": {"wcd-1-sw": ["", ""], "perilex": ["", "2x230V"], "wcd-s": ["", "S"], "kook3f": ["", "400V"], "cee": ["", "400V"], "cee-sw": ["", "400V"], "zonw": ["", "ZW"], "ap": ["", "230V"], "ap3": ["", "400V"], "cai": ["", "CAI"], "aard": ["", "CAP"], "gk": ["", "GK"], "gong": ["", "S"], "wcd-wd": ["", "WD"], "wcd-wm": ["", "WM"], "wcd-er": ["", "ER"], "wcd-ak": ["", "AK"], "wcd-kk": ["", "KK"], "wcd-mv": ["", "MV"], "wcd-vw": ["", "VW"], "wcd-combi": ["", "Combi"], "wcd-oven": ["", "Oven"], "wcd-q": ["", "Q"], "wcd-cd": ["", "CD"], "wcd-wp": ["", "WP"], "sch-t": ["", "T"], "sch-dim": ["", "D"], "wcd-2-duo": ["", "duo"], "lp-verhuisfitting": ["", "VHF"], "data-ll": ["", "LL"], "ev-lader": ["", "LS"], "pv-omvormer": ["", ""], "aardlek": ["", ""]}, "keys": ["wcd-1", "wcd-2", "wcd-2v", "wcd-2x", "wcd-3", "wcd-mk", "wcd-4", "wcd-1-sw", "wcd-2-sw", "sch-1", "sch-2", "wcd-sch", "wcd-s", "lp-plafond", "lp-wand", "rm", "th", "co2", "wtw", "vf", "bel", "data", "ll", "bm", "vloerpot-1", "vloerpot-2", "vloerpot-2d", "perilex", "sch-w", "sch-k", "sch-t", "sch-dim", "lp-buiten", "lap", "zonw", "ap", "ap3", "cai", "aard", "ev", "gk", "gong", "kook3f", "cee", "cee-sw", "vloerpot-2c", "vloerpot-2dc", "wcd-wd", "wcd-wm", "wcd-er", "wcd-ak", "wcd-kk", "wcd-mv", "wcd-vw", "wcd-combi", "wcd-oven", "wcd-q", "wcd-cd", "wcd-wp", "mv-in", "mv-out", "wcd-2-duo", "sch-1x2", "lp-verhuisfitting", "data-ll", "ibd-brandwerend", "aardlek", "ev-lader", "pv-paneel", "pv-omvormer", "raam-1", "raam-2", "raam-3", "raam-4", "raam-5"]};
 // $ zoekt ook in het losse uitslagvenster (tweede scherm)
 let UPOP = null;
 const $ = (s, el = document) => el.querySelector(s) || (el === document && UPOP && !UPOP.closed ? UPOP.document.querySelector(s) : null);
@@ -392,7 +392,7 @@ function renderLijst() {
 
 const TBV = ['', 'AK', 'KK', 'WM', 'WD', 'VW', 'MV', 'Combi', 'ER', 'WP', 'afl'];
 const DUBBELS = { 'wcd-2': 'duo horizontaal', 'wcd-2v': 'verticaal (compact)', 'wcd-2x': '2× doos' };
-const NAMES = { 'wcd-2-duo': 'Dubbele wcd duo (op enkele inbouwdoos)', 'sch-1x2': 'Twee enkele schakelaars (2-voudig raam)', 'lp-verhuisfitting': 'Verhuisfitting met LED-lamp', 'data-ll': 'Data-leiding, niet afgemonteerd', 'ibd-brandwerend': 'Brandwerende inbouwdoos', aardlek: 'Aardlekschakelaar (meterkast)', 'ev-lader': 'Laadstation wandmodel', 'pv-paneel': 'PV-paneel', 'pv-omvormer': 'PV-omvormer', 'raam-1': 'Afdekraam 1-voudig', 'raam-2': 'Afdekraam 2-voudig', 'raam-3': 'Afdekraam 3-voudig', 'raam-4': 'Afdekraam 4-voudig', 'raam-5': 'Afdekraam 5-voudig', 'wcd-s': 'Schakelbare wcd', 'wcd-sch': 'Wcd en schakelaar (2-voudig raam)', 'vloerpot-1': 'Vloerpot enkele wcd', 'vloerpot-2': 'Vloerpot dubbele wcd', 'vloerpot-2d': 'Vloerpot dubbele wcd en data', 'mv-in': 'Toevoerventiel ventilatie', 'mv-out': 'Afvoerventiel ventilatie', 'sch-w': 'Wisselschakelaar', 'sch-k': 'Kruisschakelaar', 'sch-t': 'Trekschakelaar', 'sch-dim': 'Dimmer', 'lp-buiten': 'Buitenlichtpunt met armatuur', lap: 'Lichtaansluitpunt wand', zonw: 'Aansluitpunt zonwering', cai: 'CAI-aansluiting', aard: 'Centraal aardpunt', ev: 'Aansluitpunt laadpaal', gk: 'Grondkabel tuinverlichting', gong: 'Schel', kook3f: 'Perilex 400V (3-fase)', cee: 'CEE-form 400V', 'cee-sw': 'CEE-form 400V waterdicht', 'vloerpot-2c': 'Vloerpot dubbele wcd en CAI', 'vloerpot-2dc': 'Vloerpot dubbele wcd, data en CAI', 'wcd-wd': 'Wcd droger', 'wcd-wm': 'Wcd wasmachine', 'wcd-er': 'Wcd elektrische radiator', 'wcd-ak': 'Wcd wasemkap', 'wcd-kk': 'Wcd koelkast', 'wcd-mv': 'Wcd MV-box', 'wcd-vw': 'Wcd vaatwasser', 'wcd-combi': 'Wcd combi-oven', 'wcd-oven': 'Wcd oven', 'wcd-q': 'Wcd quooker/close-in boiler', 'wcd-cd': 'Wcd condensdroger', 'wcd-wp': 'Wcd warmtepomp', ll: 'Loze leiding', th: 'Ruimtethermostaat', co2: 'CO2-sensor', wtw: 'Bediening ventilatie (WTW)', vf: 'Videofoon / intercom', bel: 'Beldrukker', data: 'Data-aansluiting', bm: 'Bewegingsmelder', 'lp-plafond': 'Lichtpunt plafond', 'lp-wand': 'Wandlichtpunt', rm: 'Rookmelder', 'wcd-1': 'Enkele wcd', 'wcd-2': 'Dubbele wcd (2-voudig raam)', 'wcd-2v': 'Dubbele wcd verticaal', 'wcd-2x': 'Dubbele wcd (2× doos)', 'wcd-3': '3-voudige wcd', 'wcd-4': '4-voudige wcd', 'wcd-mk': 'Dubbele wcd opbouw meterkast', 'wcd-1-sw': 'Enkele spatwaterdichte wcd', 'wcd-2-sw': 'Dubbele spatwaterdichte wcd', 'sch-1': 'Schakelaar', 'sch-2': 'Wissel-/serieschakelaar', 'perilex': 'Perilex 2x230V (kookgroep, 2 groepen)' };
+const NAMES = { 'wcd-2-duo': 'Dubbele wcd duo (op enkele inbouwdoos)', 'sch-1x2': 'Twee enkele schakelaars (2-voudig raam)', 'lp-verhuisfitting': 'Verhuisfitting met LED-lamp', 'data-ll': 'Data-leiding, niet afgemonteerd', 'ibd-brandwerend': 'Brandwerende inbouwdoos', aardlek: 'Aardlekschakelaar (meterkast)', 'ev-lader': 'Laadstation wandmodel', 'pv-paneel': 'PV-paneel', 'pv-omvormer': 'PV-omvormer', 'raam-1': 'Afdekraam 1-voudig', 'raam-2': 'Afdekraam 2-voudig', 'raam-3': 'Afdekraam 3-voudig', 'raam-4': 'Afdekraam 4-voudig', 'raam-5': 'Afdekraam 5-voudig', 'wcd-s': 'Schakelbare wcd', 'wcd-sch': 'Wcd en schakelaar (2-voudig raam)', 'vloerpot-1': 'Vloerpot enkele wcd', 'vloerpot-2': 'Vloerpot dubbele wcd', 'vloerpot-2d': 'Vloerpot dubbele wcd en data', 'mv-in': 'Toevoerventiel ventilatie', 'mv-out': 'Afvoerventiel ventilatie', 'sch-w': 'Wisselschakelaar', 'sch-k': 'Kruisschakelaar', 'sch-t': 'Trekschakelaar', 'sch-dim': 'Dimmer', 'lp-buiten': 'Buitenlichtpunt met armatuur', lap: 'Lichtaansluitpunt wand', zonw: 'Aansluitpunt zonwering', ap: 'Aansluitpunt 230V', ap3: 'Aansluitpunt 400V (3-fase)', cai: 'CAI-aansluiting', aard: 'Centraal aardpunt', ev: 'Aansluitpunt laadpaal', gk: 'Grondkabel tuinverlichting', gong: 'Schel', kook3f: 'Perilex 400V (3-fase)', cee: 'CEE-form 400V', 'cee-sw': 'CEE-form 400V waterdicht', 'vloerpot-2c': 'Vloerpot dubbele wcd en CAI', 'vloerpot-2dc': 'Vloerpot dubbele wcd, data en CAI', 'wcd-wd': 'Wcd droger', 'wcd-wm': 'Wcd wasmachine', 'wcd-er': 'Wcd elektrische radiator', 'wcd-ak': 'Wcd wasemkap', 'wcd-kk': 'Wcd koelkast', 'wcd-mv': 'Wcd MV-box', 'wcd-vw': 'Wcd vaatwasser', 'wcd-combi': 'Wcd combi-oven', 'wcd-oven': 'Wcd oven', 'wcd-q': 'Wcd quooker/close-in boiler', 'wcd-cd': 'Wcd condensdroger', 'wcd-wp': 'Wcd warmtepomp', ll: 'Loze leiding', th: 'Ruimtethermostaat', co2: 'CO2-sensor', wtw: 'Bediening ventilatie (WTW)', vf: 'Videofoon / intercom', bel: 'Beldrukker', data: 'Data-aansluiting', bm: 'Bewegingsmelder', 'lp-plafond': 'Lichtpunt plafond', 'lp-wand': 'Wandlichtpunt', rm: 'Rookmelder', 'wcd-1': 'Enkele wcd', 'wcd-2': 'Dubbele wcd (2-voudig raam)', 'wcd-2v': 'Dubbele wcd verticaal', 'wcd-2x': 'Dubbele wcd (2× doos)', 'wcd-3': '3-voudige wcd', 'wcd-4': '4-voudige wcd', 'wcd-mk': 'Dubbele wcd opbouw meterkast', 'wcd-1-sw': 'Enkele spatwaterdichte wcd', 'wcd-2-sw': 'Dubbele spatwaterdichte wcd', 'sch-1': 'Schakelaar', 'sch-2': 'Wissel-/serieschakelaar', 'perilex': 'Perilex 2x230V (kookgroep, 2 groepen)' };
 
 /* ---------- staat ---------- */
 const LSKEY = 'ko-elektra-v1';
@@ -837,7 +837,7 @@ function rebuild() {
   for (const s of st) G.by[s.key] = { walls: [], openings: [], doors: [], spaces: [], items: [], edges: [], dalux: [], slabs: [], furn: [], facade: [], kswing: [], trap: [], wpts: [] };
   const atZ = (z) => { let r = null; for (const s of st) if (s.elev <= z + 150) r = s; return r || st[0]; };
   // eerst de ruimtes: die bepalen welke bouwlaag er op een plek geldt (laagOp)
-  for (const m of loaded) for (const s of m.data.spaces) { if (s.gbo) continue; const t = atZ(s.z0 + 50); if (!t) continue; const p = flip(s.poly); G.by[t.key].spaces.push({ ...s, bnrIfc: s.bnr, poly: p, bb: bb(p), src: m.name }); }
+  for (const m of loaded) for (const s of m.data.spaces) { if (s.gbo) continue; const t = atZ(s.z0 + 50); if (!t) continue; const p = flip(s.poly); G.by[t.key].spaces.push({ ...s, ...(s.hl ? { hl: s.hl.map(([h, a, b, c, d]) => [h, a, -b, c, -d]) } : {}), bnrIfc: s.bnr, poly: p, bb: bb(p), src: m.name }); }
   const mid = (b) => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
   const cutKeys = (z0, z1) => st.filter((s) => s.elev + 1000 >= z0 && s.elev + 1000 <= z1).map((s) => s.key);
   for (const m of loaded) {
@@ -865,7 +865,10 @@ function rebuild() {
   // bouwnummer controleren tegen GBO-contouren (gebruiksoppervlak per woning)
   G.conflicts = [];
   for (const s of st) {
-    const sps = G.by[s.key].spaces; const gbos = sps.filter((x) => x.gbo && x.bnr);
+    const sps = G.by[s.key].spaces;
+    // een contour zonder nummer krijgt dat van de ruimtes erbinnen, als die het eens zijn
+    for (const g of sps) { if (!g.gbo || g.bnr) continue; const n = new Set(sps.filter((x) => !x.gbo && x.bnr && pip(...puntIn(x.poly), g.poly)).map((x) => x.bnr)); if (n.size === 1) g.bnr = [...n][0]; }
+    const gbos = sps.filter((x) => x.gbo && x.bnr);
     if (!gbos.length) continue;
     // zijn alle ruimtenummers binnen een contour het eens (5.04.01, 5.04.02...), dan is het nummer van de contour fout en volgt die de ruimtes
     for (const g of gbos) { const nrs = sps.filter((x) => !x.gbo && x.bnr && pip(...puntIn(x.poly), g.poly)); if (nrs.length > 2 && nrs.every((x) => x.uitRnr && x.bnr === nrs[0].bnr)) g.bnr = nrs[0].bnr; }
@@ -1465,7 +1468,7 @@ function renderPlan() {
     s += `<path class="lb" d="${L.walls.filter((w) => w.lb).map((w) => pathOf(w.poly)).join('')}"/>`;
   }
   s += `<clipPath id="wclip"><path d="${L.walls.map((w) => pathOf(w.poly)).join('')}"/></clipPath><path class="open" clip-path="url(#wclip)" d="${L.openings.map(pathOf).join('')}"/>`;
-  s += trapSvg(UI.storey, '', (n) => n * 22);
+  s += trapSvg(UI.storey, '', (n) => n * 22) + hoogteSvg(UI.storey, '', (n) => n * 22, true);
   // keukenblok gestippeld, deuren met hun draaicirkel
   if ((L.furn || []).length) s += `<path class="kitchen" d="${L.furn.map(kitPad).join('')}"/>`;
   { const dp = (L.doors || []).filter(isSwingDoor); const keep = [], chg = [];
@@ -2022,7 +2025,7 @@ function uitslagData(f = US.face) {
   return { L, pts, wat, doors, dweg, spar, ah, near, swings, kit, kasten, jt: (f.jt || []).filter((u) => u > 20 && u < L - 20) };
 }
 // letters voor elementen zonder contactdoos of schakelaar; de andere elementen krijgen zo nodig een aanduiding onder de doos (WM, KK, 2x230V)
-const FRONTL = { th: 'T', co2: 'CO2', wtw: 'V', vf: 'VF', bel: 'B', data: 'D', 'data-ll': 'LL', ll: 'LL', cai: 'CAI', ev: 'EV', 'ev-lader': 'LS', zonw: 'ZW', gk: 'GK', aard: 'CAP', gong: 'S', lap: 'X', bm: 'BM', rm: 'R', aardlek: 'ALS', 'pv-omvormer': 'PV' };
+const FRONTL = { th: 'T', co2: 'CO2', wtw: 'V', vf: 'VF', bel: 'B', data: 'D', 'data-ll': 'LL', ll: 'LL', cai: 'CAI', ev: 'EV', 'ev-lader': 'LS', zonw: 'ZW', ap: '230', ap3: '400', gk: 'GK', aard: 'CAP', gong: 'S', lap: 'X', bm: 'BM', rm: 'R', aardlek: 'ALS', 'pv-omvormer': 'PV' };
 // breedte en hoogte van een element in aanzicht; het afdekraam steekt 7 mm buiten de vakken, een onderdeel erin (inr) vult zijn eigen vakken
 function frontMaat(p) {
   const r = /^raam-(\d)/.exec(p.sym); if (r) { const l = 71 * r[1] + 14; return p.v ? [85, l] : [l, 85]; }
@@ -4290,7 +4293,7 @@ const IFCCOL = { Nieuw: [200, 21, 138], Gewijzigd: [200, 21, 138], Verplaatst: [
 const VAR_OF = { 'wcd-2-duo': 'wcd-2', 'wcd-2v': 'wcd-2', 'wcd-2x': 'wcd-2', 'sch-1x2': 'sch-2', 'data-ll': 'data', 'ev-lader': 'ev', 'lp-verhuisfitting': 'lp-plafond' };
 const varBase = (k) => VAR_OF[k] || k;
 const VAR_LAB = { 'wcd-2': '2-voudig raam', 'wcd-2-duo': 'duo op enkele doos', 'wcd-2v': 'verticaal', 'wcd-2x': '2× doos', 'sch-2': 'serieschakelaar', 'sch-1x2': '2 enkele onder 1 raam', data: 'afgemonteerd', 'data-ll': 'niet afgemonteerd', ev: 'aansluitpunt', 'ev-lader': 'laadstation', 'lp-plafond': 'lichtpunt', 'lp-verhuisfitting': 'verhuisfitting' };
-const LIB_ALIAS = { 'wcd-s': 'wcd-1', 'wcd-wd': 'wcd-1', 'wcd-wm': 'wcd-1', 'wcd-er': 'wcd-1', 'wcd-ak': 'wcd-1', 'wcd-kk': 'wcd-1', 'wcd-mv': 'wcd-1', 'wcd-vw': 'wcd-1', 'wcd-combi': 'wcd-1', 'wcd-oven': 'wcd-1', 'wcd-q': 'wcd-1', 'wcd-cd': 'wcd-1', 'wcd-wp': 'wcd-1', 'sch-w': 'sch-1', 'sch-k': 'sch-1' };
+const LIB_ALIAS = { ap: 'll', ap3: 'll', 'wcd-s': 'wcd-1', 'wcd-wd': 'wcd-1', 'wcd-wm': 'wcd-1', 'wcd-er': 'wcd-1', 'wcd-ak': 'wcd-1', 'wcd-kk': 'wcd-1', 'wcd-mv': 'wcd-1', 'wcd-vw': 'wcd-1', 'wcd-combi': 'wcd-1', 'wcd-oven': 'wcd-1', 'wcd-q': 'wcd-1', 'wcd-cd': 'wcd-1', 'wcd-wp': 'wcd-1', 'sch-w': 'sch-1', 'sch-k': 'sch-1' };
 function lib3d(sym) {
   const P = []; const doos = (x = 0, z = 0) => P.push(['c', x, z, 34, -45, 45]); const plaat = (w = 80, h = 80, x = 0, z = 0) => P.push(['b', x, z, w, h, 0, 9]);
   const wcd = (x = 0, z = 0) => { doos(x, z); P.push(['c', x, z, 20, 9, 4]); }; const wip = (w = 55, x = 0, z = 0) => P.push(['b', x, z, w, 55, 9, 4]);
@@ -4309,7 +4312,7 @@ function lib3d(sym) {
   else if (s === 'wtw') { doos(); plaat(); wip(55); P.push(['b', 0, 16, 30, 6, 13, 2]); }
   else if (s === 'data') { doos(); plaat(); P.push(['b', -16, 0, 15, 13, 9, 3], ['b', 16, 0, 15, 13, 9, 3]); }
   else if (s === 'cai') { doos(); plaat(); P.push(['c', -16, 0, 7, 9, 14], ['c', 16, 0, 5, 9, 18]); }
-  else if (s === 'll' || s === 'lap' || s === 'zonw') { doos(); plaat(); if (s === 'zonw') P.push(['b', 0, -20, 24, 16, 9, 14]); if (s === 'lap') P.push(['c', 0, 0, 10, 9, 6]); }
+  else if (s === 'll' || s === 'lap' || s === 'zonw' || s === 'ap' || s === 'ap3') { doos(); plaat(); if (s === 'zonw') P.push(['b', 0, -20, 24, 16, 9, 14]); if (s === 'lap') P.push(['c', 0, 0, 10, 9, 6]); }
   else if (s === 'lp-wand') { doos(); P.push(['c', 0, 0, 55, 0, 70]); }
   else if (s === 'lp-buiten') { doos(); P.push(['b', 0, 0, 120, 120, 0, 12], ['b', 0, -20, 110, 220, 12, 110]); }
   else if (s === 'lp-plafond') { P.push(['zc', 0, 0, 45, -25, 25], ['zc', 0, 0, 9, -110, 85]); }
@@ -5225,11 +5228,15 @@ function trapLijst(key, bnr) {
   const op = (G.by[key].trap || []).filter(in1).map((tr) => ({ tr, op: true })), neer = G.storeys.slice(Math.max(0, i - 1), i).flatMap((s) => G.by[s.key].trap || []).filter((tr) => tr.z1 > S.elev - 400 && in1(tr)).map((tr) => ({ tr, op: false }));
   return op.concat(neer);
 }
+// hoogtelijnen onder een schuin dak, met de hoogte erbij (streep-stip)
+function hoogteSvg(key, bnr, lw, tekst) {
+  return G.by[key].spaces.filter((q) => q.hl && !q.gbo && (!bnr || q.bnr === bnr)).flatMap((q) => q.hl).map(([h, a, b, c, d]) => `<path d="M${a} ${b}L${c} ${d}" style="fill:none;stroke:#5b6870;stroke-width:${lw(0.5)};stroke-dasharray:${lw(7)} ${lw(2)} ${lw(1)} ${lw(2)}"/>` + (tekst ? `<text x="${Math.min(a, c) + 60}" y="${(a < c ? b : d) - 25}" style="font-size:110px;fill:#5b6870">${h}+</text>` : '')).join('');
+}
 function trapSvg(key, bnr, lw) {
   const S = G.storeys.find((s) => s.key === key), pad = (l) => l.map((e) => e.r.map((q) => `M${q[0]} ${q[1]}L${q[2]} ${q[3]}`).join('')).join(''); let s = '';
   for (const { tr, op } of trapLijst(key, bnr)) { const laag = op ? tr.t.filter((e) => e.z <= S.elev + 1500) : tr.t, hoog = op ? tr.t.filter((e) => e.z > S.elev + 1500) : [], st = `fill:none;stroke:#8a96a0;stroke-width:${lw(0.4)}`;
     s += `<path d="${pad(laag)}" style="${st}"/>` + (hoog.length ? `<path d="${pad(hoog)}" style="${st};stroke-dasharray:${lw(2.5)} ${lw(1.8)}"/>` : '');
-    if (op && tr.t.length > 2) { const c = tr.t.map((e) => e.c), a = c[c.length - 2], z = c[c.length - 1], l = Math.hypot(z[0] - a[0], z[1] - a[1]) || 1, u = [(z[0] - a[0]) / l, (z[1] - a[1]) / l], p = (d, w) => `${Math.round(z[0] - u[0] * d - u[1] * w)} ${Math.round(z[1] - u[1] * d + u[0] * w)}`; s += `<path d="M${c.map((q) => q.join(' ')).join('L')}M${p(130, 60)}L${p(0, 0)}L${p(130, -60)}" style="fill:none;stroke:#5b6870;stroke-width:${lw(0.5)}"/><circle cx="${c[0][0]}" cy="${c[0][1]}" r="35" style="fill:#fff;stroke:#5b6870;stroke-width:${lw(0.5)}"/>`; } }
+    if (op && tr.t.length > 2) { let c = tr.t.map((e) => e.c); { const k = c.findIndex((e, i) => i > 2 && Math.hypot(e[0] - c[i - 1][0], e[1] - c[i - 1][1]) > 450); if (k > 0) c = c.slice(0, k); } const a = c[c.length - 2], z = c[c.length - 1], l = Math.hypot(z[0] - a[0], z[1] - a[1]) || 1, u = [(z[0] - a[0]) / l, (z[1] - a[1]) / l], p = (d, w) => `${Math.round(z[0] - u[0] * d - u[1] * w)} ${Math.round(z[1] - u[1] * d + u[0] * w)}`; s += `<path d="M${c.map((q) => q.join(' ')).join('L')}M${p(130, 60)}L${p(0, 0)}L${p(130, -60)}" style="fill:none;stroke:#5b6870;stroke-width:${lw(0.5)}"/><circle cx="${c[0][0]}" cy="${c[0][1]}" r="35" style="fill:#fff;stroke:#5b6870;stroke-width:${lw(0.5)}"/>`; } }
   return s;
 }
 const OFTUS = 700;
@@ -5289,7 +5296,8 @@ function offertePlan({ pg, vk, bnr, f, M, T, fonts, kl, R, teken, knip }) {
       if (d.kiep) { const q = kiepPad(d); s += `<path d="${q.draai}" style="fill:none;stroke:#39454c;stroke-width:${lw(0.5)}"/><path d="${q.kiep}" style="fill:none;stroke:#8a96a0;stroke-width:${lw(0.45)};stroke-dasharray:${lw(5)} ${lw(3)}"/>`; continue; }
       if (d.t !== 'd' || doorOpt(st, d.key)) continue; const weg = doorRm(st, d.key); s += `<path d="${pathOf(d.poly)}" style="fill:none;stroke:${weg ? '#d91c1c' : '#5b6870'};stroke-width:${lw(0.5)}${weg ? `;stroke-dasharray:${lw(3)} ${lw(2)}` : ''}"/>`; }
     teken(pg, s, M);
-    teken(pg, trapSvg(st, bnr, lw), M);
+    teken(pg, trapSvg(st, bnr, lw) + hoogteSvg(st, bnr, lw), M);
+    for (const q of mijn) for (const [h, a, e, c, g] of q.hl || []) { const [x, y] = P0(...(a < c ? [a, e] : [c, g])); T(pg, `${h}+`, x + 4, y + 2, { s: 5, c: kl.grijs }); }
     teken(pg, `<path d="${(L.furn || []).filter((q) => { const c = bb(q.poly); return c[0] > b[0] - 60 && c[2] < b[2] + 60 && c[1] > b[1] - 60 && c[3] < b[3] + 60 && omv.some((k) => pip((c[0] + c[2]) / 2, (c[1] + c[3]) / 2, k.poly)); }).map(kitPad).join('')}" style="fill:none;stroke:#8a96a0;stroke-width:${lw(0.5)};stroke-dasharray:${lw(3)} ${lw(2)}"/>`, M);
   });
   // elektrapunten met schakelletters en de gekozen opties

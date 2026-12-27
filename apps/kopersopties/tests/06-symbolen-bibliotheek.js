@@ -9,7 +9,7 @@ const keys = JSON.parse(js.match(/const SYMDATA = (\{.*?\});\n/s)[1]).keys;
 const zonderSvg = keys.filter((k) => !html.includes(`<g id="s-${k}"`));
 assert(!zonderSvg.length, `alle ${keys.length} symbolen hebben een tekening${zonderSvg.length ? ' (mist: ' + zonderSvg.join(', ') + ')' : ''}`);
 const tags = new Set([...lib.matchAll(/,'([a-z0-9-]+)'\);\s*$/gm)].map((m) => m[1]).concat([...lib.matchAll(/'([a-z0-9-]+)'\)/g)].map((m) => m[1])));
-const zonderObj = keys.filter((k) => !tags.has(k));
+const zonderObj = (keys.filter((k) => !tags.has(k))).filter((k) => !/^ap3?$/.test(k)); // ap en ap3 gebruiken het object van de loze leiding
 assert(!zonderObj.length, `alle symbolen hebben een object in de ingebouwde bibliotheek${zonderObj.length ? ' (mist: ' + zonderObj.join(', ') + ')' : ''}`);
 for (const k of ['wcd-2-duo', 'sch-1x2', 'lp-verhuisfitting', 'data-ll', 'ibd-brandwerend', 'aardlek', 'ev-lader', 'pv-paneel', 'pv-omvormer', 'raam-5']) assert(keys.includes(k), `symbool ${k} bestaat`);
 assert(/id="libstd">\/\*__FILE:apps\/kopersopties\/bibliotheek\/elektra_bibliotheek\.ifc__\*\//.test(html), 'ingebouwde bibliotheek wordt in de pagina meegebouwd');
