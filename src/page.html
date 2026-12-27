@@ -482,7 +482,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 5.13, 26 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.13</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 5.14, 27 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.14</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -769,7 +769,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.13 · 26-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.14 · 27-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -1107,7 +1107,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li><b>4.1 Ruimten en zones</b>, <b>4.2 installaties in een systeem</b>, <b>4.3 LoadBearing</b>, <b>4.4 IsExternal</b> en <b>4.5 FireRating</b> (alleen bij de entiteiten waarvoor die eigenschap geldt: LoadBearing bij dragende onderdelen, IsExternal bij gevel-, dak-, vloer- en wandonderdelen, FireRating alleen bij wanden, vloeren, daken, deuren, ramen en vliesgevels; liggers, kolommen e.d. staan bij FireRating als info). Ook Nederlandse of andere gangbare namen tellen mee (Dragend, Uitwendig, Brandwerendheid, Fire Rating, FireResistance, WBDBO), in welke eigenschappenset dan ook, van het element of zijn type, en ook als keuze- of lijstwaarde. Een lege waarde of 'onbekend' telt als ontbrekend, <b>4.7 materiaal</b>.</li>
         <li>3.7, 4.6 en 4.8 hangen af van projectafspraken; die staan er als 'handmatig'.</li>
       </ul>
-      <p><b>IDS inladen</b>: kies bij <i>Toetsen op</i> de optie <b>IDS inladen…</b> en selecteer een IDS-bestand (.ids of .xml, de buildingSMART Information Delivery Specification, versie 1.0 of 0.9). De app onthoudt het laatst geladen IDS. Per specificatie zie je op hoeveel elementen hij van toepassing is (applicability) en per eis (requirement) welke elementen niet voldoen. Getoetst worden entiteit (met PredefinedType), attributen (Name, Description, ObjectType, Tag, LongName, GlobalId, PredefinedType), eigenschappen (set, naam en waarde, ook van het type), classificatie (systeem en code) en materiaal, met vaste waarden, keuzelijsten, patronen en grenzen. Verplicht, optioneel en niet-toegestaan worden meegenomen, ook voor de specificatie als geheel. Relaties (partOf) worden niet getoetst.</p>
+      <p><b>IDS inladen</b>: kies bij <i>Toetsen op</i> de optie <b>IDS inladen…</b> en selecteer een IDS-bestand (.ids of .xml, de buildingSMART Information Delivery Specification, versie 1.0 of 0.9). De app onthoudt het laatst geladen IDS. Per specificatie zie je op hoeveel elementen hij van toepassing is (applicability) en per eis (requirement) welke elementen niet voldoen. Getoetst worden entiteit (met PredefinedType), attributen (Name, Description, ObjectType, Tag, LongName, GlobalId, PredefinedType), eigenschappen (set, naam en waarde, ook van het type), classificatie (systeem en code) en materiaal, met vaste waarden, keuzelijsten, patronen en grenzen. Verplicht, optioneel en niet-toegestaan worden meegenomen, ook voor de specificatie als geheel. Ook objecten zonder 3D-vorm tellen mee, zoals bouwlagen en sparingen; die zijn niet te selecteren, dus de app noemt ze bij naam. Van de relaties (partOf) toetst de app of een object bij een bouwlaag, groter geheel of groep hoort.</p>
       <p><b>Waarom voldoet een element niet?</b> Onder elke regel die niet voldoet staat de reden met het aantal, bijvoorbeeld ‘IsExternal ontbreekt (12)’ of ‘NL-SfB verkeerd ingevuld (3)’. Klik op zo’n reden om in 3D alleen die elementen te tonen en te selecteren (nogmaals klikken toont alles weer); de knoppen IFC afwijkingen en Excel nemen dan ook alleen die elementen mee. Heeft een regel meer redenen, dan krijgt in de IFC-export (en in het Excel-rapport) elke reden een eigen tint van de kleur van de regel, met een eigen groep om op te filteren, en per element staat de reden in de eigenschap ‘Reden’ van de set ‘Toets ILS’ (het kleurvlakje staat voor de reden in de lijst); ‘en nog … andere redenen’ klapt de hele lijst open. Klik je op de regel, dan staat de reden ook in de melding, en tik je daarna een element aan, dan zie je bij Element precies waarom dat element niet voldoet (ontbreekt de parameter, of is hij verkeerd ingevuld, en met welke waarde). In het Excel-rapport staat de reden per element in de kolom Reden. Bij de eigenschappen Dragend, Uitwendig en Brandwerendheid (4.3 t/m 4.5) toetst de BIM basis ILS alleen óf er een waarde is, niet welke: een trap midden in het gebouw zonder IsExternal ‘voldoet niet’ omdat de waarde ontbreekt; vul daar FALSE (binnen) in.</p>
       <p><b>IFC afwijkingen</b> maakt van het getoetste model een IFC (in een zip, net als de gewone export) met alleen de elementen die niet voldoen of aandacht vragen. Zo kun je de modelleur precies laten zien wat er moet gebeuren. Welke regels meegaan, bepaal je door blokken in de lijst te kiezen (klik, Shift+klik); zonder keuze gaan alle regels die niet voldoen of aandacht vragen mee. Kies je bijvoorbeeld alleen 3.3, dan bevat de export alleen de elementen die op de verkeerde bouwlaaghoogte liggen. Dat geldt ook voor het Excel-rapport: op het blad <i>Elementen</i> en in de <i>Legenda</i> staan alleen de gekozen regels. Het blad <i>Overzicht</i> toont altijd de hele toets; bij regels die niet gekozen zijn staat in de kolom <i>Kleur in IFC</i> "niet in export". <b>Beide (zip)</b> zet het Excel-rapport en de IFC afwijkingen samen in één zip (met dezelfde gekozen regels).</p>
       <ul>
@@ -5526,7 +5526,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
       else if (t === 'property') { o.pset = value(kid(f, 'propertySet')); o.base = value(kid(f, 'baseName')) || value(kid(f, 'name')); o.value = value(kid(f, 'value')); o.dt = f.getAttribute('dataType') || ''; }
       else if (t === 'classification') { o.system = value(kid(f, 'system')); o.value = value(kid(f, 'value')); }
       else if (t === 'material') o.value = value(kid(f, 'value'));
-      else if (t === 'partOf') o.rel = f.getAttribute('relation') || '';
+      else if (t === 'partOf') { o.rel = f.getAttribute('relation') || ''; const e = kid(f, 'entity'); o.name = value(kid(e, 'name')); o.pdt = value(kid(e, 'predefinedType')); }
       return o;
     }) : [];
     const info = kid(root, 'info'), specs = kids(kid(root, 'specifications'), 'specification').map((sp, k) => {
@@ -5548,7 +5548,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
     if (f.t === 'property') return C + `Eigenschap ${idsVn(f.pset)} › ${idsVn(f.base)}${f.value ? ' ' + idsV(f.value) : ' ingevuld'}`;
     if (f.t === 'classification') return C + `Classificatie${f.system ? ' ' + idsVn(f.system) : ''}${f.value ? ' ' + idsV(f.value) : ' aanwezig'}`;
     if (f.t === 'material') return C + `Materiaal${f.value ? ' ' + idsV(f.value) : ' aanwezig'}`;
-    if (f.t === 'partOf') return C + `Onderdeel van${f.rel ? ' (' + f.rel + ')' : ''} – niet getoetst`;
+    if (f.t === 'partOf') return C + `Onderdeel van ${f.name ? idsVn(f.name) : 'iets'}${f.rel ? ' (' + f.rel + ')' : ''}`;
     return C + f.t;
   }
   function idsShow() {
@@ -5572,16 +5572,17 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
     IDS.doc.specs.forEach((sp, k) => {
       const r = res[k], g = `${k + 1}. ${sp.name}`;
       const appT = sp.app.length ? sp.app.map(idsFacetText).join(' én ') : 'alle elementen';
-      if (!r.app.length) { add(String(k + 1), 'Toepasbaar', sp.min > 0 ? 'fail' : 'info', `Geen elementen gevonden voor: ${appT}.${sp.min > 0 ? ' De specificatie is verplicht, dus dit model voldoet niet.' : ' De specificatie is optioneel; er is niets te toetsen.'}`, [], g); return; }
-      if (sp.max === 0) { add(String(k + 1), 'Niet toegestaan', 'fail', `${n(r.app.length)} elementen voldoen aan '${appT}', terwijl die volgens het IDS niet mogen voorkomen.`, r.app, g); return; }
-      add(String(k + 1), 'Toepasbaar', 'info', `${n(r.app.length)} ${r.app.length === 1 ? 'element' : 'elementen'}: ${appT}.${sp.desc ? ' ' + sp.desc : ''}${sp.ifc ? ' (IFC-versie in het IDS: ' + sp.ifc + ')' : ''}`, r.app, g);
+      const tot = r.app.length + r.zonder.app, zt = r.zonder.app ? ` Daarvan ${n(r.zonder.app)} zonder 3D-vorm (niet te selecteren).` : '';
+      if (!tot) { add(String(k + 1), 'Toepasbaar', sp.min > 0 ? 'fail' : 'info', `Geen elementen gevonden voor: ${appT}.${sp.min > 0 ? ' De specificatie is verplicht, dus dit model voldoet niet.' : ' De specificatie is optioneel; er is niets te toetsen.'}`, [], g); return; }
+      if (sp.max === 0) { add(String(k + 1), 'Niet toegestaan', 'fail', `${n(tot)} elementen voldoen aan '${appT}', terwijl die volgens het IDS niet mogen voorkomen.${zt}`, r.app, g); return; }
+      add(String(k + 1), 'Toepasbaar', 'info', `${n(tot)} ${tot === 1 ? 'element' : 'elementen'}: ${appT}.${zt}${sp.desc ? ' ' + sp.desc : ''}${sp.ifc ? ' (IFC-versie in het IDS: ' + sp.ifc + ')' : ''}`, r.app, g);
       sp.req.forEach((f, j) => {
-        const bad = r.fail[j], T = idsFacetText(f);
-        if (f.t === 'partOf') { add(String(k + 1), T, 'info', 'Relaties (partOf) toetst de app niet.', [], g); return; }
-        const W = r.why && r.why[j], na = (f.base && f.base.eq) || (f.name && f.name.eq) || (f.system && f.system.eq) || ({ material: 'Materiaal', classification: 'Classificatie', entity: 'Entiteit' }[f.t]) || T;
+        const bad = r.fail[j], zb = r.zonder.fail[j], nb = bad.length + zb.length, T = idsFacetText(f);
+        if (!r.relOk[j]) { add(String(k + 1), T, 'info', 'Deze relatie toetst de app niet.', [], g); return; }
+        const W = r.why && r.why[j], na = (f.base && f.base.eq) || (f.name && f.name.eq) || (f.system && f.system.eq) || ({ material: 'Materiaal', classification: 'Classificatie', entity: 'Entiteit', partOf: 'Relatie' }[f.t]) || T;
         const wf = W ? i => { const x = W.get(i); if (!x) return null; return f.card === 'prohibited' ? `${na} is aanwezig, maar mag niet voorkomen` : x[0] === 'absent' ? `${na} ontbreekt` : `${na} verkeerd ingevuld${x[1] != null && x[1] !== '' ? `: "${String(x[1]).slice(0, 60)}"` : ''}`; } : null;
-        const ca = W ? bad.filter(i => (W.get(i) || [])[0] === 'absent').length : 0;
-        add(String(k + 1), T, bad.length ? 'fail' : 'ok', bad.length ? `${n(bad.length)} van ${n(r.app.length)} elementen voldoen niet${W && f.card !== 'prohibited' ? ` (${n(ca)} ontbreekt, ${n(bad.length - ca)} verkeerd ingevuld)` : ''}.` : (r.app.length === 1 ? 'Het element voldoet.' : `Alle ${n(r.app.length)} elementen voldoen.`), bad, g, wf);
+        const ca = W ? bad.filter(i => (W.get(i) || [])[0] === 'absent').length + zb.filter(z => z[1] === 'absent').length : 0, zl = zb.length ? ` Zonder 3D-vorm: ${zb.slice(0, 5).map(z => z[0]).join(', ')}${zb.length > 5 ? ` en ${n(zb.length - 5)} andere` : ''}.` : '';
+        add(String(k + 1), T, nb ? 'fail' : 'ok', nb ? `${n(nb)} van ${n(tot)} elementen voldoen niet${W && f.card !== 'prohibited' ? ` (${n(ca)} ontbreekt, ${n(nb - ca)} verkeerd ingevuld)` : ''}.${zl}` : (tot === 1 ? 'Het element voldoet.' : `Alle ${n(tot)} elementen voldoen.`), bad, g, wf);
       });
       if (!sp.req.length) add(String(k + 1), 'Eisen', 'info', 'Deze specificatie heeft geen eisen.', [], g);
     });

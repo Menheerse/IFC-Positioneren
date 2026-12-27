@@ -78,6 +78,7 @@ const DEFAULT_RULES = [
   { re: 'wtw|ventilatieschakelaar|standenschakelaar|3-standen|bedieningsschakelaar ventilatie|mv-schakelaar|bedieningspaneel', kind: 'wtw', misc: 1 },
   { re: 'videofoon|intercom|binnenpost|huistelefoon', kind: 'vf', misc: 1 },
   { re: 'beldrukker|deurbel|push-button[ _]wall|belknop|bel drukker', kind: 'bel', misc: 1 },
+  { re: 'central earth|centraal aardpunt', kind: 'aard', misc: 1 },
   { re: '(?:^|[ _])bell(?:[ _]|$)', kind: 'gong', misc: 1 },
   { re: 'data-?cat|cat ?6|\\butp\\b|connection[ _]point[ _]data|data-aansluiting|data aansluiting|datapunt|signaalleiding', kind: 'data', misc: 1 },
   { re: 'bewegingsmelder|aanwezigheidsdetector|\\bpir\\b', kind: 'bm', misc: 1, ceil: 1 },
@@ -563,14 +564,14 @@ class Model {
     // kandidaten verzamelen
     const want = new Set(), metBnr = this.bevat(['ouwn', 'OUWN', 'oningn', 'ONINGN', 'aveln', 'AVELN', 'wnr', 'WNR', "'bnr", "'BNR", "'Bnr"]); // bouwnummers op installatie-elementen: alleen opzoeken als het woord in het bestand staat
     const metBest = this.bevat(['estemming', 'ESTEMMING']); // waar een wcd voor is (bijv. vaatwasser, wasemkap)
-    const wallLike = new Set(); const elec = [], solids = [], slabIds = [], spaces = this.of('IFCSPACE'), dalux = [];
+    const wallLike = new Set(); const elec = [], solids = [], slabIds = [], spaces = this.of('IFCSPACE'), dalux = [], onb = new Map(); let nonb = 0;
     for (const [t, ids] of this.byType) {
       if (ELEC_TYPES.has(t)) for (const q of ids) {
         const a = this.get(q); const nm = String(a[2] || '').replace(/:\d{4,}$/, '') + ' ' + (a[4] || ''); // zonder het element-ID van Revit: dat kan toevallig 3611 of 400 bevatten
         if (/DaluxIdBlock/i.test(nm)) { dalux.push(q); want.add(q); continue; }
         const isW = WCDWORD.test(nm) || t === 'IFCOUTLET';
         const rule = R.find((r) => r.rx.test(nm) && (!r.wcd || isW));
-        if (!rule || rule.kind === 'ignore') { this.cache.delete(q); continue; }
+        if (!rule || rule.kind === 'ignore') { if (!rule && !/0-?punt|referentie|nulpunt|recess|sparing|goot|distribution panel|verdeel(inrichting|kast)|1116A4C|groepenkast|meterkast/i.test(nm) /* geen punt: sparingen, goten en kasten */) { nonb++; const k = String(a[2] || '').replace(/:\d{4,}$/, '') || '(zonder naam)'; onb.set(k, (onb.get(k) || 0) + 1); } this.cache.delete(q); continue; }
         elec.push([q, rule, nm]); if (rule.sw || rule.lp || rule.kind === 'rm' || metBnr || (metBest && (rule.wcd || /^(perilex|kook3f|cee|data|ll)/.test(rule.kind)))) want.add(q);
       }
       if (SOLID_TYPES.has(t)) for (const q of ids) { solids.push(q); if (t.startsWith('IFCWALL')) want.add(q); }
@@ -755,7 +756,7 @@ class Model {
     post({ type: 'progress', id, msg: 'Klaar', pct: 100 });
     { const los = []; for (const q of this.of('IFCBUILDINGELEMENTPROXY')) { const nm = String((this.get(q) || [])[2] || ''); if (!/^(operation|swing|draaicirkel|deurzwaai)/i.test(nm)) continue; try { const b = this.body(q, this.prodPlace(q), U); for (const p of b.parts || []) los.push({ poly: p.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(p.z0) }); } catch { /* zonder vorm */ } } if (los.length) draaiLos(doors, los); }
     draaiUitNaam(doors);
-    return { schema: this.schema, app: this.app, entities: this.count, storeys, items, wpts, spaces: sp, walls, openings, doors, swings, trap, slabs, furn, facade, dalux: dx, counts, U: S, ang: U.ang, geo: Object.fromEntries(geo), ps, ty, off: { S: this.S.slice(0, this.T.length), E: this.E.slice(0, this.T.length) } };
+    return { schema: this.schema, app: this.app, onb: elec.length > nonb ? [...onb].sort((a, b) => b[1] - a[1]) : [], /* namen die de app niet herkent, alleen bij een model dat vooral uit elektrapunten bestaat */ entities: this.count, storeys, items, wpts, spaces: sp, walls, openings, doors, swings, trap, slabs, furn, facade, dalux: dx, counts, U: S, ang: U.ang, geo: Object.fromEntries(geo), ps, ty, off: { S: this.S.slice(0, this.T.length), E: this.E.slice(0, this.T.length) } };
   }
 }
 

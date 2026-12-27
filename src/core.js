@@ -1542,7 +1542,8 @@ const IFC = (() => {
     }
     const typeOf = new Map();
     for (const id of typeRels) { const e = entity(m, id); if (!e) continue; const t = ref(e.args[5]); for (const o of refs(e.args[4])) typeOf.set(o, t); }
-    m.prodClass = m.prodIds.map(id => (direct.get(id) || direct.get(typeOf.get(id)) || []).slice());
+    m.classOf = id => (direct.get(id) || direct.get(typeOf.get(id)) || []).slice();
+    m.prodClass = m.prodIds.map(m.classOf);
     // NL-SfB die niet als NL-SfB-classificatie is meegegeven, maar wel af te leiden is:
     //  - uit 'Uniformat' (Revit Assembly Code; vaak NL-SfB 4-cijferig of NEN 2699 6-cijferig): de eerste 4 cijfers
     //  - uit de typenaam of naam (bijv. 'NLRS_22_WA_beton', '23_PBT_FL_breedplaat'): 2 cijfers (hoofdgroep)
@@ -2004,7 +2005,14 @@ const IFC = (() => {
      Geeft per specificatie: app (objectnummers die eraan voldoen), fail: per eis de objectnummers die niet voldoen. */
   function idsCheck(m, specs) {
     let lastV = null;   // gevonden waarde bij de laatste toets (voor 'verkeerd ingevuld: …')
-    const SD = objData(m), cls = classes(m), N = m.prodIds.length, R = relIndex(m);
+    const N = m.prodIds.length, R = relIndex(m), cls = classes(m).slice(), SD = objData(m).slice(), ID = m.prodIds.slice();
+    // ook objecten zonder vorm (bouwlagen, sparingen, gebouw, poorten): alles met een GlobalId dat geen relatie, type of eigenschappenset is
+    { const heb = new Set(ID), b = m.bytes;
+      for (let id = 1; id <= m.maxId; id++) { if (!m.starts[id] || heb.has(id)) continue;
+        let q = m.starts[id]; const e = m.ends[id]; while (q < e && b[q] !== 61) q++; q++; while (b[q] === 32 || b[q] === 10 || b[q] === 13 || b[q] === 9) q++;
+        let t = ''; while (q < e && b[q] !== 40 && b[q] !== 32) t += String.fromCharCode(b[q++]); while (b[q] === 32) q++; q++; while (b[q] === 32) q++;
+        if (b[q] !== 39 || b[q + 23] !== 39 || /^IFC(REL|PROPERTY|ELEMENTQUANTITY|QUANTITY)|(TYPE|STYLE|PROPERTIES|TEMPLATE)$/i.test(t)) continue;
+        ID.push(id); SD.push(m.objOne(id)); cls.push(m.classOf(id)); } }
     const num = v => { const x = parseFloat(String(v).replace(',', '.')); return /^[-+]?\d*[.,]?\d+(e[-+]?\d+)?$/i.test(String(v).trim()) ? x : NaN; };
     const reC = new Map(), rx = p => { let r = reC.get(p); if (!r) { try { r = new RegExp('^(?:' + p.replace(/\\p\{[^}]*\}/g, '.') + ')$', 'u'); } catch (e) { r = /^$/; } reC.set(p, r); } return r; };
     const eq1 = (a, b) => { if (a == null) return false; a = String(a); b = String(b);
@@ -2024,13 +2032,14 @@ const IFC = (() => {
       const L = String(v).length;
       if (mt.len != null && L !== mt.len) return false; if (mt.minLen != null && L < mt.minLen) return false; if (mt.maxLen != null && L > mt.maxLen) return false;
       return true; };
-    const pdtOf = i => { const e = entity(m, m.prodIds[i]); if (!e) return ''; const a = e.args, l = (a[a.length - 1] || '').trim();
+    const pdtOf = i => pdtId(ID[i]), pdtId = pid => { const e = entity(m, pid); if (!e) return ''; const a = e.args, l = (a[a.length - 1] || '').trim();
       let v = /^\.[A-Z0-9_]+\.$/.test(l) ? l.slice(1, -1) : '';
-      if (!v || v === 'NOTDEFINED') { const t = R.typeOf.get(m.prodIds[i]), te = t && entity(m, t); if (te) { const q = (te.args[te.args.length - 1] || '').trim(); if (/^\.[A-Z0-9_]+\.$/.test(q)) v = q.slice(1, -1); if (v === 'USERDEFINED') v = unq(te.args[te.args.length - 2] || '') || v; } }
+      if (!v || v === 'NOTDEFINED') { const t = R.typeOf.get(pid), te = t && entity(m, t); if (te) { const q = (te.args[te.args.length - 1] || '').trim(); if (/^\.[A-Z0-9_]+\.$/.test(q)) v = q.slice(1, -1); if (v === 'USERDEFINED') v = unq(te.args[te.args.length - 2] || '') || v; } }
       if (v === 'USERDEFINED') v = unq(a[4]) || v; return v; };
-    const attrOf = (i, n) => { const d = SD[i]; if (!d) return null; const e = entity(m, m.prodIds[i]), a = e ? e.args : [];
+    const attrOf = (i, n) => { const d = SD[i]; if (!d) return null; const e = entity(m, ID[i]), a = e ? e.args : [];
       switch (String(n).toLowerCase()) { case 'globalid': return d.guid; case 'name': return d.name || null; case 'description': return d.desc || null; case 'objecttype': return unq(a[4]) || null;
         case 'tag': return d.tag || null; case 'longname': return /^IFC(SPACE|BUILDINGSTOREY|BUILDING|SITE|ZONE)$/.test(e && e.type) ? unq(a[7]) || null : null; case 'predefinedtype': return pdtOf(i) || null; default: return null; } };
+    const PART = { IFCRELCONTAINEDINSPATIALSTRUCTURE: 'c', IFCRELAGGREGATES: 'a', IFCRELASSIGNSTOGROUP: 'g' };
     // 'match' | 'mismatch' | 'absent'
     const facet = (f, i) => {
       const d = SD[i]; if (!d) return 'absent';
@@ -2038,18 +2047,27 @@ const IFC = (() => {
       if (f.t === 'attribute') { const v = attrOf(i, f.name && f.name.eq || ''); if (v == null || v === '') return 'absent'; lastV = v; return match(f.value, v) ? 'match' : 'mismatch'; }
       if (f.t === 'property') { let seen = false;
         for (const ps of d.ps) { if (ps.cls || !match(f.pset, ps.name)) continue; for (const [k, v] of ps.props) { if (!match(f.base, k)) continue; if (v == null || v === '') continue; seen = true; if (lastV == null) lastV = v; if (match(f.value, v)) return 'match'; } }
+        // eigenschappen op het type gelden ook als het element een set met dezelfde naam heeft, behalve wat het element zelf invult
+        for (const ts of d.tps) { if (!match(f.pset, ts.name)) continue; const eigen = d.ps.find(x => !x.cls && x.name === ts.name); if (!eigen || eigen === ts) continue; for (const [k, v] of ts.props) { if (eigen.props.has(k) || !match(f.base, k) || v == null || v === '') continue; seen = true; if (lastV == null) lastV = v; if (match(f.value, v)) return 'match'; } }
         return seen ? 'mismatch' : 'absent'; }
       if (f.t === 'classification') { const L = (cls[i] || []).filter(k => !/afgeleid/i.test(k)); let seen = false;
         for (const k of L) { const [sys, code, nm] = k.split('\u0001'); if (f.system && !match(f.system, sys)) continue; seen = true; if (lastV == null) lastV = code || nm; if (!f.value || match(f.value, code) || match(f.value, nm)) return 'match'; }
         return seen ? 'mismatch' : 'absent'; }
       if (f.t === 'material') { const L = d.mat ? d.mat.split(', ') : []; if (!L.length) return 'absent'; lastV = d.mat; return !f.value || L.some(x => match(f.value, x)) ? 'match' : 'mismatch'; }
-      return 'match';   // partOf e.d.: niet getoetst
+      if (f.t === 'partOf' && (!f.rel || PART[f.rel])) { const rel = f.rel && PART[f.rel], past = q => { if (!f.name) return true; const e = entity(m, q); return !!e && (match(f.name, e.type) || (f.name.eq && String(f.name.eq).toUpperCase() === e.type)) && (!f.pdt || match(f.pdt, pdtId(q))); };
+        let iets = false; const kijk = q => { iets = true; return past(q); };
+        if (!rel || rel === 'g') for (const g of R.groups.get(ID[i]) || []) if (kijk(g)) return 'match';
+        if (rel !== 'g') { let q = ID[i], in_ = false; for (let k = 0; k < 40; k++) { const o = R.inStruct.get(q); if (!o) break; if (o > 0) in_ = true; q = Math.abs(o); if (rel === 'c' && !in_) continue; if (rel === 'a' && o > 0) break; if (kijk(q)) return 'match'; } }
+        return iets ? 'mismatch' : 'absent'; }
+      return 'match';   // andere relaties: niet getoetst
     };
     return specs.map(sp => {
-      const app = []; for (let i = 0; i < N; i++) if (SD[i] && sp.app.every(f => facet(f, i) === 'match')) app.push(i);
+      const app = []; for (let i = 0; i < ID.length; i++) if (SD[i] && sp.app.every(f => facet(f, i) === 'match')) app.push(i);
       const why = sp.req.map(() => new Map());
       const fail = sp.req.map((f, j) => app.filter(i => { lastV = null; const r = facet(f, i), bad = f.card === 'prohibited' ? r === 'match' : f.card === 'optional' ? r === 'mismatch' : r !== 'match'; if (bad) why[j].set(i, [r, lastV]); return bad; }));
-      return { app, fail, why };
+      // zonder vorm is er niets te tonen of te selecteren: die gaan apart mee, met naam en reden
+      const zv = l => l.filter(i => i >= N), nm = i => `${SD[i].ifc.replace(/^IFC/, '')} ${attrOf(i, 'Name') || attrOf(i, 'LongName') || SD[i].guid}`;
+      return { app: app.filter(i => i < N), fail: fail.map(l => l.filter(i => i < N)), why, zonder: { app: zv(app).length, fail: fail.map((l, j) => zv(l).map(i => [nm(i), ...why[j].get(i)])) }, relOk: sp.req.map(f => f.t !== 'partOf' || !f.rel || !!PART[f.rel]) };
     });
   }
   /* Systemen (IfcSystem en subtypes) per object, via IfcRelAssignsToGroup. Het systeemtype staat bij Revit in ObjectType,
@@ -2655,19 +2673,19 @@ const IFC = (() => {
       }
       psMemo.set(id, r); return r;
     };
-    const out = new Array(N);
-    for (let i = 0; i < N; i++) {
-      const pid = m.prodIds[i], e = entity(m, pid); if (!e) { out[i] = null; continue; }
+    const one = (pid, floor, cl) => { const e = entity(m, pid); if (!e) return null;
       const t = e.type.replace(/^IFC/, ''), tid = R.typeOf.get(pid);
       let te = null; if (tid) { te = typeName.get(tid); if (te === undefined) { const x = entity(m, tid); te = x ? { name: unq(x.args[2]), type: x.type, psets: refs(x.args[5]) } : null; typeName.set(tid, te); } }
       const ps = [];
       for (const id of R.props.get(pid) || []) { const s = pset(id); if (s) ps.push(s); }
       if (te) for (const id of te.psets) { const s = pset(id); if (s && !ps.some(x => x.name === s.name)) ps.push(s); }
       // classificaties: als eigenschappenset met de naam van het classificatiesysteem
-      for (const k of cls[i] || []) { const [sys, code, name] = k.split('\u0001'); const sn = sys || 'Undefined'; let s = ps.find(x => x.cls && x.name === sn); if (!s) ps.push(s = { name: sn, props: new Map(), cls: true }); const v = code || name; const old = s.props.get(sn); s.props.set(sn, old ? old + '\u0002' + v : v); }
-      out[i] = { ifc: e.type, name: unq(e.args[2]), type: te ? te.name : unq(e.args[4]), floor: T.st[i] >= 0 ? T.storeys[T.st[i]].name : '',
-        mat: mats(L.matOf.get(pid)) || (tid ? mats(L.matOf.get(tid)) : ''), desc: unq(e.args[3]), tag: e.args.length > 7 ? unq(e.args[7]) : '', guid: unq(e.args[0]), ps };
-    }
+      for (const k of cl || []) { const [sys, code, name] = k.split('\u0001'); const sn = sys || 'Undefined'; let s = ps.find(x => x.cls && x.name === sn); if (!s) ps.push(s = { name: sn, props: new Map(), cls: true }); const v = code || name; const old = s.props.get(sn); s.props.set(sn, old ? old + '\u0002' + v : v); }
+      return { ifc: e.type, name: unq(e.args[2]), type: te ? te.name : unq(e.args[4]), floor,
+        mat: mats(L.matOf.get(pid)) || (tid ? mats(L.matOf.get(tid)) : ''), desc: unq(e.args[3]), tag: e.args.length > 7 ? unq(e.args[7]) : '', guid: unq(e.args[0]), ps, tps: te ? te.psets.map(pset).filter(Boolean) : [] };
+    };
+    m.objOne = pid => one(pid, '', m.classOf ? m.classOf(pid) : []);   // object zonder vorm: bouwlaag, sparing, gebouw
+    const out = m.prodIds.map((pid, i) => one(pid, T.st[i] >= 0 ? T.storeys[T.st[i]].name : '', cls[i]));
     return (m.objData = out);
   }
 

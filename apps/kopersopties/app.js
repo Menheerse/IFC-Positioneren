@@ -13,21 +13,21 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
 
 // materiaalklassen voor bestaande wanden (op naam van het wandtype)
 const MATCLS = [
-  ['afwerking', 'Afwerking (stuc, tegel, gips, beplating)', /tegel|stuc|pleister|gips 1\d|rockpanel|douchewand|glas(?!wol)|multiplex|akupanel|gevel?bekleding|staalplaat/i],
+  ['afwerking', 'Afwerking (stuc, tegel, gips, beplating)', /tegel|stuc|pleister|gips 1\d|rockpanel|douchewand|glas(?!wol)|multiplex|akupanel|gevel?bekleding|staalplaat|promatect|(^|[^a-z])mdf([^a-z]|$)/i],
   ['isolatie', 'Isolatie', /isolatie|kooltherm|rockwool|glaswol|steenwol|isover|(^|[^a-z])eps([^a-z]|$)|pir([^a-z]|$)|minera(al|le wol)/i],
   ['cellenbeton', 'Cellenbeton', /cellenbeton|gasbeton|ytong/i],
   ['kzs', 'Kalkzandsteen', /kalkzandsteen|(^|[^a-z])kzs([^a-z]|$)/i],
   ['beton', 'Beton', /beton|c\d\d\/\d\d/i],
   ['metsel', 'Metselwerk', /metsel|baksteen|structeau|gevelsteen/i],
   ['gipsblok', 'Gipsblokken', /gipsblok|gibo/i],
-  ['metalstud', 'Metalstud', /metalstud|metal stud/i],
+  ['metalstud', 'Metalstud', /metal ?stud|(^|[^a-z])ms ?\d{2,3}(\D|$)/i],
   ['hsb', 'Houtskeletbouw', /hsb|houtskelet/i],
   ['clt', 'Massief hout (CLT)', /(^|[^a-z])clt([^a-z]|$)|cross.?laminated|kruislaag|massief ?hout/i],
   ['overig', 'Overig', /.*/],
 ];
 const ahMat = (m) => m === 'metalstud' || m === 'hsb'; // achterhout alleen in metalstud- en houtskeletwanden
 // een plaat telt alleen als er verder geen materiaal in de naam staat (metalstud met gipsplaat blijft metalstud)
-const matOf = (name) => { for (const [k, , re] of MATCLS) if (k !== 'overig' && re.test(name || '')) return k; return /gipsvezel|gipsplaat|gipskarton|fermacell/i.test(name || '') ? 'afwerking' : 'overig'; };
+const matOf = (name) => { if (MATCLS.find((q) => q[0] === 'metalstud')[2].test(name || '')) return 'metalstud'; /* 'MS 100 - geen isolatie', 'metalstud met tegels' */ for (const [k, , re] of MATCLS) if (k !== 'overig' && re.test(name || '')) return k; return /gipsvezel|gipsplaat|gipskarton|fermacell/i.test(name || '') ? 'afwerking' : 'overig'; };
 // naam van een wand of deur voor in de panelen: zonder 'Basic Wall:' en het element-ID van Revit, en bij een NLRS-naam zonder de codes vooraan (NLRS_22_WA_) en achteraan (_gen_ABC)
 const naamKort = (n) => { const t = String(n || '').replace(/^Basic Wall:/, '').replace(/:\d+$/, ''); return /^(NLRS_)?\d\d_[A-Z]{2}_/.test(t) ? t.replace(/^(NLRS_)?\d\d_[A-Z]{2}_(WB_|UN_|WPB_)?/, '').replace(/_(gen_)?[A-Z]{2,4}(?=\d*(:|$))/, '') : t; };
 // materialen voor een nieuwe wand (kopersoptie 1.14)
@@ -3128,7 +3128,7 @@ function renderSide() {
   $('#palette').innerHTML = adds.length ? adds.map((a) => { const sym = a.sym === 'DUBBEL' ? dubbel() : a.sym; return `<button class="pal" data-add="${esc(a.key)}" title="${esc(a.desc)}"><svg viewBox="-16 -22 32 26"><use href="#s-${sym}"/></svg><span>${a.code ? `<b>${esc(a.code)}</b>` : ''}${esc(a.desc)}</span><em>${a.price ? eur(a.price) : isExample() ? '' : 'n.t.b.'}</em></button>`; }).join('') : '<p class="muted">Geen nieuwe elektrapunten in de optielijst.</p>';
   { const rs = CAT.filter((e) => e.role === 'raam'); if (rs.length) $('#palette').insertAdjacentHTML('beforeend', rs.map((a) => `<button class="pal" data-raam="${esc(a.key)}" title="${esc(a.desc)} — plaats het raam en kies per vak een component"><svg viewBox="-20 -22 40 26"><use href="#s-raam-3"/></svg><span>${a.code ? `<b>${esc(a.code)}</b>` : ''}${esc(a.desc)}</span><em>${a.price ? eur(a.price) : isExample() ? '' : 'n.t.b.'}</em></button>`).join('')); }
   $('#palette').insertAdjacentHTML('beforeend', '<button class="pal palnew" data-newopt="1" title="Een optie aanmaken die niet in de optielijst staat"><svg viewBox="0 0 32 26"><path d="M16 6v14M9 13h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Nieuwe optie</span><em></em></button>');
-  renderLijst(); renderRooms();
+  renderLijst(); renderRooms(); renderStart();
   renderList(); renderSel();
 }
 // eigenschappen van het gekozen element, rechtstreeks uit het IFC-bestand; pas gelezen als het blok open staat
@@ -3306,6 +3306,7 @@ document.addEventListener('click', (e) => {
   if (t.dataset.nummers) { nummerDialoog(); return; }
   if (t.dataset.puntcsv) { csvUit('_punten_bouwnummer.csv', [['Verdieping', 'Ruimte', 'Element', 'Bouwnummer in model', 'Bouwnummer moet zijn', 'Model', 'GlobalId'], ...puntFout()]); return; }
   if (t.dataset.bnrcsv) { csvUit('_ruimtes_bouwnummer.csv', [['Verdieping', 'Ruimtenummer', 'Ruimte', 'Bouwnummer in model', 'Bouwnummer moet zijn', 'Bepaald via', 'GlobalId'], ...bnrLijst()]); return; }
+  if (t.dataset.start) { startDialoog(); return; }
   if (t.dataset.cfcsv) { csvUit('_ruimtes_bouwnummer.csv', [['Verdieping', 'Ruimtenummer', 'Ruimte', 'Bouwnummer in model', 'Bouwnummer moet zijn', 'Bepaald via', 'GlobalId'], ...G.conflicts.map((c) => [c.st, c.nr, c.room, c.prop, c.gbo, c.bron, c.guid])]); return; }
   if (t.dataset.delroom) { P.rooms = (P.rooms || []).filter((r) => r.id !== t.dataset.delroom); persist(); applyRooms(true); renderSide(); renderPlan(); }
   if (t.dataset.delnr) { for (const [g, q] of Object.entries(P.ruimteNr || {})) if (q.b === t.dataset.delnr) delete P.ruimteNr[g]; persist(); applyRooms(true); renderSide(); renderPlan(); }
@@ -4797,7 +4798,7 @@ async function exportPdf() {
   <div class="ifcx"><label class="ck"><input type="radio" name="pdfs" value="w" checked> Eén woning</label><select id="pdfW">${bnrs.map((b) => `<option value="${esc(b)}" ${b === UI.bnr ? 'selected' : ''}>Bouwnummer ${esc(b)}${G.huis && G.huis[b] ? ' · huisnr ' + esc(G.huis[b]) : ''} (${P.options.filter((o) => o.bnr === b).length})</option>`).join('')}</select>
   <label class="ck"><input type="radio" name="pdfs" value="a"> Alle woningen met opties</label><span class="muted">${bnrs.length} woningen, elk een eigen PDF in een zip</span></div>
   <label style="display:block;margin-top:10px">Kader met opties <select id="pdfPos"><option value="rt">rechtsboven</option><option value="lt">linksboven</option><option value="rb">rechtsonder</option><option value="lb">linksonder</option></select></label>`;
-  const d = $('#dlgB'); const r = dialog('Koperstekening als PDF', body, [{ label: 'Exporteren', cls: 'primary' }, { label: 'Annuleren' }]);
+  const d = $('#dlgB'); const r = dialog('Koperstekening als PDF', body + startOpt(), [{ label: 'Exporteren', cls: 'primary' }, { label: 'Annuleren' }]);
   let mode = 'w', wv = $('#pdfW').value, pos = P.pdfPos || 'rt'; $('#pdfPos').value = pos;
   d.onchange = (e) => { if (e.target.id === 'pdfW') d.querySelector('input[name=pdfs][value=w]').checked = true; const c = d.querySelector('input[name=pdfs]:checked'); if (c) mode = c.value; wv = $('#pdfW').value; pos = $('#pdfPos').value; };
   const res = await r; if (res.i !== 0) return; P.pdfPos = pos;
@@ -4986,7 +4987,7 @@ async function exportUitslagen() {
   <div id="upK" class="upk"></div>
   <label class="ck"><input type="checkbox" id="upO"> Alleen kamers met opties</label>
   <label class="ck"><input type="checkbox" id="upL" checked> Ook wanden zonder punten of opties tekenen</label>`;
-  const r = dialog('Wanduitslagen per kamer als PDF', body, [{ label: 'Exporteren', cls: 'primary' }, { label: 'Annuleren' }]);
+  const r = dialog('Wanduitslagen per kamer als PDF', body + startOpt(), [{ label: 'Exporteren', cls: 'primary' }, { label: 'Annuleren' }]);
   let mode = 'w', wv = w0, leeg = true, alleenO = false, ks = [], kies = new Set();
   const lijst = () => { ks = mode === 'w' ? kamerBladen(wv) : []; kies = new Set(ks.map((k, i) => i).filter((i) => !alleenO || ks[i].opties.length)); toon(); };
   const toon = () => { const el = $('#upK'); if (mode !== 'w') { el.innerHTML = ''; return; } const lagen = [...new Set(ks.map((k) => k.laag))], kaal = ks.filter((k) => k.kaal && !BUITEN.test(k.naam));
@@ -5351,6 +5352,64 @@ function offerteKolom({ pg, T, breek, teken, kl, blauw, oranje, bnr, vks, mNaam,
   kop('Voor akkoord'); y -= 9; ['Koper', 'Datum'].forEach((t, i) => T(pg, t, x1 + i * 200, y, { s: 6.8 })); y -= 34; pg.drawLine({ start: { x: x1, y }, end: { x: x1 + 180, y }, thickness: 0.4, color: kl.grijs }); pg.drawLine({ start: { x: x1 + 200, y }, end: { x: x2, y }, thickness: 0.4, color: kl.grijs }); y -= 11;
   breek('Maten in mm, vrije binnenmaten uit het model. Hoogtes vanaf de vloer. Keukenopstelling is indicatief; zie de keukentekening. Groen = bestaand, magenta = kopersoptie, rood gestreept = vervalt.', kol - 24, 6).forEach((t, i) => T(pg, t, x1, y - i * 7.4, { s: 6, c: kl.grijs }));
 }
+/* ---------- startcontrole (groene vlag) ----------
+   Is alles er om met de woningen te beginnen? Per punt: goed, let (aandacht) of fout (eerst herstellen), met wie het oplost. Een woning is groen als er
+   niets op te merken is; het project is pas groen als ook alle vrijgaven zijn afgevinkt (P.start: wie en wanneer). De app houdt niets tegen. */
+const STARTPUNT = [['ids', 'De modellen voldoen aan de IDS'], ['modellen', 'De modellen zijn vrijgegeven voor kopersbegeleiding'], ['stukken', 'De contracttekeningen en de optielijst zijn vrijgegeven']];
+const STARTKLEUR = { goed: ['Groen', 'je kunt starten'], let: ['Oranje', 'je kunt starten, met aandachtspunten'], fout: ['Rood', 'eerst herstellen'] };
+const ergste = (l) => (l.some((q) => q.s === 'fout') ? 'fout' : l.some((q) => q.s === 'let') ? 'let' : 'goed');
+function meerv(n, een, meer) { return `${n} ${n === 1 ? een : meer}`; }
+function startWoning(bnr) {
+  const R = [], L = [], uit = [], P1 = (s, t, wie) => uit.push({ s, t, wie }); for (const s of G.storeys) { const B = G.by[s.key]; for (const q of B.spaces) if (q.bnr === bnr && !q.gbo) R.push([s, q]); for (const i of B.items) if (i.bnr === bnr) L.push([s, i]); }
+  const heeft = (re) => R.some(([, q]) => re.test(q.name)), woon = /woon|living|leefruimte|zitkamer|studio/i;
+  for (const s of G.storeys) if (R.filter(([t, q]) => t === s && /woonkamer|living/i.test(q.name)).length > 1) { P1('fout', `Twee woonkamers op ${s.name}: twee woningen met hetzelfde bouwnummer?`, 'Modelleur bouwkundig'); break; }
+  if (!heeft(woon)) P1('fout', 'Geen woonkamer in het model', 'Modelleur bouwkundig, of zelf: Ruimtes aanwijzen'); if (!heeft(/keuken|kitchen|studio/i)) P1('fout', 'Geen keuken in het model', 'Modelleur bouwkundig, of zelf: Ruimtes aanwijzen');
+  if (!heeft(/bad|douche|sanitair/i)) P1('fout', 'Geen badkamer in het model', 'Modelleur bouwkundig, of zelf: Ruimtes aanwijzen'); if (!heeft(/toilet|\bw\.?c\b/i)) P1('let', 'Geen toilet in het model', 'Modelleur bouwkundig');
+  const los = G.storeys.flatMap((s) => woningKern(s.key, bnr).los.map((q) => `${q.nr || ''} ${q.name}`.trim())); if (los.length) P1('let', `Ligt los van de woning: ${los.join(', ')}`, 'Modelleur bouwkundig');
+  const cf = (G.conflicts || []).filter((c) => c.prop !== c.gbo && (c.gbo === bnr || c.prop === bnr)); if (cf.length) P1('let', `Verkeerd bouwnummer in het model, door de app verbeterd: ${[...new Set(cf.map((c) => `${c.nr || ''} ${c.room} (${c.prop} → ${c.gbo})`.trim()))].join(', ')}`, 'Modelleur bouwkundig');
+  if (G.storeys.some((s) => G.by[s.key].items.some((i) => !i.mv))) { const n = (f) => L.filter(([, i]) => f(i)).length;
+    for (const [f, t] of [[(i) => i.wcd, 'wcd\'s'], [(i) => i.sw, 'schakelaars'], [(i) => i.lp, 'lichtpunten']]) if (!n(f)) P1('fout', `Geen ${t} in deze woning`, 'Installateur elektra');
+    if (!n((i) => i.kind === 'rm')) P1('let', 'Geen rookmelder in deze woning', 'Installateur elektra'); if (!n((i) => /^(perilex|kook3f)/.test(i.kind))) P1('let', 'Geen kookaansluiting herkend', 'Installateur elektra');
+    let dub = 0; L.forEach(([s, i], k) => { if (L.some(([t, j], m) => m < k && t === s && j.kind === i.kind && Math.hypot(i.x - j.x, i.y - j.y) < 10 && Math.abs(i.h - j.h) < 10)) dub++; }); if (dub) P1('let', `${meerv(dub, 'elektrapunt ligt', 'elektrapunten liggen')} dubbel op dezelfde plek`, 'Installateur elektra'); }
+  const ul = Object.values(P.underlays || {}).filter((c) => c.linked); if (ul.length && !ul.some((c) => c.pb && c.pb[bnr])) P1('let', 'Geen verkooptekening gekoppeld', 'Kopersbegeleider');
+  return { bnr, s: ergste(uit), l: uit };
+}
+function startControle() {
+  const uit = [], P1 = (s, n, t, wie) => uit.push({ s, n, t, wie: wie || '' }), mt = M.filter((m) => m.data), e = mt.filter((m) => m.data.items.some((i) => !i.mv)), won = G.bnrs.filter((b) => G.storeys.reduce((a, s) => a + G.by[s.key].spaces.filter((q) => q.bnr === b && !q.gbo).length, 0) > 2 || (P.options || []).some((o) => o.bnr === b));
+  const bk = mt.some((m) => m.data.walls.length && (m.data.spaces.length || (m.data.doors || []).length)); P1(bk ? 'goed' : 'fout', 'Bouwkundig model', bk ? 'Geladen' : 'Nog niet geladen', 'Kopersbegeleider');
+  P1(e.length ? 'goed' : 'fout', 'Elektramodel', e.length ? 'Geladen' : 'Nog niet geladen', 'Kopersbegeleider');
+  if (bk && e.length) { let n = 0, bui = 0; const w = G.storeys.flatMap((s) => G.by[s.key].walls.filter((q) => q.t === 'w').map((q) => q.bb)), b = w.reduce((a, q) => [Math.min(a[0], q[0]), Math.min(a[1], q[1]), Math.max(a[2], q[2]), Math.max(a[3], q[3])], [Infinity, Infinity, -Infinity, -Infinity]);
+    for (const m of e) for (const i of m.data.items) { if (i.mv) continue; n++; if (i.x < b[0] - 3000 || i.x > b[2] + 3000 || -i.y < b[1] - 3000 || -i.y > b[3] + 3000) bui++; }
+    P1(bui > n * 0.1 ? 'fout' : 'goed', 'Nulpunt', bui > n * 0.1 ? `${bui} van ${n} elektrapunten liggen buiten het gebouw: de modellen hebben niet hetzelfde nulpunt` : 'De elektrapunten liggen in het gebouw', 'Modelleurs'); }
+  const onb = new Map(); for (const m of mt) for (const [k, n] of m.data.onb || []) onb.set(k, (onb.get(k) || 0) + n); if (e.length) { const t = [...onb].sort((a, b) => b[1] - a[1]), n = t.reduce((a, q) => a + q[1], 0); P1(n ? 'let' : 'goed', 'Herkenning elektra', n ? `${meerv(n, 'element', 'elementen')} niet herkend: ${t.slice(0, 5).map(([k, c]) => `${k} (${c})`).join(', ')}${t.length > 5 ? ` en ${t.length - 5} andere namen` : ''}` : 'Alle punten herkend', 'Installateur elektra'); }
+  const nog = G.bnrs.length ? woningenZonder() : 0; P1(!won.length ? 'fout' : nog ? 'let' : 'goed', 'Bouwnummers', !won.length ? 'Geen woningen met een bouwnummer' : nog ? `${meerv(won.length, 'woning', 'woningen')}; ${meerv(nog, 'woonkamer heeft', 'woonkamers hebben')} nog geen bouwnummer` : `${meerv(won.length, 'woning', 'woningen')}`, 'Modelleur bouwkundig, of zelf');
+  const zp = P.lijst ? CAT.filter((c) => c.role !== 'groep' && !c.price).length : 0; P1(!P.lijst ? 'let' : zp ? 'let' : 'goed', 'Optielijst', !P.lijst ? 'Nog niet geladen: er zijn geen optienummers en prijzen' : zp ? `Geladen; ${meerv(zp, 'optie', 'opties')} zonder prijs` : 'Geladen, met prijzen', 'Kopersbegeleider');
+  const ul = Object.values(P.underlays || {}); P1(ul.some((c) => c.linked) ? 'goed' : 'let', 'Verkooptekeningen', ul.some((c) => c.linked) ? 'Gekoppeld aan de bouwnummers' : ul.length ? 'Geladen, maar niet aan bouwnummers gekoppeld' : 'Nog niet geladen', 'Kopersbegeleider');
+  const sl = [['ruw', 'ruwbouw'], ['afbouw', 'afbouw']].filter(([k]) => !sluitDate(k)).map((q) => q[1]); P1(sl.length ? 'let' : 'goed', 'Sluitingsdatums', sl.length ? `Nog niet ingevuld: ${sl.join(' en ')}` : 'Ingevuld', 'Kopersbegeleider');
+  for (const [k, t] of STARTPUNT) { const v = (P.start || {})[k]; uit.push({ s: v ? 'goed' : 'let', n: t, t: v ? `Afgevinkt${v.wie ? ' door ' + v.wie : ''} op ${v.op}` : 'Nog niet afgevinkt', wie: 'Kopersbegeleider', k }); }
+  const W = won.map(startWoning), rood = W.filter((w) => w.s === 'fout').length; return { l: uit, W, s: ergste(uit) === 'fout' ? 'fout' : ergste(uit) === 'let' || W.some((w) => w.s !== 'goed') ? 'let' : 'goed', rood };
+}
+const vlag = (s) => `<span class="vlag ${s}" title="${STARTKLEUR[s][0]}: ${STARTKLEUR[s][1]}"><svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true"><path d="M2.5 1v12" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M2.5 1.6h9l-2.4 3 2.4 3h-9z" fill="currentColor"/></svg>${STARTKLEUR[s][0]}</span>`;
+// vlag van de gekozen woning en van het project in het zijpaneel
+function renderStart() {
+  const p = $('#start'), h = $('#startw'); if (!p || !h) return; if (!M.some((m) => m.data)) { p.innerHTML = '<p class="muted">Laad eerst de modellen.</p>'; h.innerHTML = ''; return; }
+  const c = startControle(), t = (s) => c.W.filter((w) => w.s === s).length; p.innerHTML = `<p>${vlag(c.s)} ${STARTKLEUR[c.s][1]}</p><p class="muted">Woningen: ${t('goed')} groen, ${t('let')} oranje, ${t('fout')} rood.</p><div class="acts"><button type="button" class="primary" data-start="1">Startcontrole openen</button></div>`;
+  const w = UI.bnr && c.W.find((q) => q.bnr === UI.bnr); h.innerHTML = w ? `<p class="startw">${vlag(w.s)} ${w.l.length ? esc(w.l.slice().sort((a, b) => (a.s === 'fout' ? 0 : 1) - (b.s === 'fout' ? 0 : 1))[0].t) + (w.l.length > 1 ? ` (+${w.l.length - 1})` : '') : 'Deze woning is compleet'} <button class="lnk" data-start="1">Startcontrole</button></p>` : '';
+}
+async function startDialoog() {
+  const rij = (q) => `<tr><td>${vlag(q.s)}</td><td>${q.k ? `<label class="ck"><input type="checkbox" data-startk="${q.k}" ${q.s === 'goed' ? 'checked' : ''}> ${esc(q.n)}</label>` : esc(q.n)}</td><td>${esc(q.t)}</td><td>${q.s === 'goed' ? '' : esc(q.wie)}</td></tr>`;
+  const html = () => { const c = startControle(), g = c.W.filter((w) => w.s === 'goed'), n = c.W.filter((w) => w.s !== 'goed').sort((a, b) => (a.s === 'fout' ? 0 : 1) - (b.s === 'fout' ? 0 : 1) || a.bnr.localeCompare(b.bnr, 'nl', { numeric: true }));
+    return `<p>${vlag(c.s)} <b>Project</b>: ${STARTKLEUR[c.s][1]}${c.rood ? `. ${meerv(c.rood, 'woning is', 'woningen zijn')} rood` : ''}</p><label>Naam bij het afvinken <input type="text" id="startwie" value="${esc(UI.startwie || '')}" placeholder="Je naam"></label>
+    <div class="nrt"><table><tr><th></th><th>Project</th><th>Bevinding</th><th>Oplossen door</th></tr>${c.l.map(rij).join('')}</table></div>
+    <div class="nrt"><table><tr><th></th><th>Woning</th><th>Bevinding</th><th>Oplossen door</th></tr>${n.map((w) => w.l.map((q, i) => `<tr><td>${i ? '' : vlag(w.s)}</td><td>${i ? '' : `<b>${esc(w.bnr)}</b>`}</td><td>${esc(q.t)}</td><td>${esc(q.wie)}</td></tr>`).join('')).join('')}${g.length ? `<tr><td>${vlag('goed')}</td><td colspan="3">${esc(g.map((w) => w.bnr).join(', '))}</td></tr>` : ''}</table></div>
+    <p class="muted">De vlag zegt alleen iets over wat hier staat. Of elementen goed zijn opgebouwd, toets je met de IDS; of het contract klopt, blijft mensenwerk. Bij rood kun je doorwerken, maar de app waarschuwt bij het exporteren.</p>`; };
+  const r = dialog('Startcontrole', html(), [{ label: 'Sluiten', cls: 'primary' }, { label: 'Lijst opslaan (CSV)' }]); $('#dlg').firstElementChild.classList.add('breed');
+  $('#dlgB').onchange = (e) => { const t = e.target; if (t.id === 'startwie') { UI.startwie = t.value.trim(); return; } const k = t.dataset.startk; if (!k) return; UI.startwie = $('#startwie').value.trim(); P.start = P.start || {}; if (t.checked) P.start[k] = { wie: UI.startwie, op: new Date().toLocaleDateString('nl-NL') }; else delete P.start[k]; persist(); $('#dlgB').innerHTML = html(); };
+  const i = (await r).i; renderStart(); if (i === 1) { const c = startControle(), kl = (s) => STARTKLEUR[s][0]; csvUit('_startcontrole.csv', [['Onderdeel', 'Vlag', 'Bevinding', 'Oplossen door'], ...c.l.map((q) => [q.n, kl(q.s), q.t, q.s === 'goed' ? '' : q.wie]), ...c.W.flatMap((w) => (w.l.length ? w.l.map((q) => [`Woning ${w.bnr}`, kl(q.s), q.t, q.wie]) : [[`Woning ${w.bnr}`, kl('goed'), 'Compleet', '']]))]); }
+}
+// waarschuwing bij een export: welke woningen zijn rood
+function startWaarschuwing(bnrs) { const l = bnrs.map((b) => startWoning(b)).filter((w) => w.s === 'fout'); return l.length ? `<p class="has">${vlag('fout')} ${l.length > 6 ? `${l.length} woningen zijn` : `${esc(l.map((w) => w.bnr).join(', '))} ${l.length === 1 ? 'is' : 'zijn'}`} rood in de startcontrole: ${esc(l.length === 1 ? l[0].l.filter((q) => q.s === 'fout').map((q) => q.t).join('; ') : 'eerst herstellen')}. De tekening kan onvolledig zijn.</p>` : ''; }
+const startOpt = () => startWaarschuwing(G.bnrs.filter((b) => b === UI.bnr || P.options.some((o) => o.bnr === b)));
 async function exportOfferte() {
   if (!window.PDFLib) { toast('De PDF-bibliotheek is niet geladen.'); return; }
   const bnrs = G.bnrs.filter((b) => lagenVan(b).length), met = bnrs.filter((b) => P.options.some((o) => o.bnr === b)); if (!bnrs.length) { toast('Er is nog geen woning met kamers. Geef de woning eerst een bouwnummer bij Ruimtes aanwijzen.'); return; }
@@ -5358,7 +5417,7 @@ async function exportOfferte() {
   const body = `<p class="muted" style="margin-top:0">De woning uit het model op een eigen blad, met ruimtes, maten, elektrapunten, renvooi, optiestaat en akkoordvak. Altijd schaal 1:${OFSCHAAL}: op A3 als het past, anders op A2 of A1. Een verkooptekening is niet nodig. Print op 100%.</p>
   <div class="ifcx"><label class="ck"><input type="radio" name="ofm" value="w" checked> Eén woning</label><select id="ofW">${bnrs.map((b) => `<option value="${esc(b)}" ${b === w0 ? 'selected' : ''}>Bouwnummer ${esc(b)}${no(b) ? ` (${no(b)} ${no(b) === 1 ? 'optie' : 'opties'})` : ''}</option>`).join('')}</select>
   <label class="ck"><input type="radio" name="ofm" value="a" ${met.length ? '' : 'disabled'}> Alle woningen met opties</label><span class="muted">${met.length ? `${met.length} ${met.length === 1 ? 'woning' : 'woningen'}, elk een eigen PDF${met.length > 1 ? ' in een zip' : ''}` : 'nog geen opties vastgelegd'}</span></div>
-  <label class="ck"><input type="checkbox" id="ofB"> Bedragen tonen in de optiestaat</label>`;
+  <label class="ck"><input type="checkbox" id="ofB"> Bedragen tonen in de optiestaat</label>${startOpt()}`;
   const r = dialog('Kopersoffertetekening als PDF', body, [{ label: 'Exporteren', cls: 'primary' }, { label: 'Annuleren' }]); let mode = 'w', wv = w0, bedragen = false;
   $('#dlgB').onchange = (e) => { const t = e.target; if (t.id === 'ofW') { wv = t.value; mode = 'w'; $('#dlgB').querySelector('input[name=ofm][value=w]').checked = true; } if (t.name === 'ofm') mode = t.value; if (t.id === 'ofB') bedragen = t.checked; };
   if ((await r).i !== 0) return; const lijst = mode === 'a' ? met : [wv], files = [], info = [];
