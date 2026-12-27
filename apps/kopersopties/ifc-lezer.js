@@ -58,6 +58,12 @@ if (IN_WORKER) self.onmessage = async (e) => {
 /* ---------- herkenningsregels (eerste match wint) ---------- */
 const DEFAULT_RULES = [
   { re: 'wipper|inbouwdoos|afdekraam|afdekplaat|blindplaat|bimetal|DaluxIdBlock|sokkel|lasdoos|kabeldoos|pvc[\\s_-]*bui[sz]|mantelbuis|installatiebuis|kabelgoot|kabelbaan', kind: 'ignore' },
+  // aansluitpunten waarbij het typekenmerk achter de dubbele punt zegt waar de leiding voor is (Connection Point_Wired...:th)
+  { re: 'connection[ _]point[ _]wired[^:]*:data\\b', kind: 'data', misc: 1 },
+  { re: 'connection[ _]point[ _]wired[^:]*:cai\\b', kind: 'cai', misc: 1 },
+  { re: 'connection[ _]point[ _]wired[^:]*:th\\b', kind: 'th', misc: 1 },
+  { re: 'connection[ _]point[ _](not[ _])?wired[^:]*:zonw\\b', kind: 'zonw', misc: 1 },
+  { re: 'connection[ _]point[ _]not[ _]wired[^:]*:(mk|wd|wm|ll|data|cai|th)\\b', kind: 'll', misc: 1 },
   { re: 'ventilation valve.*_in\\b|valve_mepcontent_productcode_in|toevoerventiel|inblaasventiel|luna s\\d|dvscp', kind: 'mv-in', mv: 1, ceil: 1 },
   { re: 'ventilation valve|afvoerventiel|afzuigventiel|luna e\\d|dvsc\\d|air terminal', kind: 'mv-out', mv: 1, ceil: 1 },
   { re: 'rookmelder|smoke detector|smoke alarm|detector[_ -]smoke|rook-?/?warmtemelder', kind: 'rm', ceil: 1 },
@@ -111,6 +117,18 @@ function brandTekst(v) { if (v === true) return 'ja'; const t = String(v == null
 const bnrUit = (p) => { for (const key in p) { if (p[key] == null || p[key] === '' || !BNRNAAM.test(key.split('.').pop()) && !BNRNAAM.test(key.slice(key.indexOf('.') + 1))) continue; return p[key]; } return ''; };
 // een bouwnummer als 0.03 of 2.10 staat soms als getal in het model: overal evenveel cijfers achter de punt
 function bnrTekst(l) { const nr = l.filter((v) => typeof v === 'number'); let d = 0; for (const v of nr) { const t = String(Math.round(v * 1e6) / 1e6); d = Math.max(d, t.includes('.') ? t.length - t.indexOf('.') - 1 : 0); } return (v) => (typeof v === 'number' ? v.toFixed(Math.min(d, 4)) : String(v == null ? '' : v).trim()); }
+/* Soms is het bouwnummer alleen het nummer binnen de verdieping (04) en staat het hele nummer in het ruimtenummer (5.04.09). Dan wordt het 5.04.
+   Alleen als hetzelfde korte nummer echt op meer verdiepingen een andere woning is: er staat op elk van die verdiepingen een woonkamer. Bij een
+   maisonnette is dat niet zo, daar blijft het nummer uit het model staan. */
+function bnrVolledig(sp) {
+  const deel = (x) => { const b = String(x.bnr || ''), m = /^\d{1,3}$/.test(b) && [x.rnr, x.nr].map((t) => String(t || '').trim().match(/^(\d{1,2})\.(\d{1,3})\.\w*$/)).find((q) => q && q[2] === b); return m ? `${m[1]}.${b}` : ''; };
+  const per = new Map(); for (const x of sp) { x.vol = deel(x); if (!x.vol) continue; let g = per.get(x.bnr); if (!g) per.set(x.bnr, g = { alle: new Set(), woon: new Set() }); g.alle.add(x.vol); if (/woon|living/i.test(x.name)) g.woon.add(x.vol); }
+  const meer = [...per.values()].filter((g) => g.alle.size > 1), aan = meer.length && meer.filter((g) => g.woon.size > 1).length * 2 > meer.length;
+  // een contour (GO, GBO) heeft geen ruimtenummer: die krijgt het deel voor de punt van de ruimtes op dezelfde bouwlaag
+  const laag = new Map(); if (aan) for (const x of sp) if (x.vol) { const k = x.vol.split('.')[0], g = laag.get(x.storey) || laag.set(x.storey, new Map()).get(x.storey); g.set(k, (g.get(k) || 0) + 1); }
+  for (const x of sp) { if (aan && x.vol) { x.bnr = x.vol; x.uitRnr = true; } else if (aan && x.gbo && /^\d{1,3}$/.test(x.bnr) && laag.has(x.storey)) x.bnr = `${[...laag.get(x.storey)].sort((a, b) => b[1] - a[1])[0][0]}.${x.bnr}`; delete x.vol; delete x.rnr; }
+}
+const RNRNAAM = /^(?:[\d.]+\s+)?(?:[a-z]{2,5}_)?ruimtenummer$/i;
 const UTF8 = new TextDecoder('utf-8');
 // geometrie-entiteiten die in IFC2x3 bestaan en dus mee kunnen naar de IFC2x3-export
 const GEO_OK = /^IFC(SHAPEREPRESENTATION|MAPPEDITEM|REPRESENTATIONMAP|CARTESIANTRANSFORMATIONOPERATOR3D(NONUNIFORM)?|AXIS2PLACEMENT3D|AXIS2PLACEMENT2D|AXIS1PLACEMENT|CARTESIANPOINT|DIRECTION|VECTOR|LINE|POLYLINE|CIRCLE|ELLIPSE|TRIMMEDCURVE|COMPOSITECURVE|COMPOSITECURVESEGMENT|OFFSETCURVE2D|EXTRUDEDAREASOLID|REVOLVEDAREASOLID|SURFACECURVESWEPTAREASOLID|SWEPTDISKSOLID|FACETEDBREP|FACETEDBREPWITHVOIDS|CLOSEDSHELL|OPENSHELL|CONNECTEDFACESET|FACE|FACEBOUND|FACEOUTERBOUND|POLYLOOP|SHELLBASEDSURFACEMODEL|FACEBASEDSURFACEMODEL|ARBITRARYCLOSEDPROFILEDEF|ARBITRARYPROFILEDEFWITHVOIDS|ARBITRARYOPENPROFILEDEF|RECTANGLEPROFILEDEF|ROUNDEDRECTANGLEPROFILEDEF|RECTANGLEHOLLOWPROFILEDEF|CIRCLEPROFILEDEF|CIRCLEHOLLOWPROFILEDEF|ELLIPSEPROFILEDEF|ISHAPEPROFILEDEF|LSHAPEPROFILEDEF|TSHAPEPROFILEDEF|USHAPEPROFILEDEF|CSHAPEPROFILEDEF|ZSHAPEPROFILEDEF|DERIVEDPROFILEDEF|BOOLEANRESULT|BOOLEANCLIPPINGRESULT|HALFSPACESOLID|POLYGONALBOUNDEDHALFSPACE|BOXEDHALFSPACE|BOUNDINGBOX|PLANE|CSGSOLID|BLOCK|RIGHTCIRCULARCYLINDER|RIGHTCIRCULARCONE|SPHERE|GEOMETRICSET|GEOMETRICCURVESET|SURFACEOFLINEAREXTRUSION|SURFACEOFREVOLUTION|CURVEBOUNDEDPLANE)$/;
@@ -560,9 +578,10 @@ class Model {
       const go = /^GO\b.*woon|gebruiksoppervlak\w*.*woon/i, gbo = [label, nmLong].some((t) => /\bGBO\b/i.test(t) || go.test(t));
       if (!gbo && (/:\d{4,}$/.test(nm) || [label, nmLong].some((t) => /^(GO|BVO|VVO|NVO|GVO|TO)\b/.test(t) || /(vloer|gebruiks|verhuur)\w*oppervlak/i.test(t)))) continue;
       if (!bnr && gbo) { const mm = [label, nmLong, nm].map((t) => String(t).match(/(?:^|\s)(\S*\d\S*)\s+GBO\b/i) || String(t).match(/^\s*(\d{2,4})(?![\d.,])\b/)).find(Boolean); if (mm) bnr = mm[1]; } // '501 GBO', 'C103 GBO', '0.01 GBO'
-      sp.push({ name: String(label), nr: String(nm), guid: a[0] || '', bnr, gbo, poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1), storey: cont.get(q) || parent.get(q) || null });
+      let rnr = ''; for (const key in p) if (RNRNAAM.test(key.slice(key.indexOf('.') + 1)) && p[key]) rnr = p[key];
+      sp.push({ name: String(label), nr: String(nm), rnr, guid: a[0] || '', bnr, gbo, poly: part.poly.map(([x, y]) => [sc(x), sc(y)]), z0: sc(part.z0), z1: sc(part.z1), storey: cont.get(q) || parent.get(q) || null });
     }
-    { const t = bnrTekst(sp.map((x) => x.bnr)); for (const x of sp) x.bnr = t(x.bnr); }
+    { const t = bnrTekst(sp.map((x) => x.bnr)); for (const x of sp) x.bnr = t(x.bnr); bnrVolledig(sp); }
     // wanden en overige doorsneden
     post({ type: 'progress', id, msg: 'Wanden', pct: 86 });
     // eigenschappen kunnen ook op het wandtype staan; wat bij de wand zelf is ingevuld, gaat voor

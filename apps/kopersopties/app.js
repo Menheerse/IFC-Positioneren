@@ -799,6 +799,8 @@ function rebuild() {
   for (const s of st) {
     const sps = G.by[s.key].spaces; const gbos = sps.filter((x) => x.gbo && x.bnr);
     if (!gbos.length) continue;
+    // zijn alle ruimtenummers binnen een contour het eens (5.04.01, 5.04.02...), dan is het nummer van de contour fout en volgt die de ruimtes
+    for (const g of gbos) { const nrs = sps.filter((x) => !x.gbo && x.bnr && pip(...puntIn(x.poly), g.poly)); if (nrs.length > 2 && nrs.every((x) => x.uitRnr && x.bnr === nrs[0].bnr)) g.bnr = nrs[0].bnr; }
     for (const x of sps) {
       if (x.gbo) continue;
       const g = gbos.find((q) => pip(...puntIn(x.poly), q.poly)); if (!g) continue;

@@ -10,6 +10,7 @@ const { lezer, eModel, assert } = require('./_hulp');
     ['WCD enkel', 'wcd-1'], ['Stopcontact spatwaterdicht', 'wcd-1-sw'], ['WCD 2-voudig spatwaterdicht', 'wcd-2-sw'], ['WCD perilex', 'perilex'], ['Perilex wcd 2x230V', 'perilex'], ['Perilex 400V', 'kook3f'], ['Perilex 3-fase', 'kook3f'], ['CEE-form 400V 16A', 'cee'], ['CEE form 400V waterdicht IP44', 'cee-sw'],
     ['Schakelaar enkelpolig', 'sch-1'], ['Wisselschakelaar', 'sch-2'], ['Rookmelder', 'rm'], ['Plafondlichtpunt', 'lp-plafond'],
     ['Wandlichtpunt', 'lp-wand'], ['Ruimtethermostaat', 'th'], ['Data-aansluiting cat6', 'data'], ['E_Connection_Point_Lighting_Centralbox_C100', 'lp-plafond'], ['Connection Point_Lighting', 'lp-plafond'], ['E_Connection_Point_Data', 'data'], ['E_Connection_Point_Centralbox_C80', null], ['Wipper', null],
+    ['E_Connection Point_Wired_X:Data', 'data'], ['E_Connection Point_Wired_X:CAI', 'cai'], ['E_Connection Point_Wired_X:th', 'th'], ['E_Connection Point_Not Wired_X:mk', 'll'], ['E_Connection Point_Not Wired_X:WD', 'll'], ['E_Connection Point_Not Wired_X:Zonw', 'zonw'],
   ];
   const M = await parse(eModel(pts.map(([name], i) => ({ name, x: 1000 + i * 500, y: 0, z: 300 }))), 'e.ifc');
   assert(M.schema === 'IFC2X3' && M.storeys.length === 1 && M.storeys[0].elev === 2700, 'E-model: één bouwlaag op +2700 mm');
@@ -20,6 +21,14 @@ const { lezer, eModel, assert } = require('./_hulp');
   }
   const w = byName.get('WCD enkel');
   assert(w && w.x === 3000 && w.y === 0 && w.z === 3000 && w.storey === M.storeys[0].id, 'positie in mm, hoogte = bouwlaag + 300 mm');
+
+  // bouwnummer binnen de verdieping: het hele nummer komt uit het ruimtenummer
+  { const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'ifc-lezer.js'), 'utf8'), vol = new Function(src.match(/function bnrVolledig[\s\S]*?\n}\n/)[0] + ';return bnrVolledig;')();
+    const R = (rnr, bnr, name) => ({ rnr, nr: '', bnr, name }), na = (l) => { vol(l); return l.map((x) => x.bnr).join(' '); };
+    assert(na([R('5.04.06', '04', 'woonkamer/keuken'), R('5.04.09', '04', 'badkamer'), R('6.04.06', '04', 'woonkamer/keuken'), R('Parking', '', 'berging')]) === '5.04 5.04 6.04 ', 'kort bouwnummer op meer verdiepingen: 5.04.06 wordt 5.04');
+    assert(na([R('5.04.06', '04', 'woonkamer'), R('6.04.06', '04', 'woonkamer'), { ...R('', '04', 'GO van een woonfunctie'), gbo: true }]) === '5.04 6.04 5.04', 'een woningcontour krijgt het volledige nummer van zijn bouwlaag');
+    assert(na([R('0.04.01', '04', 'woonkamer'), R('1.04.02', '04', 'slaapkamer')]) === '04 04', 'maisonnette met één woonkamer houdt het nummer uit het model');
+    assert(na([R('5.04.06', '5.04', 'woonkamer'), R('6.04.06', '6.04', 'woonkamer')]) === '5.04 6.04', 'een volledig nummer verandert niet'); }
 
   // schakelletter: verschillende namen voor de eigenschap
   for (const nm of ['schakelcode', 'SWITCHCODE', 'Switch Code', 'Switch ID']) {
