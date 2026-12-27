@@ -660,7 +660,7 @@ class Model {
         if (/draairichting/i.test(nm)) { const fp = this.footprint(q, W, U); if (fp) swings.push({ name: nm, t: T.includes('DOOR') ? 'd' : 'w', z: sc(W[11]), lines: fp.map((l) => l.map(([x, y]) => [sc(x), sc(y)])) }); }
         const b = this.body(q, W, U); if (!b.parts || !b.parts.length) continue;
         const pts = []; let z0 = Infinity, z1 = -Infinity; for (const pt of b.parts) { for (const p of pt.poly) pts.push(p); if (pt.z0 < z0) z0 = pt.z0; if (pt.z1 > z1) z1 = pt.z1; }
-        const kv = kiepVorm(b.parts), h = hull(pts); if (h.length >= 3) doors.push({ id: q, ...(kv ? { kiep: { H: kv.H.map(sc), t: kv.t, n: kv.n, r: sc(kv.r) } } : {}), poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(z0), z1: sc(z1), t: T.includes('DOOR') ? 'd' : 'w', name: nm, np: b.parts.length, R: W.slice(0, 9), org: [sc(W[9]), sc(W[10]), sc(W[11])], rep: T.includes('DOOR') ? (() => { try { return this.geoRep(q, geo); } catch { return null; } })() : null });
+        const kv = kiepVorm(b.parts), h = hull(pts); if (h.length >= 3) doors.push({ id: q, ...(kv ? { kiep: { H: kv.H.map(sc), t: kv.t, n: kv.n, r: sc(kv.r) } } : {}), poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(z0), z1: sc(z1), t: T.includes('DOOR') ? 'd' : 'w', name: nm, np: b.parts.length, R: W.slice(0, 9), org: [sc(W[9]), sc(W[10]), sc(W[11])], rep: T.includes('DOOR') || (/kozijn/i.test(nm) && sc(z1 - z0) > 1800 && sc(z1 - z0) < 3200 && h.every((p) => Math.hypot(p[0] - h[0][0], p[1] - h[0][1]) * U.len < 1500)) /* binnendeurkozijn: gaat mee als de deur verplaatst wordt */ ? (() => { try { return this.geoRep(q, geo); } catch { return null; } })() : null });
       } catch { /* deur zonder bruikbare geometrie */ }
       this.cache.delete(q);
     }

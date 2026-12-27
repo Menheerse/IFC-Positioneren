@@ -107,6 +107,8 @@ const optTag = (o) => optCode(o) || SHORT[o.role] || '';
    Een bij-optie telt mee in prijs en lijst en staat in het label van de hoofdoptie; tekenen en exporteren gaat via de hoofdoptie. */
 const bijVan = (uid) => P.options.filter((q) => q.bijRef === uid);
 const optTags = (o) => [optTag(o), ...(o.ref ? bijVan(o.ref).map(optTag) : [])].filter(Boolean).join(' · ');
+// tekst voor de IFC-export: de andere opties op hetzelfde punt, met prijs
+const ookOpPunt = (o) => (o.ref ? bijVan(o.ref).map((q) => `${optTag(q)} ${optDesc(q)}`.trim() + (optPrice(q) ? ` (${eur(optPrice(q))})` : '')).join('; ') : null);
 const TELROL = /^(dubbel|bij3|vier)$/; // één punt kan maar één van deze worden
 // kunnen twee opties niet samen op één punt? Dezelfde optie, twee keer het aantal wcd's wijzigen of een leiding twee keer bedraden
 function botst(a, b) { if (a.kind === 'remove' || b.kind === 'remove') return true; const p = (o) => /^(move|raamitem)$/.test(o.kind); if (p(a) !== p(b)) return false; return p(a) || (!!a.ck && a.ck === b.ck) || (TELROL.test(a.role) && TELROL.test(b.role)) || (a.role === 'bedraden' && b.role === 'bedraden'); }
@@ -132,7 +134,7 @@ function puntSync() {
 }
 
 // rol en eigenschappen herkennen uit de omschrijving (kolom "Soort" gaat voor)
-const SOORT = [[/negeer|overslaan/, 'skip'], [/afdekraam|combineren/, 'raam'], [/deurgat|deuropening|dichtzet/, 'deurgat'], [/deur.*(verwijder|vervall|vervalt|weg)/, 'deurweg'], [/achterhout|regelwerk|versterking/, 'achterhout'], [/draairichting|draaiing|omdraaien/, 'draairichting'], [/samengesteld|pakket|samenvoeg|moeder/, 'groep'], [/staffel/, 'staffel'], [/hoogte|verplaats/, 'move'], [/enkel.*dubbel|→\s*dubbel|naar dubbel/, 'dubbel'], [/3-?voudig|naast dubbel/, 'bij3'], [/naast schakelaar/, 'bijsch'], [/4-?voudig/, 'vier'], [/vervalt|vervallen/, 'vervalt'], [/brandwerend/, 'bw'], [/aardlek/, 'aardlek'], [/sluitingsdatum/, 'laat'], [/sloop|wand.*(weg|verwijder|vervall)/, 'wandweg'], [/vlak|gebied|zone/, 'vlak'], [/bedraden|afmonteren/, 'bedraden'], [/wijzig|vervang|in plaats/, 'wijzig'], [/wand/, 'wand'], [/extra|nieuw|toevoeg|punt/, 'add']];
+const SOORT = [[/negeer|overslaan/, 'skip'], [/afdekraam|combineren/, 'raam'], [/deurgat|deuropening|dichtzet/, 'deurgat'], [/deur.*(verwijder|vervall|vervalt|weg)/, 'deurweg'], [/achterhout|regelwerk|versterking/, 'achterhout'], [/draairichting|draaiing|omdraaien|deur.*verplaats|verplaats\w* .*\bdeur/, 'draairichting'], [/samengesteld|pakket|samenvoeg|moeder/, 'groep'], [/staffel/, 'staffel'], [/hoogte|verplaats/, 'move'], [/enkel.*dubbel|→\s*dubbel|naar dubbel/, 'dubbel'], [/3-?voudig|naast dubbel/, 'bij3'], [/naast schakelaar/, 'bijsch'], [/4-?voudig/, 'vier'], [/vervalt|vervallen/, 'vervalt'], [/brandwerend/, 'bw'], [/aardlek/, 'aardlek'], [/sluitingsdatum/, 'laat'], [/sloop|wand.*(weg|verwijder|vervall)/, 'wandweg'], [/vlak|gebied|zone/, 'vlak'], [/bedraden|afmonteren/, 'bedraden'], [/wijzig|vervang|in plaats/, 'wijzig'], [/wand/, 'wand'], [/extra|nieuw|toevoeg|punt/, 'add']];
 function detect(desc, soort, symbool) {
   const d = String(desc || '').toLowerCase(); const so = String(soort || '').toLowerCase().trim();
   let role = null;
@@ -146,7 +148,7 @@ function detect(desc, soort, symbool) {
     else if (/naast.*schakelaar/.test(d) && wcd) role = 'bijsch';
     else if (/4-?voudig/.test(d) && wcd) role = 'vier';
     else if (/achterhout|houten regel|regelwerk|versterking/.test(d)) role = 'achterhout';
-    else if (/draairichting|draaiing/.test(d) && /deur/.test(d)) role = 'draairichting';
+    else if ((/draairichting|draaiing/.test(d) && /deur/.test(d)) || /\b(binnen)?deur\w*\b.*verplaats|verplaats\w*\b.*\b(binnen)?deur(combinatie)?\b/.test(d)) role = 'draairichting';
     else if (/afdekraam/.test(d) && /combiner|meervoud|onder (een|één)/.test(d)) role = 'raam';
     else if (/deurgat|deuropening/.test(d) || (/deur/.test(d) && /dichtzet|dicht zetten|dichtmaken|vullen/.test(d))) role = 'deurgat';
     else if (/deur/.test(d) && /verwijder|vervall|vervalt|weghalen/.test(d) && !/draairichting|kruk|beslag/.test(d)) role = 'deurweg';
@@ -636,6 +638,35 @@ const isSwingDoor = (d) => d.t === 'd' && !d.kiep && d.poly.length >= 9 && d.z1 
 // draai-kiepraam in de plattegrond: het raam op een kier met een boogje (draai) en een gestreepte driehoek (kiep), zoals op een verkooptekening
 function kiepPad(d) { const { H, t, n, r } = d.kiep, h = 0.18, p = (a, b) => `${Math.round(H[0] + (t[0] * a + n[0] * b) * r)} ${Math.round(H[1] + (t[1] * a + n[1] * b) * r)}`, g = Math.asin(h);
   return { draai: `M${p(0, 0)}L${p(Math.cos(g), h)}M${[0, 1, 2, 3, 4, 5].map((i) => p(Math.cos(g * i / 5), Math.sin(g * i / 5))).join('L')}`, kiep: `M${p(0, 0)}L${p(0.5, h)}L${p(1, 0)}` }; }
+/* ---------- deur verplaatsen langs de wand ----------
+   Een optie op een deur (kind 'door') heeft naast draairichting (fh, fs) een verschuiving dv in mm langs fr.t. Het oude deurgat wordt dichtgezet voor zover
+   de deur er niet meer zit, en in de wand komt een nieuw gat. 'vul' en 'gat' zijn die stroken, gemeten vanaf het midden van het oude kozijn. */
+function deurStroken(dv, hw) { const min = (a, b) => [[a[0], Math.min(a[1], b[0])], [Math.max(a[0], b[1]), a[1]]].filter((q) => q[1] - q[0] > 1), oud = [-hw, hw], nw = [dv - hw, dv + hw]; return { vul: min(oud, nw), gat: min(nw, oud), nw }; }
+const deurPunt = (fr, p, o) => { const q = doorMirror(fr, p, o.fh, o.fs), v = o.dv || 0; return [q[0] + fr.t[0] * v, q[1] + fr.t[1] * v]; };
+// verschoven deuren van een bouwlaag, met kozijn en wanddikte
+const DEURWEG = new WeakMap();
+function deurenWeg(st) { const L = G.by[st], uit = []; if (!L) return uit; const os = P.options.filter((o) => o.kind === 'door' && o.st === st && o.dv), c = DEURWEG.get(L); if (!os.length) return uit; if (c && c.n === os.length && c.uit.every((q, i) => q.o === os[i] && q.o.dv === q.dv)) return c.uit; for (const o of P.options) { if (o.kind !== 'door' || o.st !== st || !o.dv) continue; const d = doorByKey(st, o.ref), fr = d && doorFrame(L, d); if (!fr) continue; const [a, b] = deurDikte(L, fr); uit.push({ o, dv: o.dv, d, fr, a, b, ...deurStroken(o.dv, fr.hw) }); } DEURWEG.set(L, { n: os.length, uit }); return uit; }
+const strookPoly = (q, u0, u1, r = 0) => { const p = (u, v) => [q.fr.c[0] + q.fr.t[0] * u + q.fr.n[0] * v, q.fr.c[1] + q.fr.t[1] * u + q.fr.n[1] * v]; return [p(u0, q.a - r), p(u1, q.a - r), p(u1, q.b + r), p(u0, q.b + r)]; };
+// hoort een sparing of kozijn bij een verschoven deur? Dan schuift die mee
+function deurMee(st, poly) { const b = bb(poly), x = (b[0] + b[2]) / 2, y = (b[1] + b[3]) / 2; for (const q of deurenWeg(st)) { const vx = x - q.fr.c[0], vy = y - q.fr.c[1]; if (Math.abs(vx * q.fr.t[0] + vy * q.fr.t[1]) < q.fr.hw * 0.6 && Math.abs(vx * q.fr.n[0] + vy * q.fr.n[1]) < 600) return q; } return null; }
+const schuifPoly = (st, poly) => { const q = deurMee(st, poly); return q ? poly.map((p) => [p[0] + q.fr.t[0] * q.o.dv, p[1] + q.fr.t[1] * q.o.dv]) : poly; };
+// hoeveel ruimte heeft de deur langs de wand: tot de eerste hoek aan een van beide kanten, het einde van de wand of een andere deur
+function deurRuimte(st, d) {
+  const L = G.by[st], fr = doorFrame(L, d); if (!fr) return null; const [a, b] = deurDikte(L, fr), uit = {};
+  const inW = (u) => [0.25, 0.5, 0.75].some((k) => { const v = a + (b - a) * k, x = fr.c[0] + fr.t[0] * u + fr.n[0] * v, y = fr.c[1] + fr.t[1] * u + fr.n[1] * v; return L.walls.some((w) => x >= w.bb[0] && x <= w.bb[2] && y >= w.bb[1] && y <= w.bb[3] && pip(x, y, w.poly)); });
+  for (const [k, s] of [['l', -1], ['r', 1]]) { let m = 6000; for (const v of [a - 15, b + 15]) { const h = rayHit(st, fr.c[0] + fr.n[0] * v, fr.c[1] + fr.n[1] * v, fr.t[0] * s, fr.t[1] * s); if (h != null) m = Math.min(m, h); }
+    for (let u = fr.hw + 60; u < m; u += 20) if (!inW(u * s)) { m = u - 20; break; }
+    for (const { poly, d: e } of doorOps(L)) { if (e === d) continue; const us = [], vs = []; for (const p of poly) { const x = p[0] - fr.c[0], y = p[1] - fr.c[1]; us.push((x * fr.t[0] + y * fr.t[1]) * s); vs.push(x * fr.n[0] + y * fr.n[1]); } const u0 = Math.min(...us), v0 = Math.min(...vs), v1 = Math.max(...vs); if ((v0 + v1) / 2 > a - 60 && (v0 + v1) / 2 < b + 60 && u0 > fr.hw - 5 && u0 - 100 < m && Math.max(...us) - u0 > v1 - v0) m = u0 - 100; }
+    uit[k] = Math.max(0, Math.floor(m - fr.hw)); }
+  return uit;
+}
+// elektrapunten in of vlak naast het nieuwe deurgat, en de schakelaars die bij de oude plek achterblijven
+function deurPunten(st, d, o) {
+  const L = G.by[st], fr = doorFrame(L, d); if (!fr || !o.dv) return { inGat: [], achter: [] }; const [a, b] = deurDikte(L, fr), nw = [o.dv - fr.hw, o.dv + fr.hw];
+  const los = (it) => !P.options.some((q) => q.ref === it.uid && /^(move|remove|raamitem)$/.test(q.kind)), rel = (it) => { const x = it.x - fr.c[0], y = it.y - fr.c[1]; return [x * fr.t[0] + y * fr.t[1], x * fr.n[0] + y * fr.n[1]]; };
+  const inGat = L.items.filter((it) => { if (it.ceil || it.dx == null || it.kind === 'ignore' || !los(it) || Math.abs(it.dx * fr.n[0] + it.dy * fr.n[1]) < 0.7) return false; const [u, v] = rel(it), m = BOXW(it.kind) / 2 + DOORMARGE; return v > a - 80 && v < b + 80 && u > nw[0] - m && u < nw[1] + m; });
+  return { inGat, achter: doorSwitches(st, d, o.fs).filter((it) => it.sw && los(it) && !inGat.includes(it)) };
+}
 // schakelaars (en wat op dezelfde plek zit) naast de deur
 // kant van de wand waar de deur naartoe draait (+1/-1 langs fr.n), uit de draaicirkel
 function doorSwingSide(fr, d) { let bmax = 0; for (const p of d.poly) { const b = (p[0] - fr.c[0]) * fr.n[0] + (p[1] - fr.c[1]) * fr.n[1]; if (Math.abs(b) > Math.abs(bmax)) bmax = b; } return Math.sign(bmax) || 1; }
@@ -655,10 +686,12 @@ function setDoorOpt(st, key, ch) {
   Object.assign(o, ch);
   // automatisch meeverplaatste schakelaars opnieuw bepalen
   const old = P.options.filter((q) => q.parent === o.id && q.auto); P.options = P.options.filter((q) => !(q.parent === o.id && q.auto));
-  if (!o.fh && !o.fs) { P.options = P.options.filter((q) => q !== o); save(); select({ d: key }); renderPlan(); return; }
+  if (o.dv) { const m = deurRuimte(st, d), v = Math.round(Math.max(-m.l, Math.min(m.r, o.dv))); if (v !== Math.round(o.dv)) toast(`Verder dan ${mm(Math.abs(v))} mm kan de deur niet: daar zit een hoek, het einde van de wand of een andere deur.`); o.dv = v; }
+  if (!o.dv) delete o.dv; else { const h = doorHost(st, key), e = CAT.find((q) => q.role === 'draairichting' && /verplaats/i.test(q.desc)); if (e) Object.assign(o, { ck: e.key, code: e.code, desc: e.desc }); if (h) { o.fmat = h.mat; o.lb = !!h.w.lb; o.lbg = !!h.w.lbg; } }
+  if (!o.fh && !o.fs && !o.dv) { P.options = P.options.filter((q) => q !== o); save(); select({ d: key }); renderPlan(); return; }
   const bad = [];
   if (o.fh && o.mv === true) for (const it of doorSwitches(st, d, o.fs)) {
-    if (P.options.some((q) => q.ref === it.uid)) continue; const pos = doorMovePos(st, fr, it); const was = old.find((q) => q.ref === it.uid);
+    if (P.options.some((q) => q.ref === it.uid)) continue; const pos = doorMovePos(st, o.dv ? { ...fr, c: [fr.c[0] + fr.t[0] * o.dv / 2, fr.c[1] + fr.t[1] * o.dv / 2] } : fr, it); const was = old.find((q) => q.ref === it.uid);
     if (!pos) { bad.push(NAMES[it.kind] || it.kind); continue; } const bwr = bwAt(st, pos.x, pos.y, pos.dx, pos.dy, null);
     P.options.push({ id: was ? was.id : newId(), parent: o.id, auto: 1, ...snapRole('move'), kind: 'move', ref: it.uid, sym: it.kind, bnr: it.bnr || o.bnr, st, room: it.room || o.room, x: pos.x, y: pos.y, dx: pos.dx, dy: pos.dy, h: it.h, hStd: it.h, tbv: '', bw: bwr.bw, bwWhy: bwr.why, wet: /badkamer|keuken$/i.test(it.room || ''), d: today() });
   }
@@ -685,6 +718,9 @@ function doorForm(d, o) {
   return `<div class="selh"><svg viewBox="0 0 30 22"><path d="M3 20H27M5 20V4M5 4A16 16 0 0 1 21 20" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><div><b>${o ? esc(lbl({ code: optCode(o) })) + esc(optDesc(o)) : 'Deur'}</b><small>${esc(nm || 'deur')}${o ? ' · bnr ' + esc(o.bnr) + (o.room ? ' · ' + esc(o.room) : '') : ''}</small></div></div>${srcLine(d && d.src)}
   ${!e ? '<p class="muted">De optielijst heeft geen regel voor de draairichting van een deur; de wijziging wordt zonder optienummer vastgelegd.</p>' : ''}
   <div class="acts"><button data-door="fh" data-key="${esc(d ? d.key : o.ref)}" aria-pressed="${fh}">Scharnierkant omdraaien (links ↔ rechts)${fh ? ' ✓' : ''}</button><button data-door="fs" data-key="${esc(d ? d.key : o.ref)}" aria-pressed="${fs}">Andere kant op draaien${fs ? ' ✓' : ''}</button></div>
+  ${(() => { const m = d && deurRuimte(st, d); if (!m) return ''; const dv = (o && o.dv) || 0, k = esc(d.key), pt = o ? deurPunten(st, d, o) : { inGat: [], achter: [] }, nmn = (l) => l.map((it) => esc((NAMES[it.kind] || it.kind).toLowerCase()) + (it.room ? ` (${esc(it.room)})` : '')).join(', ');
+    return `<h4 class="subh">Deur verplaatsen langs de wand</h4><div class="frm"><label>Verschuiving (mm)<input type="number" step="10" min="${-m.l}" max="${m.r}" value="${dv}" data-doordv="${k}"></label></div><div class="acts"><button data-doorschuif="${k}">Nieuwe plek aanwijzen</button>${dv ? `<button data-doorterug="${k}">Terug naar de oude plek</button>` : ''}</div>
+    <p class="muted">Ruimte: ${mm(m.l)} mm de ene kant op (min) en ${mm(m.r)} mm de andere kant op. Het oude deurgat wordt dichtgezet met hetzelfde materiaal als de wand.</p>${o && o.dv && o.lb ? `<p class="muted"><b class="danger">${o.lbg ? 'Waarschijnlijk dragend' : 'Dragende wand'}</b>: verplaatsen alleen na akkoord constructeur.</p>` : ''}${pt.inGat.length ? `<p class="danger"><b>Let op:</b> in of vlak naast het nieuwe deurgat zit nog: ${nmn(pt.inGat)}. Verplaats die apart of laat ze vervallen.</p>` : ''}${pt.achter.length ? `<p class="muted">Blijft op de oude plek: ${nmn(pt.achter)}.</p>` : ''}`; })()}
   <label class="chk"><input type="checkbox" data-door="mv" data-key="${esc(d ? d.key : o.ref)}" ${o ? (o.mv === true ? 'checked' : '') : (UI.doorMv === true ? 'checked' : '')}> Ook schakelaar(s) naast de deur verplaatsen naar de krukzijde (aparte optie verplaatsen)</label>
   <p class="muted">${sws.length ? `${sws.length} punt(en) naast deze deur aan de kant waar hij naartoe draait${o && o.fh && o.mv === true ? `; ${mvN} verplaatst als aparte optie verplaatsen` : o && o.fh ? '; die blijven staan. Vink hierboven aan om ze als aparte optie mee te verplaatsen' : ''}.` : 'Geen schakelaar naast deze deur gevonden.'}${o && o.fs ? ' Bij andere kant op draaien blijven de schakelaars aan deze kant; controleer of ze buiten de draaicirkel vallen.' : ''}</p>
   ${o ? `<div class="acts"><button class="danger" data-oact="del" data-id="${o.id}">Optie verwijderen</button></div>` : (() => { const rs = CAT.filter((q) => q.role === 'deurweg'); const k = esc(d ? d.key : '');
@@ -1304,7 +1340,7 @@ const demoHeel = (o) => { const z = demoZ(o); return !z.part || (z.zb <= 100 && 
 const doorDicht = (st, key) => { const o = doorRm(st, key); return !!o && doorFillsGap(o); };
 function sloop(key) {
   const L = G.by[key]; if (!L) return { d: [], edges: [], kops: [], weg: () => false, vol: () => false };
-  const sig = P.options.filter((o) => o.st === key && (o.kind === 'demo' || o.kind === 'doorrm' || o.kind === 'doorfill')).map((o) => [o.kind, o.ref, o.x1, o.y1, o.x2, o.y2, o.o1, o.o2, o.zb, o.zt, o.parent].join()).join('|');
+  const sig = P.options.filter((o) => o.st === key && (o.kind === 'demo' || o.kind === 'doorrm' || o.kind === 'doorfill' || (o.kind === 'door' && o.dv))).map((o) => [o.kind, o.ref, o.dv, o.x1, o.y1, o.x2, o.y2, o.o1, o.o2, o.zb, o.zt, o.parent].join()).join('|');
   const c = SLOOP.get(L); if (c && c.sig === sig && c.n === L.edges.length) return c;
   const D = [];
   for (const o of P.options) { if (o.kind !== 'demo' || o.st !== key || !demoHeel(o)) continue; const l = Math.hypot(o.x2 - o.x1, o.y2 - o.y1); if (l < 1) continue; const poly = demoPoly(o);
@@ -1314,7 +1350,8 @@ function sloop(key) {
   for (const d of D) for (const w of L.walls) { if (w.bb[2] < d.b[0] - 5 || w.bb[0] > d.b[2] + 5 || w.bb[3] < d.b[1] - 5 || w.bb[1] > d.b[3] + 5) continue;
     const a = wandAs(w), m = (a.c[0] - d.o.x1) * d.n[0] + (a.c[1] - d.o.y1) * d.n[1];
     if ((Math.abs(a.u[0] * d.u[0] + a.u[1] * d.u[1]) > 0.995 && m > d.o.o1 - 1 && m < d.o.o2 + 1) || w.poly.every((q) => inD(d, q[0], q[1], 10))) d.ws.add(w); }
-  const weg = (w, x, y, m = 6) => D.some((d) => d.ws.has(w) && inD(d, x, y, m));
+  const DV = deurenWeg(key), inGat = (x, y) => DV.some((q) => { const vx = x - q.fr.c[0], vy = y - q.fr.c[1], u = vx * q.fr.t[0] + vy * q.fr.t[1], v = vx * q.fr.n[0] + vy * q.fr.n[1]; return v > q.a - 6 && v < q.b + 6 && u > q.nw[0] && u < q.nw[1]; });
+  const weg = (w, x, y, m = 6) => D.some((d) => d.ws.has(w) && inD(d, x, y, m)) || (DV.length > 0 && inGat(x, y));
   const vol = (x, y, niet) => L.walls.some((w) => w !== niet && x >= w.bb[0] && x <= w.bb[2] && y >= w.bb[1] && y <= w.bb[3] && pip(x, y, w.poly) && !weg(w, x, y, 0));
   const strook = (x, y) => D.some((d) => inD(d, x, y, 1)); // op de plek van een gesloopte wand
   let edges = L.edges; const kops = [];
@@ -1340,7 +1377,11 @@ function sloop(key) {
   for (const o of P.options) { if (o.st !== key || !(o.kind === 'doorfill' || (o.kind === 'doorrm' && doorFillsGap(o)))) continue; const d = doorByKey(key, o.ref), f = d && doorFrame(L, d), h = f && doorHost(key, o.ref); if (!f || !h || !h.w) continue;
     const [a, b] = deurDikte(L, f);
     for (const [m, s] of [[a, -1], [b, 1]]) edges = edges.concat([{ x1: f.c[0] - f.t[0] * f.hw + f.n[0] * m, y1: f.c[1] - f.t[1] * f.hw + f.n[1] * m, x2: f.c[0] + f.t[0] * f.hw + f.n[0] * m, y2: f.c[1] + f.t[1] * f.hw + f.n[1] * m, nx: f.n[0] * s, ny: f.n[1] * s, w: h.w }]); }
-  const r = { sig, n: L.edges.length, d: D, edges, kops, weg, vol, strook }; SLOOP.set(L, r); return r;
+  // verplaatste deur: in de wandvlakken een nieuw gat, en het oude gat dicht
+  for (const q of DV) { const { fr } = q, h = doorHost(key, q.o.ref); edges = edges.flatMap((e) => { if (Math.abs(e.nx * fr.t[0] + e.ny * fr.t[1]) > 0.1) return [e]; const v = (e.x1 - fr.c[0]) * fr.n[0] + (e.y1 - fr.c[1]) * fr.n[1]; if (v < q.a - 8 || v > q.b + 8) return [e]; const u = (x, y) => (x - fr.c[0]) * fr.t[0] + (y - fr.c[1]) * fr.t[1], u1 = u(e.x1, e.y1), u2 = u(e.x2, e.y2), lo = Math.min(u1, u2), hi = Math.max(u1, u2); if (hi <= q.nw[0] || lo >= q.nw[1]) return [e];
+      const op = (z) => { const k = (z - u1) / (u2 - u1); return [e.x1 + (e.x2 - e.x1) * k, e.y1 + (e.y2 - e.y1) * k]; }, stuk = (p, z) => { const [x1, y1] = op(p), [x2, y2] = op(z); return { ...e, x1, y1, x2, y2 }; }, uit = []; if (q.nw[0] - lo > 40) uit.push(u1 < u2 ? stuk(lo, q.nw[0]) : stuk(q.nw[0], lo)); if (hi - q.nw[1] > 40) uit.push(u1 < u2 ? stuk(q.nw[1], hi) : stuk(hi, q.nw[1])); return uit; });
+    if (h && h.w) for (const [p, z] of q.vul) for (const [m, s] of [[q.a, -1], [q.b, 1]]) edges = edges.concat([{ x1: fr.c[0] + fr.t[0] * p + fr.n[0] * m, y1: fr.c[1] + fr.t[1] * p + fr.n[1] * m, x2: fr.c[0] + fr.t[0] * z + fr.n[0] * m, y2: fr.c[1] + fr.t[1] * z + fr.n[1] * m, nx: fr.n[0] * s, ny: fr.n[1] * s, w: h.w }]); }
+  const r = { sig, n: L.edges.length, dv: DV.length, d: D, edges, kops, weg, vol, strook }; SLOOP.set(L, r); return r;
 }
 function snap(key, x, y, tol, opt = {}) {
   const L = G.by[key]; if (!L) return null; let best = null;
@@ -1534,13 +1575,13 @@ function opInWand(L, op) {
 // afstand langs een straal tot de eerste wand (bestaand of nieuw getekend)
 function rayHit(key, x, y, dx, dy, max = 15000) {
   const L = G.by[key]; if (!L) return null; let best = max; const S = sloop(key);
-  const test = (p, w) => { for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const ax = p[j][0], ay = p[j][1], ex = p[i][0] - ax, ey = p[i][1] - ay; const den = dx * ey - dy * ex; if (Math.abs(den) < 1e-9) continue; const t = ((ax - x) * ey - (ay - y) * ex) / den, u = ((ax - x) * dy - (ay - y) * dx) / den; if (t > 1 && t < best && u >= 0 && u <= 1 && !(w && S.d.length && S.weg(w, x + dx * t, y + dy * t))) best = t; } };
+  const test = (p, w) => { for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const ax = p[j][0], ay = p[j][1], ex = p[i][0] - ax, ey = p[i][1] - ay; const den = dx * ey - dy * ex; if (Math.abs(den) < 1e-9) continue; const t = ((ax - x) * ey - (ay - y) * ex) / den, u = ((ax - x) * dy - (ay - y) * dx) / den; if (t > 1 && t < best && u >= 0 && u <= 1 && !(w && (S.d.length || S.dv) && S.weg(w, x + dx * t, y + dy * t))) best = t; } };
   const minX = Math.min(x, x + dx * max), maxX = Math.max(x, x + dx * max), minY = Math.min(y, y + dy * max), maxY = Math.max(y, y + dy * max);
   for (const w of L.walls) { const q = w.bb; if (q[2] < minX || q[0] > maxX || q[3] < minY || q[1] > maxY) continue; test(w.poly, w); }
   for (const e of S.kops) test([[e.x1, e.y1], [e.x2, e.y2]]); // kopse kant van een wand die deels blijft staan
   for (const o of optWalls(key)) test(wallPoly(o));
   // kozijn van een deur in een haakse wand telt ook als eindpunt (de maat loopt niet door de deuropening)
-  for (const { poly: op, d } of doorOps(L)) { const q0 = bb(op); if (q0[2] < minX || q0[0] > maxX || q0[3] < minY || q0[1] > maxY) continue; const poly = opInWand(L, op); if (!poly) continue; const q = bb(poly); if (doorDicht(key, d.key) || (S.d.length && S.strook((q[0] + q[2]) / 2, (q[1] + q[3]) / 2))) continue; test(poly); }
+  for (const { poly: op, d } of doorOps(L)) { const q0 = bb(S.dv ? schuifPoly(key, op) : op); if (q0[2] < minX || q0[0] > maxX || q0[3] < minY || q0[1] > maxY) continue; const poly0 = opInWand(L, op); if (!poly0) continue; const poly = S.dv ? schuifPoly(key, poly0) : poly0, q = bb(poly); if (doorDicht(key, d.key) || (S.d.length && S.strook((q[0] + q[2]) / 2, (q[1] + q[3]) / 2))) continue; test(poly); }
   return best < max ? best : null;
 }
 // maten van een optie: links/rechts langs de wand (gezien vanuit de kamer), of haaks op twee wanden bij een vloerpot
@@ -1737,10 +1778,11 @@ function edgeIntervals(key, q) {
   return out.length ? out : [[0, len]];
 }
 // waar in de lijn van een wandvlak een deur of raam zit: [van, tot] langs de lijn, vanaf het begin van q
-function kozijnenInLijn(L, q, ux, uy) {
+function kozijnenInLijn(L, q, ux, uy, key) {
+  const weg = key ? deurenWeg(key) : []; // een verplaatste deur staat op zijn nieuwe plek
   const uit = []; for (const d of L.doors || []) { let b = BBOX.get(d.poly); if (!b) BBOX.set(d.poly, b = bb(d.poly)); if (Math.abs(((b[0] + b[2]) / 2 - q.x1) * q.nx + ((b[1] + b[3]) / 2 - q.y1) * q.ny) > 1500) continue;
-    if (d.t === 'd') { const fr = doorFrame(L, d); if (!fr || Math.abs(fr.t[0] * ux + fr.t[1] * uy) < 0.99 || Math.abs((fr.c[0] - q.x1) * q.nx + (fr.c[1] - q.y1) * q.ny) > 400) continue; const a = (fr.c[0] - q.x1) * ux + (fr.c[1] - q.y1) * uy; uit.push([a - fr.hw, a + fr.hw]); continue; }
-    let a0 = Infinity, a1 = -Infinity, goed = true; for (const p of d.poly) { const n = (p[0] - q.x1) * q.nx + (p[1] - q.y1) * q.ny, a = (p[0] - q.x1) * ux + (p[1] - q.y1) * uy; if (n > 120 || n < -500) { goed = false; break; } a0 = Math.min(a0, a); a1 = Math.max(a1, a); } if (goed && a1 - a0 >= 400) uit.push([a0, a1]); }
+    if (d.t === 'd') { const fr = doorFrame(L, d); if (!fr || Math.abs(fr.t[0] * ux + fr.t[1] * uy) < 0.99 || Math.abs((fr.c[0] - q.x1) * q.nx + (fr.c[1] - q.y1) * q.ny) > 400) continue; const w = weg.find((v) => v.d === d), a = (fr.c[0] - q.x1) * ux + (fr.c[1] - q.y1) * uy + (w ? w.o.dv * (fr.t[0] * ux + fr.t[1] * uy) : 0); uit.push([a - fr.hw, a + fr.hw]); continue; }
+    let a0 = Infinity, a1 = -Infinity, goed = true; for (const p of weg.length ? schuifPoly(key, d.poly) : d.poly) { const n = (p[0] - q.x1) * q.nx + (p[1] - q.y1) * q.ny, a = (p[0] - q.x1) * ux + (p[1] - q.y1) * uy; if (n > 120 || n < -500) { goed = false; break; } a0 = Math.min(a0, a); a1 = Math.max(a1, a); } if (goed && a1 - a0 >= 400) uit.push([a0, a1]); }
   return uit;
 }
 // vullen de kozijnen samen het stuk van a tot b (hooguit 15 cm ertussen, bijv. een stijl)
@@ -1757,7 +1799,7 @@ function faceFromEdge(key, q, ref) {
     for (let it = 0; it < 8 && L2; it++) { let grew = false;
       for (const e of sloop(key).edges) { if (used.has(e) || e.nx * q.nx + e.ny * q.ny < 0.999) continue; const off = (e.x1 - q.x1) * q.nx + (e.y1 - q.y1) * q.ny; if (Math.abs(off) > 5) continue;
         const ea = (e.x1 - q.x1) * ux + (e.y1 - q.y1) * uy, eb = (e.x2 - q.x1) * ux + (e.y2 - q.y1) * uy; const e0 = Math.min(ea, eb), e1 = Math.max(ea, eb); let tolJ = 25; if (e1 < t0 - 20 || e0 > t1 + 20) { // ook over een deuropening heen (wand die bij de deur is opgeknipt)
-          const g0 = e0 > t1 ? t1 : e1, g1 = e0 > t1 ? e0 : t0; if (g1 - g0 > 9000 || !gevuld(koz || (koz = kozijnenInLijn(L2, q, ux, uy)), g0 + 120, g1 - 120)) continue;
+          const g0 = e0 > t1 ? t1 : e1, g1 = e0 > t1 ? e0 : t0; if (g1 - g0 > 9000 || !gevuld(koz || (koz = kozijnenInLijn(L2, q, ux, uy, key)), g0 + 120, g1 - 120)) continue;
           // niet langs een tussenwand die naast de deur tegen deze wand staat
           let vrij = true; for (let t = g0 + 10; vrij && t < g1; t += 20) vrij = !dwars(q.x1 + ux * t + q.nx * 30, q.y1 + uy * t + q.ny * 30); if (!vrij) continue; tolJ = g1 - g0 + 60; }
         const el = Math.hypot(e.x2 - e.x1, e.y2 - e.y1) || 1; const sgn = ea <= eb ? 1 : -1; const tj = e0 > t0 ? t0 : t1; // aansluitpunt
@@ -1768,7 +1810,7 @@ function faceFromEdge(key, q, ref) {
     // het einde precies op de hoek: de losse vlakken zijn in stappen van ongeveer 5 cm bepaald
     if (L2) for (const z of [-1, 1]) { const e = z > 0 ? t1 : t0, door = (d) => { const x = q.x1 + ux * (e + z * d), y = q.y1 + uy * (e + z * d); return !dwars(x + q.nx * 30, y + q.ny * 30) && !dwars(x + q.nx * 8, y + q.ny * 8) && dwars(x - q.nx * 6, y - q.ny * 6); }; let a = 0; while (a < 80 && door(a + 10)) a += 10; for (const s of [5, 2, 1, 1, 1]) if (door(a + s)) a += s; if (z > 0) t1 += a; else t0 -= a; }
     // een deur of raam tot in de hoek (de wand is daar in het model opgeknipt): het aanzicht loopt door tot de wand die er haaks op staat
-    if (L2) for (const z of [-1, 1]) for (let n = 0; n < 4; n++) { const e = z > 0 ? t1 : t0, k = (koz || (koz = kozijnenInLijn(L2, q, ux, uy))).filter(([a, b]) => (z > 0 ? a < e + 120 && b > e + 200 : b > e - 120 && a < e - 200)).map(([a, b]) => (z > 0 ? b : -a)); if (!k.length) break;
+    if (L2) for (const z of [-1, 1]) for (let n = 0; n < 4; n++) { const e = z > 0 ? t1 : t0, k = (koz || (koz = kozijnenInLijn(L2, q, ux, uy, key))).filter(([a, b]) => (z > 0 ? a < e + 120 && b > e + 200 : b > e - 120 && a < e - 200)).map(([a, b]) => (z > 0 ? b : -a)); if (!k.length) break;
       const tot = Math.max(...k), raakt = (t) => dwars(q.x1 + ux * t * z + q.nx * 30, q.y1 + uy * t * z + q.ny * 30); let t = e * z + 5; while (t < tot + 150 && !raakt(t)) t += 10; const hoek = t < tot + 150; if (hoek) while (raakt(t - 1)) t--; const nieuw = Math.max(e * z, hoek ? t - 1 : tot); if (z > 0) t1 = nieuw; else t0 = -nieuw; if (hoek) break; }
     // een einde in de deuropening van een wand die er haaks op staat: terug tot de hoek van de kamer
     if (L2) { const dv = deurVakken(key, ux, uy), inDeur = (t) => [30, 70, 120].some((h) => dv.some((v) => pip(q.x1 + ux * t + q.nx * h, q.y1 + uy * t + q.ny * h, v.poly))); for (const z of [-1, 1]) { const e = z > 0 ? t1 : t0; let a = 3; if (!inDeur(e - z * a)) continue; while (a < 400 && inDeur(e - z * (a + 10))) a += 10; while (a < 400 && inDeur(e - z * (a + 1))) a++; { let h = a + 1; for (let k = 0; k < 7; k++) { const m = (a + h) / 2; if (inDeur(e - z * m)) a = m; else h = m; } a = h; } if (a < 400 && t1 - t0 - a > 150) { if (z > 0) t1 -= a; else t0 += a; } } } }
@@ -1897,7 +1939,7 @@ function uitslagData(f = US.face) {
     pts.push({ u, h: o.h, sym: o.sym, opt: optTags(o), red: 1, key: 'o:' + o.id, ...(o.kind === 'raam' ? { v: o.dir === 'v', leeg: Array.from({ length: o.n || 2 }, (_, i) => i).filter((i) => !raamBezet(o).has(i)) } : {}) }); if (o.sw) { const u2 = on(o.sw.x, o.sw.y, o.sw.dx, o.sw.dy); if (u2 != null) pts.push({ u: u2, h: o.sw.h, sym: 'sch-1', red: 1, key: 's:' + o.id }); } }
   // water en afvoer: uit het W-model en met de hand toegevoegd (keukentekening); in het aanzicht op het scherm staan ze niet
   const wat = [...(G2.wpts || []).map((q) => ['w:' + q.uid, q]), ...(P.keuken || []).flatMap((k) => k.extra || []).filter((q) => q.st === f.st).map((q) => ['x:' + q.id, q])].map(([key, q]) => { const u = on(q.x, q.y, q.dx, q.dy, 120); return u == null ? null : { u, h: q.h, sym: q.kind, key, ...(q.d ? { d: q.d } : {}), ...(q.naam ? { naam: q.naam } : {}) }; }).filter(Boolean);
-  const doors = [], near = [], dweg = [];
+  const doors = [], near = [], dweg = [], DVU = deurenWeg(f.st);
   // aan beide kanten een kamer binnen: een kozijn vanaf de vloer is daar een deurkozijn, ook als het in het model als raam staat
   const binnen = (u) => { const x = f.ax + (f.bx - f.ax) * u / L, y = f.ay + (f.by - f.ay) * u / L, kamer = (l) => { for (const d of l) { const r = spaceAt0(f.st, x + f.nx * d, y + f.ny * d, true); if (r && !r.gbo) return !BUITEN.test(r.name); } return false; }; return kamer([150, 300]) && kamer([-150, -250, -400, -600]); };
   // een sparing/opening ligt ín deze wand als hij binnen de wanddikte achter het vlak ligt en langs het vlak loopt
@@ -1922,7 +1964,8 @@ function uitslagData(f = US.face) {
       // geen sparing in het model: het gat tussen de wanden, of het deel van het deurkozijn dat in de wand zit
       if (!r) { const fr = doorFrame(G2, d), gp = fr && [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => [fr.c[0] + fr.t[0] * p * fr.hw + fr.n[0] * q * fr.th / 2, fr.c[1] + fr.t[1] * p * fr.hw + fr.n[1] * q * fr.th / 2]); r = gp ? inWall(gp) : d.t === 'd' ? deel(-600, -20, 450) || ((G2.openings || []).length ? null : deel(-450, 60, 450)) : null; } }
     if (!r) continue; let mn = r[0], mx = r[1]; if (d.key && doorDicht(f.st, d.key)) { if (Math.min(L, mx) - Math.max(0, mn) > 300) dweg.push({ u0: Math.max(0, mn), u1: Math.min(L, mx), z0: Math.max(0, d.z0 - elev), z1: Math.min(f.H, d.z1 - elev) }); continue; } // deur weg, wand loopt door
-    if (mx > -60 && mn < L + 60) near.push({ u0: mn, u1: mx, z0: d.z0 - elev, z1: d.z1 - elev }); if (mx < 0 || mn > L || Math.min(L, mx) - Math.max(0, mn) < 300) continue;
+    let sh = 0; { const w = (DVU.length && DVU.find((q) => { const u = faceU(f, q.fr.c[0], q.fr.c[1]), dd = faceD(f, q.fr.c[0], q.fr.c[1]); return u > mn && u < mx && Math.abs(q.fr.n[0] * f.nx + q.fr.n[1] * f.ny) > 0.9 && dd < 80 && dd > -700; })) || null; if (w) { const s = Math.sign((f.bx - f.ax) * w.fr.t[0] + (f.by - f.ay) * w.fr.t[1]); sh = s * w.o.dv; const m0 = faceU(f, w.fr.c[0], w.fr.c[1]); for (const v of w.vul) { const a = m0 + Math.min(v[0] * s, v[1] * s), b = m0 + Math.max(v[0] * s, v[1] * s); if (Math.min(L, b) - Math.max(0, a) > 20 && !dweg.some((q) => Math.abs(q.u0 - Math.max(0, a)) < 5)) dweg.push({ txt: 'deurgat dicht', u0: Math.max(0, a), u1: Math.min(L, b), z0: Math.max(0, d.z0 - elev), z1: Math.min(f.H, d.z1 - elev) }); } } }
+    if (mx + sh > -60 && mn + sh < L + 60) near.push({ u0: mn + sh, u1: mx + sh, z0: d.z0 - elev, z1: d.z1 - elev }); if (mx + sh < 0 || mn + sh > L || Math.min(L, mx + sh) - Math.max(0, mn + sh) < 300) continue;
     // dubbele deuren in één sparing: elk deurblad op zijn eigen plek in het kozijn
     const blad = o && d.t === 'd' && deel(-600, -20, 450); if (blad && blad[1] - blad[0] < 0.75 * (mx - mn)) { doors.push({ u0: Math.max(0, mn), u1: Math.min(L, mx), z0: Math.max(0, d.z0 - elev), z1: Math.min(f.H, d.z1 - elev), t: 'k', rawU: [mn, mx] }); mn = Math.max(mn, blad[0]); mx = Math.min(mx, blad[1]); if (mx < 0 || mn > L) continue; }
     // draairichting: uit de naam, anders uit de draaicirkel in de deurgeometrie (het verste punt buiten de wand ligt aan de scharnierkant)
@@ -1930,6 +1973,7 @@ function uitslagData(f = US.face) {
     else if (d.t === 'd') { let fu = 0, fd = -Infinity, bu = 0, bd2 = Infinity; const vlak = Math.max(...diep(mn, mx)); for (const p of d.poly) { const u = faceU(f, p[0], p[1]), dd = faceD(f, p[0], p[1]) - vlak; if (dd > fd) { fd = dd; fu = u; } if (dd < bd2) { bd2 = dd; bu = u; } }
       const back = o ? Math.min(...o.op.map((p) => faceD(f, p[0], p[1]) - vlak)) : -300;
       if (fd > 400) sw = { k: 'd', hu: fu, out: false }; else if (bd2 < back - 400) sw = { k: 'd', hu: bu, out: true }; }
+    if (sh) { mn += sh; mx += sh; if (sw && sw.hu != null) sw.hu += sh; }
     if (sw && dop) { sw.fh = !!dop.fh; if (dop.fs) sw.out = !sw.out; sw.opt = 1; }
     doors.push({ u0: Math.max(0, mn), u1: Math.min(L, mx), z0: Math.max(0, d.z0 - elev), z1: Math.min(f.H, d.z1 - elev), t: d.t === 'w' && d.z0 - elev < 100 && binnen((mn + mx) / 2) ? 'd' : d.t, sw, rawU: [mn, mx] }); }
   // sparing zonder deur of raam: een doorgang (vanaf de vloer) of een gat in de wand
@@ -2052,7 +2096,7 @@ function uitslagSvg(f, D, t = 1, o2 = {}) {
   for (const q of f.delen || [{ u0: 0, u1: L, d: 0, z: f.zt }]) { const u0 = Math.max(0, q.u0), u1 = Math.min(L, q.u1), z = q.z && q.z < H - 300 ? q.z : H; if (u1 - u0 < 30 || (Math.abs(q.d) < 20 && z === H)) continue; s2 += `<path class="udeel" d="M${Math.round(u0)} 0V${-z}H${Math.round(u1)}V0"/>`; }
   const gaten = []; for (const d of doors) { const q = gaten.find((w) => Math.abs(w.u0 - d.u0) < 25 && Math.abs(w.u1 - d.u1) < 25 && w.z0 < d.z1 && w.z1 > d.z0); if (q) { q.z0 = Math.min(q.z0, d.z0); q.z1 = Math.max(q.z1, d.z1); if (d.t === 'd') q.t = 'd'; } else gaten.push({ ...d }); } // kozijn, deurblad en stelkozijn in dezelfde opening als één
   for (const d of gaten.sort((a, b) => b.u1 - b.u0 - (a.u1 - a.u0))) s2 += `<rect class="udoor" x="${d.u0}" y="${-d.z1}" width="${d.u1 - d.u0}" height="${d.z1 - d.z0}"/>` + tekst('ulab', (d.u0 + d.u1) / 2, -d.z1 + 60 + 60 * t, d.t === 'w' ? 'raam' : d.t === 'd' ? 'deur' : d.t === 'k' ? '' : d.z0 < 100 ? 'doorgang' : 'sparing', 'middle', 60);
-  for (const d of D.dweg) s2 += `<rect class="uweg" x="${d.u0}" y="${-d.z1}" width="${d.u1 - d.u0}" height="${d.z1 - d.z0}"/>` + tekst('ulab uwegt', (d.u0 + d.u1) / 2, -d.z1 + 60 + 60 * t, 'deur vervalt', 'middle', 60);
+  for (const d of D.dweg) s2 += `<rect class="uweg" x="${d.u0}" y="${-d.z1}" width="${d.u1 - d.u0}" height="${d.z1 - d.z0}"/>` + tekst('ulab uwegt', (d.u0 + d.u1) / 2, -d.z1 + 60 + 60 * t, d.txt || 'deur vervalt', 'middle', 60);
   for (const d of D.spar || []) s2 += `<rect class="uweg" x="${d.u0}" y="${-d.z1}" width="${d.u1 - d.u0}" height="${d.z1 - d.z0}"/><path class="uweg" d="M${d.u0} ${-d.z0}L${d.u1} ${-d.z1}M${d.u0} ${-d.z1}L${d.u1} ${-d.z0}"/>` + tekst('ulab uwegt', (d.u0 + d.u1) / 2, -d.z1 + 60 + 60 * t, `${d.opt ? d.opt + ' ' : ''}${mm(d.u1 - d.u0)} × ${mm(d.z1 - d.z0)}`, 'middle', 60);
   for (const o of ah) s2 += `<g class="uah${o2.sel === o.id ? ' sel' : ''}" data-ah="${o.id}"><rect x="${o.u}" y="${-(o.z + o.h)}" width="${o.w}" height="${o.h}"/>${tekst('', o.u + o.w / 2, -(o.z + o.h / 2) + 35 * t, optTag(o), 'middle', 70)}</g>`;
   nummersUitElkaar(pts, t); for (const p of pts) if (/^raam-/.test(p.sym)) s2 += frontSym(p, t); for (const p of pts) if (!/^raam-/.test(p.sym)) s2 += frontSym(p, t);
@@ -2283,6 +2327,13 @@ function stackOffsets(L, byRef) {
     c.m.sort((a, b) => a.h - b.h || (a.k < b.k ? -1 : 1)); c.m.forEach((e, i) => { if (i) OFF.set(e.k, [c.nx * S * i, c.ny * S * i]); }); }
   return OFF;
 }
+// verplaatste deur: oude gat dicht in het materiaal van de wand, nieuw gat met kozijn, en de vrije maat tot de dichtstbijzijnde hoek
+function deurSvg(o, cls = '') {
+  const q = deurenWeg(o.st).find((w) => w.o === o); if (!q) return ''; const mc = o.fmat || 'overig'; let s = '<g class="nw">' + q.vul.map(([a, b]) => `<path class="nwp" fill="url(#pat-${mc})" d="${pathOf(strookPoly(q, a, b))}"/><path class="nwo" d="${pathOf(strookPoly(q, a, b))}"/>`).join('') + '</g>';
+  s += `<path d="${pathOf(strookPoly(q, ...q.nw, 2))}" style="fill:#fff;stroke:none"/><g class="${cls} odoor"><path d="${pathOf(strookPoly(q, ...q.nw))}"/></g>`;
+  if (maatOn()) { const m = deurRuimte(o.st, q.d), l = m.l + o.dv, r = m.r - o.dv, links = l >= 150 && (l <= r || r < 150), k = links ? [q.nw[0] - l, q.nw[0]] : [q.nw[1], q.nw[1] + r], v = q.b + K() * 10, p = (u) => [q.fr.c[0] + q.fr.t[0] * u + q.fr.n[0] * v, q.fr.c[1] + q.fr.t[1] * u + q.fr.n[1] * v]; if (k[1] - k[0] >= 150 && k[1] - k[0] < 6000 - q.fr.hw) s += measSvg(p(k[0]), p(k[1])).replace('meet', 'deurmaat'); }
+  return s;
+}
 function renderItems() {
   const L = G.by[UI.storey]; if (!L) return;
   let s = ''; const byRef = new Map(); for (const o of P.options) if (o.ref) byRef.set(o.ref, o);
@@ -2317,7 +2368,7 @@ function renderItems() {
     if (o.kind === 'group') { s += groupSvg(o, cls, attr); continue; }
     if (o.kind === 'achterhout') { s += achterhoutSvg(o, cls, attr); continue; }
     if (o.kind === 'vlak') { s += vlakSvg(o, cls, attr); continue; }
-    if (o.kind === 'door') { const d = doorByKey(o.st, o.ref); const fr = d && doorFrame(G.by[o.st], d); if (fr) { const p = d.poly.map((q) => doorMirror(fr, q, o.fh, o.fs)); s += `<g class="${cls} odoor"${attr}><path d="${pathOf(p)}"/></g>`; s += tag(fr.c[0], fr.c[1], fr.n[0], fr.n[1], optTag(o)); } continue; }
+    if (o.kind === 'door') { const d = doorByKey(o.st, o.ref); const fr = d && doorFrame(G.by[o.st], d); if (fr) { const p = d.poly.map((q) => deurPunt(fr, q, o)); if (o.dv) s += deurSvg(o, cls); s += `<g class="${cls} odoor"${attr}><path d="${pathOf(p)}"/></g>`; s += tag(fr.c[0] + fr.t[0] * (o.dv || 0), fr.c[1] + fr.t[1] * (o.dv || 0), fr.n[0], fr.n[1], optTag(o)); } continue; }
     if (o.kind === 'doorrm') { const r = doorRect(o.st, o.ref); const d = doorByKey(o.st, o.ref); if (r) { if (doorFillsGap(o)) { const mc = o.fmat || 'overig'; s += `<g class="nw"><path class="nwp" fill="url(#pat-${mc})" d="${pathOf(r)}"/></g>`; } s += `<g class="${cls} odoorrm"${attr}><path d="${pathOf(r)}"/>${d ? `<path class="hit" d="${pathOf(d.poly)}"/>` : ''}</g>`; const fr = doorFrame(G.by[o.st], d); s += tag(fr.c[0], fr.c[1], -fr.n[0], -fr.n[1], optTag(o), 'rm'); } continue; }
     if (o.kind === 'doorfill') { const r = doorRect(o.st, o.ref); if (r) { const mc = WANDMAT[o.mat] ? WANDMAT[o.mat][1] : 'overig'; s += `<g class="nw ${cls}"${attr}><path class="nwp" fill="url(#pat-${mc})" d="${pathOf(r)}"/><path class="nwo" d="${pathOf(r)}"/></g>`; const fr = doorFrame(G.by[o.st], doorByKey(o.st, o.ref)); s += tag(fr.c[0], fr.c[1], fr.n[0], fr.n[1], optTag(o)); } continue; }
     if (o.kind === 'remove') { s += tag(o.x, o.y, o.dx, o.dy, optTag(o), 'rm'); continue; }
@@ -2335,7 +2386,7 @@ function renderItems() {
       if (o.kind === 'wall' || o.kind === 'demo') s += `<path class="selglow" style="stroke-width:${Math.max(2, k * 5)}" d="M${o.x1} ${o.y1}L${o.x2} ${o.y2}"/>`;
       else if (o.x != null && o.kind !== 'door') { const [ox, oy] = o.kind === 'door' || o.kind === 'group' || o.kind === 'achterhout' ? [o.x, o.y] : sh('o' + o.id, o.x, o.y); s += ring(ox, oy); if (o.sw) s += ring(o.sw.x, o.sw.y); } } }
     if (UI.sel.d) { const d = (G.by[UI.storey].doors || []).find((q) => q.key === UI.sel.d); if (d) s += `<path class="selglow dsg" style="stroke-width:${Math.max(2, k * 3)}" d="${pathOf(d.poly)}"/>`; }
-    { const o = UI.sel.o && optById(UI.sel.o); if (o && o.kind === 'door' && o.st === UI.storey) { const d = doorByKey(o.st, o.ref); const fr = d && doorFrame(G.by[o.st], d); if (fr) s += `<path class="selglow dsg" style="stroke-width:${Math.max(2, k * 3)}" d="${pathOf(d.poly.map((q) => doorMirror(fr, q, o.fh, o.fs)))}"/>`; } }
+    { const o = UI.sel.o && optById(UI.sel.o); if (o && o.kind === 'door' && o.st === UI.storey) { const d = doorByKey(o.st, o.ref); const fr = d && doorFrame(G.by[o.st], d); if (fr) s += `<path class="selglow dsg" style="stroke-width:${Math.max(2, k * 3)}" d="${pathOf(d.poly.map((q) => deurPunt(fr, q, o)))}"/>`; } }
     if (UI.sel.w) s += `<path class="selglow wsg" style="stroke-width:${Math.max(2, k * 3)}" d="${pathOf(UI.sel.w.poly)}"/>`; }
   if (UI.mode && UI.mode.type === 'wall' && UI.mode.a && UI.hover) { const hm = (UI.mode.def && WANDMAT[UI.mode.def.mat] && UI.mode.def.mat) || P.wandMat || 'metalstud-100'; s += wallSvg({ x1: UI.mode.a[0], y1: UI.mode.a[1], x2: UI.hover.x, y2: UI.hover.y, t: WANDMAT[hm][2], mat: hm }, 'opt hover'); }
   if (UI.mode && (UI.mode.type === 'room' && UI.mode.draw || UI.mode.type === 'vlak') && UI.mode.pts && UI.mode.pts.length) { const pp = UI.mode.pts.concat(UI.hover ? [[UI.hover.x, UI.hover.y]] : []); s += `<path class="drawpoly" d="M${pp.map((q) => Math.round(q[0]) + ' ' + Math.round(q[1])).join('L')}"/>`; }
@@ -2345,7 +2396,8 @@ function renderItems() {
   if (UI.mode && UI.mode.type === 'meet' && UI.mode.a && UI.hover) s += measSvg(UI.mode.a, [UI.hover.x, UI.hover.y], ' live');
   if (UI.mode && UI.mode.marks) for (const [mx, my] of UI.mode.marks) s += crossSvg(mx, my, 'mark');
   if (UI.mode && UI.mode.type === 'cut' && UI.mode.a && UI.hover) { const ax = UI.mode.ax; const [o1, o2] = fullThick(UI.storey, (UI.mode.a[0] + UI.hover.x) / 2, (UI.mode.a[1] + UI.hover.y) / 2, ax.n); s += demoSvg({ x1: UI.mode.a[0], y1: UI.mode.a[1], x2: UI.hover.x, y2: UI.hover.y, nx: ax.n[0], ny: ax.n[1], o1, o2 }, 'opt hover', ''); }
-  if (UI.hover && UI.hover.cross) s += UI.hover.k ? snapMark(UI.hover) : crossSvg(UI.hover.x, UI.hover.y, UI.hover.snapped ? 'mark snap' : 'mark');
+  if (UI.hover && UI.hover.deur) s += `<g class="opt hover odoor"><path d="${UI.hover.deur}"/></g>`;
+  else if (UI.hover && UI.hover.cross) s += UI.hover.k ? snapMark(UI.hover) : crossSvg(UI.hover.x, UI.hover.y, UI.hover.snapped ? 'mark snap' : 'mark');
   else if (UI.hover) { const h = UI.hover; s += symG(h.sym, h.x, h.y, h.dx, h.dy, 'opt hover', {}); }
   if (renderItems.capture) return s;
   $('#lyr-items').innerHTML = s;
@@ -2743,6 +2795,7 @@ function placeAt(x, y) {
     return { x, y, cross: 1 };
   }
   const def = m.def; const sym = m.sym;
+  if (m.type === 'deur') { const d = doorByKey(UI.storey, m.key), fr = d && doorFrame(G.by[UI.storey], d); if (!fr) return null; const r = m.ruimte || (m.ruimte = deurRuimte(UI.storey, d)), o = doorOpt(UI.storey, m.key) || {}, dv = Math.round(Math.max(-r.l, Math.min(r.r, (x - fr.c[0]) * fr.t[0] + (y - fr.c[1]) * fr.t[1])) / 10) * 10; return { x, y, dv, deur: pathOf(d.poly.map((q) => deurPunt(fr, q, { ...o, dv }))) }; }
   if (def && def.free && !m.stage) return { x, y, dx: 0, dy: -1, sym, w: null };
   const mit = m.uid ? G.items.get(m.uid) : m.ref ? G.items.get(m.ref) : null; const sn = snap(UI.storey, x, y, pxToMm(40), { ext: !!(def && def.ext && m.stage !== 'sw'), bnr: (mit && mit.bnr) || UI.bnr }); if (!sn) return null;
   return { x: sn.x, y: sn.y, dx: sn.nx, dy: sn.ny, w: sn.w, sym: m.stage === 'sw' ? 'sch-1' : sym };
@@ -2780,6 +2833,7 @@ function bwAt(key, x, y, nx, ny, w) {
 }
 
 function commitPlace(pl) {
+  if (UI.mode && UI.mode.type === 'deur') { const k = UI.mode.key; endMode(); setDoorOpt(UI.storey, k, { dv: pl.dv }); return; }
   const m = UI.mode;
   if (m.type === 'vlak') { vlakClick(pl.x, pl.y); return; }
   if (m.type === 'room') { if (m.draw) drawRoomClick(pl.x, pl.y); else { assignRoom(pl.x, pl.y); UI.roomPrev = null; renderItems(); } return; }
@@ -2881,7 +2935,8 @@ const DOORMARGE = 30; // vrije ruimte tussen inbouwdoos en kozijn (mm)
 function doorHit(p) {
   const L = G.by[p.st]; if (!L || p.dx == null || /^vloerpot/.test(p.sym || '')) return null; const elev = (G.storeys.find((s2) => s2.key === p.st) || {}).elev || 0;
   const nl = Math.hypot(p.dx, p.dy) || 1; const nx = p.dx / nl, ny = p.dy / nl, tx = -ny, ty = nx; const hw = BOXW(p.sym || '') / 2 + DOORMARGE, hh = BOXH(p.sym || '') / 2;
-  for (const { poly, d } of doorOps(L)) {
+  const sv = P.options.some((o) => o.kind === 'door' && o.st === p.st && o.dv);
+  for (const { poly: poly0, d } of doorOps(L)) { const poly = sv ? schuifPoly(p.st, poly0) : poly0;
     if ((p.h || 0) - hh > d.z1 - elev || (p.h || 0) + hh < d.z0 - elev) continue; // doos boven of onder de deur
     if (doorDicht(p.st, d.key)) continue; // deur verwijderd en deurgat dichtgezet
     let an = Infinity, ax = -Infinity, dn = Infinity, dx2 = -Infinity; for (const v of poly) { const vx = v[0] - p.x, vy = v[1] - p.y; const a = vx * tx + vy * ty, dd = -(vx * nx + vy * ny); an = Math.min(an, a); ax = Math.max(ax, a); dn = Math.min(dn, dd); dx2 = Math.max(dx2, dd); }
@@ -3474,6 +3529,9 @@ const snapToggle = (b) => { const k = b.dataset.snap; SNAPON[k] = SNAPON[k] ? 0 
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#snapbar [data-snap]'); if (b) snapToggle(b); });
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button[data-door]'); if (!b) return; const st = (UI.sel && UI.sel.o && optById(UI.sel.o) || {}).st || UI.storey; const o = doorOpt(st, b.dataset.key);
   if (b.dataset.door === 'fh') setDoorOpt(st, b.dataset.key, { fh: !(o && o.fh) }); else if (b.dataset.door === 'fs') setDoorOpt(st, b.dataset.key, { fs: !(o && o.fs) }); });
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button[data-doorschuif],button[data-doorterug]'); if (!b) return; const st = (UI.sel && UI.sel.o && optById(UI.sel.o) || {}).st || UI.storey;
+  if (b.dataset.doorterug) { setDoorOpt(st, b.dataset.doorterug, { dv: 0 }); return; } if (st !== UI.storey) return; startMode({ type: 'deur', key: b.dataset.doorschuif, hint: 'Klik langs de wand op de nieuwe plek van de deur (Esc = annuleren)' }); });
+document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset || !t.dataset.doordv) return; const st = (UI.sel && UI.sel.o && optById(UI.sel.o) || {}).st || UI.storey; setDoorOpt(st, t.dataset.doordv, { dv: Math.round(+t.value || 0) }); });
 document.addEventListener('change', (e) => { const t = e.target; if (!t.matches || !t.matches('input[data-door="mv"]')) return; const st = (UI.sel && UI.sel.o && optById(UI.sel.o) || {}).st || UI.storey; const o = doorOpt(st, t.dataset.key);
   if (o) setDoorOpt(st, t.dataset.key, { mv: t.checked }); else UI.doorMv = t.checked; });
 document.addEventListener('keydown', (e) => { const b = e.target.closest && e.target.closest('#snapbar [data-snap]'); if (b && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); snapToggle(b); } });
@@ -4012,6 +4070,8 @@ function v3Scene() {
   if (V3.show.walls && V3.show.opts) for (const o of P.options) if (o.kind === 'demo' && (!bnr || o.bnr === bnr)) { const s = G.storeys.find((q) => q.key === o.st); if (!s) continue; const dz = demoZ(o), poly = demoPoly(o); cuts.push({ poly, z0: s.elev + dz.zb - (dz.zb ? 0 : 60), z1: s.elev + dz.zt + (dz.part && o.zt != null ? 0 : 400), b: bb(poly), r: { ux: -o.ny, uy: o.nx }, tol: -5 }); }
   // verwijderde deuren: de deur zelf doorschijnend rood, het dichtgezette deurgat in de kleur van nieuw
   const weg = new Set(); if (V3.show.opts) for (const o of P.options) if (o.kind === 'doorrm' && (!bnr || o.bnr === bnr)) { const d = doorByKey(o.st, o.ref); if (d) weg.add(d.src + '|' + d.id); }
+  // verplaatste deuren: op de nieuwe plek een gat in de wand, de oude deur rood
+  if (V3.show.opts) for (const s of G.storeys) for (const q of deurenWeg(s.key)) { if (bnr && q.o.bnr !== bnr) continue; for (const d of G.by[s.key].doors || []) if (d === q.d || deurMee(s.key, d.poly)) weg.add(d.src + '|' + d.id); for (const [a, b] of q.gat) { const poly = strookPoly(q, a, b, 60); cuts.push({ poly, z0: s.elev - 60, z1: Math.max(s.elev + 1800, q.d.z1) + 30, b: bb(poly), r: { ux: q.fr.t[0], uy: q.fr.t[1] }, tol: -5 }); } }
   const byRef = new Map(); if (V3.show.opts) for (const o of P.options) if (o.ref) byRef.set(o.ref, o);
   for (const k of keys) {
     const L = G.by[k]; const st = G.storeys.find((s) => s.key === k); const top = storeyTop(k, bnr);
@@ -4034,6 +4094,7 @@ function v3Scene() {
       else if (o.kind === 'demo') { const dz = demoZ(o); const l = Math.hypot(o.x2 - o.x1, o.y2 - o.y1) || 1, ux = (o.x2 - o.x1) / l * 3, uy = (o.y2 - o.y1) / l * 3; // 3 mm kleiner dan het gat, anders vallen de vlakken samen
         element(key, sel, () => prism(demoPoly({ ...o, x1: o.x1 + ux, y1: o.y1 + uy, x2: o.x2 - ux, y2: o.y2 - uy }), st.elev + dz.zb + 3, st.elev + dz.zt - 3, col('#d91c1c', 0.38), tri.t, col('#d91c1c'))); }
       else if (o.kind === 'doorrm' || o.kind === 'doorfill') { const r = doorRect(o.st, o.ref); const d = doorByKey(o.st, o.ref); if (r && d) element(key, sel, () => { const z1 = Math.max(st.elev + 1800, d.z1); if (o.kind === 'doorfill' || doorFillsGap(o)) prism(r, st.elev, z1, col('#c8158a'), tri.o); else if (!(L.facade || []).length) prism(r, st.elev, z1, col('#d91c1c', 0.45), tri.t); }); }
+      else if (o.kind === 'door' && o.dv) { const q = deurenWeg(o.st).find((w) => w.o === o); if (q) element(key, sel, () => { const z1 = Math.max(st.elev + 1800, q.d.z1), m = (q.a + q.b) / 2; for (const [a, b] of q.vul) prism(strookPoly(q, a, b), st.elev, z1, col('#c8158a'), tri.o); prism(strookPoly({ ...q, a: m - 25, b: m + 25 }, q.nw[0] + 20, q.nw[1] - 20), st.elev, z1 - 20, col('#c8158a', 0.45), tri.t); }); }
       else if (o.kind === 'raam') { punt(key, sel, 'raam-' + (o.n || 2), o.x, o.y, st.elev + (o.h || 0), o.dx, o.dy, V3ST.nieuw, 0, o.dir === 'v'); const vol = raamBezet(o); for (let i = 0; i < (o.n || 2); i++) if (!vol.has(i)) { const p = raamSlotPos(o, i); punt(key, sel, 'll', p.x, p.y, st.elev + p.h, o.dx, o.dy, V3ST.nieuw); } }
       else if (/^(add|move|raamitem|change)$/.test(o.kind) && o.x != null) { const it = o.ref && G.items.get(o.ref); const p = o.kind === 'change' ? (it || o) : o; punt(key, sel, o.sym || (it && it.kind), p.x, p.y, st.elev + (p.h ?? o.h ?? 0), p.dx, p.dy, V3ST.nieuw); if (o.sw) punt(key, sel, 'sch-1', o.sw.x, o.sw.y, st.elev + (o.sw.h || 1050), o.sw.dx, o.sw.dy, V3ST.nieuw); }
       else if (o.kind === 'remove' && !byRef.has(o.ref)) punt(key, sel, o.sym, o.x, o.y, st.elev + (o.h || 0), o.dx, o.dy, V3ST.vervalt, 0.55); }
@@ -4383,7 +4444,7 @@ function buildIfc(opts, title, boxes = []) {
   const statusOf = (o) => o.kind === 'remove' || o.kind === 'demo' || o.kind === 'doorrm' ? 'Vervalt' : o.kind === 'change' || o.kind === 'door' || o.kind === 'vlak' ? 'Gewijzigd' : o.kind === 'move' || o.kind === 'raamitem' ? 'Verplaatst' : 'Nieuw';
   const optProps = (o, st, extra = []) => {
     const mo = o.parent && optById(o.parent); const it = o.ref && G.items.get(o.ref);
-    return [['Bouwnummer', 'x', o.bnr], ['Huisnummer', 'x', G.huis && G.huis[o.bnr]], ['Optiecode', 'x', optTag(o)], ['Omschrijving', 't', optDesc(o)], ['Ook op dit punt', 't', o.ref ? bijVan(o.ref).map((q) => `${optLabel(q)}${optPrice(q) ? ` (${eur(optPrice(q))})` : ''}`).join('; ') : null], ['Status', 'x', st], ['Ruimte', 'x', o.room],
+    return [['Bouwnummer', 'x', o.bnr], ['Huisnummer', 'x', G.huis && G.huis[o.bnr]], ['Optiecode', 'x', optTag(o)], ['Omschrijving', 't', optDesc(o)], ['Ook op dit punt', 't', ookOpPunt(o)], ['Status', 'x', st], ['Ruimte', 'x', o.room],
       ['Prijs', 'm', optPrice(o)], ['Moederoptie', 'x', mo ? `${optTag(mo)} ${optDesc(mo)}`.trim() : null], ['Brandwerende doos', 'b', o.bw ? true : null], ['Aparte groep', 'b', o.ag ? true : null],
       ['Ten behoeve van', 'x', o.tbv], ['Opmerking', 't', o.note], ['Oorspronkelijk element', 'x', it ? it.guid : null], ['Andere onderdelen', 'x', it && it.delen ? it.delen.slice(1).map((d) => d.guid).join(', ') : null], ['Optie-id', 'x', o.id], ['Vastgelegd op', 'x', o.d]].concat(extra);
   };
@@ -4468,7 +4529,14 @@ function buildIfc(opts, title, boxes = []) {
       // draairichting deur gewijzigd: oude draaicirkel (vervalt) en nieuwe draaicirkel als dunne vlakken op de vloer
       const d = doorByKey(o.st, o.ref); const fr = d && doorFrame(G.by[o.st], d); if (!fr) continue;
       const pl = E(`IFCLOCALPLACEMENT(${stOf[o.st].pl},${A0})`); const plO = E(`IFCLOCALPLACEMENT(${stOf[o.st].pl},${A0})`); /* elk object een eigen plaatsing (IFC2x3) */ const toW = (pp) => pp.map(([x, y]) => [x, -y]);
-      const nw = toW(d.poly.map((q) => doorMirror(fr, q, o.fh, o.fs))), od = toW(d.poly);
+      const nw = toW(d.poly.map((q) => deurPunt(fr, q, o))), od = toW(d.poly);
+      if (o.dv) { // verplaatst: deur en kozijn op de oude plek vervallen, op de nieuwe plek komen ze terug, en het oude gat gaat dicht
+        const w = deurenWeg(o.st).find((q) => q.o === o), sE = (G.storeys.find((q) => q.key === o.st) || { elev: 0 }).elev, h = Math.max(1800, Math.round(d.z1 - sE)), los = () => E(`IFCLOCALPLACEMENT(${stOf[o.st].pl},${A0})`), titel = optTag(o) ? optTag(o) + ' ' : '';
+        for (const e of (G.by[o.st].doors || []).filter((q) => q === d || deurMee(o.st, q.poly) === null ? q === d : deurMee(o.st, q.poly).o === o)) { const em = e.rep != null && e.R && e.org ? gmOf(e.src) : null, en = naamKort(e.name) || 'deur'; if (!em) continue;
+          for (const [stt, dx, dy] of [['Vervalt', 0, 0], ['Nieuw', fr.t[0] * o.dv, fr.t[1] * o.dv]]) { if (stt === 'Nieuw' && (o.fh || o.fs) && e === d) continue; const el = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id + '|' + stt + '|' + e.key)}',${oh},${ifcStr(`${titel}${e.t === 'd' ? 'Deur' : 'Kozijn'} ${stt === 'Nieuw' ? 'nieuwe plek' : 'oude plek'}`)},${ifcStr(optDesc(o))},${ifcStr(`${stt} – deur verplaatst`)},${placeR(o.st, e.org[0] + dx, -e.org[1] + dy, e.org[2] - sE, e.R, 0)},${geoShape(em, e.rep, stt)},$,$)`); addPset(el, 'BIM_Kopersoptie', optProps(o, stt, [['Element', 'x', en], ['Verschuiving', 'l', Math.abs(o.dv)]])); els.push(el); } }
+        for (const [i, [a, b]] of (w ? w.vul : []).entries()) { const el = E(`IFCWALL('${ifcGuid(o.id + '|vul' + i)}',${oh},${ifcStr(`${titel}Deurgat dichtzetten`)},${ifcStr(optDesc(o))},${ifcStr(o.fmat ? matName(o.fmat) : 'zelfde als wand')},${los()},${shape([polySolid(toW(strookPoly(w, a, b)), 0, h)], 'Nieuw')},$)`); addPset(el, 'BIM_Kopersoptie', optProps(o, 'Nieuw', [['Deur', 'x', naamKort(d.name) || 'deur'], ['Materiaal', 'x', o.fmat ? matName(o.fmat) : 'zelfde als wand']])); els.push(el); }
+        for (const [i, [a, b]] of (w ? w.gat : []).entries()) { const el = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id + '|gat' + i)}',${oh},${ifcStr(`${titel}Nieuw deurgat (wand vervalt)`)},${ifcStr(optDesc(o))},'Vervalt – wanddeel',${los()},${shape([polySolid(toW(strookPoly(w, a, b)), 0, h)], 'Vervalt')},$,$)`); addPset(el, 'BIM_Kopersoptie', optProps(o, 'Vervalt', [['Breedte', 'l', b - a]])); els.push(el); }
+      }
       const nm = String(d.name || 'deur').replace(/:\d+$/, '');
       const elN = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id)}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Draairichting deur (nieuw)`)},${ifcStr(optDesc(o))},${ifcStr('Gewijzigd – draairichting deur')},${pl},${shape([polySolid(nw, 0, 20)], 'Gewijzigd')},$,$)`);
       const elO = E(`IFCBUILDINGELEMENTPROXY('${ifcGuid(o.id + '|oud')}',${oh},${ifcStr(`${optTag(o) ? optTag(o) + ' ' : ''}Draairichting deur (oud)`)},${ifcStr(optDesc(o))},${ifcStr('Vervalt – draairichting deur')},${plO},${shape([polySolid(od, 0, 10)], 'Vervalt')},$,$)`);

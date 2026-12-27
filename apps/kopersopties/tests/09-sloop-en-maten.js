@@ -3,7 +3,7 @@
 const { assert, uitApp } = require('./_hulp');
 const G = { by: {}, storeys: [{ key: 'S0', elev: 0 }] };
 const app = uitApp(['pip', 'bb', 'segDist', 'polyDist', 'polyArea', 'wallAxis', 'demoPoly', 'hull2', 'minRect2', 'wandAs', 'demoHeel', 'doorDicht', 'sloop', 'opInWand', 'rayHit', 'dimsFor', 'spaceAt0', 'spaceAt', 'snap', 'edgeIntervals'],
-  { G, P: { options: [] }, SLOOP: new WeakMap(), WANDAS: new WeakMap(), OPWAND: new WeakMap(), WANDMAT: {}, optWalls: () => [], wallPoly: () => [], roomRename: () => null, isFree: () => false, doorOps: (L) => L.dops || [], doorRm: () => null, doorFillsGap: () => false, doorByKey: () => null, doorFrame: () => null, doorHost: () => null, fullThick: () => [0, 0],
+  { deurenWeg: () => [], G, P: { options: [] }, SLOOP: new WeakMap(), WANDAS: new WeakMap(), OPWAND: new WeakMap(), WANDMAT: {}, optWalls: () => [], wallPoly: () => [], roomRename: () => null, isFree: () => false, doorOps: (L) => L.dops || [], doorRm: () => null, doorFillsGap: () => false, doorByKey: () => null, doorFrame: () => null, doorHost: () => null, fullThick: () => [0, 0],
     demoZ: (o) => ({ zb: o.zb || 0, zt: o.zt ?? 2600, part: !!(o.zb || o.zt) }) });
 const { sloop, rayHit, dimsFor, snap, edgeIntervals, bb } = app;
 const rh = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
