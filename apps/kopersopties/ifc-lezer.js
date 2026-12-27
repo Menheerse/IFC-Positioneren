@@ -128,6 +128,21 @@ function bnrVolledig(sp) {
   const laag = new Map(); if (aan) for (const x of sp) if (x.vol) { const k = x.vol.split('.')[0], g = laag.get(x.storey) || laag.set(x.storey, new Map()).get(x.storey); g.set(k, (g.get(k) || 0) + 1); }
   for (const x of sp) { if (aan && x.vol) { x.bnr = x.vol; x.uitRnr = true; } else if (aan && x.gbo && /^\d{1,3}$/.test(x.bnr) && laag.has(x.storey)) x.bnr = `${[...laag.get(x.storey)].sort((a, b) => b[1] - a[1])[0][0]}.${x.bnr}`; delete x.vol; delete x.rnr; }
 }
+/* Draairuimte van een draai-kiepraam in de gevel: één object met een kwartcirkel (draaien) en over de volle breedte een ondiepe wig (kiepen).
+   Geeft het scharnierpunt H, de richting t langs de gevel, n naar binnen en de breedte r; anders null. */
+function kiepVorm(parts) {
+  if (parts.length !== 2) return null;
+  for (const [A, B] of [parts, [parts[1], parts[0]]]) {
+    const P = A.poly.filter((p, i, l) => !i || Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) > 1e-6); if (P.length < 6) continue; let H = null, r = 0, uit = 0.02;
+    for (const h of P) { const d = P.filter((p) => Math.hypot(p[0] - h[0], p[1] - h[1]) > 1e-6).map((p) => Math.hypot(p[0] - h[0], p[1] - h[1])), hi = Math.max(...d), lo = Math.min(...d); if ((hi - lo) / hi < uit) { uit = (hi - lo) / hi; H = h; r = hi; } }
+    if (!H) continue; const Q = P.filter((p) => Math.hypot(p[0] - H[0], p[1] - H[1]) > 1e-6).map((p) => [(p[0] - H[0]) / r, (p[1] - H[1]) / r]); let a = null, b = null, v = 0;
+    for (const p of Q) for (const q of Q) { const l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (l > v) { v = l; a = p; b = q; } }
+    if (!a || Math.abs(a[0] * b[0] + a[1] * b[1]) > 0.05) continue; // geen kwartcirkel
+    const reik = (u) => { const l = B.poly.map((p) => ((p[0] - H[0]) * u[0] + (p[1] - H[1]) * u[1]) / r); return [Math.min(...l), Math.max(...l)]; };
+    for (const [t, n] of [[a, b], [b, a]]) { const lt = reik(t), ln = reik(n); if (Math.abs(lt[0]) < 0.05 && Math.abs(lt[1] - 1) < 0.05 && Math.abs(ln[0]) < 0.1 && ln[1] > 0.1 && ln[1] < 0.85) return { H, t, n, r }; }
+  }
+  return null;
+}
 /* Deurblad zonder draaicirkel in het model, maar met de draairichting (L of R) achteraan in de naam van het kozijn ('... s926x2315 L'): teken de draaicirkel
    erbij. Het blad ligt gelijk met de kant van het kozijn waar de deur naartoe opent; L = scharnieren links als je de deur naar je toe trekt. */
 function draaiUitNaam(doors) {
@@ -642,7 +657,7 @@ class Model {
         if (/draairichting/i.test(nm)) { const fp = this.footprint(q, W, U); if (fp) swings.push({ name: nm, t: T.includes('DOOR') ? 'd' : 'w', z: sc(W[11]), lines: fp.map((l) => l.map(([x, y]) => [sc(x), sc(y)])) }); }
         const b = this.body(q, W, U); if (!b.parts || !b.parts.length) continue;
         const pts = []; let z0 = Infinity, z1 = -Infinity; for (const pt of b.parts) { for (const p of pt.poly) pts.push(p); if (pt.z0 < z0) z0 = pt.z0; if (pt.z1 > z1) z1 = pt.z1; }
-        const h = hull(pts); if (h.length >= 3) doors.push({ id: q, poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(z0), z1: sc(z1), t: T.includes('DOOR') ? 'd' : 'w', name: nm, np: b.parts.length, R: W.slice(0, 9), org: [sc(W[9]), sc(W[10]), sc(W[11])], rep: T.includes('DOOR') ? (() => { try { return this.geoRep(q, geo); } catch { return null; } })() : null });
+        const kv = kiepVorm(b.parts), h = hull(pts); if (h.length >= 3) doors.push({ id: q, ...(kv ? { kiep: { H: kv.H.map(sc), t: kv.t, n: kv.n, r: sc(kv.r) } } : {}), poly: h.map(([x, y]) => [sc(x), sc(y)]), z0: sc(z0), z1: sc(z1), t: T.includes('DOOR') ? 'd' : 'w', name: nm, np: b.parts.length, R: W.slice(0, 9), org: [sc(W[9]), sc(W[10]), sc(W[11])], rep: T.includes('DOOR') ? (() => { try { return this.geoRep(q, geo); } catch { return null; } })() : null });
       } catch { /* deur zonder bruikbare geometrie */ }
       this.cache.delete(q);
     }

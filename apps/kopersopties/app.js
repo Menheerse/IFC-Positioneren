@@ -531,7 +531,7 @@ function gatVol(g, d) { const m = Math.max(9, Math.min(120, Math.round(g.hw / 30
 function deurGat(L, d) {
   if (DEURGAT.has(d)) return DEURGAT.get(d); const db = bb(d.poly); let r = null, best = 0, vol = 0, m = null;
   for (const q of L.openings || []) { const b = bb(q); if (b[2] < db[0] - 50 || b[0] > db[2] + 50 || b[3] < db[1] - 50 || b[1] > db[3] + 50 || polyArea(q) <= 5e4) continue; const g = gatMaat(q); if (!g || (d.t === 'd' && g.hw < 250)) continue; const v = gatVol(g, d), k = v * v * g.hw; if (k > best) { best = k; vol = v; r = q; m = g; } }
-  if (r && vol < 0.65 && isSwingDoor(d)) { const w = doorGap(L, d), g = w && gatMaat(w); if (g && gatVol(g, d) > 0.95 && Math.hypot(g.c[0] - m.c[0], g.c[1] - m.c[1]) > 500) r = null; }
+  if (r && vol < 0.65 && (isSwingDoor(d) || d.kiep)) { const w = doorGap(L, d), g = w && gatMaat(w); if (g && gatVol(g, d) > 0.95 && Math.hypot(g.c[0] - m.c[0], g.c[1] - m.c[1]) > 500) r = null; }
   DEURGAT.set(d, r); return r;
 }
 // deurkozijn: midden, richting langs de wand (t), normaal (n) en halve breedte van de opening
@@ -605,7 +605,10 @@ function doorRmForm(o) {
 const doorByKey = (st, key) => ((G.by[st] || {}).doors || []).find((d) => d.key === key) || null;
 // spiegelen in het kozijn: fh = scharnierkant om, fs = andere kant op draaien
 function doorMirror(fr, p, fh, fs) { const vx = p[0] - fr.c[0], vy = p[1] - fr.c[1]; let a = vx * fr.t[0] + vy * fr.t[1], b = vx * fr.n[0] + vy * fr.n[1]; if (fh) a = -a; if (fs) b = -b; return [fr.c[0] + a * fr.t[0] + b * fr.n[0], fr.c[1] + a * fr.t[1] + b * fr.n[1]]; }
-const isSwingDoor = (d) => d.t === 'd' && d.poly.length >= 9 && d.z1 - d.z0 > 1500;
+const isSwingDoor = (d) => d.t === 'd' && !d.kiep && d.poly.length >= 9 && d.z1 - d.z0 > 1500;
+// draai-kiepraam in de plattegrond: het raam op een kier met een boogje (draai) en een gestreepte driehoek (kiep), zoals op een verkooptekening
+function kiepPad(d) { const { H, t, n, r } = d.kiep, h = 0.18, p = (a, b) => `${Math.round(H[0] + (t[0] * a + n[0] * b) * r)} ${Math.round(H[1] + (t[1] * a + n[1] * b) * r)}`, g = Math.asin(h);
+  return { draai: `M${p(0, 0)}L${p(Math.cos(g), h)}M${[0, 1, 2, 3, 4, 5].map((i) => p(Math.cos(g * i / 5), Math.sin(g * i / 5))).join('L')}`, kiep: `M${p(0, 0)}L${p(0.5, h)}L${p(1, 0)}` }; }
 // schakelaars (en wat op dezelfde plek zit) naast de deur
 // kant van de wand waar de deur naartoe draait (+1/-1 langs fr.n), uit de draaicirkel
 function doorSwingSide(fr, d) { let bmax = 0; for (const p of d.poly) { const b = (p[0] - fr.c[0]) * fr.n[0] + (p[1] - fr.c[1]) * fr.n[1]; if (Math.abs(b) > Math.abs(bmax)) bmax = b; } return Math.sign(bmax) || 1; }
@@ -783,7 +786,7 @@ function rebuild() {
     for (const fa of m.data.facade || []) { const parts = fa.parts.map((q) => ({ ...q, poly: flip(q.poly), mesh: q.mesh ? q.mesh.map((v, i) => (i % 3 === 1 ? -v : v)) : null })).filter((q) => fa.c === 'f' || fa.c === 'h' || minRect2(q.poly).t <= 450); if (!parts.length) continue; const b = bb(parts.flatMap((q) => q.poly)), t = laagOp(fa.z0 + 50, ...mid(b)); if (!t) continue; G.by[t.key].facade.push({ id: fa.id, c: fa.c, name: fa.name, z0: fa.z0, z1: fa.z1, parts, bb: b, src: m.name }); }
     for (const w of m.data.doors || []) { const p = flip(w.poly); const nm = w.name || ''; const ac = DOORACC(nm);
       if (ac) { if (ac === 'skip') continue; const b = bb(p), t = laagOp(w.z0, ...mid(b)); if (!t) continue; const o = { poly: p, bb: b, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, z0: w.z0, z1: w.z1, name: nm, t: w.t, op: ac === 'op' ? parseOp(nm) : null }; (G.by[t.key][ac === 'op' ? 'ops' : ac] ||= []).push(o); continue; }
-      const b0 = bb(p); const o = { id: w.id, poly: p, z0: w.z0, z1: w.z1, t: w.t, name: nm, src: m.name, rep: w.rep, R: w.R, org: w.org, op: parseOp(nm), ...(w.koz ? { koz: w.koz.map(([x, y]) => [x, -y]) } : {}), key: (nm.match(/:(\d+)$/) || [])[1] ? 'D' + nm.match(/:(\d+)$/)[1] : 'D' + Math.round((b0[0] + b0[2]) / 2) + '_' + Math.round((b0[1] + b0[3]) / 2) }; for (const k of cutKeys(w.z0, w.z1)) G.by[k].doors.push(o); }
+      const b0 = bb(p); const o = { id: w.id, poly: p, z0: w.z0, z1: w.z1, t: w.t, name: nm, src: m.name, rep: w.rep, R: w.R, org: w.org, op: parseOp(nm), ...(w.kiep ? { kiep: { H: flip([w.kiep.H])[0], t: flip([w.kiep.t])[0], n: flip([w.kiep.n])[0], r: w.kiep.r } } : {}), ...(w.koz ? { koz: w.koz.map(([x, y]) => [x, -y]) } : {}), key: (nm.match(/:(\d+)$/) || [])[1] ? 'D' + nm.match(/:(\d+)$/)[1] : 'D' + Math.round((b0[0] + b0[2]) / 2) + '_' + Math.round((b0[1] + b0[3]) / 2) }; for (const k of cutKeys(w.z0, w.z1)) G.by[k].doors.push(o); }
     // draairichting in gevelkozijnen: het plattegrondsymbool uit het model (blad en draaicirkel), bij de bouwlaag van het kozijn
     for (const k of m.data.swings || []) { const lines = k.lines.map(flip), t = lines.length && laagOp(k.z, ...mid(bb(lines.flat()))); if (t) G.by[t.key].kswing.push({ ...k, lines }); }
     for (const fu of m.data.furn || []) { const p = flip(fu.poly), t = laagOp(fu.z0 + 50, ...mid(bb(p))); if (!t) continue; G.by[t.key].furn.push({ ...fu, poly: p, bb: bb(p), parts: fu.parts ? fu.parts.map((q) => ({ ...q, poly: flip(q.poly) })) : null }); }
@@ -1399,6 +1402,7 @@ function renderPlan() {
     if (keep.length) s += `<path class="dswing" d="${keep.map((d) => pathOf(d.poly)).join('')}"/>`;
     if (chg.length) s += `<path class="dswing old" d="${chg.map((d) => pathOf(d.poly)).join('')}"/>`;
   }
+  { const kp = (L.doors || []).filter((d) => d.kiep).map(kiepPad); if (kp.length) s += `<path class="kswing raam" d="${kp.map((q) => q.draai).join('')}"/><path class="kswing raam kiep" d="${kp.map((q) => q.kiep).join('')}"/>`; }
   { const lp = (l) => 'M' + l.map((p) => Math.round(p[0]) + ' ' + Math.round(p[1])).join('L');   // draairichting in gevelkozijnen (symbool uit het model)
     const ks = L.kswing || [], kd = ks.filter((q) => q.t === 'd'), kw = ks.filter((q) => q.t !== 'd');
     if (kd.length) s += `<path class="kswing" d="${kd.flatMap((q) => q.lines.map(lp)).join('')}"/>`;
@@ -4715,7 +4719,7 @@ async function exportPdf() {
           M = [f, 0, 0, -f, 40 - b0[0] * f, 841.89 - 40 + b0[1] * f];
           const bg = document.createElementNS('http://www.w3.org/2000/svg', 'g'); bg.setAttribute('style', 'opacity:0;pointer-events:none');
           const inB = (q) => !(q.bb[2] < b0[0] || q.bb[0] > b0[2] || q.bb[3] < b0[1] || q.bb[1] > b0[3]);
-          bg.innerHTML = L.spaces.filter((q) => q.bnr === bnr && !q.gbo).map((q) => `<path d="${pathOf(q.poly)}" style="fill:#fdf6e3;stroke:none"/>`).join('') + `<path d="${L.walls.filter(inB).map((w) => pathOf(w.poly)).join('')}" style="fill:#3a4148;stroke:none"/>` + `<path d="${(L.doors || []).filter((q) => isSwingDoor(q) && inB({ bb: bb(q.poly) })).map((q) => pathOf(q.poly)).join('')}" style="fill:none;stroke:#7d8890;stroke-width:12"/>`
+          bg.innerHTML = L.spaces.filter((q) => q.bnr === bnr && !q.gbo).map((q) => `<path d="${pathOf(q.poly)}" style="fill:#fdf6e3;stroke:none"/>`).join('') + `<path d="${L.walls.filter(inB).map((w) => pathOf(w.poly)).join('')}" style="fill:#3a4148;stroke:none"/>` + `<path d="${(L.doors || []).filter((q) => isSwingDoor(q) && inB({ bb: bb(q.poly) })).map((q) => pathOf(q.poly)).join('')}" style="fill:none;stroke:#7d8890;stroke-width:12"/>` + (L.doors || []).filter((q) => q.kiep && inB({ bb: bb(q.poly) })).map(kiepPad).map((q) => `<path d="${q.draai}" style="fill:none;stroke:#7d8890;stroke-width:8"/><path d="${q.kiep}" style="fill:none;stroke:#7d8890;stroke-width:8;stroke-dasharray:70 45"/>`).join('')
             + L.spaces.filter((q) => q.bnr === bnr && !q.gbo && q.bb[2] - q.bb[0] > 1500).map((q) => `<text x="${(q.bb[0] + q.bb[2]) / 2}" y="${(q.bb[1] + q.bb[3]) / 2}" font-size="${K() * 9}" text-anchor="middle" style="fill:#5b6870">${esc(roomRename(s.key, q) || q.name)}</text>`).join('');
           $('#plan').appendChild(bg); drawSvgInto(page, bg, M, fonts); bg.remove();
         }
@@ -4807,7 +4811,7 @@ async function pdfBladen(titel, bnr) {
     teken(pg, mijn.map((q) => `<path d="${pathOf(q.poly)}" style="fill:${hier.has(q) ? '#fdf6e3' : '#f4f6f6'};stroke:none"/>`).join('') + `<path d="${wn.map((w) => pathOf(w.poly)).join('')}" style="fill:#6d7981;stroke:none"/>`, M);
     const gat = op.map(pathOf).concat((L.doors || []).filter((d) => d.t === 'w' && inV(bb(d.poly))).map((d) => pathOf(d.poly))); // sparingen en kozijnen, alleen voor zover ze in een wand liggen
     if (gat.length && wn.length) knip(pg, wn.map((w) => naar(w.poly)), () => teken(pg, gat.map((q) => `<path d="${q}" style="fill:#fff;stroke:#6d7981;stroke-width:${lw(0.4)}"/>`).join(''), M));
-    teken(pg, `<path d="${(L.furn || []).filter((q) => inV(bb(q.poly))).map(kitPad).join('')}" style="fill:none;stroke:#8a96a0;stroke-width:${lw(0.4)};stroke-dasharray:${lw(2)} ${lw(1.5)}"/>` + dr.map((d) => `<path d="${pathOf(d.poly)}" style="fill:none;stroke:${weg(d) ? '#d91c1c' : '#8a96a0'};stroke-width:${lw(0.5)}${weg(d) ? `;stroke-dasharray:${lw(3)} ${lw(2)}` : ''}"/>`).join(''), M);
+    teken(pg, `<path d="${(L.furn || []).filter((q) => inV(bb(q.poly))).map(kitPad).join('')}" style="fill:none;stroke:#8a96a0;stroke-width:${lw(0.4)};stroke-dasharray:${lw(2)} ${lw(1.5)}"/>` + dr.map((d) => `<path d="${pathOf(d.poly)}" style="fill:none;stroke:${weg(d) ? '#d91c1c' : '#8a96a0'};stroke-width:${lw(0.5)}${weg(d) ? `;stroke-dasharray:${lw(3)} ${lw(2)}` : ''}"/>`).join('') + (L.doors || []).filter((d) => d.kiep && inV(bb(d.poly))).map(kiepPad).map((q) => `<path d="${q.draai}" style="fill:none;stroke:#8a96a0;stroke-width:${lw(0.5)}"/><path d="${q.kiep}" style="fill:none;stroke:#8a96a0;stroke-width:${lw(0.4)};stroke-dasharray:${lw(4)} ${lw(2.5)}"/>`).join(''), M);
     const pt = () => drawSvgInto(pg, punten(st, schaal, !!binnen), M, fonts); if (binnen) knip(pg, binnen.map((q) => naar(q.poly)), pt); else pt(); return mijn; };
   return { out, fonts, kl, B, T, breek, teken, knip, sub, nieuwBlad, grond, klaar: () => { X.remove(); for (const g of puntG.values()) g.remove(); } };
 }
