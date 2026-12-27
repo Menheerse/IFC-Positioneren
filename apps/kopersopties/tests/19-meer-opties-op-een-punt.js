@@ -1,0 +1,24 @@
+// Meer opties op één bestaand punt: hoofdoptie met bij-opties, wat niet samen kan, prijs, label en verwijderen.
+const { uitApp, assert } = require('./_hulp');
+const CAT = [{ key: 'move', role: 'move', code: '3.01', desc: 'Verplaatsen', price: 100 }, { key: 'dub', role: 'dubbel', code: '3.10', desc: 'Enkel naar dubbel', price: 40 }, { key: 'bij3', role: 'bij3', code: '3.11', desc: 'Enkele erbij', price: 45 }, { key: 'bijsch', role: 'bijsch', code: '3.12', desc: 'Wcd naast schakelaar', price: 50 }, { key: 'tw', role: 'wijzig', code: '3.38', desc: 'Twee enkele schakelaars', price: 60, to: 'sch-1x2' }, { key: 'nul', role: 'wijzig', code: '3.42', desc: 'Nuldraad', price: 20 }, { key: 'weg', role: 'vervalt', code: '3.50', desc: 'Vervalt', price: 0 }, { key: 'dr', role: 'bedraden', code: '3.13', desc: 'Droger', price: 30 }, { key: 'net', role: 'bedraden', code: '3.52', desc: 'Data', price: 35 }];
+const P = { options: [] }, it = { uid: 'p1', kind: 'sch-2', x: 100, y: 200, dx: 0, dy: 1, h: 1050, room: 'gang', st: 'S0' }, G = { items: new Map([['p1', it]]) }; let n = 0;
+const A = uitApp(['C', 'entry', 'moveEntryFor', 'optCode', 'optDesc', 'optTag', 'bijVan', 'optTags', 'TELROL', 'botst', 'metPunt', 'naarBij', 'puntSync', 'nextCode', 'optPrice', 'calc'], { CAT, P, G, UI: {}, SHORT: {}, ROLES: { move: 'Verplaatsen' }, bwAt: () => ({ bw: false, why: '' }), descendants: () => [], optById: () => null, eur: String, isExample: () => false, sluitDate: () => '', bwAllowed: () => false, optLabel: () => '' });
+const zet = (ck, kind, extra = {}) => { const e = CAT.find((q) => q.key === ck); return A.metPunt('p1', { id: 'o' + ++n, ref: 'p1', bnr: 'A', role: e.role, ck, code: e.code, desc: e.desc, kind, sym: e.to || it.kind, x: it.x, y: it.y, dx: 0, dy: 1, h: 1050, ...extra }).map((q) => q.ck).join(); };
+const hoofd = () => P.options.find((q) => q.ref === 'p1'), codes = () => A.calc('A').lines.map((l) => l.code).join(' '), leeg = () => { P.options.length = 0; P.options = []; };
+zet('bijsch', 'change', { sym: 'wcd-sch' }); zet('tw', 'change');
+assert(P.options.length === 2 && P.options.filter((q) => q.ref === 'p1').length === 1 && hoofd().ck === 'bijsch', 'twee wijzigingen op één schakelaar blijven allebei staan');
+assert(codes() === '3.12 3.38' && A.calc('A').total === 110 && A.optTags(hoofd()) === '3.12 · 3.38', 'beide in de prijs en in het label');
+assert(hoofd().sym === 'sch-1x2', 'het symbool volgt de laatste wijziging');
+zet('move', 'move', { x: 900, y: 200, h: 300 }); const b = P.options.filter((q) => q.kind === 'bij');
+assert(hoofd().ck === 'move' && b.length === 2 && b.every((q) => q.x === 900 && q.h === 300) && A.calc('A').total === 210, 'verplaatsen wordt de hoofdoptie, de andere gaan mee');
+zet('nul', 'change'); assert(hoofd().ck === 'move' && codes() === '3.01 3.12 3.38 3.42' && hoofd().sym === 'sch-1x2', 'wijzigen na verplaatsen laat de verplaatsing staan');
+assert(zet('move', 'move', { x: 1200 }) === 'move' && P.options.length === 4 && hoofd().x === 1200, 'opnieuw verplaatsen vervangt alleen de verplaatsing');
+P.options = P.options.filter((q) => q.ck !== 'move'); A.puntSync();
+assert(hoofd() && hoofd().kind === 'change' && hoofd().x === 100 && hoofd().h === 1050 && codes() === '3.12 3.38 3.42', 'verplaatsing weg: het punt gaat terug naar zijn plek met de andere opties');
+P.options = P.options.filter((q) => q.ck !== 'tw' && q.ck !== 'nul'); A.puntSync(); assert(P.options.length === 1 && hoofd().sym === 'wcd-sch' && !hoofd().eigen, 'laatste optie over: weer een gewone optie met eigen symbool');
+assert(zet('weg', 'remove') === 'bijsch' && P.options.length === 1, 'vervalt kan niet samen met een andere optie');
+assert(zet('nul', 'change') === 'weg' && codes() === '3.42', 'en andersom');
+leeg(); zet('dub', 'change', { sym: 'wcd-2' }); assert(zet('bij3', 'change', { sym: 'wcd-3' }) === 'dub', 'dubbel en 3-voudig sluiten elkaar uit');
+leeg(); zet('dr', 'change'); assert(zet('net', 'change') === 'dr', 'een leiding wordt maar één keer bedraad');
+leeg(); zet('nul', 'change'); assert(zet('nul', 'change') === 'nul' && P.options.length === 1, 'dezelfde optie telt niet dubbel');
+leeg(); zet('move', 'move', { x: 500 }); zet('tw', 'change'); P.options = P.options.filter((q) => q.ck !== 'tw'); A.puntSync(); assert(hoofd().sym === 'sch-2' && hoofd().x === 500, 'wijziging weg: het verplaatste punt krijgt zijn oude symbool terug');
