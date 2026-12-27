@@ -834,7 +834,7 @@ function rebuild() {
   BOXC.clear();
   const loaded = M.filter((m) => m.data && m.show);
   const st = bouwlagen(loaded); G.storeys = st; G.by = {};
-  for (const s of st) G.by[s.key] = { walls: [], openings: [], doors: [], spaces: [], items: [], edges: [], dalux: [], slabs: [], furn: [], facade: [], kswing: [], wpts: [] };
+  for (const s of st) G.by[s.key] = { walls: [], openings: [], doors: [], spaces: [], items: [], edges: [], dalux: [], slabs: [], furn: [], facade: [], kswing: [], trap: [], wpts: [] };
   const atZ = (z) => { let r = null; for (const s of st) if (s.elev <= z + 150) r = s; return r || st[0]; };
   // eerst de ruimtes: die bepalen welke bouwlaag er op een plek geldt (laagOp)
   for (const m of loaded) for (const s of m.data.spaces) { if (s.gbo) continue; const t = atZ(s.z0 + 50); if (!t) continue; const p = flip(s.poly); G.by[t.key].spaces.push({ ...s, bnrIfc: s.bnr, poly: p, bb: bb(p), src: m.name }); }
@@ -852,6 +852,7 @@ function rebuild() {
       const b0 = bb(p); const o = { id: w.id, poly: p, z0: w.z0, z1: w.z1, t: w.t, name: nm, src: m.name, rep: w.rep, R: w.R, org: w.org, op: parseOp(nm), ...(w.kiep ? { kiep: { H: flip([w.kiep.H])[0], t: flip([w.kiep.t])[0], n: flip([w.kiep.n])[0], r: w.kiep.r } } : {}), ...(w.koz ? { koz: w.koz.map(([x, y]) => [x, -y]) } : {}), key: (nm.match(/:(\d+)$/) || [])[1] ? 'D' + nm.match(/:(\d+)$/)[1] : 'D' + Math.round((b0[0] + b0[2]) / 2) + '_' + Math.round((b0[1] + b0[3]) / 2) }; for (const k of cutKeys(w.z0, w.z1)) G.by[k].doors.push(o); }
     // draairichting in gevelkozijnen: het plattegrondsymbool uit het model (blad en draaicirkel), bij de bouwlaag van het kozijn
     for (const k of m.data.swings || []) { const lines = k.lines.map(flip), t = lines.length && laagOp(k.z, ...mid(bb(lines.flat()))); if (t) G.by[t.key].kswing.push({ ...k, lines }); }
+    for (const tr of m.data.trap || []) { const q = { ...tr, src: m.name, t: tr.t.map((e) => ({ ...e, c: [e.c[0], -e.c[1]], r: e.r.map((l) => [l[0], -l[1], l[2], -l[3]]) })) }, t = laagOp(tr.z0 + 50, ...mid(bb(q.t.map((e) => e.c)))); if (t) G.by[t.key].trap.push(q); }
     for (const fu of m.data.furn || []) { const p = flip(fu.poly), t = laagOp(fu.z0 + 50, ...mid(bb(p))); if (!t) continue; G.by[t.key].furn.push({ ...fu, poly: p, bb: bb(p), parts: fu.parts ? fu.parts.map((q) => ({ ...q, poly: flip(q.poly) })) : null }); }
     // contour van een woning (GBO): bij de bouwlaag waar de ruimtes erbinnen op liggen
     for (const s of m.data.spaces) { if (!s.gbo) continue; let t = atZ(s.z0 + 50); if (!t) continue; const p = flip(s.poly);
@@ -1464,6 +1465,7 @@ function renderPlan() {
     s += `<path class="lb" d="${L.walls.filter((w) => w.lb).map((w) => pathOf(w.poly)).join('')}"/>`;
   }
   s += `<clipPath id="wclip"><path d="${L.walls.map((w) => pathOf(w.poly)).join('')}"/></clipPath><path class="open" clip-path="url(#wclip)" d="${L.openings.map(pathOf).join('')}"/>`;
+  s += trapSvg(UI.storey, '', (n) => n * 22);
   // keukenblok gestippeld, deuren met hun draaicirkel
   if ((L.furn || []).length) s += `<path class="kitchen" d="${L.furn.map(kitPad).join('')}"/>`;
   { const dp = (L.doors || []).filter(isSwingDoor); const keep = [], chg = [];
@@ -5169,9 +5171,13 @@ function woningKern(key, bnr) {
   const sps = (k) => G.by[k].spaces.filter((q) => q.bnr === bnr && !q.gbo), over = sps(key), gr = [];
   while (over.length) { const g = [over.shift()]; for (let i = 0; i < g.length; i++) for (let j = over.length - 1; j >= 0; j--) { const a = g[i].bb, c = over[j].bb; if (a[0] < c[2] + 1500 && c[0] < a[2] + 1500 && a[1] < c[3] + 1500 && c[1] < a[3] + 1500) g.push(over.splice(j, 1)[0]); } gr.push(g); }
   const opp = (g) => g.reduce((s, q) => s + polyArea(q.poly), 0) / 1e6; gr.sort((a, b) => opp(b) - opp(a)); let kern = gr.shift() || []; const los = gr.flat();
-  if (kern.length && opp(kern) < 4 && G.storeys.some((s) => s.key !== key && opp(sps(s.key)) > 4 * opp(kern))) { los.push(...kern); kern = []; }
+  // een kleine ruimte op een andere bouwlaag dan de woning, midden tussen de ruimtes van een ander nummer (niet: de techniekruimte op de eigen zolder)
+  const vreemd = (g) => g.some((q) => G.by[key].spaces.some((w) => { if (w.gbo || !w.bnr || w.bnr === bnr) return false; const a = q.bb, c = w.bb; return a[0] < c[2] + 200 && c[0] < a[2] + 200 && a[1] < c[3] + 200 && c[1] < a[3] + 200; }));
+  if (kern.length && opp(kern) < 4 && G.storeys.some((s) => s.key !== key && opp(sps(s.key)) > 4 * opp(kern)) && vreemd(kern)) { los.push(...kern); kern = []; }
+  // een berging, schuur of garage die los van de woning staat, is geen fout: die krijgt een eigen plattegrond
+  const bij = [], bijG = /berging|schuur|garage|carport|tuinhuis/i; for (const g of (kern.length && kern.every((q) => bijG.test(q.name)) && G.storeys.some((s) => sps(s.key).some((q) => /woon|keuken/i.test(q.name)) && s.key !== key) ? [kern] : []).concat(gr)) if (g.every((q) => bijG.test(q.name)) && !vreemd(g)) { bij.push(g); for (const q of g) if (los.includes(q)) los.splice(los.indexOf(q), 1); if (g === kern) kern = []; }
   const woon = G.storeys.some((s) => sps(s.key).some((q) => /woon|keuken|living|studio/i.test(q.name))), contour = woon ? [] : G.by[key].spaces.filter((q) => q.gbo && q.bnr === bnr); // geen woonkamer in het model: de woningcontour geeft de omvang
-  return { sps: kern, los, contour, woon };
+  return { sps: kern, los, bij, contour, woon };
 }
 // hekwerk van boven: de echte vlakken als de omhullende veel te groot is (hek om de hoek)
 const HEKV = new WeakMap();
@@ -5195,57 +5201,103 @@ function balkonHek(key, bnr) {
 // voordeur: aan de ene kant de hal van de woning, aan de andere kant geen ruimte van de woning. n wijst naar buiten
 function voordeur(key, bnr) {
   const L = G.by[key], elev = (G.storeys.find((s) => s.key === key) || { elev: 0 }).elev, kern = new Set(woningKern(key, bnr).sps); let beste = null;
-  for (const d of L.doors || []) { if (d.kiep || d.z0 > elev + 300 || d.z1 - d.z0 < 1800) continue; const f = isSwingDoor(d) ? doorFrame(L, d) : d.t === 'w' ? gatMaat(d.poly) : null; if (!f || f.hw < 380 || f.hw > 900) continue;
+  for (const d of L.doors || []) { if (d.kiep || d.z0 > elev + 300 || d.z1 - d.z0 < 1800) continue; const f = d.t === 'd' ? doorFrame(L, d) : gatMaat(d.poly); if (!f || f.hw < 380 || f.hw > 900) continue;
     for (const s of [1, -1]) { const r = (z) => { for (const e of [200, 450]) { const q = spaceAt0(key, f.c[0] + f.n[0] * z * (f.th / 2 + e), f.c[1] + f.n[1] * z * (f.th / 2 + e), true); if (q && !q.gbo) return q; } return null; }, a = r(-s), b = r(s);
-      if (!a || !kern.has(a) || !/gang|hal|entr/i.test(a.name) || (b && b.bnr === bnr) || (b && BUITEN.test(b.name))) continue; const w = isSwingDoor(d) ? 2 : 1; if (!beste || w > beste.w) beste = { w, c: f.c, th: f.th, n: [f.n[0] * s, f.n[1] * s] }; } }
+      if (!a || !kern.has(a) || !/gang|hal|entr/i.test(a.name) || (b && b.bnr === bnr) || (b && BUITEN.test(b.name))) continue; const w = d.t === 'd' ? 2 : 1; if (!beste || w > beste.w) beste = { w, c: f.c, th: f.th, n: [f.n[0] * s, f.n[1] * s] }; } }
   return beste;
 }
 const OFWAND = { hsb: '#e7d3b4', clt: '#e7d3b4', isolatie: '#eef1f2', metalstud: '#dfe6ea', gipsblok: '#dfe6ea', cellenbeton: '#dfe6ea', afwerking: '#c3ccd1', beton: '#8f9aa1', kzs: '#a7b1b7', metsel: '#a7b1b7', overig: '#cfd7dc' };
 const lagenVan = (bnr) => G.storeys.filter((s) => woningKern(s.key, bnr).sps.length);
 const laagKort = (naam) => { const m = /^\s*(-?\d{1,2})\b/.exec(naam || ''); return m ? (+m[1] === 0 ? 'begane grond' : +m[1] + 'e') : naam || ''; };
 // oppervlak, voor zover het past: wat moet er op het blad (in mm, met ruimte voor labels en het bouwnummer bij de voordeur)
-function offerteVak(key, bnr) {
-  const wk = woningKern(key, bnr), mijn = wk.sps, omv = mijn.concat(wk.contour), hek = balkonHek(key, bnr), vd = voordeur(key, bnr), b = bb(omv.flatMap((q) => q.poly)), r = [b[0] - 330, b[1] - 330, b[2] + 330, b[3] + 330];
+function offerteVak(key, bnr, { sps = null, vd = null } = {}) {
+  const wk = woningKern(key, bnr), mijn = sps || wk.sps, omv = sps ? mijn : mijn.concat(wk.contour), hek = sps ? [] : balkonHek(key, bnr), b = bb(omv.flatMap((q) => q.poly)), r = [b[0] - 330, b[1] - 330, b[2] + 330, b[3] + 330];
   // het deel van een vorm tussen twee grenzen op as i
   const band = (l, i, a, z) => { for (const [g, s] of [[a, 1], [z, -1]]) { const u = []; l.forEach((p, k) => { const q = l[(k + 1) % l.length], dp = (p[i] - g) * s, dq = (q[i] - g) * s; if (dp >= 0) u.push(p); if ((dp < 0) !== (dq < 0)) { const t = dp / (dp - dq); u.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } }); l = u; } return l; };
   for (const q of hek) { const h = q.bb; let l = q.parts.flatMap(hekVlak); for (const i of [0, 1]) { const m = (h[i] + h[i + 2]) / 2; if (m > b[i] && m < b[i + 2]) l = l.map((p) => band(p, i, b[i] - 400, b[i + 2] + 400)).filter((p) => p.length); } if (!l.length) continue; const e = bb(l.flat()); r[0] = Math.min(r[0], e[0]); r[1] = Math.min(r[1], e[1]); r[2] = Math.max(r[2], e[2]); r[3] = Math.max(r[3], e[3]); } // een hek dat bij de buren doorloopt wordt afgesneden
   if (vd) { const m = vd.th / 2 + 350, x = vd.c[0] + vd.n[0] * m, y = vd.c[1] + vd.n[1] * m; r[0] = Math.min(r[0], x); r[1] = Math.min(r[1], y); r[2] = Math.max(r[2], x); r[3] = Math.max(r[3], y); }
-  const f = UPB.pt / OFSCHAAL, past = (m) => (r[2] - r[0]) * f <= m[1] - OFM - OFKOL - 14 - OFM && (r[3] - r[1]) * f <= m[2] - 24;
-  return { mijn, omv, wk, hek, vd, b, v: r, maat: OFMAAT.find(past) || OFMAAT[OFMAAT.length - 1], past: OFMAAT.some(past) };
+  return { mijn, omv, wk, hek, vd, b, v: r };
+}
+/* Trappen in de plattegrond: op de bouwlaag waar de trap begint met een looplijn naar boven (vanaf 1,5 m hoogte gestreept), en op de bouwlaag erboven zoals
+   je er van boven op kijkt. bnr = alleen trappen binnen deze woning, anders alle. */
+function trapLijst(key, bnr) {
+  const i = G.storeys.findIndex((s) => s.key === key), S = G.storeys[i], in1 = (tr) => !bnr || G.storeys.some((s) => G.by[s.key].spaces.some((q) => !q.gbo && q.bnr === bnr && tr.t.some((e) => pip(e.c[0], e.c[1], q.poly)))); if (!S) return [];
+  const op = (G.by[key].trap || []).filter(in1).map((tr) => ({ tr, op: true })), neer = G.storeys.slice(Math.max(0, i - 1), i).flatMap((s) => G.by[s.key].trap || []).filter((tr) => tr.z1 > S.elev - 400 && in1(tr)).map((tr) => ({ tr, op: false }));
+  return op.concat(neer);
+}
+function trapSvg(key, bnr, lw) {
+  const S = G.storeys.find((s) => s.key === key), pad = (l) => l.map((e) => e.r.map((q) => `M${q[0]} ${q[1]}L${q[2]} ${q[3]}`).join('')).join(''); let s = '';
+  for (const { tr, op } of trapLijst(key, bnr)) { const laag = op ? tr.t.filter((e) => e.z <= S.elev + 1500) : tr.t, hoog = op ? tr.t.filter((e) => e.z > S.elev + 1500) : [], st = `fill:none;stroke:#8a96a0;stroke-width:${lw(0.4)}`;
+    s += `<path d="${pad(laag)}" style="${st}"/>` + (hoog.length ? `<path d="${pad(hoog)}" style="${st};stroke-dasharray:${lw(2.5)} ${lw(1.8)}"/>` : '');
+    if (op && tr.t.length > 2) { const c = tr.t.map((e) => e.c), a = c[c.length - 2], z = c[c.length - 1], l = Math.hypot(z[0] - a[0], z[1] - a[1]) || 1, u = [(z[0] - a[0]) / l, (z[1] - a[1]) / l], p = (d, w) => `${Math.round(z[0] - u[0] * d - u[1] * w)} ${Math.round(z[1] - u[1] * d + u[0] * w)}`; s += `<path d="M${c.map((q) => q.join(' ')).join('L')}M${p(130, 60)}L${p(0, 0)}L${p(130, -60)}" style="fill:none;stroke:#5b6870;stroke-width:${lw(0.5)}"/><circle cx="${c[0][0]}" cy="${c[0][1]}" r="35" style="fill:#fff;stroke:#5b6870;stroke-width:${lw(0.5)}"/>`; } }
+  return s;
+}
+const OFTUS = 700;
+const OFKOP = 420; // ruimte voor de naam boven een plattegrond en tussen twee plattegronden, in mm
+/* Verdeling van de plattegronden van een woning over het blad. Eén bouwlaag: midden op het blad. Meer bouwlagen: naast elkaar, de onderste links, en als dat
+   op kleiner papier past in rijen onder elkaar. In een rij liggen de bouwlagen op dezelfde hoogte en in een kolom recht onder elkaar, zodat de wanden doorlopen.
+   v = het deel [x0, y0, x1, y1] van het model per plattegrond; geeft per plattegrond de plek (linksboven, in mm) en het hele vlak. */
+function offerteVerdeling(vs0, los = []) {
+  // een losse berging staat ver van de woning: die schuift op tot naast de plattegrond (onderkant gelijk)
+  const eerste = vs0.find((v, i) => !los[i]) || vs0[0], dy = vs0.map((v, i) => (los[i] ? eerste[3] - v[3] : 0)), vs = vs0.map((v, i) => [v[0], v[1] + dy[i], v[2], v[3] + dy[i]]);
+  const n = vs.length, kop = n > 1 ? OFKOP : 0; let best = null;
+  for (let c = n; c >= 1; c--) {
+    const rij = (i) => Math.floor(i / c), kol = (i) => i % c, R = Math.ceil(n / c), uni = (l, a, z) => [Math.min(...l.map((v) => v[a])), Math.max(...l.map((v) => v[z]))];
+    // in een kolom recht onder elkaar, behalve de losse berging: die staat links in zijn vak
+    const ry = Array.from({ length: R }, (_, r) => uni(vs.filter((v, i) => rij(i) === r), 1, 3)), kx = Array.from({ length: c }, (_, k) => { const h = vs.filter((v, i) => kol(i) === k && !los[i]), l = vs.filter((v, i) => kol(i) === k && los[i]); if (!h.length) return uni(l, 0, 2); const [a, z] = uni(h, 0, 2); return [a, Math.max(z, ...l.map((v) => a + v[2] - v[0]))]; }), vx = (i) => (los[i] ? Math.min(...vs.filter((v, j) => kol(j) === kol(i) && !los[j]).map((v) => v[0]), Infinity) : Infinity), ax = (i) => (vx(i) === Infinity ? kx[kol(i)][0] : vs[i][0]);
+    const x = [], y = []; let B = 0, H = 0; for (const [a, z] of kx) { x.push(B); B += z - a + OFTUS; } for (const [a, z] of ry) { H += kop; y.push(H); H += z - a + OFTUS; } B -= OFTUS; H -= OFTUS;
+    const f = UPB.pt / OFSCHAAL, m = OFMAAT.findIndex((q) => B * f <= q[1] - OFM - OFKOL - 14 - OFM && H * f <= q[2] - 24), k = m < 0 ? 99 : m;
+    if (!best || k < best.k) best = { k, B, H, maat: OFMAAT[m < 0 ? OFMAAT.length - 1 : m], past: m >= 0, cel: vs.map((v, i) => ({ x: x[kol(i)] - ax(i), y: y[rij(i)] - ry[rij(i)][0] + dy[i], kop: [x[kol(i)] + v[0] - ax(i), y[rij(i)]] })) };
+  }
+  return best;
+}
+const laagNaam = (n) => { const t = String(n || '').replace(/^\s*-?\d+\s*[a-z]?\s+/i, '') || String(n || ''); return t[0] ? t[0].toUpperCase() + t.slice(1) : ''; };
+// de plattegronden van een woning: per bouwlaag één, en een berging of garage die los van de woning staat apart
+function offerteVlakken(bnr) {
+  const lagen = lagenVan(bnr), deur = lagen.map((S) => [S.key, voordeur(S.key, bnr)]).filter((q) => q[1]).sort((a, b) => b[1].w - a[1].w)[0], uit = [];
+  for (const S of G.storeys) { if (lagen.includes(S)) uit.push({ S, naam: laagNaam(S.name), ...offerteVak(S.key, bnr, { vd: deur && deur[0] === S.key ? deur[1] : null }) }); for (const g of woningKern(S.key, bnr).bij) uit.push({ S, bijgebouw: 1, naam: hoofd(g[0].name), ...offerteVak(S.key, bnr, { sps: g }) }); }
+  return uit.sort((a, b) => (a.bijgebouw || 0) - (b.bijgebouw || 0)); // losse berging achteraan
 }
 async function offertePdf(bnr, { bedragen = false } = {}) {
-  const { out, fonts, kl, T, breek, teken, knip, klaar } = await pdfBladen('Kopersoffertetekening', bnr), R = PDFLib.rgb, blauw = R(0.055, 0.184, 0.271), oranje = R(0.898, 0.439, 0.165), lagen = lagenVan(bnr), info = [];
+  const { out, fonts, kl, T, breek, teken, knip, klaar } = await pdfBladen('Kopersoffertetekening', bnr), R = PDFLib.rgb, blauw = R(0.055, 0.184, 0.271), oranje = R(0.898, 0.439, 0.165), alle = offerteVlakken(bnr), info = [];
+  const samen = offerteVerdeling(alle.map((q) => q.v), alle.map((q) => q.bijgebouw)), bladen = samen.past || alle.length < 2 ? [[alle, samen]] : alle.map((q) => [[q], offerteVerdeling([q.v])]); // past het samen op geen enkel blad, dan elk een eigen blad
   try {
-    for (const S of lagen) {
-      const st = S.key, L = G.by[st], vk = offerteVak(st, bnr), { mijn, omv, hek, vd, b, v } = vk, [mNaam, BW, BH] = vk.maat; info.push({ bnr, laag: S.name, maat: mNaam, past: vk.past, woon: vk.wk.woon });
-      const pg = out.addPage([BW, BH]), f = UPB.pt / OFSCHAAL, kx = BW - OFM - OFKOL, vakB = kx - 14 - OFM, vakH = BH - 24, ox = OFM + (vakB - (v[2] - v[0]) * f) / 2, oy = 12 + (vakH - (v[3] - v[1]) * f) / 2, M = [f, 0, 0, -f, ox - v[0] * f, oy + v[3] * f], P0 = (x, y) => mApply(M, x, y);
-      const inV = (q) => !(q[2] < v[0] || q[0] > v[2] || q[3] < v[1] || q[1] > v[3]), lw = (n) => Math.max(1, Math.round(n / f));
-      // ligt een vorm tegen een ruimte van deze woning? Zo blijven de buren van het blad
-      const bij = (p, t) => { const c = bb(p), raak = (q, x, y) => x > q[0] - t && x < q[2] + t && y > q[1] - t && y < q[3] + t; return [[(c[0] + c[2]) / 2, (c[1] + c[3]) / 2], ...p].some(([x, y]) => omv.some((q) => raak(q.bb, x, y) && polyAfst(x, y, q.poly) < t)) || omv.some((q) => q.poly.some(([x, y]) => raak(c, x, y) && polyAfst(x, y, p) < t)); };
-      const w = L.walls.filter((q) => inV(q.bb) && bij(q.poly, 330)), kleur = (q) => OFWAND[q.mat] || OFWAND.overig;
-      knip(pg, [[[v[0], v[1]], [v[2], v[1]], [v[2], v[3]], [v[0], v[3]]].map(([x, y]) => P0(x, y))], () => {
-        teken(pg, hek.flatMap((q) => q.parts.map((e) => `<path d="${hekVlak(e).map(pathOf).join('')}" style="fill:#8a96a0;stroke:none"/>`)).join('') + omv.map((q) => `<path d="${pathOf(q.poly)}" style="fill:#fbf8f1;stroke:none"/>`).join(''), M);
-        for (const k of new Set(w.map(kleur))) teken(pg, `<path d="${w.filter((q) => kleur(q) === k).map((q) => pathOf(q.poly)).join('')}" style="fill:${k};stroke:#39454c;stroke-width:${lw(0.35)}"/>`, M);
-        const gat = L.openings.filter((q) => inV(bb(q))), koz = L.doors.filter((d) => d.t === 'w' && inV(bb(d.poly)) && bij(d.poly, 330));
-        if (gat.length && w.length) knip(pg, w.map((q) => q.poly.map(([x, y]) => P0(x, y))), () => teken(pg, gat.map((q) => `<path d="${pathOf(q)}" style="fill:#fff;stroke:none"/>`).join(''), M));
-        teken(pg, koz.map((d) => `<path d="${pathOf(d.poly)}" style="fill:#fff;stroke:#39454c;stroke-width:${lw(0.5)}"/>`).join(''), M);
-        let s = '';
-        for (const d of L.doors) { if (!inV(bb(d.poly)) || !bij(d.poly, d.kiep ? 330 : 250)) continue;
-          if (d.kiep) { const q = kiepPad(d); s += `<path d="${q.draai}" style="fill:none;stroke:#39454c;stroke-width:${lw(0.5)}"/><path d="${q.kiep}" style="fill:none;stroke:#8a96a0;stroke-width:${lw(0.45)};stroke-dasharray:${lw(5)} ${lw(3)}"/>`; continue; }
-          if (!isSwingDoor(d) || doorOpt(st, d.key)) continue; const weg = doorRm(st, d.key); s += `<path d="${pathOf(d.poly)}" style="fill:none;stroke:${weg ? '#d91c1c' : '#5b6870'};stroke-width:${lw(0.5)}${weg ? `;stroke-dasharray:${lw(3)} ${lw(2)}` : ''}"/>`; }
-        teken(pg, s, M);
-        teken(pg, `<path d="${(L.furn || []).filter((q) => { const c = bb(q.poly); return c[0] > b[0] - 60 && c[2] < b[2] + 60 && c[1] > b[1] - 60 && c[3] < b[3] + 60 && omv.some((k) => pip((c[0] + c[2]) / 2, (c[1] + c[3]) / 2, k.poly)); }).map(kitPad).join('')}" style="fill:none;stroke:#8a96a0;stroke-width:${lw(0.5)};stroke-dasharray:${lw(3)} ${lw(2)}"/>`, M);
-      });
-      // elektrapunten met schakelletters en de gekozen opties
-      { const s0 = P.schaal; P.schaal = 11; let g; try { g = overlayGroup(bnr, st, true); } finally { P.schaal = s0; } try { drawSvgInto(pg, g, M, fonts); } finally { g.remove(); } }
-      offerteRuimtes({ pg, T, fonts, kl, R, P0, mijn, bez: L.items.filter((i) => i.bnr === bnr).concat(P.options.filter((o) => o.st === st && o.bnr === bnr && o.x != null)).map((i) => [i.x + (i.dx || 0) * 150, i.y + (i.dy || 0) * 150]), key: st });
-      if (hek.length) { const q0 = hek.reduce((a, q) => (Math.hypot(q.bb[2] - q.bb[0], q.bb[3] - q.bb[1]) > Math.hypot(a.bb[2] - a.bb[0], a.bb[3] - a.bb[1]) ? q : a)), g = [(q0.bb[0] + q0.bb[2]) / 2, (q0.bb[1] + q0.bb[3]) / 2]; let n = null; for (const q of mijn) for (let i = 0; i < q.poly.length; i++) { const p = q.poly[i], e = q.poly[(i + 1) % q.poly.length], d = segDist(g[0], g[1], p[0], p[1], e[0], e[1]); if (!n || d[0] < n[0]) n = d; }
-        const c = [(g[0] + n[1]) / 2, (g[1] + n[2]) / 2]; if (!L.spaces.some((q) => !q.gbo && pip(c[0], c[1], q.poly))) { const [x, y] = P0(...c); T(pg, 'balkon', x, y - 2, { b: 1, s: 7, midden: 1 }); } }
-      if (vd) { const p = (d, z) => P0(vd.c[0] + vd.n[0] * d - vd.n[1] * z, vd.c[1] + vd.n[1] * d + vd.n[0] * z), l = [p(vd.th / 2 + 50, 0), p(vd.th / 2 + 190, 80), p(vd.th / 2 + 190, -80)], [x, y] = p(vd.th / 2 + 300, 0); pg.drawSvgPath(`M0 0L${l[1][0] - l[0][0]} ${l[0][1] - l[1][1]}L${l[2][0] - l[0][0]} ${l[0][1] - l[2][1]}Z`, { x: l[0][0], y: l[0][1], color: kl.inkt }); T(pg, bnr, x + vd.n[0] * 6, y - 2.8, { b: 1, s: 7.5, midden: 1 }); }
-      offerteKolom({ pg, T, breek, teken, fonts, kl, blauw, oranje, bnr, S, L, mijn, mNaam, BH, kx, bedragen, lagen });
+    for (const [vks, vd] of bladen) {
+      const [mNaam, BW, BH] = vd.maat, pg = out.addPage([BW, BH]), f = UPB.pt / OFSCHAAL, kx = BW - OFM - OFKOL, vakB = kx - 14 - OFM, x0 = OFM + (vakB - vd.B * f) / 2, y0 = BH - 12 - (BH - 24 - vd.H * f) / 2;
+      info.push({ bnr, laag: vks.map((q) => q.S.name).join(', '), maat: mNaam, past: vd.past, woon: vks[0].wk.woon, lagen: vks.length });
+      vks.forEach((vk, i) => { const c = vd.cel[i]; if (vks.length > 1) T(pg, vk.naam, x0 + c.kop[0] * f, y0 - (c.kop[1] - 110) * f, { b: 1, s: 9.5, c: blauw }); offertePlan({ pg, vk, bnr, f, M: [f, 0, 0, -f, x0 + c.x * f, y0 - c.y * f], T, fonts, kl, R, teken, knip }); });
+      offerteKolom({ pg, T, breek, teken, fonts, kl, blauw, oranje, bnr, vks, mNaam, BH, kx, bedragen, alle });
     }
     return { data: await out.save(), info };
   } finally { klaar(); }
+}
+// één plattegrond op het blad; M = van model naar blad
+function offertePlan({ pg, vk, bnr, f, M, T, fonts, kl, R, teken, knip }) {
+  const st = vk.S.key, L = G.by[st], { mijn, omv, hek, vd, b, v } = vk, P0 = (x, y) => mApply(M, x, y), rand = (m) => [[v[0] - m, v[1] - m], [v[2] + m, v[1] - m], [v[2] + m, v[3] + m], [v[0] - m, v[3] + m]].map(([x, y]) => P0(x, y));
+  const inV = (q) => !(q[2] < v[0] || q[0] > v[2] || q[3] < v[1] || q[1] > v[3]), lw = (n) => Math.max(1, Math.round(n / f));
+  // ligt een vorm tegen een ruimte van deze woning? Zo blijven de buren van het blad
+  const bij = (p, t) => { const c = bb(p), raak = (q, x, y) => x > q[0] - t && x < q[2] + t && y > q[1] - t && y < q[3] + t; return [[(c[0] + c[2]) / 2, (c[1] + c[3]) / 2], ...p].some(([x, y]) => omv.some((q) => raak(q.bb, x, y) && polyAfst(x, y, q.poly) < t)) || omv.some((q) => q.poly.some(([x, y]) => raak(c, x, y) && polyAfst(x, y, p) < t)); };
+  const w = L.walls.filter((q) => inV(q.bb) && bij(q.poly, 330)), kleur = (q) => OFWAND[q.mat] || OFWAND.overig;
+  knip(pg, [rand(0)], () => {
+    teken(pg, hek.flatMap((q) => q.parts.map((e) => `<path d="${hekVlak(e).map(pathOf).join('')}" style="fill:#8a96a0;stroke:none"/>`)).join('') + omv.map((q) => `<path d="${pathOf(q.poly)}" style="fill:#fbf8f1;stroke:none"/>`).join(''), M);
+    for (const k of new Set(w.map(kleur))) teken(pg, `<path d="${w.filter((q) => kleur(q) === k).map((q) => pathOf(q.poly)).join('')}" style="fill:${k};stroke:#39454c;stroke-width:${lw(0.35)}"/>`, M);
+    const gat = L.openings.filter((q) => inV(bb(q))), koz = L.doors.filter((d) => d.t === 'w' && inV(bb(d.poly)) && bij(d.poly, 330));
+    if (gat.length && w.length) knip(pg, w.map((q) => q.poly.map(([x, y]) => P0(x, y))), () => teken(pg, gat.map((q) => `<path d="${pathOf(q)}" style="fill:#fff;stroke:none"/>`).join(''), M));
+    teken(pg, koz.map((d) => `<path d="${pathOf(d.poly)}" style="fill:#fff;stroke:#39454c;stroke-width:${lw(0.5)}"/>`).join(''), M);
+    let s = '';
+    for (const d of L.doors) { if (!inV(bb(d.poly)) || !bij(d.poly, d.kiep ? 330 : 250)) continue;
+      if (d.kiep) { const q = kiepPad(d); s += `<path d="${q.draai}" style="fill:none;stroke:#39454c;stroke-width:${lw(0.5)}"/><path d="${q.kiep}" style="fill:none;stroke:#8a96a0;stroke-width:${lw(0.45)};stroke-dasharray:${lw(5)} ${lw(3)}"/>`; continue; }
+      if (d.t !== 'd' || doorOpt(st, d.key)) continue; const weg = doorRm(st, d.key); s += `<path d="${pathOf(d.poly)}" style="fill:none;stroke:${weg ? '#d91c1c' : '#5b6870'};stroke-width:${lw(0.5)}${weg ? `;stroke-dasharray:${lw(3)} ${lw(2)}` : ''}"/>`; }
+    teken(pg, s, M);
+    teken(pg, trapSvg(st, bnr, lw), M);
+    teken(pg, `<path d="${(L.furn || []).filter((q) => { const c = bb(q.poly); return c[0] > b[0] - 60 && c[2] < b[2] + 60 && c[1] > b[1] - 60 && c[3] < b[3] + 60 && omv.some((k) => pip((c[0] + c[2]) / 2, (c[1] + c[3]) / 2, k.poly)); }).map(kitPad).join('')}" style="fill:none;stroke:#8a96a0;stroke-width:${lw(0.5)};stroke-dasharray:${lw(3)} ${lw(2)}"/>`, M);
+  });
+  // elektrapunten met schakelletters en de gekozen opties
+  { const s0 = P.schaal; P.schaal = 11; let g; try { g = overlayGroup(bnr, st, true); } finally { P.schaal = s0; } try { knip(pg, [rand(700)], () => drawSvgInto(pg, g, M, fonts)); } finally { g.remove(); } }
+  offerteRuimtes({ pg, T, fonts, kl, R, P0, mijn, bez: L.items.filter((i) => i.bnr === bnr).concat(P.options.filter((o) => o.st === st && o.bnr === bnr && o.x != null)).map((i) => [i.x + (i.dx || 0) * 150, i.y + (i.dy || 0) * 150]).concat(trapLijst(st, bnr).flatMap((t) => t.tr.t.map((e) => e.c))), key: st });
+  if (hek.length) { const q0 = hek.reduce((a, q) => (Math.hypot(q.bb[2] - q.bb[0], q.bb[3] - q.bb[1]) > Math.hypot(a.bb[2] - a.bb[0], a.bb[3] - a.bb[1]) ? q : a)), g = [(q0.bb[0] + q0.bb[2]) / 2, (q0.bb[1] + q0.bb[3]) / 2]; let n = null; for (const q of mijn) for (let i = 0; i < q.poly.length; i++) { const p = q.poly[i], e = q.poly[(i + 1) % q.poly.length], d = segDist(g[0], g[1], p[0], p[1], e[0], e[1]); if (!n || d[0] < n[0]) n = d; }
+    const c = [(g[0] + n[1]) / 2, (g[1] + n[2]) / 2]; if (!L.spaces.some((q) => !q.gbo && pip(c[0], c[1], q.poly))) { const [x, y] = P0(...c); T(pg, 'balkon', x, y - 2, { b: 1, s: 7, midden: 1 }); } }
+  if (vd) { const p = (d, z) => P0(vd.c[0] + vd.n[0] * d - vd.n[1] * z, vd.c[1] + vd.n[1] * d + vd.n[0] * z), l = [p(vd.th / 2 + 50, 0), p(vd.th / 2 + 190, 80), p(vd.th / 2 + 190, -80)], [x, y] = p(vd.th / 2 + 300, 0); pg.drawSvgPath(`M0 0L${l[1][0] - l[0][0]} ${l[0][1] - l[1][1]}L${l[2][0] - l[0][0]} ${l[0][1] - l[2][1]}Z`, { x: l[0][0], y: l[0][1], color: kl.inkt }); T(pg, bnr, x + vd.n[0] * 6, y - 2.8, { b: 1, s: 7.5, midden: 1 }); }
 }
 // namen, oppervlak en vrije binnenmaten, op een plek waar geen elektrapunt staat
 function offerteRuimtes({ pg, T, fonts, kl, R, P0, mijn, bez, key }) {
@@ -5267,21 +5319,22 @@ function offerteRuimtes({ pg, T, fonts, kl, R, P0, mijn, bez, key }) {
       if (ver) { pg.drawRectangle({ x: mx - 4, y: my - W / 2 - 2, width: 8, height: W + 4, color: vlak }); pg.drawText(t, { x: mx + 2.2, y: my - W / 2, size: 6.2, font: fonts.b, color: kl.inkt, rotate: PDFLib.degrees(90) }); } else { pg.drawRectangle({ x: mx - W / 2 - 2, y: my - 3.6, width: W + 4, height: 7.4, color: vlak }); T(pg, t, mx, my - 2.2, { b: 1, s: 6.2, midden: 1 }); } } }
 }
 // regels van de optiestaat: code, omschrijving, aantal, bedrag en de ruimtes waar de optie zit
-function offerteStaat(bnr) { const c = calc(bnr); return { total: c.total, rij: c.lines.map((l) => ({ ...l, ruimte: [...new Set(P.options.filter((o) => o.bnr === bnr && o.room && (l.code ? optCode(o) === l.code : optDesc(o) === l.desc)).map((o) => o.room))].join(', ') })) }; }
-function offerteKolom({ pg, T, breek, teken, kl, blauw, oranje, bnr, S, L, mijn, mNaam, BH, kx, bedragen, lagen }) {
+function offerteStaat(bnr) { const c = calc(bnr), lg = lagenVan(bnr), kr = (o) => { const S = lg.length > 1 && G.storeys.find((s) => s.key === o.st); return o.room + (S ? ` (${laagKort(S.name).replace('begane grond', 'bg')})` : ''); }; return { total: c.total, rij: c.lines.map((l) => ({ ...l, ruimte: [...new Set(P.options.filter((o) => o.bnr === bnr && o.room && (l.code ? optCode(o) === l.code : optDesc(o) === l.desc)).map(kr))].join(', ') })) }; }
+function offerteKolom({ pg, T, breek, teken, kl, blauw, oranje, bnr, vks, mNaam, BH, kx, bedragen, alle }) {
+  const lg = [...new Set(vks.filter((q) => !q.bijgebouw).map((q) => q.S))], S = lg[0] || vks[0].S, mijn = alle.flatMap((q) => q.mijn), items = [...new Set(alle.map((q) => q.S.key))].flatMap((k) => G.by[k].items), kortL = (n) => laagKort(n).replace('begane grond', lg.length > 1 ? 'bg' : 'begane grond');
   const kol = OFKOL, m = OFM, x1 = kx + 12, x2 = kx + kol - 12; let y = BH - m; pg.drawRectangle({ x: kx, y: m, width: kol, height: BH - 2 * m, borderColor: blauw, borderWidth: 1 });
   pg.drawRectangle({ x: kx, y: y - 62, width: kol, height: 62, color: blauw }); pg.drawRectangle({ x: kx, y: y - 65, width: kol, height: 3, color: oranje });
   T(pg, 'B', x1, y - 34, { b: 1, s: 25, c: kl.wit }); pg.drawLine({ start: { x: x1 + 22, y: y - 31 }, end: { x: x1 + 30, y: y - 20 }, thickness: 3, color: oranje }); T(pg, 'IM', x1 + 34, y - 34, { b: 1, s: 25, c: kl.wit }); T(pg, 'MENHEERSE', x1 + 0.5, y - 46, { b: 1, s: 7.2, c: kl.wit });
   const st = offerteStaat(bnr); T(pg, 'Kopersoffertetekening', x2, y - 27, { b: 1, s: 14, c: kl.wit, rechts: 1 }); T(pg, st.rij.length ? 'met gekozen opties' : '0-tekening', x2, y - 41, { s: 8, c: kl.wit, rechts: 1 }); y -= 82;
   const vel = (l, w, x, yy, z) => { T(pg, l, x, yy, { s: 6.2, c: kl.grijs }); T(pg, w, x, yy - (z ? 17 : 10.5), { b: 1, s: z || 9 }); }, wt = (mijn.find((q) => q.wt) || {}).wt, huis = G.huis && G.huis[bnr], proj = breek(P.project || '-', 128, 9, true)[0];
-  vel('Bouwnummer', bnr, x1, y, 18); vel(wt ? 'Woningtype' : 'Huisnummer', wt || huis || '-', x1 + 92, y); vel('Verdieping', breek(laagKort(S.name), 66, 9, true)[0], x1 + 160, y); vel('Schaal', `1:${OFSCHAAL} op ${mNaam}`, x1 + 228, y); y -= 30; vel('Project', proj, x1 + 92, y + 4); vel('Datum', new Date().toLocaleDateString('nl-NL'), x1 + 228, y + 4); y -= 16;
+  vel('Bouwnummer', bnr, x1, y, 18); vel(wt ? 'Woningtype' : 'Huisnummer', wt || huis || '-', x1 + 92, y); vel('Verdieping', breek(lg.length > 1 ? `${kortL(S.name)} t/m ${kortL(lg[lg.length - 1].name)}` : laagKort(S.name), 66, 9, true)[0], x1 + 160, y); vel('Schaal', `1:${OFSCHAAL} op ${mNaam}`, x1 + 228, y); y -= 30; vel('Project', proj, x1 + 92, y + 4); vel('Datum', new Date().toLocaleDateString('nl-NL'), x1 + 228, y + 4); y -= 16;
   const kop = (t) => { pg.drawLine({ start: { x: kx, y }, end: { x: kx + kol, y }, thickness: 0.6, color: kl.lijn }); y -= 13; T(pg, t, x1, y, { b: 1, s: 8.6, c: blauw }); y -= 6; };
-  kop('Renvooi elektra'); { const c = {}; for (const i of L.items) if (i.bnr === bnr && i.kind !== 'ignore') { const q = c[i.kind] = c[i.kind] || { n: 0, h: new Set(), p: 0 }; q.n++; if (/connection|leiding|not wired|wired/i.test(i.name || '')) q.p++; if (!i.ceil && i.h != null) q.h.add(Math.round(i.h / 10) * 10); }
+  kop('Renvooi elektra'); { const c = {}; for (const i of items) if (i.bnr === bnr && i.kind !== 'ignore') { const q = c[i.kind] = c[i.kind] || { n: 0, h: new Set(), p: 0 }; q.n++; if (/connection|leiding|not wired|wired/i.test(i.name || '')) q.p++; if (!i.ceil && i.h != null) q.h.add(Math.round(i.h / 10) * 10); }
     const rij = Object.entries(c).sort((a, b) => b[1].n - a[1].n), half = Math.ceil(rij.length / 2);
     rij.forEach(([k, q], i) => { const cx = i < half ? x1 : x1 + (kol - 24) / 2 + 4, cy = y - 12 - (i % half) * 21; teken(pg, `<use href="#s-${k}" style="color:#1f8a3f;stroke:#1f8a3f;fill:none"/>`, [0.55, 0, 0, -0.55, cx + 9, cy - 1]);
       const n = breek(`${q.n}× ${(k === 'th' && q.p > q.n / 2 ? 'Bedrade leiding (th)' : String(NAMES[k] || k).replace(/ \(.*\)/, ''))}`, 112, 6.4).slice(0, 2), h = [...q.h].sort((a, b) => a - b); n.forEach((t, j) => T(pg, t, cx + 25, cy + 3 - j * 7, { s: 6.4 })); if (h.length) T(pg, '+ ' + (h.length > 3 ? h[0] + ' t/m ' + h[h.length - 1] : h.join(', ')), cx + 25, cy + 3 - n.length * 7, { s: 5.4, c: kl.grijs }); }); y -= half * 21 + 8; }
   const xa = bedragen ? x2 - 46 : x2, xr = x1 + (bedragen ? 172 : 190), wd = xr - x1 - 48, wr = xa - xr - 16, onder = m + 150;
-  kop('Gekozen opties' + (lagen.length > 1 ? ' (hele woning)' : '')); for (const [t, x, r] of [['Optie', x1], ['Omschrijving', x1 + 44], ['Ruimte', xr], ['Aantal', xa, 1], ...(bedragen ? [['Bedrag', x2, 1]] : [])]) T(pg, t, x, y - 7, { b: 1, s: 6.6, rechts: r }); y -= 11;
+  kop('Gekozen opties' + (vks.length < alle.length ? ' (hele woning)' : '')); for (const [t, x, r] of [['Optie', x1], ['Omschrijving', x1 + 44], ['Ruimte', xr], ['Aantal', xa, 1], ...(bedragen ? [['Bedrag', x2, 1]] : [])]) T(pg, t, x, y - 7, { b: 1, s: 6.6, rechts: r }); y -= 11;
   if (!st.rij.length) T(pg, 'Geen opties vastgelegd.', x1, y - 10, { s: 6.4, c: kl.grijs });
   else { const h0 = y - onder - (bedragen ? 14 : 4); let z = 6.4, r1; for (;;) { r1 = st.rij.map((q) => { const d = breek(q.desc, wd, z), k = q.ruimte ? breek(q.ruimte, wr, z - 0.6) : []; return { q, d, k, h: Math.max(d.length, k.length, 1) * (z + 0.9) + 3 }; }); if (r1.reduce((a, q) => a + q.h, 0) <= h0 || z <= 4.2) break; z -= 0.2; } y -= 2;
     for (const { q, d, k, h } of r1) { T(pg, q.code || '', x1, y - z, { b: 1, s: z, c: kl.roze }); d.forEach((t, i) => T(pg, t, x1 + 44, y - z - i * (z + 0.9), { s: z })); k.forEach((t, i) => T(pg, t, xr, y - z - i * (z + 0.9), { s: z - 0.6, c: kl.grijs })); T(pg, String(q.n), xa, y - z, { s: z, rechts: 1 }); if (bedragen) T(pg, q.p ? eur(q.n * q.p) : 'n.t.b.', x2, y - z, { s: z, rechts: 1 }); y -= h; pg.drawLine({ start: { x: x1, y: y + 1 }, end: { x: x2, y: y + 1 }, thickness: 0.3, color: kl.lijn }); }

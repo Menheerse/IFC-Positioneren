@@ -128,6 +128,20 @@ function bnrVolledig(sp) {
   const laag = new Map(); if (aan) for (const x of sp) if (x.vol) { const k = x.vol.split('.')[0], g = laag.get(x.storey) || laag.set(x.storey, new Map()).get(x.storey); g.set(k, (g.get(k) || 0) + 1); }
   for (const x of sp) { if (aan && x.vol) { x.bnr = x.vol; x.uitRnr = true; } else if (aan && x.gbo && /^\d{1,3}$/.test(x.bnr) && laag.has(x.storey)) x.bnr = `${[...laag.get(x.storey)].sort((a, b) => b[1] - a[1])[0][0]}.${x.bnr}`; delete x.vol; delete x.rnr; }
 }
+/* Treden van een trap uit de driehoeken van de vorm: horizontale vlakken, per hoogte samen. Van een trede met dikte telt alleen de bovenkant.
+   Geeft per trede de hoogte, het midden en de randen (lijnstukken), van onder naar boven; null als het geen trap is. */
+function trapTreden(meshes, sc) {
+  const lagen = new Map(); let z0 = Infinity, z1 = -Infinity;
+  for (const m of meshes) for (let i = 0; i + 8 < m.length; i += 9) {
+    const p = [0, 3, 6].map((k) => [sc(m[i + k]), sc(m[i + k + 1]), sc(m[i + k + 2])]); for (const q of p) { z0 = Math.min(z0, q[2]); z1 = Math.max(z1, q[2]); }
+    if (Math.max(p[0][2], p[1][2], p[2][2]) - Math.min(p[0][2], p[1][2], p[2][2]) > 3) continue; const o = Math.abs((p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[1][1] - p[0][1]) * (p[2][0] - p[0][0])) / 2; if (o < 50) continue;
+    const z = p[0][2]; let g = null; for (const k of [z, z - 1, z + 1, z - 2, z + 2, z - 3, z + 3]) if (lagen.has(k)) { g = lagen.get(k); break; } if (!g) lagen.set(z, g = { z, o: 0, mx: 0, my: 0, r: new Map() });
+    g.o += o; g.mx += o * (p[0][0] + p[1][0] + p[2][0]) / 3; g.my += o * (p[0][1] + p[1][1] + p[2][1]) / 3;
+    for (const [a, b] of [[p[0], p[1]], [p[1], p[2]], [p[2], p[0]]]) { const ka = a[0] + ',' + a[1], kb = b[0] + ',' + b[1]; if (ka === kb) continue; const k = ka < kb ? ka + '|' + kb : kb + '|' + ka; if (g.r.has(k)) g.r.delete(k); else g.r.set(k, [a[0], a[1], b[0], b[1]]); } }
+  let l = [...lagen.values()].filter((g) => g.o > 2e4 && g.r.size).map((g) => ({ z: g.z, c: [Math.round(g.mx / g.o), Math.round(g.my / g.o)], o: g.o, r: [...g.r.values()] })).sort((a, b) => a.z - b.z);
+  l = l.filter((g, i) => !l.some((h, j) => j > i && h.z - g.z < 90 && Math.hypot(h.c[0] - g.c[0], h.c[1] - g.c[1]) < 60)); // onderkant van een trede
+  return l.length >= 3 && l.length < 80 && z1 - z0 > 400 ? { z0, z1, t: l } : null;
+}
 /* Draairuimte van een draai-kiepraam in de gevel: één object met een kwartcirkel (draaien) en over de volle breedte een ondiepe wig (kiepen).
    Geeft het scharnierpunt H, de richting t langs de gevel, n naar binnen en de breedte r; anders null. */
 function kiepVorm(parts) {
@@ -695,6 +709,13 @@ class Model {
     }
     this.mesh = false;
     // keukenblok (en ander vast meubilair): contour en hoogte, voor een gestippelde weergave
+    // trappen: de treden van boven gezien (randen van de horizontale vlakken, per hoogte)
+    const trap = []; this.mesh = true;
+    for (const T of ['IFCSTAIRFLIGHT', 'IFCSTAIR']) for (const q of this.of(T)) {
+      try { if (trap.length > 3000) break; const W = this.prodPlace(q), b = this.body(q, W, U); if (b.parts && b.parts.length) { const t = trapTreden(b.parts.flatMap((p) => (p.mesh ? [p.mesh] : [])), sc); if (t) trap.push({ id: q, name: String((this.get(q) || [])[2] || ''), ...t }); } } catch { /* trap zonder bruikbare geometrie */ }
+      this.cache.delete(q);
+    }
+    this.mesh = false;
     const furn = [];
     for (const T of ['IFCFURNISHINGELEMENT', 'IFCFURNITURE', 'IFCSYSTEMFURNITUREELEMENT']) for (const q of this.of(T)) {
       try {
@@ -717,7 +738,7 @@ class Model {
     for (const it of items) counts[it.kind] = (counts[it.kind] || 0) + 1;
     post({ type: 'progress', id, msg: 'Klaar', pct: 100 });
     draaiUitNaam(doors);
-    return { schema: this.schema, app: this.app, entities: this.count, storeys, items, wpts, spaces: sp, walls, openings, doors, swings, slabs, furn, facade, dalux: dx, counts, U: S, ang: U.ang, geo: Object.fromEntries(geo), ps, ty, off: { S: this.S.slice(0, this.T.length), E: this.E.slice(0, this.T.length) } };
+    return { schema: this.schema, app: this.app, entities: this.count, storeys, items, wpts, spaces: sp, walls, openings, doors, swings, trap, slabs, furn, facade, dalux: dx, counts, U: S, ang: U.ang, geo: Object.fromEntries(geo), ps, ty, off: { S: this.S.slice(0, this.T.length), E: this.E.slice(0, this.T.length) } };
   }
 }
 
