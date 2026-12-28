@@ -1,5 +1,5 @@
 // Haalt src/core.js en src/page.html terug uit een gebouwde index.html (bijvoorbeeld de gepubliceerde app).
-// src/zip.js en de plugins (plugins/<id>/) worden niet teruggeschreven: die staan los in de repo.
+// src/zip.js, src/bcf.js en de plugins (plugins/<id>/) worden niet teruggeschreven: die staan los in de repo.
 // Gebruik: node scripts/split-from-artifact.js pad/naar/index.html
 const fs = require('fs');
 const path = require('path');
@@ -23,6 +23,9 @@ const ZS = '/* Zip met meerdere bestanden', ZE = "})(typeof self !== 'undefined'
 const zs = page.indexOf(ZS), ze = zs < 0 ? -1 : page.indexOf(ZE, zs);
 if (zs < 0 || ze < 0) { console.error('Zip-code (src/zip.js) niet gevonden.'); process.exit(1); }
 page = page.slice(0, zs) + '/*__ZIP__*/' + page.slice(ze + ZE.length);
+// BCF (src/bcf.js) ook
+const BS = '/* BCF 2.1 (BIM Collaboration Format) maken', bs = page.indexOf(BS), be = bs < 0 ? -1 : page.indexOf(ZE, bs);
+if (bs >= 0 && be > 0) page = page.slice(0, bs) + '/*__FILE:src/bcf.js__*/' + page.slice(be + ZE.length);
 const PB = '<!--plugins:begin-->', PE = '<!--plugins:end-->', pb = page.indexOf(PB), pe = page.indexOf(PE);
 if (pb < 0 || pe < pb) { console.error('Pluginblok niet gevonden.'); process.exit(1); }
 page = page.slice(0, pb) + '<!--__PLUGINS__-->' + page.slice(pe + PE.length);

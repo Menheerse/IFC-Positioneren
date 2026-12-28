@@ -1863,7 +1863,7 @@ const IFC = (() => {
     // Revit-export? (FILE_NAME in de kop of IfcApplication)
     let head = ''; for (let k = 0; k < Math.min(b.length, 6000); k++) head += String.fromCharCode(b[k]);
     const app = apps.join(' · '), revit = /revit/i.test(app) || /FILE_NAME\s*\([\s\S]*?revit/i.test(head.slice(0, head.indexOf('ENDSEC') > 0 ? head.indexOf('ENDSEC') : head.length));
-    return { flags, F: ILS_F, st: TR.st, names: TR.names, tags, app, revit, storeys, schema: m.schema || '', project: pr ? unq(pr.args[2]) || unq(pr.args[5]) : '', spaces: sp, zones: zones.length, counts };
+    return { flags, F: ILS_F, st: TR.st, names: TR.names, tags, app, revit, storeys, schema: m.schema || '', project: pr ? unq(pr.args[2]) || unq(pr.args[5]) : '', projectGuid: pr ? unq(pr.args[0]) : '', spaces: sp, zones: zones.length, counts };
   }
   /* Toets-export: elk afwijkend object krijgt de kleur van zijn (eerste) toetsregel, een eigenschappenset 'Toets ILS' met alle regels
      waaraan het niet voldoet, en per toetsregel een IfcGroup (zo kun je in een viewer per regel filteren).

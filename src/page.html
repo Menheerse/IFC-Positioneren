@@ -482,7 +482,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 5.14, 27 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.14</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 5.15, 28 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.15</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -758,7 +758,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <div class="head"><h2>Toets ILS</h2></div>
         <div class="qbar ilsbar"><label>Toetsen op<select id="ilsMethod" title="Waarop het model wordt getoetst"><option value="basis">BIM basis ILS (versie 2)</option><option value="ids">IDS inladen…</option></select></label><div id="idsRow" class="row" hidden style="align-items:center"><span class="sub" id="idsName">Nog geen IDS geladen.</span><button type="button" class="small" id="idsPick" title="Kies een IDS-bestand (.ids of .xml, buildingSMART Information Delivery Specification)">IDS-bestand kiezen…</button><input type="file" id="idsFile" accept=".ids,.xml" hidden></div><label>Model<select id="ilsModel" title="Welk model wordt getoetst"></select></label></div>
         <div class="row"><button type="button" class="small primary" id="ilsRun" title="Toets het gekozen model aan de BIM basis ILS (versie 2)">Toets uitvoeren</button></div>
-        <div class="row ilsx" role="group" aria-label="Rapport"><button type="button" class="small" data-ilsx="xlsx" title="Toetsrapport als Excel-bestand, met alle elementen die niet voldoen">Excel</button><button type="button" class="small" id="ilsIfc" title="IFC afwijkingen: een IFC met alleen de elementen die niet voldoen (rood) of aandacht vragen (oranje)">IFC afwijkingen</button><button type="button" class="small" id="ilsAll" title="Beide (zip): het Excel-rapport en de IFC afwijkingen samen in één zip (de gekozen blokken, of alles als er niets gekozen is)">Beide (zip)</button></div>
+        <div class="row ilsx" style="gap:4px" role="group" aria-label="Rapport"><button type="button" class="small" data-ilsx="xlsx" title="Toetsrapport als Excel-bestand, met alle elementen die niet voldoen">Excel</button><button type="button" class="small" id="ilsIfc" title="IFC afwijkingen: een IFC met alleen de elementen die niet voldoen (rood) of aandacht vragen (oranje)">IFC afwijkingen</button><button type="button" class="small" id="ilsBcf" title="BCF 2.1: één melding per regel die niet voldoet of aandacht vraagt, met de elementen, een standpunt en een plaatje. Voor o.a. Solibri en BIMcollab">BCF</button><button type="button" class="small" id="ilsAll" title="Beide (zip): het Excel-rapport en de IFC afwijkingen samen in één zip (de gekozen blokken, of alles als er niets gekozen is)">Beide (zip)</button></div>
         <p class="sub" id="ilsInfo" aria-live="polite"></p>
         <div class="ilslist" id="ilsList"></div>
         <details class="xfold"><summary>Uitleg</summary><p class="sub">Toetst de punten van de BIM basis ILS die uit het IFC-bestand te halen zijn. ✓ voldoet, ! aandachtspunt, ✗ voldoet niet, i ter informatie of handmatig controleren. <b>Klik een blok</b> om precies die elementen te zien én te selecteren: de rest van het model en andere modellen worden tijdelijk verborgen, filters gaan uit en de tekening zoomt erop in. Met <b>Shift+klik</b> (of Ctrl+klik) voeg je blokken toe of haal je ze weg. De gekozen blokken zijn meteen de selectie voor de export (Excel, IFC afwijkingen en Beide (zip)); is er niets gekozen, dan gaan alle regels mee. Klik het enige gekozen blok nogmaals, of tik op <b>Hele model tonen</b>, om alles terug te zetten. Afspraken die per project gelden (naamgeving, wie wat levert) kan de app niet beoordelen. Dit is een geautomatiseerde controle; aan de uitkomst kunnen geen rechten worden ontleend.</p></details>
@@ -769,7 +769,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.14 · 27-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.15 · 28-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
@@ -1109,6 +1109,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       </ul>
       <p><b>IDS inladen</b>: kies bij <i>Toetsen op</i> de optie <b>IDS inladen…</b> en selecteer een IDS-bestand (.ids of .xml, de buildingSMART Information Delivery Specification, versie 1.0 of 0.9). De app onthoudt het laatst geladen IDS. Per specificatie zie je op hoeveel elementen hij van toepassing is (applicability) en per eis (requirement) welke elementen niet voldoen. Getoetst worden entiteit (met PredefinedType), attributen (Name, Description, ObjectType, Tag, LongName, GlobalId, PredefinedType), eigenschappen (set, naam en waarde, ook van het type), classificatie (systeem en code) en materiaal, met vaste waarden, keuzelijsten, patronen en grenzen. Verplicht, optioneel en niet-toegestaan worden meegenomen, ook voor de specificatie als geheel. Ook objecten zonder 3D-vorm tellen mee, zoals bouwlagen en sparingen; die zijn niet te selecteren, dus de app noemt ze bij naam. Van de relaties (partOf) toetst de app of een object bij een bouwlaag, groter geheel of groep hoort.</p>
       <p><b>Waarom voldoet een element niet?</b> Onder elke regel die niet voldoet staat de reden met het aantal, bijvoorbeeld ‘IsExternal ontbreekt (12)’ of ‘NL-SfB verkeerd ingevuld (3)’. Klik op zo’n reden om in 3D alleen die elementen te tonen en te selecteren (nogmaals klikken toont alles weer); de knoppen IFC afwijkingen en Excel nemen dan ook alleen die elementen mee. Heeft een regel meer redenen, dan krijgt in de IFC-export (en in het Excel-rapport) elke reden een eigen tint van de kleur van de regel, met een eigen groep om op te filteren, en per element staat de reden in de eigenschap ‘Reden’ van de set ‘Toets ILS’ (het kleurvlakje staat voor de reden in de lijst); ‘en nog … andere redenen’ klapt de hele lijst open. Klik je op de regel, dan staat de reden ook in de melding, en tik je daarna een element aan, dan zie je bij Element precies waarom dat element niet voldoet (ontbreekt de parameter, of is hij verkeerd ingevuld, en met welke waarde). In het Excel-rapport staat de reden per element in de kolom Reden. Bij de eigenschappen Dragend, Uitwendig en Brandwerendheid (4.3 t/m 4.5) toetst de BIM basis ILS alleen óf er een waarde is, niet welke: een trap midden in het gebouw zonder IsExternal ‘voldoet niet’ omdat de waarde ontbreekt; vul daar FALSE (binnen) in.</p>
+      <p><b>BCF</b> maakt meldingen (BCF 2.1) voor programma's zoals Solibri en BIMcollab: één melding per regel die niet voldoet of aandacht vraagt, met de reden, de bouwlagen, de gekoppelde elementen (hooguit 1.000 per melding), een standpunt en een plaatje. Open in dat programma hetzelfde IFC-bestand; het standpunt hoort bij de ligging in het bestand zelf. Kies je blokken in de lijst, dan gaan alleen die mee. Objecten zonder 3D-vorm, zoals bouwlagen, staan alleen met hun naam in de tekst.</p>
       <p><b>IFC afwijkingen</b> maakt van het getoetste model een IFC (in een zip, net als de gewone export) met alleen de elementen die niet voldoen of aandacht vragen. Zo kun je de modelleur precies laten zien wat er moet gebeuren. Welke regels meegaan, bepaal je door blokken in de lijst te kiezen (klik, Shift+klik); zonder keuze gaan alle regels die niet voldoen of aandacht vragen mee. Kies je bijvoorbeeld alleen 3.3, dan bevat de export alleen de elementen die op de verkeerde bouwlaaghoogte liggen. Dat geldt ook voor het Excel-rapport: op het blad <i>Elementen</i> en in de <i>Legenda</i> staan alleen de gekozen regels. Het blad <i>Overzicht</i> toont altijd de hele toets; bij regels die niet gekozen zijn staat in de kolom <i>Kleur in IFC</i> "niet in export". <b>Beide (zip)</b> zet het Excel-rapport en de IFC afwijkingen samen in één zip (met dezelfde gekozen regels).</p>
       <ul>
         <li><b>Elke toetsregel een eigen kleur.</b> In de lijst staat bij elke regel die niet voldoet of aandacht vraagt een gekleurd vlakje; in die kleur staan de elementen in de IFC. In Excel zie je dezelfde kleuren in de kolom <i>Kleur in IFC</i> en op het blad <i>Legenda</i>.</li>
@@ -1273,6 +1274,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 /*__CORE__*/
 </script>
 <script>/*__ZIP__*/</script>
+<script>/*__FILE:src/bcf.js__*/</script>
 <script>
 /* Plugins melden zich hier aan (zie plugins/ en profiles.json); de app start ze als alles geladen is. */
 window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.assign({}, this.meta[p.id] || {}, p)); } };
@@ -5494,7 +5496,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
       add('4.7', 'Materiaal (IfcMaterial)', noM.length ? 'fail' : 'ok', share(noM, E, 'elementen zonder materiaal', 'elementen hebben een materiaal'), noM, '', 'Materiaal ontbreekt: geen IfcMaterial gekoppeld');
       add('4.8', 'Projectspecifiek', 'info', 'Handmatig: welke informatie verder nodig is, staat in de projectafspraken (BIM-uitvoeringsplan).');
       }
-      ILS.only = ''; ILS.noExp = new Set(); ILS.res = { meth, phase, ids: IDS.doc && IDS.doc.title, md, R, E, tags: D.tags, revit: D.revit, when: new Date(), schema: D.schema, names: D.names, st: D.st, storeys: D.storeys, project: D.project };
+      ILS.only = ''; ILS.noExp = new Set(); ILS.res = { meth, phase, ids: IDS.doc && IDS.doc.title, md, R, E, tags: D.tags, revit: D.revit, when: new Date(), schema: D.schema, names: D.names, st: D.st, storeys: D.storeys, project: D.project, projectGuid: D.projectGuid, specs: meth === 'ids' && IDS.doc ? IDS.doc.specs : null };
       ilsRender();
     } catch (e) { $('ilsInfo').textContent = 'Toetsen lukte niet: ' + (e && e.message || e); }
     finally { $('ilsRun').disabled = false; }
@@ -5533,7 +5535,7 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
       const ap = kid(sp, 'applicability');
       const min = ap && ap.getAttribute('minOccurs') != null ? +ap.getAttribute('minOccurs') : sp.getAttribute('minOccurs') != null ? +sp.getAttribute('minOccurs') : 0;
       const mx = ap && ap.getAttribute('maxOccurs') != null ? ap.getAttribute('maxOccurs') : sp.getAttribute('maxOccurs') || 'unbounded';
-      return { name: sp.getAttribute('name') || `Specificatie ${k + 1}`, desc: sp.getAttribute('description') || sp.getAttribute('instructions') || '', ifc: sp.getAttribute('ifcVersion') || '', app: facets(ap), req: facets(kid(sp, 'requirements')), min, max: mx === 'unbounded' ? Infinity : +mx };
+      return { name: sp.getAttribute('name') || `Specificatie ${k + 1}`, desc: sp.getAttribute('description') || sp.getAttribute('instructions') || '', ins: sp.getAttribute('description') ? sp.getAttribute('instructions') || '' : '', ifc: sp.getAttribute('ifcVersion') || '', app: facets(ap), req: facets(kid(sp, 'requirements')), min, max: mx === 'unbounded' ? Infinity : +mx };
     });
     if (!specs.length) throw new Error('Het IDS bevat geen specificaties.');
     return { title: txt(kid(info, 'title')) || 'IDS', version: txt(kid(info, 'version')), author: txt(kid(info, 'author')), specs };
@@ -5658,6 +5660,79 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
       await saveFile(fn, await IFC.zipBlob(r.base + '.ifc', r.blob));   // als zip: zo kan het altijd gedownload worden (net als de gewone export)
       setMsg(`Opgeslagen: ${fn} (met daarin het .ifc-bestand): ${r.n.toLocaleString('nl-NL')} elementen in ${r.rules} kleuren, één per toetsregel (zie de kleurvlakjes in de lijst). Per element staat in de set 'Toets ILS' aan welke regels het niet voldoet; per regel is er een groep.`, 'good');
     } catch (e) { setMsg('Exporteren lukte niet: ' + (e && e.message || e), 'bad'); }
+    finally { b.disabled = false; }
+  });
+  /* BCF 2.1: één melding per regel (niet per element), met de elementen, een standpunt en een plaatje. src/bcf.js maakt de bestanden. */
+  const BCF_MAX = 1000;   // elementen per melding; meer maakt BCF-programma's traag
+  async function ilsBcf(author) {
+    const X = ILS.res, md = X.md, m = md.m, n = x => x.toLocaleString('nl-NL'), P = m.prodBB;
+    if (!m.guids) { if (!m.guidReq) m.guidReq = rpc(m, 'guids', {}).then(g => { m.guids = g; }); await m.guidReq; }
+    const L = X.R.map((r, j) => [r, j]).filter(([r, j]) => (r.st === 'fail' || r.st === 'warn') && (ILS.iso ? ILS.iso.keys.has(j) : true)).map(([r, j]) => ({ r, j, items: ilsItems(r, j) }));
+    const stName = i => { const k = X.st ? X.st[i] : -1; return k >= 0 && X.storeys[k] ? X.storeys[k].name : 'zonder bouwlaag'; };
+    // stand van het beeld bewaren: voor de plaatjes gaat het beeld even op 3D met alleen de elementen van een melding
+    const was = { view: S.view, az: S.az, el: S.el, scale: S.scale, tgt: S.tgt.slice(), off: new Map(S.models.map(x => [x, x.m.elOff])), vis: S.models.map(x => [x, x.visible]), hid: S.elHidden, sels: S.sels, selEl: S.selEl, cut: S.cut.on, touched: S.touched, tf: [S.typeOff, S.classOff, S.sysOff, S.legSel] };
+    const topics = []; let heel = null;   // heel: het plaatje van het hele model, voor meldingen zonder elementen
+    try {
+      m.elOff = new Set(); S.elHidden = 0; S.fVer++;
+      S.view = '3d'; S.az = -0.6; S.el = 0.5; S.cut.on = false; S.sels = []; S.selEl = null; S.typeOff = new Set(); S.classOff = new Set(); S.sysOff = new Set(); S.legSel = null; for (const x of S.models) x.visible = x === md;
+      for (const { r, j, items } of L) {
+        setMsg(`BCF: melding ${topics.length + 1} van ${L.length}…`);
+        const toon = items.slice(0, BCF_MAX), ids = X.meth === 'ids' && X.specs ? X.specs[+r.id - 1] : null;
+        // omhullende; een enkel element ver weg (bijv. een nulpuntobject) telt niet mee
+        const heeft = toon.filter(i => P[i * 6 + 3] >= P[i * 6]), mid = [0, 1, 2].map(k => { const v = heeft.map(i => (P[i * 6 + k] + P[i * 6 + 3 + k]) / 2).sort((a, b) => a - b); return v[v.length >> 1]; });
+        const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity]; for (const i of heeft) { if (Math.hypot((P[i * 6] + P[i * 6 + 3]) / 2 - mid[0], (P[i * 6 + 1] + P[i * 6 + 4]) / 2 - mid[1]) > 5e6) continue; for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], P[i * 6 + k]); mx[k] = Math.max(mx[k], P[i * 6 + 3 + k]); } }
+        if (!heeft.length) for (let k = 0; k < 3; k++) { mn[k] = m.min[k]; mx[k] = m.max[k]; }
+        const t = tf(md), cs = []; for (const x of [mn[0], mx[0]]) for (const y of [mn[1], mx[1]]) for (const z of [mn[2], mx[2]]) cs.push(ap(t, x, y, z));
+        if (heeft.length || !heel) fitCorners(cs);
+        const png = heeft.length ? await ilsFoto(md, heeft) : heel || (heel = await ilsFoto(md, []));
+        // standpunt in de coördinaten van het IFC-bestand zelf: een verplaatsing of draaiing in deze app telt niet mee
+        const b = basis(), rug = v => [t.c * v[0] + t.s * v[1], -t.s * v[0] + t.c * v[1], v[2]], cam_ = IfcBcf.camera(mn, mx, rug(b[0]), rug(b[1]));
+        const T = [r.text];
+        if (ids && ids.desc) T.push('Waarom: ' + ids.desc); if (ids && ids.ins) T.push('Oplossing: ' + ids.ins);
+        if (r.why && items.length) T.push('Redenen:\n' + ilsWhyCount(r, items).slice(0, 10).map(([w, c]) => `- ${w} (${n(c)})`).join('\n'));
+        if (items.length) {
+          const st = new Map(), nm = new Map(); for (const i of items) { st.set(stName(i), (st.get(stName(i)) || 0) + 1); const q = (X.names[i] || '(zonder naam)').replace(/:\d{4,}$/, ''); nm.set(q, (nm.get(q) || 0) + 1); }
+          const top = (M, k) => [...M].sort((a, b_) => b_[1] - a[1]).slice(0, k).map(([w, c]) => `- ${w} (${n(c)})`).join('\n') + (M.size > k ? `\n- en ${n(M.size - k)} andere` : '');
+          T.push('Bouwlagen:\n' + top(st, 12)); T.push('Elementen:\n' + top(nm, 10));
+        }
+        if (items.length > BCF_MAX) T.push(`Let op: aan deze melding zijn de eerste ${n(BCF_MAX)} van ${n(items.length)} elementen gekoppeld. Het Excel-rapport heeft de hele lijst.`);
+        const nr = X.meth === 'ids' ? X.R.filter(q => q.grp === r.grp && q.st !== 'info').length : 0;
+        topics.push({ title: X.meth === 'ids' ? r.grp + (nr > 1 ? ` (${r.title.slice(0, 80)})` : '') : `${r.id} ${r.title}`, type: r.st === 'fail' ? 'Error' : 'Warning', labels: [X.meth === 'ids' ? 'IDS' : 'BIM basis ILS'], text: T.join('\n\n'), guids: toon.map(i => m.guids[i]), cam: cam_, png });
+      }
+    } finally {
+      S.view = was.view; S.az = was.az; S.el = was.el; S.scale = was.scale; S.tgt = was.tgt; S.cut.on = was.cut; S.sels = was.sels; S.selEl = was.selEl; S.touched = was.touched; [S.typeOff, S.classOff, S.sysOff, S.legSel] = was.tf;
+      for (const [x, o] of was.off) x.m.elOff = o; for (const [x, v] of was.vis) x.visible = v; S.elHidden = was.hid; fChanged(); requestDraw();
+    }
+    const D = m.src && m.src.mod ? new Date(m.src.mod) : null;
+    return { n: topics.length, files: IfcBcf.make({ author, file: { name: (m.src && m.src.file) || md.name, date: D, project: X.projectGuid }, topics }) };
+  }
+  // het tekenvlak als png van hooguit 1000 pixels breed: het model vaag, de elementen van de melding rood omlijnd
+  async function ilsFoto(md, L) {
+    draw();
+    const c = document.createElement('canvas'), f = Math.min(1, 1000 / W); c.width = Math.max(1, Math.round(W * f)); c.height = Math.max(1, Math.round(H * f)); const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.globalAlpha = L.length ? .45 : 1;
+    for (const q of [glc, cv]) if (q && q.width) x.drawImage(q, 0, 0, c.width, c.height);
+    x.globalAlpha = 1; x.strokeStyle = '#c62828'; x.fillStyle = 'rgba(198,40,40,.28)'; x.lineWidth = 1.5;
+    for (const i of L) {
+      const q = elCorners({ md, i }).map(toScreen).map(v => [v[0] * f, v[1] * f]), xs = q.map(v => v[0]), ys = q.map(v => v[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+      x.beginPath(); if (Math.max(...xs) - Math.min(...xs) < 9 && Math.max(...ys) - Math.min(...ys) < 9) { x.arc(cx, cy, 4.5, 0, 7); x.fill(); x.stroke(); continue; }
+      // hoeken: x (0/4), y (0/2), z (0/1); de twaalf ribben
+      for (const [a, b_] of [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]]) { x.moveTo(q[a][0], q[a][1]); x.lineTo(q[b_][0], q[b_][1]); } x.stroke();
+    }
+    const b = await new Promise(r => c.toBlob(r, 'image/png')); return new Uint8Array(await b.arrayBuffer());
+  }
+  $('ilsBcf').addEventListener('click', async () => {
+    const X = ILS.res; if (!X) { setMsg('Voer eerst de toets uit.', 'bad'); return; }
+    if (!S.models.includes(X.md)) { setMsg('Dit model is niet meer geladen.', 'bad'); return; }
+    const k = X.R.filter((r, j) => (r.st === 'fail' || r.st === 'warn') && (!ILS.iso || ILS.iso.keys.has(j))).length; if (!k) { setMsg('Er zijn geen regels die niet voldoen of aandacht vragen.', 'good'); return; }
+    let wie = ''; try { wie = localStorage.getItem('ifcpos.bcfWie') || ''; } catch (e) {}
+    const art = !!(await dlP), v = await pdlg('BCF maken', `<p>${k} ${k === 1 ? 'melding' : 'meldingen'}: één per regel die niet voldoet of aandacht vraagt${ILS.iso ? ' (alleen de gekozen regels)' : ''}.</p><label>Je naam of e-mailadres (komt als maker in elke melding)<input type="text" id="bcf-wie" value="${esc(wie)}" placeholder="naam@bedrijf.nl"></label>${art ? '<p class="sub">In Claude kan alleen een zip worden opgeslagen. Verander na het opslaan <b>.zip</b> in <b>.bcfzip</b>; niet uitpakken.</p>' : ''}`, [{ label: 'BCF opslaan', primary: true, id: 'bcf-ok' }, { label: 'Annuleren', value: null }], () => { setTimeout(() => { $('bcf-ok').onclick = () => $('pdlg')._done({ wie: $('bcf-wie').value.trim() }); $('bcf-wie').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('bcf-ok').click(); } }; }, 0); });
+    if (!v) return; try { localStorage.setItem('ifcpos.bcfWie', v.wie); } catch (e) {}
+    const b = $('ilsBcf'); b.disabled = true;
+    try {
+      const r = await ilsBcf(v.wie), fn = X.md.name.replace(/\.ifc(zip|xml)?$/i, '').replace(/[\\/:*?"<>|]/g, '_') + (X.meth === 'ids' ? ' - IDS' : ' - ILS') + (art ? '.zip' : '.bcfzip');
+      await saveFile(fn, zipStore(r.files)); setMsg(`Opgeslagen: ${fn} met ${r.n} ${r.n === 1 ? 'melding' : 'meldingen'}.${art ? ' Verander .zip in .bcfzip voordat je hem in Solibri of BIMcollab opent.' : ''}`, 'good');
+    } catch (e) { setMsg(e && e.code === 'declined' ? 'De BCF is niet opgeslagen.' : 'BCF maken lukte niet: ' + (e && e.message || e), 'bad'); }
     finally { b.disabled = false; }
   });
   // Excel en IFC compleet: het Excel-rapport en de IFC afwijkingen samen in één zip (met de gekozen blokken, of alle regels als er niets gekozen is)
