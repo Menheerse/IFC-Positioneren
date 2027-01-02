@@ -116,6 +116,7 @@ Bouwen zonder wijzigingen geeft byte voor byte dezelfde pagina terug.
 | `plugins/vergelijken/` | Plugin Modellen vergelijken: `lezer.js` (leest regels pas als ze nodig zijn), `compare.js` (vergelijken), `geom.js` en `viewer.js` (3D), `rapport.js`. Gebruikt het schema en de rapportopmaak van de plugin `toets` (`vereist` in `plugin.json`). |
 | `src/core.js` | IFC-kern: STEP-lezer, index, geometrie (ook CSG voor openingen), eigenschappen, classificaties, systemen, materialen, georeferentie, export. Draait in een Web Worker en ook in Node (voor de tests). |
 | `src/page.html` | De app: opmaak, WebGL2-weergave, bediening, help en de plugin-API. Markeringen: `/*__CORE__*/` (kern), `/*__ZIP__*/` (zip) en `<!--__PLUGINS__-->` (plugins). |
+| `src/feedback.js` | Knop Feedback, gedeeld door IFC Positioneren en Kopersopties: maakt zelf een afbeelding van het scherm, met tekenen en onleesbaar maken. In Claude komt de melding in een lijst bij de app (`db` en `assets`), elders gaat hij per e-mail. |
 | `src/zip.js` | Zip met meerdere bestanden, gedeeld door de app en de losse apps. |
 | `apps/kopersopties/` | App Kopersopties elektra: `app.html`, `app.js`, `ifc-lezer.js` (IFC-lezer, draait als worker en in de hoofdthread; het bestand wordt geïndexeerd met `IFC.scan` uit de kern, die er vóór staat), `vendor/` (pdf.js, pdf-lib), `app.json` (versie). |
 | `scripts/split-kopersopties.js` | Zet een gedownloade Kopersopties-pagina om naar `apps/kopersopties/`. |

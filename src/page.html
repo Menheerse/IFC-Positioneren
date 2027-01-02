@@ -482,7 +482,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
       <span class="word"><span class="bim">B<svg viewBox="0 0 38 44" aria-hidden="true"><polygon points="2,28 36,8 36,22 2,42" fill="var(--b-acc)"/></svg>IM</span><span class="men"><span>M</span><span>E</span><span>N</span><span>H</span><span>E</span><span>E</span><span>R</span><span>S</span><span>E</span></span></span>
     </a>
     <span class="brandsep" aria-hidden="true"></span>
-    <h1>IFC Positioneren <span class="ver" title="Versie 5.16, 30 december 2026 · ontwikkeld voor eigen gebruik, zonder garantie">v5.16</span></h1>
+    <h1>IFC Positioneren <span class="ver" title="Versie 5.17, 2 januari 2027 · ontwikkeld voor eigen gebruik, zonder garantie">v5.17</span></h1>
     <nav class="ribtabs" role="tablist" aria-label="Werkbalk">
       <button type="button" role="tab" data-rib="edit" aria-selected="true" title="Bewerken: selecteren, verplaatsen, punt op punt en uitlijnen">Bewerken</button>
       <button type="button" role="tab" data-rib="meas" aria-selected="false" title="Meten: afstanden meten en coördinaten aflezen">Meten</button>
@@ -769,12 +769,12 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 
 <div class="dlg" id="help" hidden>
   <div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.16 · 30-12-2026</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
+    <div class="helphead"><h2 id="helpTitle">Handleiding <span class="ver">v5.17 · 02-01-2027</span></h2><button type="button" id="helpClose" title="Sluit de handleiding">Sluiten</button></div>
     <div class="helpbody" id="helpBody" tabindex="0">
       <nav aria-label="Onderwerpen">
         <button type="button" data-go="h-start">Starten</button><button type="button" data-go="h-kijken">Kijken</button><button type="button" data-go="h-modellen">Modellen</button><button type="button" data-go="h-boom">Boomstructuur</button>
         <button type="button" data-go="h-element">Elementen</button><button type="button" data-go="h-verplaatsen">Model verplaatsen</button><button type="button" data-go="h-snap">Snappen</button><button type="button" data-go="h-meten">Meten</button>
-        <button type="button" data-go="h-box">3D-box</button><button type="button" data-go="h-staat">Staat</button><button type="button" data-go="h-toets">Toets ILS</button><button type="button" data-go="h-export">Exporteren</button><button type="button" data-go="h-klein">IFC-toets</button><button type="button" data-go="h-vergelijk">Vergelijken</button><button type="button" data-go="h-gpu">Snelheid</button><button type="button" data-go="h-grenzen">Beperkingen</button>
+        <button type="button" data-go="h-box">3D-box</button><button type="button" data-go="h-staat">Staat</button><button type="button" data-go="h-toets">Toets ILS</button><button type="button" data-go="h-export">Exporteren</button><button type="button" data-go="h-klein">IFC-toets</button><button type="button" data-go="h-vergelijk">Vergelijken</button><button type="button" data-go="h-feedback">Feedback</button><button type="button" data-go="h-gpu">Snelheid</button><button type="button" data-go="h-grenzen">Beperkingen</button>
       </nav>
 
       <p class="disclaimer"><b>Disclaimer.</b> IFC Positioneren is door B-IM Menheerse ontwikkeld voor eigen gebruik. De app wordt aangeboden zoals hij is, zonder garantie op juistheid, volledigheid of geschiktheid voor een bepaald doel. Controleer exports altijd in je eigen BIM-software voordat je ze gebruikt of doorstuurt. Gebruik is op eigen risico; B-IM Menheerse is niet aansprakelijk voor schade die ontstaat door het gebruik van de app of van de bestanden die ermee gemaakt zijn. Je IFC-bestanden blijven op je eigen computer; de app stuurt niets door.</p>
@@ -1213,6 +1213,10 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
         <li><b>Geladen modellen</b> worden vergeleken zoals het bestand is, dus zonder wat je in de app hebt verplaatst.</li>
       </ul>
 
+      <h3 id="h-feedback">Feedback geven</h3>
+      <p>Klik rechtsboven op <b>Feedback</b> (of druk op <b>F9</b>, ook als er een venster openstaat). De app maakt zelf een afbeelding van wat je ziet. Zet er een pijl of kader op en maak onleesbaar wat niet mee mag. Kies Fout, Wens of Vraag en schrijf erbij wat er gebeurt. De versie, de bestandsnamen van de modellen en het gekozen element gaan mee; dat kun je bekijken en uitzetten. Je IFC's gaan niet mee.</p>
+      <p>Draait de app in Claude, dan komt de melding in de lijst <b>Meldingen</b>. Anders opent je mailprogramma: plak de afbeelding met <b>Ctrl+V</b> en verzend het bericht zelf.</p>
+
       <h3 id="h-gpu">12. Snelheid en videokaart</h3>
       <p>Zware IFC's draaien veel vlotter op een losse videokaart. Op laptops met twee videokaarten gebruikt de browser vaak de zuinige ingebouwde. Nu gebruikt de app: <b id="gpuNow">…</b></p>
       <p>Loopt het geheugen op of crasht de app? Zet dan <button type="button" class="small" id="dbgBtn" title="Toon een klein vak met tellers over het opbouwen en het geheugen; maak er een schermafdruk van voor de ontwikkelaar">Diagnose tonen</button> aan, werk verder tot het misgaat en maak een schermafdruk van het vak rechtsonder.</p>
@@ -1275,6 +1279,7 @@ button[aria-pressed="true"]:not(.ilssum button):not(.legend li button):not(.pick
 </script>
 <script>/*__ZIP__*/</script>
 <script>/*__FILE:src/bcf.js__*/</script>
+<script>/*__FILE:src/feedback.js__*/</script>
 <script>
 /* Plugins melden zich hier aan (zie plugins/ en profiles.json); de app start ze als alles geladen is. */
 window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.assign({}, this.meta[p.id] || {}, p)); } };
@@ -6493,6 +6498,20 @@ window.IfcPos = { meta: {}, plugins: [], plugin(p) { this.plugins.push(Object.as
     },
     exportStep: (name, fn) => { STEPS.set(name, fn); },
     addTab: (naam, html, opts) => addPluginTab(id, naam, html, opts),
+  });
+  // Feedback: melding met afbeelding van het scherm (src/feedback.js)
+  Feedback.start({
+    app: 'IFC Positioneren', versie: '5.17', mail: 'issues@bim.co.nl', knopVoor: $('helpBtn'), teken: draw,
+    gegevens: () => {
+      const inf = S.selEl ? elInfo() : null, tab = document.querySelector('.ribtabs [aria-selected="true"]');
+      return {
+        Modellen: S.models.map(md => `${(md.m.src && md.m.src.file) || md.name}${isBase(md) ? ' (klantmodel)' : ''}${md.visible ? '' : ' (verborgen)'}`).join('; '),
+        Tabblad: tab ? tab.textContent.trim() : '', Aanzicht: `${S.view}${S.shade ? ', gevuld' : ''}`, Functie: S.mode,
+        Standpunt: `midden ${S.tgt.map(Math.round).join(', ')}; draaiing ${S.az.toFixed(2)}, ${S.el.toFixed(2)}; schaal ${S.scale.toPrecision(3)}`,
+        'Gekozen element': inf ? [typeName(S.selEl.md.m.prodType[S.selEl.i])[1], inf.name, inf.guid].filter(Boolean).join(' · ') : '', 'Aantal gekozen': S.sels.length || '',
+        'Laatste melding': $('msg').textContent
+      };
+    }
   });
   for (const p of (window.IfcPos && window.IfcPos.plugins) || []) {
     try { PLUG.push(p); if (p.init) p.init(plugApi(p.id)); }

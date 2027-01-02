@@ -5549,5 +5549,15 @@ new ResizeObserver(() => { if (UI.vb) { fitView(); setVB(); } }).observe(svg);
 renderModels(); renderLibs(); renderSettings(); renderSide(); renderUL(); renderPlan(); renderCache(); setTab('opties');
 clearCache(); // eerder bewaarde modellen uit oudere versies opruimen
 document.addEventListener('click', (e) => { if (!e.target.closest('details.pmenu, details.xmenu')) closeMenus(); });
+// Feedback: melding met afbeelding van het scherm (src/feedback.js)
+Feedback.start({
+  app: 'Kopersopties elektra', versie: '1.59.0', mail: 'issues@bim.co.nl', knopVoor: $('#helpBtn'), teken: () => { if (V3.on) v3Draw(); },
+  gegevens: () => ({
+    Modellen: M.map((m) => m.name || (m.file && m.file.name)).filter(Boolean).join('; '), Onderleggers: Object.keys(UL).join('; '),
+    Bouwnummer: UI.bnr, Bouwlaag: (G.storeys.find((s) => s.key === UI.storey) || {}).name || '', Weergave: V3.on ? '3D' : 'plattegrond', Functie: UI.mode ? UI.mode.type || 'actief' : '',
+    'Gekozen element': UI.sel ? JSON.stringify(UI.sel, (k, v) => typeof v === 'object' && k && !Array.isArray(v) ? undefined : v).slice(0, 300) : '',
+    'Aantal opties': P.options.length, 'Laatste melding': $('#toast').textContent
+  })
+});
 window.__ko = { exportKeuken, keukenVan, keukenWanden, keukenPunten, keukenZij, keukenBoven, keukenAanzicht, keukenPdf, frontSym, frontMaat, nummersUitElkaar, deurGat, gatMaat, doorFrame, doorGap, gapMaat, deurDikte, deurVakken, kamersVan, kamerVlakken, kamerBladen, wanduitslagPdf, uitslagSvg, rebuild, woningRuimtes, volgendNr, handWoningen, nummerVoorstel, modelWoningen, zetNummers, bladPastBij, bladRuimtes, bladScore, bladNr, bnrLijst, bouwlagen, laagOp, puntLaag, storeyTop, bnrLagen, sloop, opInWand, ulLig, ulPas, ulForStorey, pdfPageFor, pdfVectors, PDFS, woningLijnen, besteplek, lijnPassing, ulSegments, bnrContours, startCut, wallAxis, demoZ, set3D, v3Pick, v3Kies, v3Cam, v3SelBox, v3Shape, renderSide, buildIfc, setDoorRm, doorHost, doorFillsGap, makeGroup, groupSuggest, buildCat, renderPlan, itemToRaam, raamAddNew, raamAddItem, raamSync, stdLib, get STDLIB() { return STDLIB; }, loadLib, libItem, get LIBS() { return LIBS; }, eigenOptie, eigenWeg, V3, v3Build, dimsFor, exportPdf, pdfPageFor, snap, spaceAt0, spaceAt, roomRename, commitCut, setDoorOpt, doorFrame, doorSwitches, doorOpt, ueBad, doorHit, uitslagData, US: () => US, CAT: () => CAT, readXlsx, rowsToCat, detect, bwAt, dimsFor, detectRoom, select, faceAt, openUitslag, get P() { return P; }, M, G, UI, rebuild, setBnr, itemAction, startMode, commitPlace, placeAt, snap, calc, backToBack, ueMove, openUitslag, faceAt, autoAlign, startRooms, doorBar, doorGap, wallSides, wallFace, snapPt, exportIfc, buildIfc, makeZip, UL, startAlign, pdfSnap, ulToPlan, planToUl, solve2 };
 }
